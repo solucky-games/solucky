@@ -95,6 +95,18 @@ watch(pot, (to, from) => {
             {{ t(`games.${slug}.description`) }}
           </p>
         </div>
+        <!-- The game's own page: how it plays and its rules. -->
+        <UTooltip :text="t('home.howItWorks')">
+          <UButton
+            :to="localePath(infoPath(slug))"
+            icon="i-lucide-info"
+            :aria-label="t('home.howItWorks')"
+            color="neutral"
+            variant="outline"
+            size="lg"
+            class="shrink-0 rounded-full p-3"
+          />
+        </UTooltip>
         <LotteryNotifyButton class="shrink-0" />
       </div>
 
