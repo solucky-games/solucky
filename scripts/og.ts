@@ -23,7 +23,7 @@ import sharp from 'sharp';
 
 import { GAME_SLUGS, type GameSlug } from '@solucky/client';
 
-import { homePath, shareImagePath } from '../app/app/utils/play';
+import { infoPath, shareImagePath } from '../app/app/utils/play';
 import en from '../app/i18n/locales/en';
 
 const site = (process.argv[2] ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
@@ -45,7 +45,7 @@ for (const slug of GAME_SLUGS) {
     ...CORES[slug],
   };
   const file = new URL(`../app/public${shareImagePath(slug)}`, import.meta.url).pathname;
-  await card(`${site}${homePath(slug)}`, words, file);
+  await card(`${site}${infoPath(slug)}`, words, file);
   console.log(`app/public${shareImagePath(slug)}`);
 }
 await browser.close();

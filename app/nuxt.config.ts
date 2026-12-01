@@ -33,23 +33,36 @@ const securityHeaders = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
 };
 
-/** The dApp pages, in every language: they talk to a wallet and an RPC endpoint, so they only render in the browser. */
+/**
+ * The dApp pages, in every language: the games' tables (`/`, `/hourly`,
+ * `/guess`) and their rounds talk to a wallet and an RPC endpoint, so they
+ * only render in the browser.
+ */
 const browserOnly = Object.fromEntries(
   LOCALES.flatMap(({ code }) => {
     const prefix = code === DEFAULT_LOCALE ? '' : `/${code}`;
     return [
-      [`${prefix}/play`, { ssr: false }],
-      [`${prefix}/play/**`, { ssr: false }],
+      [prefix || '/', { ssr: false }],
+      [`${prefix}/hourly`, { ssr: false }],
+      [`${prefix}/guess`, { ssr: false }],
       [`${prefix}/rounds/**`, { ssr: false }],
     ];
   }),
 );
 
-/** The daily lottery's page is the home (pages/[[game]].vue), so `/daily` leads there, in every language. */
-const dailyHome = Object.fromEntries(
-  LOCALES.map(({ code }) => {
+/**
+ * The daily lottery's table is the home (pages/[[game]].vue), so `/daily`
+ * leads there; the tables used to live under `/play`. In every language.
+ */
+const tableRedirects = Object.fromEntries(
+  LOCALES.flatMap(({ code }) => {
     const prefix = code === DEFAULT_LOCALE ? '' : `/${code}`;
-    return [`${prefix}/daily`, { redirect: { to: prefix || '/', statusCode: 301 } }];
+    const redirect = (to: string) => ({ redirect: { to, statusCode: 301 } });
+    return [
+      [`${prefix}/daily`, redirect(prefix || '/')],
+      [`${prefix}/play`, redirect(prefix || '/')],
+      [`${prefix}/play/**`, redirect(`${prefix}/**`)],
+    ];
   }),
 );
 
@@ -88,7 +101,7 @@ export default defineNuxtConfig({
   // English lives at the root: /en/… addresses go there.
   routeRules: {
     ...browserOnly,
-    ...dailyHome,
+    ...tableRedirects,
     '/en': { redirect: { to: '/', statusCode: 301 } },
     '/en/**': { redirect: { to: '/**', statusCode: 301 } },
   },

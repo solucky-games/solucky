@@ -193,7 +193,7 @@ async function signOut() {
             size="sm"
             block
             :class="isMainnet ? 'col-span-2' : undefined"
-            :to="localePath('/play')"
+            :to="localePath('/')"
             @click="dashOpen = false"
           />
         </div>

@@ -33,8 +33,9 @@ describe('fill', () => {
 
 describe('browserOnlyPage', () => {
   it('reads the language and the game of play and round pages', () => {
-    expect(browserOnlyPage('/play')).toMatchObject({ kind: 'play', slug: 'daily', locale: { code: 'en' } });
-    expect(browserOnlyPage('/fr/play/hourly?x=1')).toMatchObject({
+    expect(browserOnlyPage('/')).toMatchObject({ kind: 'play', slug: 'daily', locale: { code: 'en' } });
+    expect(browserOnlyPage('/fr')).toMatchObject({ kind: 'play', slug: 'daily', locale: { code: 'fr' } });
+    expect(browserOnlyPage('/fr/hourly?x=1')).toMatchObject({
       kind: 'play',
       slug: 'hourly',
       locale: { code: 'fr' },
@@ -47,7 +48,7 @@ describe('browserOnlyPage', () => {
   });
 
   it('ignores every other page', () => {
-    for (const path of ['/', '/fr', '/legal', '/play/lotto', '/play/daily/extra', '/rounds/daily', '/xx/play']) {
+    for (const path of ['/info', '/fr/info/guess', '/legal', '/lotto', '/daily/extra', '/rounds/daily', '/xx/guess']) {
       expect(browserOnlyPage(path), path).toBeNull();
     }
   });
@@ -58,7 +59,7 @@ describe('sitemapXml', () => {
 
   it('lists every indexed page in every language', () => {
     expect(sitemap.match(/<url>/g)).toHaveLength(INDEXED_PATHS.length * LOCALES.length);
-    expect(sitemap).toContain(`<loc>${ORIGIN}/ja/play/guess</loc>`);
+    expect(sitemap).toContain(`<loc>${ORIGIN}/ja/info/guess</loc>`);
     expect(sitemap).toContain(`<loc>${ORIGIN}/ja/guess</loc>`);
     expect(sitemap).toContain(`<loc>${ORIGIN}/legal/terms</loc>`);
   });
@@ -98,8 +99,8 @@ describe('llmsTxt', () => {
 
   it('summarises the games, the rules and every question', () => {
     expect(text.startsWith('# S☉Lucky\n\n> ')).toBe(true);
-    expect(text).toContain(`[${en.games.hourly.name}](${ORIGIN}/hourly)`);
-    expect(text).toContain(`[${en.nav.play}](${ORIGIN}/play/hourly)`);
+    expect(text).toContain(`[${en.games.hourly.name}](${ORIGIN}/info/hourly)`);
+    expect(text).toContain(`[${en.nav.play}](${ORIGIN}/hourly)`);
     for (const slug of ['daily', 'hourly', 'guess'] as const) {
       for (const step of Object.values(en.landing[slug].steps)) expect(text).toContain(`**${step.title}**`);
     }
@@ -115,21 +116,21 @@ describe('llmsTxt', () => {
 
 describe('shellHead', () => {
   it('names the page in its language, with its canonical address and translations', () => {
-    const page = browserOnlyPage('/de/play/daily')!;
-    const { title, head, noscript } = shellHead(page, '/de/play/daily', ORIGIN);
+    const page = browserOnlyPage('/de/daily')!;
+    const { title, head, noscript } = shellHead(page, '/de/daily', ORIGIN);
     expect(title).toBe('Tägliche Lotterie · S☉Lucky');
-    // The daily lottery's address is /play.
-    expect(head).toContain(`rel="canonical" href="${ORIGIN}/de/play"`);
-    expect(head).toContain(`hreflang="x-default" href="${ORIGIN}/play"`);
+    // The daily lottery's address is the home.
+    expect(head).toContain(`rel="canonical" href="${ORIGIN}/de"`);
+    expect(head).toContain(`hreflang="x-default" href="${ORIGIN}/"`);
     expect(head).toContain(`property="og:image" content="${ORIGIN}/og.png"`);
-    expect(noscript).toContain(`href="${ORIGIN}/de"`);
+    expect(noscript).toContain(`href="${ORIGIN}/de/info"`);
   });
 
   it('escapes the words it writes into attributes', () => {
-    const { head, noscript } = shellHead(browserOnlyPage('/fr/play/guess')!, '/fr/play/guess', ORIGIN);
+    const { head, noscript } = shellHead(browserOnlyPage('/fr/guess')!, '/fr/guess', ORIGIN);
     expect(head).not.toMatch(/content="[^"]*[<>][^"]*"/);
     // Without scripts, the shell leads to the game's own page, which renders on the server.
-    expect(noscript).toContain(`href="${ORIGIN}/fr/guess"`);
+    expect(noscript).toContain(`href="${ORIGIN}/fr/info/guess"`);
     // Each game's pages share its own card.
     expect(head).toContain(`property="og:image" content="${ORIGIN}/og-guess.png"`);
   });

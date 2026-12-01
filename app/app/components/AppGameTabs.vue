@@ -4,8 +4,8 @@ import { GAME_SLUGS, type GameKind } from '@solucky/client';
 /**
  * The games, in the header: each one's mark and name, with its pot and the
  * time to its draw (`AppGameTabsLive`). They switch the page between the
- * games: on a game's own page to the others' pages, at a table or a round
- * to the others' tables, and anywhere else to the games' pages. The page's
+ * games: on a game's own page to the others' pages, and anywhere else to
+ * the others' tables. The page's
  * game stands out of the track; its pill carries a view-transition name, so
  * it glides to the next game on a switch. `wide` fills the row the tabs get
  * under the bar on narrower screens.
@@ -21,7 +21,7 @@ const section = usePageSection();
 const games = computed(() =>
   GAME_SLUGS.map((slug, i) => {
     const kind = i as GameKind;
-    const to = localePath(section.value === 'play' ? playPath(slug) : homePath(slug));
+    const to = localePath(section.value === 'info' ? infoPath(slug) : playPath(slug));
     const current = section.value !== null && kind === game.value;
     // A round's page is part of its game without being the page the tab leads to.
     const here: 'page' | 'true' | undefined = current ? (route.path === to ? 'page' : 'true') : undefined;

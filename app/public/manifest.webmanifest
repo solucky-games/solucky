@@ -4,7 +4,7 @@
   "short_name": "S☉Lucky",
   "description": "The daily lottery on Solana",
   "lang": "en",
-  "start_url": "/play",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#1c1e23",
@@ -18,19 +18,19 @@
     {
       "name": "Daily lottery",
       "short_name": "Daily",
-      "url": "/play/daily",
+      "url": "/",
       "icons": [{ "src": "/favicon.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Hourly lottery",
       "short_name": "Hourly",
-      "url": "/play/hourly",
+      "url": "/hourly",
       "icons": [{ "src": "/favicon.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Guess the number",
       "short_name": "Guess",
-      "url": "/play/guess",
+      "url": "/guess",
       "icons": [{ "src": "/favicon.png", "sizes": "192x192", "type": "image/png" }]
     }
   ],

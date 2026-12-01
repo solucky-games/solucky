@@ -30,9 +30,9 @@ test.describe.serial('a day of S☉Lucky', () => {
     day = await jumpToNextDay();
   });
 
-  test('the landing page shows the live pot', async ({ page }) => {
+  test('the info page shows the live pot', async ({ page }) => {
     const errors = watchForPageErrors(page);
-    await page.goto('/');
+    await page.goto('/info');
     await expect(page.getByRole('heading', { name: /Pick a number/ })).toBeVisible();
     await expect(page.getByText(/Today's pot/i)).toBeVisible();
     await expect(page.getByText('Localnet').first()).toBeVisible();
@@ -44,7 +44,7 @@ test.describe.serial('a day of S☉Lucky', () => {
   test('a player connects a wallet and buys a number', async ({ page }) => {
     const errors = watchForPageErrors(page);
     await installTestWallet(page, wallet, { signAndSend: true });
-    await page.goto('/play');
+    await page.goto('/');
     await connect(page, wallet);
 
     await page.keyboard.type(String(number));
@@ -62,7 +62,7 @@ test.describe.serial('a day of S☉Lucky', () => {
     const errors = watchForPageErrors(page);
     await jumpToNextDay(2_000);
     await installTestWallet(page, wallet);
-    await page.goto('/play');
+    await page.goto('/');
     await connect(page, wallet);
     const label = new Date(day * 86_400_000).toISOString().slice(0, 10);
     await page.getByRole('button', { name: `Settle ${label}` }).click();
@@ -93,7 +93,7 @@ test('a player buys a guess and checks it', async ({ page }) => {
   await airdrop(wallet.address, 2_000_000_000);
   const guess = 100_000 + Math.floor(Math.random() * 20_000_000);
   await installTestWallet(page, wallet);
-  await page.goto('/play/guess');
+  await page.goto('/guess');
   await connect(page, wallet);
 
   await page.keyboard.type(String(guess));

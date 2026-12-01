@@ -134,7 +134,7 @@ const facts = computed(() => {
 <template>
   <UContainer class="max-w-4xl space-y-6 py-8">
     <UButton
-      :to="localePath(`/play/${GAME_SLUGS[kind]}`)"
+      :to="localePath(playPath(GAME_SLUGS[kind]))"
       :label="t('round.back')"
       icon="i-lucide-arrow-left"
       color="neutral"
@@ -175,7 +175,7 @@ const facts = computed(() => {
         icon="i-lucide-ticket-x"
         :title="t('round.nobody')"
         :description="isCurrent ? t('round.beFirst') : t('round.onlyExists')"
-        :actions="isCurrent ? [{ label: t('home.playNow'), to: localePath(`/play/${GAME_SLUGS[kind]}`) }] : []"
+        :actions="isCurrent ? [{ label: t('home.playNow'), to: localePath(playPath(GAME_SLUGS[kind])) }] : []"
       />
 
       <template v-else>

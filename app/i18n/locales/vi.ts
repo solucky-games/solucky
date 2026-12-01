@@ -217,7 +217,7 @@ const vi: Dict = {
    * /hourly and /guess. The header's game tabs switch between them.
    */
   landing: {
-    /** The hourly and Guess pages' title; the daily lottery's page is the site's home and keeps meta.title. */
+    /** Each game's own page's title (/info, /info/hourly, /info/guess). */
     title: '{game} trên Solana',
     daily: {
       kicker: 'Xổ số hằng ngày · mỗi ngày một lượt quay số',

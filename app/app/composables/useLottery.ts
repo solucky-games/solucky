@@ -67,7 +67,7 @@ function stateOf(kind: GameKind): State {
   return state;
 }
 
-/** The game the page is about: `/play/hourly`, `/rounds/guess/3`… and the daily lottery anywhere else. */
+/** The game the page is about: `/hourly`, `/rounds/guess/3`… and the daily lottery anywhere else. */
 export function useGame() {
   const route = useRoute();
   return computed(() => gameFromSlug(String(route.params.game ?? '')) ?? GameKind.Daily);
