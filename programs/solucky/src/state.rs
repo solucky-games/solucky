@@ -19,8 +19,8 @@ pub struct Config {
     pub bump: u8,
 }
 
-/// One of the three games: `DAILY`, `HOURLY` or `GUESS`. Price and fee
-/// changes only apply to rounds opened afterwards.
+/// One of the four games: `DAILY`, `HOURLY`, `GUESS` or `ROULETTE`. Price
+/// and fee changes only apply to rounds opened afterwards.
 #[account]
 #[derive(InitSpace)]
 pub struct Game {
@@ -30,7 +30,9 @@ pub struct Game {
     /// House fee, in basis points of the pot. Capped at `MAX_FEE_BPS`.
     pub fee_bps: u16,
     /// Lamports left over by the last draw, held by this account on top of
-    /// its rent. They join the pot of the next round drawn.
+    /// its rent. They join the pot of the next round drawn. The roulette's is
+    /// a jackpot: 30% of it joins each round drawn, it pays back the rent of
+    /// the rounds it opens, and gets that rent back when they are pruned.
     pub carry: u64,
     /// Guess only: the number of the round on sale.
     pub current_round: u32,
@@ -54,15 +56,16 @@ pub enum RoundStatus {
 /// One round of a game. The account holds the pot itself, on top of its
 /// rent-exempt balance, and stays on-chain as the round's public record.
 ///
-/// Lottery rounds (`DAILY`, `HOURLY`) are followed in the same account by the
-/// sorted list of their numbers, 4 bytes (u32 LE) each, so the draw can find
-/// the closest one.
+/// Lottery rounds (`DAILY`, `HOURLY`, `ROULETTE`) are followed in the same
+/// account by the sorted list of their numbers, 4 bytes (u32 LE) each, so the
+/// draw can find the closest one. Settled roulette rounds are closed an hour
+/// after they end (`prune_round`).
 #[account]
 #[derive(InitSpace)]
 pub struct Round {
     pub kind: u8,
-    /// Days (`DAILY`) or hours (`HOURLY`) since the Unix epoch, or the round
-    /// number (`GUESS`).
+    /// Days (`DAILY`), hours (`HOURLY`) or minutes (`ROULETTE`) since the
+    /// Unix epoch, or the round number (`GUESS`).
     pub period: u32,
     pub status: RoundStatus,
     /// Ticket price, fee and highest number copied when the round opened.

@@ -73,7 +73,7 @@ export type BuyTicketInstruction<
         ? WritableSignerAccount<TAccountBuyer> & AccountSignerMeta<TAccountBuyer>
         : TAccountBuyer,
       TAccountConfig extends string ? ReadonlyAccount<TAccountConfig> : TAccountConfig,
-      TAccountGame extends string ? ReadonlyAccount<TAccountGame> : TAccountGame,
+      TAccountGame extends string ? WritableAccount<TAccountGame> : TAccountGame,
       TAccountRound extends string ? WritableAccount<TAccountRound> : TAccountRound,
       TAccountTicket extends string ? WritableAccount<TAccountTicket> : TAccountTicket,
       TAccountSystemProgram extends string ? ReadonlyAccount<TAccountSystemProgram> : TAccountSystemProgram,
@@ -140,6 +140,10 @@ export type BuyTicketAsyncInput<
 > = {
   buyer: TAccountBuyer;
   config?: TAccountConfig;
+  /**
+   * Roulette: its jackpot pays back the rent of a round the buyer opens
+   * (see `front_round_rent`).
+   */
   game?: TAccountGame;
   /**
    * Opened by the round's first buyer. A lottery round grows by 4 bytes a
@@ -197,7 +201,7 @@ export async function getBuyTicketInstructionAsync<
   const originalAccounts = {
     buyer: { value: input.buyer ?? null, isSigner: true, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
-    game: { value: input.game ?? null, isSigner: false, isWritable: false },
+    game: { value: input.game ?? null, isSigner: false, isWritable: true },
     round: { value: input.round ?? null, isSigner: false, isWritable: true },
     ticket: { value: input.ticket ?? null, isSigner: false, isWritable: true },
     systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
@@ -271,6 +275,10 @@ export type BuyTicketInput<
 > = {
   buyer: TAccountBuyer;
   config: TAccountConfig;
+  /**
+   * Roulette: its jackpot pays back the rent of a round the buyer opens
+   * (see `front_round_rent`).
+   */
   game: TAccountGame;
   /**
    * Opened by the round's first buyer. A lottery round grows by 4 bytes a
@@ -326,7 +334,7 @@ export function getBuyTicketInstruction<
   const originalAccounts = {
     buyer: { value: input.buyer ?? null, isSigner: true, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
-    game: { value: input.game ?? null, isSigner: false, isWritable: false },
+    game: { value: input.game ?? null, isSigner: false, isWritable: true },
     round: { value: input.round ?? null, isSigner: false, isWritable: true },
     ticket: { value: input.ticket ?? null, isSigner: false, isWritable: true },
     systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
@@ -371,6 +379,10 @@ export type ParsedBuyTicketInstruction<
   accounts: {
     buyer: TAccountMetas[0];
     config: TAccountMetas[1];
+    /**
+     * Roulette: its jackpot pays back the rent of a round the buyer opens
+     * (see `front_round_rent`).
+     */
     game: TAccountMetas[2];
     /**
      * Opened by the round's first buyer. A lottery round grows by 4 bytes a

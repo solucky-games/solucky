@@ -50,6 +50,11 @@
         },
         {
           "name": "game",
+          "docs": [
+            "Roulette: its jackpot pays back the rent of a round the buyer opens",
+            "(see `front_round_rent`)."
+          ],
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -219,6 +224,10 @@
         },
         {
           "name": "game",
+          "docs": [
+            "See `BuyTicket::game`."
+          ],
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -517,30 +526,10 @@
         },
         {
           "name": "round",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  114,
-                  111,
-                  117,
-                  110,
-                  100
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "round.kind",
-                "account": "Round"
-              },
-              {
-                "kind": "account",
-                "path": "round.period",
-                "account": "Round"
-              }
-            ]
-          },
+          "docs": [
+            "ticket's seeds: a settled round, or no data once it was pruned (only",
+            "settled rounds are, and only this program can give the address data)."
+          ],
           "relations": [
             "ticket"
           ]
@@ -693,8 +682,8 @@
         {
           "name": "game",
           "docs": [
-            "Hands its carry to the round when a winner is found, and keeps what",
-            "the winner and the fee leave of the pot."
+            "Hands its carry to the round when a winner is found (the roulette 30%",
+            "of it), and keeps what the winner and the fee leave of the pot."
           ],
           "writable": true,
           "pda": {
@@ -857,6 +846,76 @@
           "type": "u64"
         }
       ]
+    },
+    {
+      "name": "prune_round",
+      "docs": [
+        "Closes a settled roulette round an hour after it ends; its rent goes",
+        "back to the jackpot."
+      ],
+      "discriminator": [
+        224,
+        249,
+        204,
+        183,
+        225,
+        94,
+        52,
+        23
+      ],
+      "accounts": [
+        {
+          "name": "round",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  117,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.kind",
+                "account": "Round"
+              },
+              {
+                "kind": "account",
+                "path": "round.period",
+                "account": "Round"
+              }
+            ]
+          }
+        },
+        {
+          "name": "game",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  97,
+                  109,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "round.kind",
+                "account": "Round"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
     },
     {
       "name": "set_game",
@@ -1143,6 +1202,19 @@
       ]
     },
     {
+      "name": "RoundPruned",
+      "discriminator": [
+        131,
+        142,
+        173,
+        116,
+        144,
+        61,
+        252,
+        30
+      ]
+    },
+    {
       "name": "TicketPurchased",
       "discriminator": [
         108,
@@ -1316,6 +1388,21 @@
       "code": 6031,
       "name": "InvalidSessionExpiry",
       "msg": "A quick-buy session must end in the future, within 30 days"
+    },
+    {
+      "code": 6032,
+      "name": "NotPrunable",
+      "msg": "Only roulette rounds can be pruned"
+    },
+    {
+      "code": 6033,
+      "name": "FeeNotCollected",
+      "msg": "The fee of this round has not been collected yet"
+    },
+    {
+      "code": 6034,
+      "name": "PruneTooEarly",
+      "msg": "A round stays on-chain for an hour after it ends"
     }
   ],
   "types": [
@@ -1448,8 +1535,8 @@
     {
       "name": "Game",
       "docs": [
-        "One of the three games: `DAILY`, `HOURLY` or `GUESS`. Price and fee",
-        "changes only apply to rounds opened afterwards."
+        "One of the four games: `DAILY`, `HOURLY`, `GUESS` or `ROULETTE`. Price",
+        "and fee changes only apply to rounds opened afterwards."
       ],
       "type": {
         "kind": "struct",
@@ -1476,7 +1563,9 @@
             "name": "carry",
             "docs": [
               "Lamports left over by the last draw, held by this account on top of",
-              "its rent. They join the pot of the next round drawn."
+              "its rent. They join the pot of the next round drawn. The roulette's is",
+              "a jackpot: 30% of it joins each round drawn, it pays back the rent of",
+              "the rounds it opens, and gets that rent back when they are pruned."
             ],
             "type": "u64"
           },
@@ -1552,9 +1641,10 @@
         "One round of a game. The account holds the pot itself, on top of its",
         "rent-exempt balance, and stays on-chain as the round's public record.",
         "",
-        "Lottery rounds (`DAILY`, `HOURLY`) are followed in the same account by the",
-        "sorted list of their numbers, 4 bytes (u32 LE) each, so the draw can find",
-        "the closest one."
+        "Lottery rounds (`DAILY`, `HOURLY`, `ROULETTE`) are followed in the same",
+        "account by the sorted list of their numbers, 4 bytes (u32 LE) each, so the",
+        "draw can find the closest one. Settled roulette rounds are closed an hour",
+        "after they end (`prune_round`)."
       ],
       "type": {
         "kind": "struct",
@@ -1566,8 +1656,8 @@
           {
             "name": "period",
             "docs": [
-              "Days (`DAILY`) or hours (`HOURLY`) since the Unix epoch, or the round",
-              "number (`GUESS`)."
+              "Days (`DAILY`), hours (`HOURLY`) or minutes (`ROULETTE`) since the",
+              "Unix epoch, or the round number (`GUESS`)."
             ],
             "type": "u32"
           },
@@ -1825,6 +1915,29 @@
       }
     },
     {
+      "name": "RoundPruned",
+      "docs": [
+        "A settled roulette round was closed; its rent went back to the jackpot."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "period",
+            "type": "u32"
+          },
+          {
+            "name": "rent",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "RoundStatus",
       "type": {
         "kind": "enum",
@@ -2041,6 +2154,15 @@
       "value": "3600"
     },
     {
+      "name": "JACKPOT_SHARE_BPS",
+      "docs": [
+        "Share of the roulette's jackpot (its game's carry) that joins each round",
+        "drawn: 30%. The rest stays for the next rounds."
+      ],
+      "type": "u16",
+      "value": "3000"
+    },
+    {
       "name": "MAX_FEE_BPS",
       "docs": [
         "Highest house fee the authority can ever set: 20%, the part of the pot",
@@ -2068,6 +2190,11 @@
       "value": "2592000"
     },
     {
+      "name": "MINUTE_SECONDS",
+      "type": "i64",
+      "value": "60"
+    },
+    {
       "name": "MIN_TICKET_PRICE",
       "docs": [
         "Lowest ticket price: 0.002 SOL. The winner's 80% of the smallest pot is",
@@ -2076,6 +2203,33 @@
       ],
       "type": "u64",
       "value": "2000000"
+    },
+    {
+      "name": "PRUNE_DELAY_SECONDS",
+      "docs": [
+        "A settled roulette round stays on-chain this long after it ends; then",
+        "`prune_round` can close it and return its rent to the jackpot."
+      ],
+      "type": "i64",
+      "value": "3600"
+    },
+    {
+      "name": "ROULETTE",
+      "docs": [
+        "Roulette: round `m` is open from `m * 60` to `(m + 1) * 60`. Its numbers",
+        "sit around a wheel, so the distance to the drawn number wraps."
+      ],
+      "type": "u8",
+      "value": "3"
+    },
+    {
+      "name": "ROULETTE_MAX_NUMBER",
+      "docs": [
+        "Highest number on the roulette's wheel: its pockets are 0 to 99, whatever",
+        "the config's `max_number`."
+      ],
+      "type": "u32",
+      "value": "99"
     },
     {
       "name": "ROUND_SEED",

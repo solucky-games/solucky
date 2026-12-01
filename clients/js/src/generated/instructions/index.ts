@@ -16,5 +16,6 @@ export * from './collectFee';
 export * from './drawRound';
 export * from './initialize';
 export * from './openSession';
+export * from './pruneRound';
 export * from './setGame';
 export * from './updateConfig';

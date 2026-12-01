@@ -1,12 +1,16 @@
-//! S☉Lucky: three lottery games on Solana.
+//! S☉Lucky: four lottery games on Solana.
 //!
 //! Players buy numbered tickets at a fixed price; a number can only be held by
-//! one ticket per round. In the daily and hourly lotteries, once the period is
-//! over anyone can close the round and draw a random number: the closest held
-//! number wins. In Guess the number, guesses are checked in batches until one
-//! finds the round's number. The winner gets 80% of the pot, the house fee
-//! comes out of the rest, and what is left carries over to the game's next
-//! round. Every step after a purchase is permissionless.
+//! one ticket per round. In the daily and hourly lotteries and the roulette,
+//! once the period is over anyone can close the round and draw a random
+//! number: the closest held number wins (around the roulette's wheel of 0 to
+//! 99, the distance wraps). In Guess the number, guesses are checked in
+//! batches until one finds the round's number. The winner gets 80% of the
+//! pot, the house fee comes out of the rest, and what is left carries over to
+//! the game's next round. The roulette's carry is a jackpot instead: 30% of it
+//! joins each round, it pays back the rent of each round's opener, and gets
+//! it back when an old round is pruned. Every step after a purchase is
+//! permissionless.
 //!
 //! Copyright (c) 2022-2026 Nexow, Inc. (https://nexow.studio). MIT License.
 
@@ -120,5 +124,11 @@ pub mod solucky {
     /// Returns a settled round's ticket rent to its owner.
     pub fn close_ticket(ctx: Context<CloseTicket>) -> Result<()> {
         instructions::close_ticket::handle_close_ticket(ctx)
+    }
+
+    /// Closes a settled roulette round an hour after it ends; its rent goes
+    /// back to the jackpot.
+    pub fn prune_round(ctx: Context<PruneRound>) -> Result<()> {
+        instructions::prune_round::handle_prune_round(ctx)
     }
 }

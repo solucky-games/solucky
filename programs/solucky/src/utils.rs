@@ -2,21 +2,23 @@ use anchor_lang::{prelude::*, solana_program::program_memory::sol_memmove};
 
 use crate::{
     constants::{
-        BPS_DENOMINATOR, DAILY, DAY_SECONDS, HOURLY, HOUR_SECONDS, NO_COUNTRY, WINNER_SHARE_BPS,
+        BPS_DENOMINATOR, DAILY, DAY_SECONDS, HOURLY, HOUR_SECONDS, JACKPOT_SHARE_BPS,
+        MINUTE_SECONDS, NO_COUNTRY, ROULETTE, WINNER_SHARE_BPS,
     },
     error::SoluckyError,
 };
 
-/// Length of a lottery round's period in seconds, or `None` for Guess.
+/// Length of a round's period in seconds, or `None` for Guess.
 pub fn period_seconds(kind: u8) -> Option<i64> {
     match kind {
         DAILY => Some(DAY_SECONDS),
         HOURLY => Some(HOUR_SECONDS),
+        ROULETTE => Some(MINUTE_SECONDS),
         _ => None,
     }
 }
 
-/// Period of a Unix timestamp: days or hours since the epoch (UTC).
+/// Period of a Unix timestamp: days, hours or minutes since the epoch (UTC).
 pub fn period_of(unix_timestamp: i64, seconds: i64) -> Result<u32> {
     require!(unix_timestamp >= 0, SoluckyError::WrongRound);
     u32::try_from(unix_timestamp / seconds).map_err(|_| error!(SoluckyError::Overflow))
@@ -41,6 +43,11 @@ pub fn fee_for(pot: u64, fee_bps: u16) -> u64 {
 /// The winner's 80% of a pot, rounded down.
 pub fn payout_for(pot: u64) -> u64 {
     share(pot, WINNER_SHARE_BPS)
+}
+
+/// The roulette's 30% of its jackpot that joins a round's pot, rounded down.
+pub fn jackpot_for(carry: u64) -> u64 {
+    share(carry, JACKPOT_SHARE_BPS)
 }
 
 const NUMBER_LEN: usize = 4;
@@ -79,13 +86,31 @@ pub fn insert_many_sorted(tail: &mut [u8], new: &[u32]) {
 
 /// The number in a sorted tail closest to `target`; a tie goes to the lower
 /// number. `None` when the tail is empty.
-pub fn closest(tail: &[u8], target: u32) -> Option<u32> {
+///
+/// With `ring`, the numbers sit around a wheel of `ring` pockets (0 to
+/// `ring - 1`, all numbers below `ring`): the distance wraps, so the last
+/// pocket is next to 0, and a tie goes to the number before `target`.
+pub fn closest(tail: &[u8], target: u32, ring: Option<u32>) -> Option<u32> {
     let (numbers, _) = tail.as_chunks::<NUMBER_LEN>();
     let at = numbers.partition_point(|x| number(x) < target);
-    let above = numbers.get(at).map(number);
-    let below = at.checked_sub(1).map(|i| number(&numbers[i]));
+    let mut above = numbers.get(at).map(number);
+    let mut below = at.checked_sub(1).map(|i| number(&numbers[i]));
+    if ring.is_some() {
+        below = below.or_else(|| numbers.last().map(number));
+        above = above.or_else(|| numbers.first().map(number));
+    }
+    // Steps from `from` up to `to`; on a wheel, going round past the top.
+    // Every number and `target` are below a ring, so this cannot overflow.
+    let steps = |from: u32, to: u32| match ring {
+        Some(size) => (to + size - from) % size,
+        None => to - from,
+    };
     match (below, above) {
-        (Some(b), Some(a)) => Some(if target - b <= a - target { b } else { a }),
+        (Some(b), Some(a)) => Some(if steps(b, target) <= steps(target, a) {
+            b
+        } else {
+            a
+        }),
         (b, a) => b.or(a),
     }
 }
@@ -216,16 +241,36 @@ mod tests {
     #[test]
     fn closest_number_wins_and_ties_go_low() {
         let numbers = tail(&[10, 20, 40]);
-        assert_eq!(closest(&numbers, 0), Some(10));
-        assert_eq!(closest(&numbers, 10), Some(10));
-        assert_eq!(closest(&numbers, 14), Some(10));
-        assert_eq!(closest(&numbers, 15), Some(10));
-        assert_eq!(closest(&numbers, 16), Some(20));
-        assert_eq!(closest(&numbers, 30), Some(20));
-        assert_eq!(closest(&numbers, 31), Some(40));
-        assert_eq!(closest(&numbers, u32::MAX), Some(40));
-        assert_eq!(closest(&tail(&[5]), 1_000), Some(5));
-        assert_eq!(closest(&[], 1), None);
+        assert_eq!(closest(&numbers, 0, None), Some(10));
+        assert_eq!(closest(&numbers, 10, None), Some(10));
+        assert_eq!(closest(&numbers, 14, None), Some(10));
+        assert_eq!(closest(&numbers, 15, None), Some(10));
+        assert_eq!(closest(&numbers, 16, None), Some(20));
+        assert_eq!(closest(&numbers, 30, None), Some(20));
+        assert_eq!(closest(&numbers, 31, None), Some(40));
+        assert_eq!(closest(&numbers, u32::MAX, None), Some(40));
+        assert_eq!(closest(&tail(&[5]), 1_000, None), Some(5));
+        assert_eq!(closest(&[], 1, None), None);
+    }
+
+    #[test]
+    fn on_a_wheel_the_distance_wraps() {
+        let ring = Some(100);
+        // Past the top: 98 is 3 steps from 1, 8 from 90.
+        assert_eq!(closest(&tail(&[1, 90]), 98, ring), Some(1));
+        assert_eq!(closest(&tail(&[1, 90]), 98, None), Some(90));
+        // Below the bottom: 0 is 1 step from 99, 5 from 5.
+        assert_eq!(closest(&tail(&[5, 99]), 0, ring), Some(99));
+        // A tie across the top goes to the number before the target.
+        assert_eq!(closest(&tail(&[1, 99]), 0, ring), Some(99));
+        assert_eq!(closest(&tail(&[10, 20]), 15, ring), Some(10));
+        // Exact hits, and a lone number wins from anywhere.
+        assert_eq!(closest(&tail(&[10, 50]), 50, ring), Some(50));
+        assert_eq!(closest(&tail(&[42, 60]), 42, ring), Some(42));
+        assert_eq!(closest(&tail(&[42]), 7, ring), Some(42));
+        assert_eq!(closest(&tail(&[42]), 42, ring), Some(42));
+        assert_eq!(closest(&tail(&[10, 20]), 95, ring), Some(10));
+        assert_eq!(closest(&[], 1, ring), None);
     }
 
     #[test]
@@ -257,6 +302,9 @@ mod tests {
         assert_eq!(payout_for(1_000), 800);
         assert_eq!(payout_for(9), 7);
         assert_eq!(payout_for(u64::MAX), u64::MAX / 10 * 8 + 4);
+        assert_eq!(jackpot_for(1_000), 300);
+        assert_eq!(jackpot_for(9), 2);
+        assert_eq!(jackpot_for(0), 0);
     }
 
     #[test]

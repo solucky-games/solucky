@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
 use crate::{
-    constants::{CONFIG_SEED, GAME_SEED, GUESS, MAX_FEE_BPS, MIN_TICKET_PRICE},
+    constants::{CONFIG_SEED, GAME_SEED, MAX_FEE_BPS, MIN_TICKET_PRICE, ROULETTE},
     error::SoluckyError,
     events::GameUpdated,
     state::{Config, Game},
@@ -36,7 +36,7 @@ pub fn handle_set_game(
     ticket_price: u64,
     fee_bps: u16,
 ) -> Result<()> {
-    require!(kind <= GUESS, SoluckyError::InvalidGame);
+    require!(kind <= ROULETTE, SoluckyError::InvalidGame);
     require!(
         ticket_price >= MIN_TICKET_PRICE,
         SoluckyError::InvalidTicketPrice

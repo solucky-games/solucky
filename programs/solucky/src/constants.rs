@@ -29,11 +29,34 @@ pub const HOURLY: u8 = 1;
 #[constant]
 pub const GUESS: u8 = 2;
 
+/// Roulette: round `m` is open from `m * 60` to `(m + 1) * 60`. Its numbers
+/// sit around a wheel, so the distance to the drawn number wraps.
+#[constant]
+pub const ROULETTE: u8 = 3;
+
 #[constant]
 pub const DAY_SECONDS: i64 = 86_400;
 
 #[constant]
 pub const HOUR_SECONDS: i64 = 3_600;
+
+#[constant]
+pub const MINUTE_SECONDS: i64 = 60;
+
+/// Highest number on the roulette's wheel: its pockets are 0 to 99, whatever
+/// the config's `max_number`.
+#[constant]
+pub const ROULETTE_MAX_NUMBER: u32 = 99;
+
+/// Share of the roulette's jackpot (its game's carry) that joins each round
+/// drawn: 30%. The rest stays for the next rounds.
+#[constant]
+pub const JACKPOT_SHARE_BPS: u16 = 3_000;
+
+/// A settled roulette round stays on-chain this long after it ends; then
+/// `prune_round` can close it and return its rent to the jackpot.
+#[constant]
+pub const PRUNE_DELAY_SECONDS: i64 = 3_600;
 
 /// Share of the pot paid to the winner: 80%. The house fee comes out of the
 /// other 20%, and what is left carries over to the game's next round.

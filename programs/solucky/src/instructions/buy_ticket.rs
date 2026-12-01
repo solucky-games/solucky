@@ -5,7 +5,10 @@ use anchor_lang::{
 use solana_sha256_hasher::hashv;
 
 use crate::{
-    constants::{CONFIG_SEED, GAME_SEED, MAX_LOTTERY_TICKETS, ROUND_SEED, TICKET_SEED},
+    constants::{
+        CONFIG_SEED, GAME_SEED, MAX_LOTTERY_TICKETS, ROULETTE, ROULETTE_MAX_NUMBER, ROUND_SEED,
+        TICKET_SEED,
+    },
     error::SoluckyError,
     events::TicketPurchased,
     state::{Config, Game, Round, RoundStatus, Ticket},
@@ -19,7 +22,9 @@ pub struct BuyTicket<'info> {
     pub buyer: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Account<'info, Config>,
-    #[account(seeds = [GAME_SEED, &kind.to_le_bytes()], bump = game.bump)]
+    /// Roulette: its jackpot pays back the rent of a round the buyer opens
+    /// (see `front_round_rent`).
+    #[account(mut, seeds = [GAME_SEED, &kind.to_le_bytes()], bump = game.bump)]
     pub game: Account<'info, Game>,
     /// Opened by the round's first buyer. A lottery round grows by 4 bytes a
     /// ticket, and `init_if_needed` wants an existing account's size to match
@@ -60,7 +65,7 @@ pub fn handle_buy_ticket(
     let ticket_key = ctx.accounts.ticket.key();
     let round_info = ctx.accounts.round.to_account_info();
 
-    prepare_round(
+    let opened = prepare_round(
         &mut ctx.accounts.round,
         &ctx.accounts.config,
         &ctx.accounts.game,
@@ -132,6 +137,10 @@ pub fn handle_buy_ticket(
         ),
         cost,
     )?;
+    if let Some(rent) = fronted_rent(opened, &ctx.accounts.game)? {
+        let buyer_info = ctx.accounts.buyer.to_account_info();
+        front_round_rent(&mut ctx.accounts.game, &buyer_info, rent)?;
+    }
 
     emit!(TicketPurchased {
         kind,
@@ -142,6 +151,33 @@ pub fn handle_buy_ticket(
         country,
         pot,
     });
+    Ok(())
+}
+
+/// Roulette: the rent of the round its first buyer just opened, when the
+/// jackpot holds that much and so pays it back (`front_round_rent`); `None`
+/// otherwise. `prune_round` returns it to the jackpot once the round is old,
+/// so nobody pays to open a round, and no rent stays locked in old ones.
+pub(crate) fn fronted_rent(opened: bool, game: &Game) -> Result<Option<u64>> {
+    if !opened || game.kind != ROULETTE {
+        return Ok(None);
+    }
+    // What opening the round cost, not the round's balance: lamports someone
+    // sent to its address before it opened must not count.
+    let rent = Rent::get()?.minimum_balance(8 + Round::INIT_SPACE);
+    Ok((game.carry >= rent).then_some(rent))
+}
+
+/// Pays `rent` from the jackpot to whoever opened the round. Runs after the
+/// last system call: lamports moved by hand before one would unbalance it.
+pub(crate) fn front_round_rent(
+    game: &mut Account<Game>,
+    opener: &AccountInfo,
+    rent: u64,
+) -> Result<()> {
+    game.carry = game.carry.checked_sub(rent).ok_or(SoluckyError::Overflow)?;
+    game.sub_lamports(rent)?;
+    opener.add_lamports(rent)?;
     Ok(())
 }
 
@@ -176,7 +212,11 @@ pub(crate) fn prepare_round(
             status: RoundStatus::Open,
             ticket_price: game.ticket_price,
             fee_bps: game.fee_bps,
-            max_number: config.max_number,
+            max_number: if kind == ROULETTE {
+                ROULETTE_MAX_NUMBER
+            } else {
+                config.max_number
+            },
             ticket_count: 0,
             pot: 0,
             entropy: hashv(&[

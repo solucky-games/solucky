@@ -60,7 +60,9 @@ export type Game = {
   feeBps: number;
   /**
    * Lamports left over by the last draw, held by this account on top of
-   * its rent. They join the pot of the next round drawn.
+   * its rent. They join the pot of the next round drawn. The roulette's is
+   * a jackpot: 30% of it joins each round drawn, it pays back the rent of
+   * the rounds it opens, and gets that rent back when they are pruned.
    */
   carry: bigint;
   /** Guess only: the number of the round on sale. */
@@ -76,7 +78,9 @@ export type GameArgs = {
   feeBps: number;
   /**
    * Lamports left over by the last draw, held by this account on top of
-   * its rent. They join the pot of the next round drawn.
+   * its rent. They join the pot of the next round drawn. The roulette's is
+   * a jackpot: 30% of it joins each round drawn, it pays back the rent of
+   * the rounds it opens, and gets that rent back when they are pruned.
    */
   carry: number | bigint;
   /** Guess only: the number of the round on sale. */

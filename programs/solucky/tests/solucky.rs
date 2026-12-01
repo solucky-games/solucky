@@ -32,8 +32,9 @@ use {
         accounts, error::SoluckyError, instruction, utils::guess_outcome, Config, ConfigUpdate,
         Game, Round, RoundStatus, Session, Ticket, CONFIG_SEED, DAILY, DAY_SECONDS,
         DRAW_DELAY_SLOTS, DRAW_WINDOW_SLOTS, GAME_SEED, GUESS, HOURLY, HOUR_SECONDS,
-        MAX_LOTTERY_TICKETS, MAX_SESSION_SECONDS, MIN_TICKET_PRICE, NO_COUNTRY, ROUND_SEED,
-        SESSION_SEED, SLOT_HASHES_ID, TICKET_SEED,
+        MAX_LOTTERY_TICKETS, MAX_SESSION_SECONDS, MINUTE_SECONDS, MIN_TICKET_PRICE, NO_COUNTRY,
+        PRUNE_DELAY_SECONDS, ROULETTE, ROULETTE_MAX_NUMBER, ROUND_SEED, SESSION_SEED,
+        SLOT_HASHES_ID, TICKET_SEED,
     },
 };
 
@@ -43,6 +44,8 @@ const MAX_NUMBER: u32 = 21_000_000;
 const DAY: u32 = 20_000;
 /// The clock starts at 01:00 on `DAY`, inside this hour.
 const HOUR: u32 = DAY * 24 + 1;
+/// And at the first minute of that hour.
+const MINUTE: u32 = HOUR * 60;
 const START_SLOT: u64 = 1_000;
 const SOL: u64 = 1_000_000_000;
 const TX_FEE: u64 = 5_000;
@@ -106,6 +109,11 @@ fn payout_of(pot: u64) -> u64 {
 
 fn fee_of(pot: u64, fee_bps: u16) -> u64 {
     pot * u64::from(fee_bps) / 10_000
+}
+
+/// The roulette's 30% of its jackpot that joins a round.
+fn jackpot_of(carry: u64) -> u64 {
+    carry * 3_000 / 10_000
 }
 
 #[track_caller]
@@ -180,12 +188,12 @@ impl Env {
         env
     }
 
-    /// A deployed and initialized program, with the three games open.
+    /// A deployed and initialized program, with the four games open.
     fn new() -> Self {
         let mut env = Self::deployed();
         let admin = env.admin.insecure_clone();
         assert_ok(env.initialize(&admin, MAX_NUMBER));
-        for kind in [DAILY, HOURLY, GUESS] {
+        for kind in [DAILY, HOURLY, GUESS, ROULETTE] {
             assert_ok(env.set_game(&admin, kind, PRICE, FEE_BPS));
         }
         env
@@ -228,12 +236,30 @@ impl Env {
 
     /// Moves the clock to the end of a lottery round.
     fn end_of(&mut self, kind: u8, period: u32) {
-        let seconds = if kind == DAILY {
-            DAY_SECONDS
-        } else {
-            HOUR_SECONDS
+        let seconds = match kind {
+            DAILY => DAY_SECONDS,
+            ROULETTE => MINUTE_SECONDS,
+            _ => HOUR_SECONDS,
         };
         self.set_time((i64::from(period) + 1) * seconds);
+    }
+
+    /// The roulette round on sale.
+    fn minute(&self) -> u32 {
+        (self.now() / MINUTE_SECONDS) as u32
+    }
+
+    fn min_rent(&self, len: usize) -> u64 {
+        self.svm.minimum_balance_for_rent_exemption(len)
+    }
+
+    /// The game holds its rent and its carry, nothing else.
+    #[track_caller]
+    fn assert_balanced(&self, kind: u8) {
+        assert_eq!(
+            self.balance(&game_pda(kind)),
+            self.rent(&game_pda(kind)) + self.game(kind).carry
+        );
     }
 
     /// Moves to `slot`, with `produced` (newest first) as the recorded slots.
@@ -590,6 +616,24 @@ impl Env {
         )
     }
 
+    fn prune(&mut self, kind: u8, period: u32) -> TxResult {
+        self.crank(ix(
+            instruction::PruneRound {},
+            accounts::PruneRound {
+                round: round_pda(kind, period),
+                game: game_pda(kind),
+            },
+        ))
+    }
+
+    /// Draws, pays and collects a lottery round, ready to be pruned.
+    fn settle(&mut self, kind: u8, period: u32) -> Ticket {
+        let winner = self.close_and_draw(kind, period);
+        assert_ok(self.claim(kind, period, winner.number));
+        assert_ok(self.collect(kind, period));
+        winner
+    }
+
     /// Closes a lottery round and draws it from the pinned slot. Returns the
     /// winning ticket.
     fn close_and_draw(&mut self, kind: u8, period: u32) -> Ticket {
@@ -657,7 +701,7 @@ fn games_are_set_by_the_authority() {
         SoluckyError::InvalidTicketPrice,
     );
     assert_error(
-        env.set_game(&admin, GUESS + 1, PRICE, FEE_BPS),
+        env.set_game(&admin, ROULETTE + 1, PRICE, FEE_BPS),
         SoluckyError::InvalidGame,
     );
 
@@ -1804,5 +1848,246 @@ fn a_batch_into_a_crowded_round_stays_cheap() {
     assert_error(
         env.buy_many(&alice, None, DAILY, DAY, &[3]),
         SoluckyError::RoundFull,
+    );
+}
+
+#[test]
+fn the_roulette_spins_every_minute_on_a_wheel_of_100() {
+    let mut env = Env::new();
+    let alice = env.player();
+    let bob = env.player();
+    // The wheel keeps its 100 pockets, whatever the lotteries' range.
+    env.set_max_number(10);
+    assert_error(
+        env.buy(&alice, ROULETTE, MINUTE, ROULETTE_MAX_NUMBER + 1),
+        SoluckyError::NumberOutOfRange,
+    );
+    assert_error(
+        env.buy(&alice, ROULETTE, MINUTE + 1, 10),
+        SoluckyError::WrongRound,
+    );
+    assert_ok(env.buy(&alice, ROULETTE, MINUTE, 10));
+    assert_ok(env.buy(&bob, ROULETTE, MINUTE, 80));
+    assert_eq!(env.round(ROULETTE, MINUTE).max_number, ROULETTE_MAX_NUMBER);
+    assert_error(env.close(ROULETTE, MINUTE), SoluckyError::RoundNotOver);
+
+    // A minute later, the next round is on sale.
+    env.end_of(ROULETTE, MINUTE);
+    assert_error(
+        env.buy(&alice, ROULETTE, MINUTE, 20),
+        SoluckyError::WrongRound,
+    );
+    assert_ok(env.buy(&alice, ROULETTE, MINUTE + 1, 20));
+
+    // 98 is 12 steps from 10 past the top of the wheel, and 18 from 80: 10
+    // wins, where a number line would pick 80.
+    assert_ok(env.close(ROULETTE, MINUTE));
+    assert_ok(env.draw_where(ROULETTE, MINUTE, |x| x % 100 == 98));
+    let round = env.round(ROULETTE, MINUTE);
+    assert_eq!(round.drawn_number, 98);
+    assert_eq!(round.winning_number, 10);
+    assert_ok(env.claim(ROULETTE, MINUTE, 10));
+    assert_eq!(env.round(ROULETTE, MINUTE).winner, alice.pubkey());
+}
+
+#[test]
+fn the_roulette_jackpot_fronts_the_rent_and_joins_30_percent_at_a_time() {
+    let mut env = Env::new();
+    let alice = env.player();
+    let bob = env.player();
+    let carol = env.player();
+    let round_rent = env.min_rent(8 + Round::INIT_SPACE);
+    let number_rent = env.min_rent(8 + Round::INIT_SPACE + 4) - round_rent;
+    let ticket_rent = env.min_rent(8 + Ticket::INIT_SPACE);
+
+    // An empty jackpot fronts nothing: the first bettor pays the round's rent.
+    let before = env.balance(&alice.pubkey());
+    assert_ok(env.buy(&alice, ROULETTE, MINUTE, 7));
+    assert_eq!(
+        before - env.balance(&alice.pubkey()),
+        PRICE + round_rent + number_rent + ticket_rent + TX_FEE
+    );
+    env.settle(ROULETTE, MINUTE);
+    let carry = PRICE - payout_of(PRICE) - fee_of(PRICE, FEE_BPS);
+    assert_eq!(env.game(ROULETTE).carry, carry);
+    env.assert_balanced(ROULETTE);
+
+    // Now it pays the opener back: going first costs nothing more.
+    let next = MINUTE + 1;
+    let before = env.balance(&bob.pubkey());
+    assert_ok(env.buy(&bob, ROULETTE, next, 30));
+    assert_eq!(
+        before - env.balance(&bob.pubkey()),
+        PRICE + number_rent + ticket_rent + TX_FEE
+    );
+    let carry = carry - round_rent;
+    assert_eq!(env.game(ROULETTE).carry, carry);
+    env.assert_balanced(ROULETTE);
+    // Only the opener.
+    assert_ok(env.buy(&carol, ROULETTE, next, 60));
+    assert_eq!(env.game(ROULETTE).carry, carry);
+    assert_error(
+        env.close_ticket(&carol, ROULETTE, next, 60),
+        SoluckyError::RoundNotSettled,
+    );
+
+    // 30% of the jackpot joins the round. The rest stays, and what the
+    // winner and the fee leave of the pot refills it.
+    let winner = env.close_and_draw(ROULETTE, next);
+    let joined = jackpot_of(carry);
+    let pot = 2 * PRICE + joined;
+    let round = env.round(ROULETTE, next);
+    assert_eq!(round.pot, pot);
+    assert_eq!(round.payout, payout_of(pot));
+    let carry = carry - joined + pot - payout_of(pot) - fee_of(pot, FEE_BPS);
+    assert_eq!(env.game(ROULETTE).carry, carry);
+    env.assert_balanced(ROULETTE);
+    assert_ok(env.claim(ROULETTE, next, winner.number));
+    assert_ok(env.collect(ROULETTE, next));
+    let held = env.balance(&round_pda(ROULETTE, next));
+    assert_eq!(held, env.rent(&round_pda(ROULETTE, next)));
+
+    // The record stays an hour after the round ends; then its rent goes back
+    // to the jackpot.
+    let ends = i64::from(next + 1) * MINUTE_SECONDS;
+    env.set_time(ends + PRUNE_DELAY_SECONDS - 1);
+    assert_error(env.prune(ROULETTE, next), SoluckyError::PruneTooEarly);
+    env.set_time(ends + PRUNE_DELAY_SECONDS);
+    assert_ok(env.prune(ROULETTE, next));
+    assert_eq!(env.balance(&round_pda(ROULETTE, next)), 0);
+    assert_eq!(env.game(ROULETTE).carry, carry + held);
+    env.assert_balanced(ROULETTE);
+
+    // Its tickets still give their rent back, even after someone sends
+    // lamports to the round's old address, and only to their owners.
+    let before = env.balance(&bob.pubkey());
+    assert_ok(env.close_ticket(&bob, ROULETTE, next, 30));
+    assert_eq!(env.balance(&bob.pubkey()) - before, ticket_rent - TX_FEE);
+    env.svm.airdrop(&round_pda(ROULETTE, next), SOL).unwrap();
+    let mallory = env.player();
+    assert_code(
+        env.close_ticket(&mallory, ROULETTE, next, 60),
+        u32::from(ErrorCode::ConstraintHasOne),
+    );
+    let before = env.balance(&carol.pubkey());
+    assert_ok(env.close_ticket(&carol, ROULETTE, next, 60));
+    assert_eq!(env.balance(&carol.pubkey()) - before, ticket_rent - TX_FEE);
+}
+
+#[test]
+fn only_settled_roulette_rounds_are_pruned() {
+    let mut env = Env::new();
+    let alice = env.player();
+    // The other games keep their records.
+    assert_ok(env.buy(&alice, HOURLY, HOUR, 1));
+    env.settle(HOURLY, HOUR);
+    env.set_time(env.now() + 2 * PRUNE_DELAY_SECONDS);
+    assert_error(env.prune(HOURLY, HOUR), SoluckyError::NotPrunable);
+
+    let minute = env.minute();
+    assert_ok(env.buy(&alice, ROULETTE, minute, 1));
+    assert_error(env.prune(ROULETTE, minute), SoluckyError::RoundNotSettled);
+    env.close_and_draw(ROULETTE, minute);
+    env.set_time(env.now() + 2 * PRUNE_DELAY_SECONDS);
+    assert_error(env.prune(ROULETTE, minute), SoluckyError::RoundNotSettled);
+    assert_ok(env.claim(ROULETTE, minute, 1));
+    assert_error(env.prune(ROULETTE, minute), SoluckyError::FeeNotCollected);
+    assert_ok(env.collect(ROULETTE, minute));
+    assert_ok(env.prune(ROULETTE, minute));
+    assert!(env.prune(ROULETTE, minute).is_err());
+    env.assert_balanced(ROULETTE);
+}
+
+#[test]
+fn a_session_key_opening_a_roulette_round_is_paid_back_once() {
+    let mut env = Env::new();
+    let alice = env.player();
+    // A first round fills the jackpot.
+    assert_ok(env.buy(&alice, ROULETTE, MINUTE, 1));
+    env.settle(ROULETTE, MINUTE);
+    let carry = env.game(ROULETTE).carry;
+    let round_rent = env.min_rent(8 + Round::INIT_SPACE);
+    assert!(carry >= round_rent);
+
+    let delegate = Keypair::new();
+    env.svm.airdrop(&delegate.pubkey(), SOL / 100).unwrap();
+    let session = session_pda(&alice.pubkey());
+    let expires = env.now() + DAY_SECONDS;
+    assert_ok(env.open_session(&alice, delegate.pubkey(), expires, SOL));
+    let budget = env.balance(&session);
+    let key_before = env.balance(&delegate.pubkey());
+    let next = MINUTE + 1;
+    assert_ok(env.buy_many(&delegate, Some(session), ROULETTE, next, &[5, 50]));
+
+    // The jackpot paid the key back the round's rent, so the session only
+    // paid for the tickets.
+    assert_eq!(env.balance(&delegate.pubkey()), key_before - TX_FEE);
+    let numbers_rent = env.min_rent(8 + Round::INIT_SPACE + 8) - round_rent;
+    let tickets_rent = 2 * env.min_rent(8 + Ticket::INIT_SPACE);
+    assert_eq!(
+        budget - env.balance(&session),
+        2 * PRICE + numbers_rent + tickets_rent
+    );
+    assert_eq!(env.game(ROULETTE).carry, carry - round_rent);
+    env.assert_balanced(ROULETTE);
+}
+
+#[test]
+fn a_prefunded_roulette_round_still_opens_and_the_jackpot_breaks_even() {
+    let mut env = Env::new();
+    let alice = env.player();
+    assert_ok(env.buy(&alice, ROULETTE, MINUTE, 1));
+    env.settle(ROULETTE, MINUTE);
+    let carry = env.game(ROULETTE).carry;
+    let round_rent = env.min_rent(8 + Round::INIT_SPACE);
+
+    // Someone sends lamports to the next round's address before it opens.
+    // The jackpot fronts what opening the round costs, not what it held.
+    let next = MINUTE + 1;
+    env.svm
+        .airdrop(&round_pda(ROULETTE, next), round_rent / 2)
+        .unwrap();
+    assert_ok(env.buy(&alice, ROULETTE, next, 2));
+    assert_eq!(env.game(ROULETTE).carry, carry - round_rent);
+    env.assert_balanced(ROULETTE);
+
+    // Pruning gives the jackpot back all the round holds.
+    env.settle(ROULETTE, next);
+    env.set_time(env.now() + PRUNE_DELAY_SECONDS);
+    let held = env.balance(&round_pda(ROULETTE, next));
+    assert!(held >= round_rent);
+    let carry = env.game(ROULETTE).carry;
+    assert_ok(env.prune(ROULETTE, next));
+    assert_eq!(env.game(ROULETTE).carry, carry + held);
+    env.assert_balanced(ROULETTE);
+}
+
+#[test]
+fn a_buy_needs_the_game_writable() {
+    // Clients built before the roulette send the game read-only: they must
+    // be updated before the program is.
+    let mut env = Env::new();
+    let alice = env.player();
+    let mut instruction = ix(
+        instruction::BuyTicket {
+            kind: DAILY,
+            period: DAY,
+            number: 1,
+            country: *b"ES",
+            max_price: u64::MAX,
+        },
+        accounts::BuyTicket {
+            buyer: alice.pubkey(),
+            config: config_pda(),
+            game: game_pda(DAILY),
+            round: round_pda(DAILY, DAY),
+            ticket: ticket_pda(DAILY, DAY, 1),
+            system_program: system_program::ID,
+        },
+    );
+    instruction.accounts[2].is_writable = false;
+    assert_code(
+        env.send(instruction, &alice, &[]),
+        u32::from(ErrorCode::ConstraintMut),
     );
 }

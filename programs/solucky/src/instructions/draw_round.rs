@@ -2,11 +2,11 @@ use anchor_lang::prelude::*;
 use solana_sha256_hasher::hashv;
 
 use crate::{
-    constants::{GAME_SEED, ROUND_SEED, SLOT_HASHES_ID},
+    constants::{GAME_SEED, ROULETTE, ROUND_SEED, SLOT_HASHES_ID},
     error::SoluckyError,
     events::RoundDrawn,
     state::{Game, Round, RoundStatus},
-    utils::{closest, fee_for, find_slot_hash, guess_outcome, payout_for},
+    utils::{closest, fee_for, find_slot_hash, guess_outcome, jackpot_for, payout_for},
 };
 
 /// Anyone can draw a closed round once its pinned slot has passed.
@@ -18,8 +18,8 @@ pub struct DrawRound<'info> {
         bump = round.bump
     )]
     pub round: Account<'info, Round>,
-    /// Hands its carry to the round when a winner is found, and keeps what
-    /// the winner and the fee leave of the pot.
+    /// Hands its carry to the round when a winner is found (the roulette 30%
+    /// of it), and keeps what the winner and the fee leave of the pot.
     #[account(mut, seeds = [GAME_SEED, &round.kind.to_le_bytes()], bump = game.bump)]
     pub game: Account<'info, Game>,
     /// CHECK: the SlotHashes sysvar, read by hand because it is too large to
@@ -60,12 +60,14 @@ pub fn handle_draw_round(ctx: Context<DrawRound>) -> Result<()> {
     round.randomness = randomness;
 
     let won = if round.is_lottery() {
-        // The closest number to a random one wins.
+        // The closest number to a random one wins; around the roulette's
+        // wheel, the distance wraps.
         round.drawn_number = (x % (u64::from(round.max_number) + 1)) as u32;
+        let ring = (round.kind == ROULETTE).then(|| round.max_number + 1);
         let data = round_info.try_borrow_data()?;
         // A round only exists once its first ticket is sold, so there always
         // is a closest number.
-        round.winning_number = closest(&data[8 + Round::INIT_SPACE..], round.drawn_number)
+        round.winning_number = closest(&data[8 + Round::INIT_SPACE..], round.drawn_number, ring)
             .ok_or(SoluckyError::Overflow)?;
         true
     } else if let Some(index) =
@@ -82,7 +84,12 @@ pub fn handle_draw_round(ctx: Context<DrawRound>) -> Result<()> {
 
     let game = &mut ctx.accounts.game;
     let (carry_in, carry_out) = if won {
-        let carry_in = game.carry;
+        // The roulette's carry is a jackpot: 30% of it joins each round.
+        let carry_in = if round.kind == ROULETTE {
+            jackpot_for(game.carry)
+        } else {
+            game.carry
+        };
         let pot = round
             .pot
             .checked_add(carry_in)
@@ -95,7 +102,10 @@ pub fn handle_draw_round(ctx: Context<DrawRound>) -> Result<()> {
         round.payout = payout;
         round.fee = fee;
         round.status = RoundStatus::Drawn;
-        game.carry = carry_out;
+        // carry_in <= carry; the sum is the game's lamports above its rent.
+        game.carry = (game.carry - carry_in)
+            .checked_add(carry_out)
+            .ok_or(SoluckyError::Overflow)?;
         if !round.is_lottery() {
             // The next Guess round goes on sale at once.
             game.current_round = game
