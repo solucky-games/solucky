@@ -13,12 +13,10 @@ import {
 
 /**
  * Where a number is picked and bought, dressed as the ticket it becomes: the
- * number on slot-machine reels, and in the lotteries the number line (the
- * roulette's wheel) with the stretch the number would win on and its odds
- * before you buy. Keys, a pad, a lucky dip and the best free spot pick it;
- * on phones the buy button follows the player down the page until its own
- * place scrolls into view. On the roulette, the wheel spins to each round's
- * drawn number seconds after its minute ends.
+ * number on slot-machine reels, and in the lotteries the number line with the
+ * stretch the number would win on and its odds before you buy. Keys, a pad, a
+ * lucky dip and the best free spot pick it; on phones the buy button follows
+ * the player down the page until its own place scrolls into view.
  */
 const { t } = useI18n();
 const intl = useIntlLocale();
@@ -33,8 +31,6 @@ const {
   ticketPrice,
   takenNumbers,
   maxNumber,
-  ring,
-  rounds,
   unchecked,
   numbersLeft,
   config,
@@ -43,8 +39,7 @@ const {
   loading,
   error,
 } = lottery;
-const { connected, balance, address } = useWallet();
-const toast = useToast();
+const { connected, balance } = useWallet();
 const { country, set: setCountry } = useCountry();
 const live = useLive();
 const sound = useSound();
@@ -71,47 +66,10 @@ const sorted = computed(() => sortNumbers(takenNumbers.value));
 const mine = computed(() => myTickets.value.map((ticket) => ticket.data.number));
 const preview = computed(() => {
   if (!isLottery.value || taken.value || tooBig.value) return null;
-  // Around the roulette's wheel the stretch can wrap past the top: `lo` above `hi`.
-  if (ring.value !== undefined) return ringTerritory(sorted.value, number.value, ring.value);
   const { lo, hi } = territory(sorted.value, number.value, maxNumber.value);
   return { lo, hi, share: (hi - lo + 1) / (maxNumber.value + 1) };
 });
 const shareShown = useTween(() => preview.value?.share ?? 0, 500);
-
-/** Roulette: the last round drawn, the minute before the one on sale, which the wheel spins to. */
-const lastDraw = computed(() => {
-  if (ring.value === undefined || period.value === null) return null;
-  const last = rounds.value.find((r) => r.data.period === period.value! - 1);
-  const status = last?.data.status;
-  return last && (status === RoundStatus.Drawn || status === RoundStatus.Settled) ? last : null;
-});
-const spin = computed(() => lastDraw.value && { key: lastDraw.value.address, number: lastDraw.value.data.drawnNumber });
-
-// When the ball stops on a round you won, the wheel's panel celebrates (rounds paid before the page opened stay history).
-const cheered = new Set<string>();
-let cheerReady = false;
-watch(
-  [lastDraw, loading],
-  ([draw, isLoading]) => {
-    if (isLoading) return;
-    if (!cheerReady) {
-      cheerReady = true;
-      if (draw?.data.status === RoundStatus.Settled) cheered.add(draw.address);
-      return;
-    }
-    if (!draw || draw.data.status !== RoundStatus.Settled || cheered.has(draw.address)) return;
-    cheered.add(draw.address);
-    if (draw.data.winner !== address.value) return;
-    const amount = formatSol(draw.data.payout, 3);
-    // After the ball has stopped.
-    setTimeout(() => {
-      sound.play('pot');
-      burstMain.value?.fire();
-      toast.add({ title: t('reveal.youWon', { amount }), icon: 'i-lucide-trophy', color: 'success' });
-    }, 4_000);
-  },
-  { immediate: true },
-);
 
 // Each ticket is its own account; its rent comes back when it is closed.
 const { rentPerByte } = useRent();
@@ -261,8 +219,7 @@ async function luckyDip() {
 /** Lands on the free number that would win the largest stretch of the line right now. */
 async function bestPick() {
   if (spinning.value) return;
-  const spot =
-    ring.value !== undefined ? ringBestSpot(sorted.value, ring.value) : bestSpot(sorted.value, maxNumber.value);
+  const spot = bestSpot(sorted.value, maxNumber.value);
   if (spot === null) await luckyDip();
   else await spinTo(spot);
 }
@@ -375,21 +332,9 @@ const KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
           </div>
         </div>
 
-        <!-- Lotteries: where the number sits among the others (round the roulette's wheel), and its odds before buying. -->
+        <!-- Lotteries: where the number sits among the others, and its odds before buying. -->
         <template v-if="isLottery">
-          <LotteryWheel
-            v-if="ring !== undefined"
-            :sorted="sorted"
-            :mine="mine"
-            :value="number"
-            :ring="ring"
-            :valid="!taken && !tooBig"
-            :spin="spin"
-            @pick="fromLine"
-            @done="sound.play('click')"
-          />
           <LotteryNumberLine
-            v-else
             :sorted="sorted"
             :mine="mine"
             :value="number"
