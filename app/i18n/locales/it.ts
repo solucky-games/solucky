@@ -181,7 +181,7 @@ const it: Dict = {
         },
         country: {
           q: 'Perché mostrate il mio paese?',
-          a: 'S☉Lucky ha sempre mostrato una bandiera accanto a ogni biglietto. Ti suggeriamo il paese in base alla tua connessione al nostro host, senza alcuna consultazione di terzi, e puoi cambiarlo o tenerlo privato prima di comprare. Viene salvato on-chain con il tuo biglietto.',
+          a: 'S☉Lucky ha sempre mostrato una bandiera accanto a ogni biglietto: la bandiera 🏴‍☠️ Pirata finché non scegli un paese, nel tuo profilo o prima di comprare. Viene salvata on-chain con il tuo biglietto.',
         },
         validator: {
           q: 'Un validatore può truccare l’estrazione?',
@@ -455,7 +455,6 @@ const it: Dict = {
     delete: 'Cancella l’ultima cifra',
     dip: 'A caso',
     searchCountry: 'Cerca un paese',
-    country: 'Paese mostrato con il tuo biglietto',
     notSetUp: 'Questo gioco non è ancora configurato su questo cluster.',
     paused: 'La vendita dei biglietti è in pausa.',
     buy: 'Compra il numero {number} per ◎{price}',
@@ -615,12 +614,26 @@ const it: Dict = {
     perGuess: 'Ogni tentativo: 1 su {n} alla prossima verifica',
   },
 
-  /** The roulette's wheel on its play page. */
+  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
   roulette: {
-    wheel: 'La ruota della roulette, numeri da 0 a {max}',
+    /** The croupier's calls over the wheel. */
+    placeBets: 'Fate il vostro gioco',
+    noMoreBets: 'Niente va più',
     spinning: 'La ruota gira…',
     last: 'Ultimo giro',
-    landed: 'La ruota si è fermata sul numero {number}',
+    landed: 'La pallina si è fermata sul numero {number}',
+    closestWins: 'La puntata più vicina, il numero {number}, si aggiudica ◎{prize}',
+    /** The felt: one button per number, named for screen readers. */
+    table: 'Tavolo della roulette, numeri da 0 a {max}',
+    free: '{number}, libero',
+    taken: '{number}, puntato da {who}',
+    mine: '{number}, la tua puntata',
+    selected: '{number}, tra le tue fiche',
+    /** Your chips, before they are placed. */
+    slip: 'Le tue fiche',
+    hint: 'Tocca i numeri liberi sul tavolo per impilare le tue fiche, poi piazzale tutte in una volta. Ogni numero accetta una puntata per round, e vince la puntata più vicina alla pallina, lungo la ruota.',
+    place: 'Piazza {n} puntata per ◎{price} | Piazza {n} puntate per ◎{price}',
+    clear: 'Cancella',
     /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Ogni minuto',
   },
@@ -697,7 +710,13 @@ const it: Dict = {
     joinedMany: '{n} nuovo giocatore si è unito al tavolo | {n} nuovi giocatori si sono uniti al tavolo',
     hereNow: '{n} qui ora',
     locked: '{who} ha giocato il numero {number}',
+    lockedMany: '{who} ha giocato {n} numeri',
     potNow: 'Il montepremi ora è di ◎{pot} con {n} biglietto | Il montepremi ora è di ◎{pot} con {n} biglietti',
+    /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
+    login: '{who} ha effettuato l’accesso',
+    signup: '{who} si è appena unito a S☉Lucky',
+    won: '{who} ha vinto ◎{amount}',
+    wonWith: '{game}, con il numero {number}',
   },
 
   /** Progress toasts for a transaction: {label} is one of the actions below. */
@@ -747,6 +766,36 @@ const it: Dict = {
     disconnect: 'Disconnetti',
   },
 
+  /** The profile form (wallet/ProfileModal.vue): sign up, sign in on a new device, or edit. */
+  profile: {
+    title: {
+      signup: 'Accomodati',
+      signin: 'Bentornato',
+      edit: 'Il tuo profilo',
+    },
+    body: 'Scegli un nome, una faccia e una bandiera. Tutti su S☉Lucky li vedono quando accedi, punti e vinci.',
+    signinBody: 'Firma un messaggio con il tuo wallet per accedere come {name} su questo dispositivo.',
+    name: 'Nome utente',
+    namePlaceholder: 'pirata_fortuna',
+    nameHint: 'Da 3 a 15 lettere, cifre o _',
+    nameTaken: 'Qualcuno ha già quel nome.',
+    reroll: 'Nuova faccia',
+    upload: 'Carica',
+    badImage: 'Non è stato possibile usare quell’immagine. Provane un’altra.',
+    flag: 'La tua bandiera',
+    adult: 'Ho 18 anni o più',
+    signNote:
+      'Il tuo wallet ti chiede di firmare un messaggio: nessuna transazione, nessuna commissione. Così la sessione resta attiva su questo dispositivo per 30 giorni.',
+    join: 'Firma ed entra',
+    signIn: 'Accedi',
+    save: 'Salva',
+    later: 'Non ora',
+    failed: 'Il tuo profilo non è stato salvato',
+    /** In the wallet menu. */
+    edit: 'Modifica profilo',
+    create: 'Crea un profilo',
+  },
+
   round: {
     title: 'Round del {day}',
     back: 'Torna al gioco',
@@ -791,7 +840,7 @@ const it: Dict = {
   },
 
   country: {
-    private: 'Privato',
+    private: 'Pirata',
   },
 
   errors: {
@@ -878,7 +927,7 @@ const it: Dict = {
       },
       cookies: {
         label: 'Cookie e archiviazione',
-        description: 'Niente cookie, niente tracker: le cinque impostazioni che l’app conserva nel tuo browser.',
+        description: 'Niente cookie, niente tracker: le sei impostazioni che l’app conserva nel tuo browser.',
       },
       play: {
         label: 'Gioco responsabile',
@@ -1015,7 +1064,7 @@ const it: Dict = {
         intro: 'Quando compri un biglietto, la transazione e l’account del biglietto registrano pubblicamente:',
         address: 'l’indirizzo del tuo wallet, e le transazioni che firma;',
         number: 'il numero che hai scelto, il round e l’ora dell’acquisto;',
-        flag: 'la bandiera del paese che hai scelto per il biglietto, o nessuna se lo tieni privato.',
+        flag: 'la bandiera del paese che hai scelto per il biglietto, o nessuna se tieni la bandiera 🏴‍☠️ Pirata.',
         ledger:
           'Quando un round viene estratto, il suo account registra anche l’indirizzo del vincitore, il numero vincente e la sua bandiera, e la vincita pagata. Solana è un registro pubblico: chiunque può leggere questi dati, molte persone ne conservano copie, e restano lì per sempre. Chiudere un biglietto cancella il suo account e ne restituisce il rent, ma le transazioni che lo hanno creato e chiuso restano nel registro. Né noi né nessun altro possiamo modificarlo o cancellarlo.',
         link: 'Un indirizzo wallet non è il tuo nome, ma può essere collegato a te, per esempio tramite un exchange che hai usato. Usa un wallet separato se vuoi tenere il tuo gioco separato dal resto della tua attività.',
@@ -1026,12 +1075,12 @@ const it: Dict = {
         visitBody:
           'Il sito è ospitato su Cloudflare. Come qualsiasi sito web, riceve il tuo indirizzo IP, lo user agent del tuo browser e le pagine che richiedi, per servirtele e proteggere il sito dagli abusi. Cloudflare conserva log operativi per un periodo limitato secondo la sua {policy}. Li usiamo solo per far funzionare e correggere il sito.',
         policy: 'informativa sulla privacy',
-        country: 'Il tuo paese',
-        countryBody:
-          'Cloudflare comunica al nostro server da quale paese arriva ogni richiesta. L’app lo chiede una volta, per suggerire la bandiera dei tuoi biglietti; puoi cambiarlo o tenerlo privato prima di comprare. Il server legge solo il paese, non il tuo indirizzo IP, e non lo conserva.',
-        live: 'Il tavolo in diretta della pagina Gioca',
+        live: 'Il tavolo in diretta',
         liveBody:
-          'Mentre la pagina Gioca è aperta, il tuo browser mantiene una connessione con il nostro server, così i giocatori possono vedere chi altro c’è. Condivide tre cose con le altre persone sulla pagina: un id casuale valido solo per quella connessione, la bandiera mostrata dai tuoi biglietti (nessuna se tieni privato il tuo paese) e se stai inserendo un numero, mai il numero stesso. Non contiene alcun indirizzo wallet né indirizzo IP, e nulla della connessione viene salvato o conservato dopo la sua chiusura.',
+          'Mentre il sito è aperto, il tuo browser mantiene una connessione con il nostro server, così tutti possono vedere chi c’è e cosa succede. Tutti sul sito vedono un id casuale valido solo per quella connessione, la bandiera che hai scelto (🏴‍☠️ se tieni la bandiera Pirata), se stai inserendo un numero, mai il numero stesso, e che hai appena comprato biglietti in un gioco. Quando compri, la tua pagina invia anche il round e i tuoi numeri: il nostro server legge quei biglietti su Solana e mostra a tutti il nome e l’immagine del tuo profilo, o l’indirizzo abbreviato del tuo wallet se non hai un profilo, con i tuoi numeri e il montepremi. Le vincite pagate dal nostro server vengono mostrate allo stesso modo. Se hai effettuato l’accesso, tutti vedono anche il tuo nome e la tua immagine quando arrivi. Nulla della connessione viene salvato o conservato dopo la sua chiusura.',
+        profile: 'Il tuo profilo',
+        profileBody:
+          'Se crei un profilo, il nostro server lo conserva associato all’indirizzo del tuo wallet: il tuo nome utente, la tua bandiera, la tua immagine (una generata, o quella che carichi, ridotta a 64 pixel) e quando hai confermato di avere 18 anni o più. È pubblico: chiunque può consultarlo a partire dal tuo indirizzo, e tutti sul sito lo vedono accanto alle tue puntate e alle tue vincite. Per accedere, il tuo wallet firma un messaggio che indica questo sito, il tuo indirizzo, la tua conferma 18+ e una scadenza 30 giorni dopo. Il tuo browser conserva quella firma e la invia quando visiti il sito; il nostro server la verifica e non la conserva. Puoi modificare il tuo profilo in qualsiasi momento; per farlo cancellare, scrivi a {email}.',
         price: 'Il prezzo di SOL',
         priceBody:
           'Per mostrare i montepremi in dollari, il nostro server recupera il prezzo di SOL da Coinbase, o da CoinGecko se Coinbase non risponde, e lo tiene in cache per un minuto. Queste richieste partono dal nostro server e non contengono nulla su di te.',
@@ -1055,20 +1104,20 @@ const it: Dict = {
       },
       browser: {
         title: 'Cosa resta nel tuo browser',
-        body: 'L’app conserva cinque impostazioni nella memoria locale del tuo browser: il tuo tema, il tuo ultimo wallet, la tua scelta del paese, l’impostazione dei suoni e la tua lingua. La pagina {cookies} le elenca.',
+        body: 'L’app conserva sei impostazioni nella memoria locale del tuo browser: il tuo tema, il tuo ultimo wallet, il tuo accesso, la tua scelta del paese, l’impostazione dei suoni e la tua lingua. La pagina {cookies} le elenca.',
         cache:
           'Per aprirsi senza connessione, l’app conserva anche copie delle pagine che visiti e dei propri file nella memoria cache del tuo browser. Ogni nuova versione del sito le sostituisce.',
       },
       purposes: {
         title: 'Perché, e cosa non facciamo mai',
-        body: 'Trattiamo i dati sopra indicati solo per mostrare il sito, far funzionare il gioco a cui chiedi di giocare, mantenere il sito sicuro e risolvere problemi. Non creiamo profili, non mostriamo pubblicità, non vendiamo dati né li condividiamo con inserzionisti.',
+        body: 'Trattiamo i dati sopra indicati solo per mostrare il sito, far funzionare il gioco a cui chiedi di giocare, mantenere il sito sicuro e risolvere problemi. Non ti tracciamo, non creiamo profili pubblicitari, non mostriamo pubblicità, non vendiamo dati né li condividiamo con inserzionisti.',
       },
       rights: {
         title: 'Le tue scelte e i tuoi diritti',
-        flag: 'Puoi giocare senza la bandiera del tuo paese: scegli di tenerlo privato prima di comprare.',
+        flag: 'Puoi giocare senza la bandiera del tuo paese, sotto la bandiera 🏴‍☠️ Pirata, e senza un profilo.',
         clear:
           'Puoi cancellare le impostazioni nel tuo browser in qualsiasi momento, e usare un nuovo wallet quando vuoi.',
-        law: 'A seconda di dove vivi, potresti avere il diritto di accedere ai dati personali che ti riguardano, di correggerli o cancellarli, o di opporti al modo in cui vengono usati. Scrivi a {email} e ti risponderemo. Non conserviamo quasi nulla su di te, e non possiamo modificare o cancellare ciò che è su Solana.',
+        law: 'A seconda di dove vivi, potresti avere il diritto di accedere ai dati personali che ti riguardano, di correggerli o cancellarli, o di opporti al modo in cui vengono usati. Scrivi a {email} e ti risponderemo. A parte il profilo che puoi scegliere di creare, non conserviamo quasi nulla su di te, e non possiamo modificare o cancellare ciò che è su Solana.',
       },
       children: {
         title: 'Minori',
@@ -1082,7 +1131,7 @@ const it: Dict = {
 
     cookies: {
       description:
-        'Niente cookie, niente tracker: le cinque impostazioni che l’app conserva nel tuo browser, e come rimuoverle.',
+        'Niente cookie, niente tracker: le sei impostazioni che l’app conserva nel tuo browser, e come rimuoverle.',
       none: {
         title: 'Niente cookie',
         p1: 'S☉Lucky non imposta cookie e non carica script di analisi, pubblicità o tracciamento. La politica di sicurezza del sito consente solo script del suo stesso dominio.',
@@ -1092,7 +1141,7 @@ const it: Dict = {
       storage: {
         title: 'Cosa conserva l’app nel tuo browser',
         intro:
-          'L’app salva alcune impostazioni nella memoria locale del tuo browser, così le ritrovi la volta successiva. Restano sul tuo dispositivo, con un’eccezione: la bandiera che scegli va sui biglietti che compri, ed è mostrata sul tavolo in diretta della pagina Gioca mentre sei lì.',
+          'L’app salva alcune impostazioni nella memoria locale del tuo browser, così le ritrovi la volta successiva. Restano sul tuo dispositivo, con due eccezioni: la bandiera che scegli va sui biglietti che compri ed è mostrata a tutti sul sito mentre sei lì, e il tuo accesso viene inviato al nostro server quando visiti il sito, e il server verifica che sia tuo.',
         key: 'Chiave',
         holds: 'Contenuto',
         saved: 'Salvato',
@@ -1109,8 +1158,13 @@ const it: Dict = {
           holds: 'Il nome dell’ultimo wallet che hai collegato e il suo indirizzo, così l’app può ricollegarlo.',
           when: 'Quando colleghi un wallet; rimosso quando lo disconnetti.',
         },
+        session: {
+          holds:
+            'Il tuo accesso: il messaggio firmato dal tuo wallet, con il tuo indirizzo e la sua scadenza, così la sessione resta attiva per 30 giorni.',
+          when: 'Quando accedi o crei il tuo profilo; rimosso quando disconnetti il wallet.',
+        },
         country: {
-          holds: 'La bandiera del paese che hai scelto per i tuoi biglietti, o il fatto che lo tieni privato.',
+          holds: 'La bandiera del paese che hai scelto per i tuoi biglietti, o la bandiera 🏴‍☠️ Pirata.',
           when: 'Quando scegli una bandiera.',
         },
         sound: {
@@ -1124,7 +1178,7 @@ const it: Dict = {
       },
       clear: {
         title: 'Rimuoverli',
-        disconnect: 'Disconnetti il tuo wallet nell’app per rimuovere {key}.',
+        disconnect: 'Disconnetti il tuo wallet nell’app per rimuovere {key} e {session}.',
         site: 'Cancella i dati di questo sito nelle impostazioni del browser per rimuoverli tutti.',
         private: 'In una finestra privata, vengono cancellati quando la chiudi.',
         reset: 'Rimuoverli azzera solo queste impostazioni; i tuoi biglietti sono su Solana e restano tuoi.',

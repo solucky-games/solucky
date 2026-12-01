@@ -180,7 +180,7 @@ const tr: Dict = {
         },
         country: {
           q: 'Ülkemi neden gösteriyorsunuz?',
-          a: 'S☉Lucky her zaman her biletin yanında bir bayrak göstermiştir. Ülkenizi, üçüncü taraf bir sorgulama yapmadan, barındırma hizmetimize olan bağlantınızdan öneririz; satın almadan önce değiştirebilir ya da gizli tutabilirsiniz. Ülke, biletinizle birlikte zincir üstünde saklanır.',
+          a: 'S☉Lucky her zaman her biletin yanında bir bayrak göstermiştir: profilinizde ya da satın almadan önce bir ülke seçene kadar 🏴‍☠️ korsan bayrağı. Bayrak, biletinizle birlikte zincir üstünde saklanır.',
         },
         validator: {
           q: 'Bir doğrulayıcı çekilişte hile yapabilir mi?',
@@ -452,7 +452,6 @@ const tr: Dict = {
     delete: 'Son rakamı silin',
     dip: 'Rastgele sayı',
     searchCountry: 'Ülke arayın',
-    country: 'Biletinizle birlikte gösterilen ülke',
     notSetUp: 'Bu oyun bu ağda henüz kurulmadı.',
     paused: 'Bilet satışları duraklatıldı.',
     buy: '◎{price} karşılığında {number} sayısını alın',
@@ -608,12 +607,26 @@ const tr: Dict = {
     perGuess: 'Her tahmin: sonraki kontrolde {n} ihtimalde 1',
   },
 
-  /** The roulette's wheel on its play page. */
+  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
   roulette: {
-    wheel: 'Ruletin çarkı, 0 ile {max} arası sayılar',
+    /** The croupier's calls over the wheel. */
+    placeBets: 'Bahislerinizi yapın',
+    noMoreBets: 'Bahisler kapandı',
     spinning: 'Dönüyor…',
     last: 'Son dönüş',
-    landed: 'Çark {number} sayısında durdu',
+    landed: 'Top {number} sayısında durdu',
+    closestWins: 'En yakın bahis, {number}, ◎{prize} kazanıyor',
+    /** The felt: one button per number, named for screen readers. */
+    table: 'Rulet masası, 0 ile {max} arası sayılar',
+    free: '{number}, boş',
+    taken: '{number}, {who} bahis yaptı',
+    mine: '{number}, sizin bahsiniz',
+    selected: '{number}, jetonlarınızda',
+    /** Your chips, before they are placed. */
+    slip: 'Jetonlarınız',
+    hint: 'Jetonlarınızı dizmek için masadaki boş sayılara dokunun, ardından hepsini tek seferde koyun. Her sayıya tur başına bir bahis yapılabilir ve çarkın çevresinde topa en yakın bahis kazanır.',
+    place: '◎{price} karşılığında {n} bahis yapın | ◎{price} karşılığında {n} bahis yapın',
+    clear: 'Temizle',
     /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Her dakika',
   },
@@ -690,7 +703,13 @@ const tr: Dict = {
     joinedMany: 'Masaya {n} yeni oyuncu katıldı | Masaya {n} yeni oyuncu katıldı',
     hereNow: 'Şu an burada {n} kişi',
     locked: '{who}: {number} sayısı kilitlendi',
+    lockedMany: '{who}: {n} sayı kilitlendi',
     potNow: 'Havuz {n} biletle ◎{pot} oldu | Havuz {n} biletle ◎{pot} oldu',
+    /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
+    login: '{who} giriş yaptı',
+    signup: '{who} az önce S☉Lucky’ye katıldı',
+    won: '{who} ◎{amount} kazandı',
+    wonWith: '{game}, {number} sayısıyla',
   },
 
   /** Progress toasts for a transaction: {label} is one of the actions below. */
@@ -740,6 +759,36 @@ const tr: Dict = {
     disconnect: 'Bağlantıyı kesin',
   },
 
+  /** The profile form (wallet/ProfileModal.vue): sign up, sign in on a new device, or edit. */
+  profile: {
+    title: {
+      signup: 'Masaya oturun',
+      signin: 'Tekrar hoş geldiniz',
+      edit: 'Profiliniz',
+    },
+    body: 'Bir ad, bir yüz ve bir bayrak seçin. Giriş yaptığınızda, bahis oynadığınızda ve kazandığınızda S☉Lucky’deki herkes bunları görür.',
+    signinBody: 'Bu cihazda {name} olarak giriş yapmak için cüzdanınızla bir mesaj imzalayın.',
+    name: 'Kullanıcı adı',
+    namePlaceholder: 'sansli_korsan',
+    nameHint: '3 ile 15 arası harf, rakam veya _',
+    nameTaken: 'Bu adı zaten başka biri kullanıyor.',
+    reroll: 'Yeni yüz',
+    upload: 'Yükle',
+    badImage: 'Bu resim kullanılamadı. Başka bir tane deneyin.',
+    flag: 'Bayrağınız',
+    adult: '18 yaşında veya daha büyüğüm',
+    signNote:
+      'Cüzdanınız bir mesaj imzalamanızı ister: işlem yok, ücret yok. Böylece bu cihazda 30 gün boyunca oturumunuz açık kalır.',
+    join: 'İmzala ve katıl',
+    signIn: 'Giriş yap',
+    save: 'Kaydet',
+    later: 'Şimdi değil',
+    failed: 'Profiliniz kaydedilmedi',
+    /** In the wallet menu. */
+    edit: 'Profili düzenle',
+    create: 'Profil oluştur',
+  },
+
   round: {
     title: '{day} turu',
     back: 'Oyuna dönün',
@@ -783,7 +832,7 @@ const tr: Dict = {
   },
 
   country: {
-    private: 'Gizli',
+    private: 'Korsan',
   },
 
   errors: {
@@ -869,7 +918,7 @@ const tr: Dict = {
       },
       cookies: {
         label: 'Çerezler ve depolama',
-        description: 'Çerez yok, izleyici yok: uygulamanın tarayıcınızda sakladığı beş ayar.',
+        description: 'Çerez yok, izleyici yok: uygulamanın tarayıcınızda sakladığı altı ayar.',
       },
       play: {
         label: 'Sorumlu oyun',
@@ -1007,7 +1056,7 @@ const tr: Dict = {
         intro: 'Bir bilet aldığınızda işlem ve biletin hesabı, şunları herkese açık olarak kaydeder:',
         address: 'cüzdan adresiniz ve imzaladığı işlemler;',
         number: 'seçtiğiniz sayı, tur ve satın alma zamanı;',
-        flag: 'bilet için seçtiğiniz ülke bayrağı ya da ülkenizi gizli tutuyorsanız hiçbiri.',
+        flag: 'bilet için seçtiğiniz ülke bayrağı ya da 🏴‍☠️ korsan bayrağında kalıyorsanız hiçbiri.',
         ledger:
           'Bir turun çekilişi yapıldığında, turun hesabı ayrıca kazananın adresini, kazanan sayıyı ve bayrağını ve ödeme tutarını kaydeder. Solana herkese açık bir defterdir: bu verileri herkes okuyabilir, birçok kişi kopyalarını saklar ve veriler orada kalıcı olarak kalır. Bir bileti kapatmak hesabını siler ve kirasını iade eder, ancak onu oluşturan ve kapatan işlemler defterde kalır. Ne biz ne de bir başkası bunları değiştirebilir veya silebilir.',
         link: 'Bir cüzdan adresi adınız değildir, ancak örneğin kullandığınız bir borsa aracılığıyla sizinle ilişkilendirilebilir. Oyununuzu diğer etkinliklerinizden ayrı tutmak istiyorsanız ayrı bir cüzdan kullanın.',
@@ -1018,12 +1067,12 @@ const tr: Dict = {
         visitBody:
           'Site Cloudflare üzerinde barındırılır. Her web sitesi gibi, sayfaları sunmak ve siteyi kötüye kullanıma karşı korumak için IP adresinizi, tarayıcınızın user agent bilgisini ve istediğiniz sayfaları alır. Cloudflare operasyonel kayıtları {policy} kapsamında sınırlı bir süre saklar. Biz bunları yalnızca siteyi çalıştırmak ve sorunlarını gidermek için kullanırız.',
         policy: 'kendi gizlilik politikası',
-        country: 'Ülkeniz',
-        countryBody:
-          'Cloudflare, sunucumuza her isteğin hangi ülkeden geldiğini bildirir. Uygulama, biletlerinizin bayrağını önermek için bunu bir kez sorar; satın almadan önce değiştirebilir ya da gizli tutabilirsiniz. Sunucu yalnızca ülkeyi okur, IP adresinizi okumaz ve ülkeyi saklamaz.',
-        live: 'Oyna sayfasındaki canlı masa',
+        live: 'Canlı masa',
         liveBody:
-          'Oyna sayfası açıkken tarayıcınız, oyuncuların orada başka kimlerin olduğunu görebilmesi için sunucumuzla bir bağlantı sürdürür. Bu bağlantı, sayfadaki diğer kişilerle üç şey paylaşır: yalnızca o bağlantıya özgü rastgele bir kimlik, biletlerinizin gösterdiği bayrak (ülkenizi gizli tutuyorsanız hiçbiri) ve bir sayı girip girmediğiniz; sayının kendisi asla paylaşılmaz. Buna hiçbir cüzdan adresi ya da IP adresi dahil edilmez ve bağlantıyla ilgili hiçbir şey kaydedilmez ya da bağlantı kapandıktan sonra saklanmaz.',
+          'Site açıkken tarayıcınız, herkes orada kimlerin olduğunu ve neler olduğunu görebilsin diye sunucumuzla bir bağlantı sürdürür. Sitedeki herkes şunları görür: yalnızca o bağlantıya özgü rastgele bir kimlik, seçtiğiniz bayrak (korsan bayrağında kalıyorsanız 🏴‍☠️), bir sayı girip girmediğiniz (sayının kendisi asla görünmez) ve bir oyunda az önce bilet aldığınız. Satın aldığınızda sayfanız turu ve sayılarınızı da gönderir: sunucumuz bu biletleri Solana’dan okur ve herkese profil adınızı ve resminizi, profiliniz yoksa kısaltılmış cüzdan adresinizi, sayılarınız ve havuzla birlikte gösterir. Sunucumuzun ödediği ödüller de aynı şekilde gösterilir. Giriş yaptıysanız, geldiğinizde herkes adınızı ve resminizi de görür. Bağlantıyla ilgili hiçbir şey kaydedilmez ya da bağlantı kapandıktan sonra saklanmaz.',
+        profile: 'Profiliniz',
+        profileBody:
+          'Bir profil oluşturursanız sunucumuz onu cüzdan adresinizle birlikte saklar: kullanıcı adınız, bayrağınız, resminiz (oluşturulmuş bir resim ya da yüklediğiniz resim, 64 piksele küçültülmüş olarak) ve 18 yaşında veya daha büyük olduğunuzu onayladığınız zaman. Profil herkese açıktır: herkes onu adresinizle sorgulayabilir ve sitedeki herkes onu bahislerinizin ve kazançlarınızın yanında görür. Giriş yapmak için cüzdanınız; bu sitenin adını, adresinizi, 18+ onayınızı ve 30 gün sonra dolan bir geçerlilik süresini içeren bir mesajı imzalar. Tarayıcınız bu imzayı saklar ve ziyaret ettiğinizde gönderir; sunucumuz onu doğrular ve saklamaz. Profilinizi istediğiniz zaman değiştirebilirsiniz; silinmesini istiyorsanız {email} adresine e-posta gönderin.',
         price: 'SOL fiyatı',
         priceBody:
           'Havuzları dolar cinsinden göstermek için sunucumuz SOL fiyatını Coinbase’den, Coinbase yanıt vermezse CoinGecko’dan alır ve bir dakika boyunca önbellekte tutar. Bu istekler sunucumuzdan gelir ve sizinle ilgili hiçbir bilgi taşımaz.',
@@ -1047,20 +1096,20 @@ const tr: Dict = {
       },
       browser: {
         title: 'Tarayıcınızda neler kalır',
-        body: 'Uygulama, tarayıcınızın yerel depolamasında beş ayar saklar: temanız, son cüzdanınız, ülke tercihiniz, ses ayarı ve diliniz. {cookies} sayfası bunları listeler.',
+        body: 'Uygulama, tarayıcınızın yerel depolamasında altı ayar saklar: temanız, son cüzdanınız, oturumunuz, ülke tercihiniz, ses ayarı ve diliniz. {cookies} sayfası bunları listeler.',
         cache:
           'Uygulama, bağlantı olmadan da açılabilmek için ziyaret ettiğiniz sayfaların ve kendi dosyalarının kopyalarını tarayıcınızın önbellek deposunda da saklar. Sitenin her yeni sürümü bunların yerini alır.',
       },
       purposes: {
         title: 'Neden ve asla yapmadıklarımız',
-        body: 'Yukarıdaki verileri yalnızca siteyi göstermek, oynamak istediğiniz oyunu çalıştırmak, siteyi güvende tutmak ve sorunları gidermek için işleriz. Profil oluşturmayız, reklam göstermeyiz, veri satmayız ve verileri reklamverenlerle paylaşmayız.',
+        body: 'Yukarıdaki verileri yalnızca siteyi göstermek, oynamak istediğiniz oyunu çalıştırmak, siteyi güvende tutmak ve sorunları gidermek için işleriz. Sizi izlemeyiz, reklam profili oluşturmayız, reklam göstermeyiz, veri satmayız ve verileri reklamverenlerle paylaşmayız.',
       },
       rights: {
         title: 'Seçenekleriniz ve haklarınız',
-        flag: 'Ülke bayrağı olmadan oynayabilirsiniz: satın almadan önce ülkenizi gizli tutmayı seçin.',
+        flag: 'Ülke bayrağı olmadan, 🏴‍☠️ korsan bayrağıyla ve profil olmadan oynayabilirsiniz.',
         clear:
           'Tarayıcınızdaki ayarları istediğiniz zaman silebilir, dilediğiniz zaman yeni bir cüzdan kullanabilirsiniz.',
-        law: 'Yaşadığınız yere bağlı olarak, hakkınızdaki kişisel verilere erişme, bunları düzeltme veya silme ya da nasıl kullanıldıklarına itiraz etme hakkınız olabilir. {email} adresine e-posta gönderin, size yanıt verelim. Hakkınızda neredeyse hiçbir şey tutmuyoruz ve Solana’da olanı değiştiremez ya da silemeyiz.',
+        law: 'Yaşadığınız yere bağlı olarak, hakkınızdaki kişisel verilere erişme, bunları düzeltme veya silme ya da nasıl kullanıldıklarına itiraz etme hakkınız olabilir. {email} adresine e-posta gönderin, size yanıt verelim. Oluşturmayı seçebileceğiniz profil dışında hakkınızda neredeyse hiçbir şey tutmuyoruz ve Solana’da olanı değiştiremez ya da silemeyiz.',
       },
       children: {
         title: 'Çocuklar',
@@ -1074,7 +1123,7 @@ const tr: Dict = {
 
     cookies: {
       description:
-        'Çerez yok, izleyici yok: uygulamanın tarayıcınızda sakladığı beş ayar ve bunları nasıl kaldıracağınız.',
+        'Çerez yok, izleyici yok: uygulamanın tarayıcınızda sakladığı altı ayar ve bunları nasıl kaldıracağınız.',
       none: {
         title: 'Çerez yok',
         p1: 'S☉Lucky hiçbir çerez yerleştirmez ve hiçbir analiz, reklam ya da izleme betiği yüklemez. Sitenin güvenlik politikası yalnızca kendi alan adından gelen betiklere izin verir.',
@@ -1084,7 +1133,7 @@ const tr: Dict = {
       storage: {
         title: 'Uygulamanın tarayıcınızda sakladıkları',
         intro:
-          'Uygulama, bir sonraki ziyaretinizde de yerinde olmaları için birkaç ayarı tarayıcınızın yerel depolamasına kaydeder. Bunlar cihazınızda kalır, tek bir istisna dışında: seçtiğiniz bayrak, satın aldığınız biletlere eklenir ve siz oradayken Oyna sayfasındaki canlı masada gösterilir.',
+          'Uygulama, bir sonraki ziyaretinizde de yerinde olmaları için birkaç ayarı tarayıcınızın yerel depolamasına kaydeder. Bunlar cihazınızda kalır, iki istisna dışında: seçtiğiniz bayrak, satın aldığınız biletlere eklenir ve siz sitedeyken sitedeki herkese gösterilir; oturumunuz ise ziyaret ettiğinizde sunucumuza gider ve sunucumuz onun size ait olduğunu doğrular.',
         key: 'Anahtar',
         holds: 'Ne içerir',
         saved: 'Kayıt zamanı',
@@ -1101,8 +1150,13 @@ const tr: Dict = {
           holds: 'Uygulamanın yeniden bağlanabilmesi için en son bağladığınız cüzdanın adı ve adresi.',
           when: 'Bir cüzdan bağladığınızda; bağlantısını kestiğinizde silinir.',
         },
+        session: {
+          holds:
+            'Oturumunuz: 30 gün boyunca oturumunuz açık kalsın diye cüzdanınızın imzaladığı mesaj, adresiniz ve geçerlilik süresiyle birlikte.',
+          when: 'Giriş yaptığınızda ya da profilinizi oluşturduğunuzda; cüzdanınızın bağlantısını kestiğinizde silinir.',
+        },
         country: {
-          holds: 'Biletleriniz için seçtiğiniz ülke bayrağı ya da ülkenizi gizli tuttuğunuz bilgisi.',
+          holds: 'Biletleriniz için seçtiğiniz ülke bayrağı ya da 🏴‍☠️ korsan bayrağı.',
           when: 'Bir bayrak seçtiğinizde.',
         },
         sound: {
@@ -1116,7 +1170,7 @@ const tr: Dict = {
       },
       clear: {
         title: 'Kaldırma',
-        disconnect: '{key} anahtarını kaldırmak için uygulamada cüzdanınızın bağlantısını kesin.',
+        disconnect: '{key} ve {session} anahtarlarını kaldırmak için uygulamada cüzdanınızın bağlantısını kesin.',
         site: 'Hepsini kaldırmak için tarayıcınızın ayarlarından bu sitenin verilerini temizleyin.',
         private: 'Gizli bir pencerede, pencereyi kapattığınızda silinirler.',
         reset: 'Bunları kaldırmak yalnızca bu ayarları sıfırlar; biletleriniz Solana’dadır ve sizin olmaya devam eder.',

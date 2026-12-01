@@ -181,7 +181,7 @@ const id: Dict = {
         },
         country: {
           q: 'Kenapa negaraku ditampilkan?',
-          a: 'S☉Lucky sejak dulu menampilkan bendera di samping setiap tiket. Kami menyarankan negaramu berdasarkan koneksimu ke host kami, tanpa pencarian pihak ketiga, dan kamu bisa mengubahnya atau merahasiakannya sebelum membeli. Negara itu disimpan on-chain bersama tiketmu.',
+          a: 'S☉Lucky sejak dulu menampilkan bendera di samping setiap tiket: bendera 🏴‍☠️ Bajak Laut sampai kamu memilih negara, di profilmu atau sebelum membeli. Bendera itu disimpan on-chain bersama tiketmu.',
         },
         validator: {
           q: 'Bisakah validator mencurangi undian?',
@@ -454,7 +454,6 @@ const id: Dict = {
     delete: 'Hapus digit terakhir',
     dip: 'Pilih acak',
     searchCountry: 'Cari negara',
-    country: 'Negara yang ditampilkan bersama tiketmu',
     notSetUp: 'Permainan ini belum disiapkan di jaringan ini.',
     paused: 'Penjualan tiket sedang dijeda.',
     buy: 'Beli {number} seharga ◎{price}',
@@ -612,12 +611,26 @@ const id: Dict = {
     perGuess: 'Setiap tebakan: 1 dari {n} pada pemeriksaan berikutnya',
   },
 
-  /** The roulette's wheel on its play page. */
+  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
   roulette: {
-    wheel: 'Roda rolet, angka 0 sampai {max}',
+    /** The croupier's calls over the wheel. */
+    placeBets: 'Pasang taruhanmu',
+    noMoreBets: 'Taruhan ditutup',
     spinning: 'Berputar…',
     last: 'Putaran terakhir',
-    landed: 'Roda berhenti di {number}',
+    landed: 'Bola berhenti di {number}',
+    closestWins: 'Taruhan terdekat, {number}, memenangkan ◎{prize}',
+    /** The felt: one button per number, named for screen readers. */
+    table: 'Meja rolet, angka 0 sampai {max}',
+    free: '{number}, kosong',
+    taken: '{number}, dipasang oleh {who}',
+    mine: '{number}, taruhanmu',
+    selected: '{number}, ada di chip-mu',
+    /** Your chips, before they are placed. */
+    slip: 'Chip-mu',
+    hint: 'Ketuk angka yang kosong di meja untuk menumpuk chip-mu, lalu pasang semuanya sekaligus. Setiap angka menerima satu taruhan per ronde, dan taruhan yang paling dekat dengan bola, mengelilingi roda, yang menang.',
+    place: 'Pasang {n} taruhan seharga ◎{price}',
+    clear: 'Hapus',
     /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Setiap menit',
   },
@@ -693,7 +706,13 @@ const id: Dict = {
     joinedMany: '{n} pemain baru bergabung ke meja',
     hereNow: '{n} di sini sekarang',
     locked: '{who} mengunci {number}',
+    lockedMany: '{who} mengunci {n} angka',
     potNow: 'Pot kini ◎{pot} dengan {n} tiket',
+    /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
+    login: '{who} masuk',
+    signup: '{who} baru bergabung di S☉Lucky',
+    won: '{who} menang ◎{amount}',
+    wonWith: '{game}, dengan angka {number}',
   },
 
   /** Progress toasts for a transaction: {label} is one of the actions below. */
@@ -743,6 +762,36 @@ const id: Dict = {
     disconnect: 'Putuskan',
   },
 
+  /** The profile form (wallet/ProfileModal.vue): sign up, sign in on a new device, or edit. */
+  profile: {
+    title: {
+      signup: 'Silakan duduk',
+      signin: 'Selamat datang kembali',
+      edit: 'Profilmu',
+    },
+    body: 'Pilih nama, wajah, dan bendera. Semua orang di S☉Lucky melihatnya saat kamu masuk, bertaruh, dan menang.',
+    signinBody: 'Tanda tangani pesan dengan dompetmu untuk masuk sebagai {name} di perangkat ini.',
+    name: 'Nama pengguna',
+    namePlaceholder: 'lucky_pirate',
+    nameHint: '3 sampai 15 huruf, angka, atau _',
+    nameTaken: 'Nama itu sudah dipakai orang lain.',
+    reroll: 'Wajah baru',
+    upload: 'Unggah',
+    badImage: 'Gambar itu tidak bisa dipakai. Coba yang lain.',
+    flag: 'Benderamu',
+    adult: 'Aku berusia 18 tahun atau lebih',
+    signNote:
+      'Dompetmu akan memintamu menandatangani pesan: tanpa transaksi, tanpa biaya. Ini membuatmu tetap masuk di perangkat ini selama 30 hari.',
+    join: 'Tanda tangani & gabung',
+    signIn: 'Masuk',
+    save: 'Simpan',
+    later: 'Nanti saja',
+    failed: 'Profilmu tidak tersimpan',
+    /** In the wallet menu. */
+    edit: 'Ubah profil',
+    create: 'Buat profil',
+  },
+
   round: {
     title: 'Ronde {day}',
     back: 'Kembali ke permainan',
@@ -787,7 +836,7 @@ const id: Dict = {
   },
 
   country: {
-    private: 'Privat',
+    private: 'Bajak Laut',
   },
 
   errors: {
@@ -874,7 +923,7 @@ const id: Dict = {
       },
       cookies: {
         label: 'Cookie & penyimpanan',
-        description: 'Tanpa cookie, tanpa pelacak: lima pengaturan yang disimpan aplikasi di browser-mu.',
+        description: 'Tanpa cookie, tanpa pelacak: enam pengaturan yang disimpan aplikasi di browser-mu.',
       },
       play: {
         label: 'Bermain bertanggung jawab',
@@ -1012,7 +1061,7 @@ const id: Dict = {
         intro: 'Saat kamu membeli tiket, transaksi dan akun tiket mencatat secara publik:',
         address: 'alamat dompetmu, dan transaksi yang ditandatanganinya;',
         number: 'angka yang kamu pilih, rondenya, dan waktu pembelian;',
-        flag: 'bendera negara yang kamu pilih untuk tiket itu, atau tidak ada jika kamu merahasiakannya.',
+        flag: 'bendera negara yang kamu pilih untuk tiket itu, atau tidak ada jika kamu tetap memakai bendera 🏴‍☠️ Bajak Laut.',
         ledger:
           'Saat sebuah ronde diundi, akunnya juga mencatat alamat pemenang, angka pemenang beserta benderanya, dan jumlah pembayarannya. Solana adalah buku besar publik: siapa pun bisa membaca data ini, banyak orang menyimpan salinannya, dan data itu tetap ada di sana selamanya. Menutup tiket akan menghapus akunnya dan mengembalikan sewanya, tetapi transaksi yang membuat dan menutupnya tetap ada di buku besar. Baik kami maupun siapa pun tidak bisa mengubah atau menghapusnya.',
         link: 'Alamat dompet bukanlah namamu, tetapi bisa dikaitkan denganmu, misalnya melalui exchange yang pernah kamu gunakan. Gunakan dompet terpisah jika kamu ingin memisahkan aktivitas bermainmu dari aktivitasmu yang lain.',
@@ -1023,12 +1072,12 @@ const id: Dict = {
         visitBody:
           'Situs ini di-hosting di Cloudflare. Seperti situs web lainnya, situs ini menerima alamat IP-mu, user agent browser-mu, dan halaman yang kamu minta, untuk menyajikannya dan melindungi situs dari penyalahgunaan. Cloudflare menyimpan log operasional untuk waktu terbatas sesuai {policy}. Kami menggunakannya hanya untuk menjalankan dan memperbaiki situs.',
         policy: 'kebijakan privasinya sendiri',
-        country: 'Negaramu',
-        countryBody:
-          'Cloudflare memberi tahu server kami dari negara mana setiap permintaan berasal. Aplikasi menanyakannya sekali, untuk menyarankan bendera bagi tiketmu; kamu bisa mengubahnya atau merahasiakannya sebelum membeli. Server hanya membaca negaranya, bukan alamat IP-mu, dan tidak menyimpannya.',
-        live: 'Meja langsung di halaman Main',
+        live: 'Meja langsung',
         liveBody:
-          'Selama halaman Main terbuka, browser-mu menjaga koneksi ke server kami agar para pemain bisa melihat siapa lagi yang ada di sana. Koneksi itu membagikan tiga hal kepada orang lain di halaman tersebut: ID acak khusus untuk koneksi itu, bendera yang ditampilkan tiketmu (tidak ada jika kamu merahasiakan negaramu), dan apakah kamu sedang memasukkan angka, tidak pernah angkanya sendiri. Tidak ada alamat dompet atau alamat IP yang masuk ke dalamnya, dan tidak ada apa pun tentang koneksi itu yang disimpan atau dipertahankan setelah koneksi ditutup.',
+          'Selama situs terbuka, browser-mu menjaga koneksi ke server kami agar semua orang bisa melihat siapa yang ada di sana dan apa yang terjadi. Semua orang di situs melihat ID acak khusus untuk koneksi itu, bendera yang kamu pilih (🏴‍☠️ jika kamu tetap memakai bendera Bajak Laut), apakah kamu sedang memasukkan angka, tidak pernah angkanya sendiri, dan bahwa kamu baru saja membeli tiket di sebuah permainan. Saat kamu membeli, halamanmu juga mengirim ronde dan angka-angkamu: server kami membaca tiket-tiket itu di Solana dan menampilkan kepada semua orang nama dan gambar profilmu, atau alamat dompetmu yang dipersingkat jika kamu tidak punya profil, beserta angka-angkamu dan pot-nya. Hadiah yang dibayarkan server kami ditampilkan dengan cara yang sama. Jika kamu sudah masuk, semua orang juga melihat nama dan gambarmu saat kamu datang. Tidak ada apa pun tentang koneksi itu yang disimpan atau dipertahankan setelah koneksi ditutup.',
+        profile: 'Profilmu',
+        profileBody:
+          'Jika kamu membuat profil, server kami menyimpannya di bawah alamat dompetmu: nama penggunamu, benderamu, gambarmu (gambar yang dibuat otomatis, atau yang kamu unggah, diperkecil menjadi 64 piksel), dan kapan kamu mengonfirmasi bahwa usiamu 18 tahun atau lebih. Profil ini publik: siapa pun bisa mencarinya lewat alamatmu, dan semua orang di situs melihatnya di samping taruhan dan kemenanganmu. Untuk masuk, dompetmu menandatangani pesan yang menyebutkan situs ini, alamatmu, konfirmasi 18+ milikmu, dan masa berlaku yang berakhir 30 hari kemudian. Browser-mu menyimpan tanda tangan itu dan mengirimkannya saat kamu berkunjung; server kami memeriksanya dan tidak menyimpannya. Kamu bisa mengubah profilmu kapan saja; untuk menghapusnya, kirim email ke {email}.',
         price: 'Harga SOL',
         priceBody:
           'Untuk menampilkan pot dalam dolar, server kami mengambil harga SOL dari Coinbase, atau dari CoinGecko jika Coinbase tidak menjawab, lalu menyimpannya di cache selama satu menit. Permintaan ini berasal dari server kami dan tidak membawa apa pun tentang dirimu.',
@@ -1052,20 +1101,20 @@ const id: Dict = {
       },
       browser: {
         title: 'Apa yang tetap ada di browser-mu',
-        body: 'Aplikasi menyimpan lima pengaturan di penyimpanan lokal browser-mu: tema, dompet terakhir, pilihan negara, pengaturan suara, dan bahasamu. Halaman {cookies} mencantumkannya.',
+        body: 'Aplikasi menyimpan enam pengaturan di penyimpanan lokal browser-mu: tema, dompet terakhir, sesi masukmu, pilihan negara, pengaturan suara, dan bahasamu. Halaman {cookies} mencantumkannya.',
         cache:
           'Agar bisa dibuka tanpa koneksi, aplikasi juga menyimpan salinan halaman yang kamu kunjungi dan file-filenya sendiri di penyimpanan cache browser-mu. Setiap versi baru situs menggantikannya.',
       },
       purposes: {
         title: 'Untuk apa, dan apa yang tidak pernah kami lakukan',
-        body: 'Kami menangani data di atas hanya untuk menampilkan situs, menjalankan permainan yang ingin kamu mainkan, menjaga keamanan situs, dan memperbaiki masalah. Kami tidak membuat profil, menampilkan iklan, menjual data, atau membagikannya kepada pengiklan.',
+        body: 'Kami menangani data di atas hanya untuk menampilkan situs, menjalankan permainan yang ingin kamu mainkan, menjaga keamanan situs, dan memperbaiki masalah. Kami tidak melacakmu, membuat profil iklan, menampilkan iklan, menjual data, atau membagikannya kepada pengiklan.',
       },
       rights: {
         title: 'Pilihan dan hakmu',
-        flag: 'Kamu bisa bermain tanpa bendera negara: pilih untuk merahasiakannya sebelum membeli.',
+        flag: 'Kamu bisa bermain tanpa bendera negara, di bawah bendera 🏴‍☠️ Bajak Laut, dan tanpa profil.',
         clear:
           'Kamu bisa menghapus pengaturan di browser-mu kapan saja, dan menggunakan dompet baru kapan pun kamu mau.',
-        law: 'Tergantung tempat tinggalmu, kamu mungkin berhak mengakses, memperbaiki, atau menghapus data pribadi tentang dirimu, atau menolak cara data itu digunakan. Kirim email ke {email} dan kami akan menjawab. Kami hampir tidak menyimpan apa pun tentang dirimu, dan kami tidak bisa mengubah atau menghapus apa yang ada di Solana.',
+        law: 'Tergantung tempat tinggalmu, kamu mungkin berhak mengakses, memperbaiki, atau menghapus data pribadi tentang dirimu, atau menolak cara data itu digunakan. Kirim email ke {email} dan kami akan menjawab. Selain profil yang mungkin kamu pilih untuk dibuat, kami hampir tidak menyimpan apa pun tentang dirimu, dan kami tidak bisa mengubah atau menghapus apa yang ada di Solana.',
       },
       children: {
         title: 'Anak-anak',
@@ -1079,7 +1128,7 @@ const id: Dict = {
 
     cookies: {
       description:
-        'Tanpa cookie, tanpa pelacak: lima pengaturan yang disimpan aplikasi di browser-mu, dan cara menghapusnya.',
+        'Tanpa cookie, tanpa pelacak: enam pengaturan yang disimpan aplikasi di browser-mu, dan cara menghapusnya.',
       none: {
         title: 'Tanpa cookie',
         p1: 'S☉Lucky tidak memasang cookie, dan tidak memuat skrip analitik, iklan, atau pelacakan. Kebijakan keamanan situs hanya mengizinkan skrip dari domainnya sendiri.',
@@ -1089,7 +1138,7 @@ const id: Dict = {
       storage: {
         title: 'Apa yang disimpan aplikasi di browser-mu',
         intro:
-          'Aplikasi menyimpan beberapa pengaturan di penyimpanan lokal browser-mu, agar tetap ada di kunjungan berikutnya. Pengaturan ini tetap di perangkatmu, dengan satu pengecualian: bendera yang kamu pilih disertakan pada tiket yang kamu beli, dan ditampilkan di meja langsung halaman Main selama kamu ada di sana.',
+          'Aplikasi menyimpan beberapa pengaturan di penyimpanan lokal browser-mu, agar tetap ada di kunjungan berikutnya. Pengaturan ini tetap di perangkatmu, dengan dua pengecualian: bendera yang kamu pilih disertakan pada tiket yang kamu beli dan ditampilkan kepada semua orang di situs selama kamu ada di sana, dan sesi masukmu dikirim ke server kami saat kamu berkunjung, yang memeriksa bahwa sesi itu memang milikmu.',
         key: 'Kunci',
         holds: 'Isinya',
         saved: 'Disimpan',
@@ -1107,8 +1156,13 @@ const id: Dict = {
             'Nama dompet yang terakhir kamu hubungkan beserta alamatnya, agar aplikasi bisa menghubungkannya kembali.',
           when: 'Saat kamu menghubungkan dompet; dihapus saat kamu memutuskannya.',
         },
+        session: {
+          holds:
+            'Sesi masukmu: pesan yang ditandatangani dompetmu, beserta alamatmu dan masa berlakunya, agar kamu tetap masuk selama 30 hari.',
+          when: 'Saat kamu masuk atau membuat profil; dihapus saat kamu memutuskan dompetmu.',
+        },
         country: {
-          holds: 'Bendera negara yang kamu pilih untuk tiketmu, atau bahwa kamu merahasiakannya.',
+          holds: 'Bendera negara yang kamu pilih untuk tiketmu, atau bendera 🏴‍☠️ Bajak Laut.',
           when: 'Saat kamu memilih bendera.',
         },
         sound: {
@@ -1122,7 +1176,7 @@ const id: Dict = {
       },
       clear: {
         title: 'Menghapusnya',
-        disconnect: 'Putuskan dompetmu di aplikasi untuk menghapus {key}.',
+        disconnect: 'Putuskan dompetmu di aplikasi untuk menghapus {key} dan {session}.',
         site: 'Hapus data situs ini di pengaturan browser-mu untuk menghapus semuanya.',
         private: 'Di jendela pribadi, semuanya terhapus saat kamu menutup jendela itu.',
         reset: 'Menghapusnya hanya mengatur ulang pengaturan ini; tiketmu ada di Solana dan tetap milikmu.',

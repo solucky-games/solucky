@@ -182,7 +182,7 @@ const nl: Dict = {
         },
         country: {
           q: 'Waarom tonen jullie mijn land?',
-          a: 'S☉Lucky toont altijd al een vlag naast elk lot. We stellen je land voor op basis van je verbinding met onze host, zonder opzoeking bij derden, en je kunt het vóór de aankoop wijzigen of privé houden. Het wordt on-chain opgeslagen bij je lot.',
+          a: 'S☉Lucky toont altijd al een vlag naast elk lot: de 🏴‍☠️ piratenvlag tot je een land kiest, in je profiel of vóór de aankoop. Die wordt on-chain opgeslagen bij je lot.',
         },
         validator: {
           q: 'Kan een validator vals spelen bij de trekking?',
@@ -455,7 +455,6 @@ const nl: Dict = {
     delete: 'Laatste cijfer wissen',
     dip: 'Willekeurig',
     searchCountry: 'Zoek een land',
-    country: 'Land dat bij je lot wordt getoond',
     notSetUp: 'Dit spel is op dit cluster nog niet ingesteld.',
     paused: 'De verkoop van loten is gepauzeerd.',
     buy: 'Koop {number} voor ◎{price}',
@@ -614,12 +613,26 @@ const nl: Dict = {
     perGuess: 'Elke gok: 1 op {n} bij de volgende controle',
   },
 
-  /** The roulette's wheel on its play page. */
+  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
   roulette: {
-    wheel: 'Het rad van de roulette, getallen 0 tot {max}',
+    /** The croupier's calls over the wheel. */
+    placeBets: 'Plaats je inzetten',
+    noMoreBets: 'Niets gaat meer',
     spinning: 'Draait…',
     last: 'Laatste draai',
-    landed: 'Het rad stopte op {number}',
+    landed: 'Het balletje stopte op {number}',
+    closestWins: 'De dichtstbijzijnde inzet, {number}, wint ◎{prize}',
+    /** The felt: one button per number, named for screen readers. */
+    table: 'Roulettetafel, getallen 0 tot {max}',
+    free: '{number}, vrij',
+    taken: '{number}, ingezet door {who}',
+    mine: '{number}, jouw inzet',
+    selected: '{number}, bij je fiches',
+    /** Your chips, before they are placed. */
+    slip: 'Je fiches',
+    hint: 'Tik op vrije getallen op de tafel om je fiches te stapelen en plaats ze daarna allemaal tegelijk. Elk getal krijgt één inzet per ronde, en de inzet die rond het rad het dichtst bij het balletje ligt, wint.',
+    place: 'Plaats {n} inzet voor ◎{price} | Plaats {n} inzetten voor ◎{price}',
+    clear: 'Wissen',
     /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Elke minuut',
   },
@@ -696,7 +709,13 @@ const nl: Dict = {
     joinedMany: '{n} nieuwe speler is aan tafel aangeschoven | {n} nieuwe spelers zijn aan tafel aangeschoven',
     hereNow: '{n} nu hier',
     locked: '{who} legt {number} vast',
+    lockedMany: '{who} legt {n} getallen vast',
     potNow: 'De pot staat nu op ◎{pot} met {n} lot | De pot staat nu op ◎{pot} met {n} loten',
+    /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
+    login: '{who} is ingelogd',
+    signup: '{who} heeft zich net bij S☉Lucky aangesloten',
+    won: '{who} heeft ◎{amount} gewonnen',
+    wonWith: '{game}, met getal {number}',
   },
 
   /** Progress toasts for a transaction: {label} is one of the actions below. */
@@ -746,6 +765,36 @@ const nl: Dict = {
     disconnect: 'Ontkoppelen',
   },
 
+  /** The profile form (wallet/ProfileModal.vue): sign up, sign in on a new device, or edit. */
+  profile: {
+    title: {
+      signup: 'Schuif aan',
+      signin: 'Welkom terug',
+      edit: 'Je profiel',
+    },
+    body: 'Kies een naam, een gezicht en een vlag. Iedereen op S☉Lucky ziet ze als je inlogt, inzet en wint.',
+    signinBody: 'Onderteken een bericht met je wallet om op dit apparaat in te loggen als {name}.',
+    name: 'Gebruikersnaam',
+    namePlaceholder: 'geluks_piraat',
+    nameHint: '3 tot 15 letters, cijfers of _',
+    nameTaken: 'Iemand heeft die naam al.',
+    reroll: 'Nieuw gezicht',
+    upload: 'Uploaden',
+    badImage: 'Die afbeelding kon niet worden gebruikt. Probeer een andere.',
+    flag: 'Je vlag',
+    adult: 'Ik ben 18 jaar of ouder',
+    signNote:
+      'Je wallet vraagt je een bericht te ondertekenen: geen transactie, geen kosten. Zo blijf je 30 dagen ingelogd op dit apparaat.',
+    join: 'Ondertekenen & meedoen',
+    signIn: 'Inloggen',
+    save: 'Opslaan',
+    later: 'Niet nu',
+    failed: 'Je profiel is niet opgeslagen',
+    /** In the wallet menu. */
+    edit: 'Profiel bewerken',
+    create: 'Profiel maken',
+  },
+
   round: {
     title: 'Ronde {day}',
     back: 'Terug naar het spel',
@@ -790,7 +839,7 @@ const nl: Dict = {
   },
 
   country: {
-    private: 'Privé',
+    private: 'Piraat',
   },
 
   errors: {
@@ -877,7 +926,7 @@ const nl: Dict = {
       },
       cookies: {
         label: 'Cookies & opslag',
-        description: 'Geen cookies, geen trackers: de vijf instellingen die de app in je browser bewaart.',
+        description: 'Geen cookies, geen trackers: de zes instellingen die de app in je browser bewaart.',
       },
       play: {
         label: 'Verantwoord spelen',
@@ -1013,7 +1062,7 @@ const nl: Dict = {
         intro: 'Als je een lot koopt, leggen de transactie en het account van het lot openbaar vast:',
         address: 'je walletadres, en de transacties die het ondertekent;',
         number: 'het getal dat je koos, de ronde en het tijdstip van aankoop;',
-        flag: 'de landvlag die je voor het lot koos, of geen als je die privé houdt.',
+        flag: 'de landvlag die je voor het lot koos, of geen als je de 🏴‍☠️ piratenvlag houdt.',
         ledger:
           'Wanneer een ronde wordt getrokken, legt het account ervan ook het adres van de winnaar vast, het winnende getal en de vlag daarvan, en de uitbetaling. Solana is een openbaar grootboek: iedereen kan deze gegevens lezen, veel mensen bewaren er kopieën van, en ze blijven er voorgoed staan. Een lot sluiten verwijdert het account ervan en geeft de rent terug, maar de transacties die het aanmaakten en sloten, blijven in het grootboek. Wij noch iemand anders kan dat wijzigen of verwijderen.',
         link: 'Een walletadres is niet je naam, maar het kan aan jou worden gekoppeld, bijvoorbeeld via een exchange die je hebt gebruikt. Gebruik een aparte wallet als je je spelen gescheiden wilt houden van de rest van je activiteit.',
@@ -1024,12 +1073,12 @@ const nl: Dict = {
         visitBody:
           'De site wordt gehost bij Cloudflare. Zoals elke website ontvangt hij je IP-adres, de user agent van je browser en de pagina’s die je opvraagt, om ze te leveren en de site te beschermen tegen misbruik. Cloudflare bewaart operationele logs voor beperkte tijd onder zijn {policy}. Wij gebruiken ze alleen om de site te laten draaien en te repareren.',
         policy: 'eigen privacybeleid',
-        country: 'Je land',
-        countryBody:
-          'Cloudflare vertelt onze server uit welk land elk verzoek komt. De app vraagt dat één keer op, om de vlag voor je loten voor te stellen; je kunt die vóór de aankoop wijzigen of privé houden. De server leest alleen het land, niet je IP-adres, en bewaart het niet.',
-        live: 'De live tafel op de pagina “Spelen”',
+        live: 'De live tafel',
         liveBody:
-          'Zolang de pagina “Spelen” open is, houdt je browser een verbinding met onze server, zodat spelers kunnen zien wie er nog meer is. Die verbinding deelt drie dingen met de andere mensen op de pagina: een willekeurige id alleen voor die verbinding, de vlag die je loten tonen (geen als je je land privé houdt), en of je een getal aan het invoeren bent, nooit het getal zelf. Er gaat geen walletadres of IP-adres in mee, en niets over de verbinding wordt opgeslagen of bewaard nadat die is gesloten.',
+          'Zolang de site open is, houdt je browser een verbinding met onze server, zodat iedereen kan zien wie er is en wat er gebeurt. Iedereen op de site ziet een willekeurige id alleen voor die verbinding, de vlag die je koos (🏴‍☠️ als je de piratenvlag houdt), of je een getal aan het invoeren bent, nooit het getal zelf, en dat je net loten hebt gekocht in een spel. Als je koopt, stuurt je pagina ook de ronde en je getallen mee: onze server leest die loten op Solana en toont iedereen je profielnaam en -afbeelding, of zonder profiel je ingekorte walletadres, met je getallen en de pot. Prijzen die onze server uitbetaalt, worden op dezelfde manier getoond. Als je bent ingelogd, ziet iedereen ook je naam en afbeelding wanneer je binnenkomt. Niets over de verbinding wordt opgeslagen of bewaard nadat die is gesloten.',
+        profile: 'Je profiel',
+        profileBody:
+          'Als je een profiel maakt, slaat onze server het op onder je walletadres: je gebruikersnaam, je vlag, je afbeelding (een gegenereerde, of de afbeelding die je uploadt, verkleind tot 64 pixels), en wanneer je bevestigde dat je 18 jaar of ouder bent. Het is openbaar: iedereen kan het opzoeken met je adres, en iedereen op de site ziet het naast je inzetten en winsten. Om in te loggen ondertekent je wallet een bericht met de naam van deze site, je adres, je 18+-bevestiging en een vervaldatum 30 dagen later. Je browser bewaart die handtekening en stuurt die mee als je de site bezoekt; onze server controleert hem en slaat hem niet op. Je kunt je profiel op elk moment wijzigen; mail naar {email} om het te laten verwijderen.',
         price: 'De SOL-koers',
         priceBody:
           'Om potten in dollars te tonen, haalt onze server de SOL-koers op bij Coinbase, of bij CoinGecko als Coinbase niet antwoordt, en slaat die een minuut in de cache op. Deze verzoeken komen van onze server en bevatten niets over jou.',
@@ -1053,20 +1102,20 @@ const nl: Dict = {
       },
       browser: {
         title: 'Wat in je browser blijft',
-        body: 'De app bewaart vijf instellingen in de lokale opslag van je browser: je thema, je laatste wallet, je landkeuze, de geluidsinstelling en je taal. De pagina {cookies} somt ze op.',
+        body: 'De app bewaart zes instellingen in de lokale opslag van je browser: je thema, je laatste wallet, je login, je landkeuze, de geluidsinstelling en je taal. De pagina {cookies} somt ze op.',
         cache:
           'Zodat ze ook zonder verbinding opent, bewaart de app kopieën van de pagina’s die je bezoekt en van haar eigen bestanden in de cacheopslag van je browser. Elke nieuwe versie van de site vervangt ze.',
       },
       purposes: {
         title: 'Waarom, en wat we nooit doen',
-        body: 'We verwerken de gegevens hierboven alleen om de site te tonen, het spel te laten draaien dat je wilt spelen, de site veilig te houden en problemen op te lossen. We maken geen profielen, tonen geen advertenties, verkopen geen gegevens en delen ze niet met adverteerders.',
+        body: 'We verwerken de gegevens hierboven alleen om de site te tonen, het spel te laten draaien dat je wilt spelen, de site veilig te houden en problemen op te lossen. We volgen je niet, maken geen advertentieprofielen, tonen geen advertenties, verkopen geen gegevens en delen ze niet met adverteerders.',
       },
       rights: {
         title: 'Je keuzes en rechten',
-        flag: 'Je kunt spelen zonder landvlag: kies ervoor die privé te houden voordat je koopt.',
+        flag: 'Je kunt spelen zonder landvlag, onder de 🏴‍☠️ piratenvlag, en zonder profiel.',
         clear:
           'Je kunt de instellingen in je browser op elk moment wissen, en een nieuwe wallet gebruiken wanneer je maar wilt.',
-        law: 'Afhankelijk van waar je woont, heb je mogelijk het recht om persoonsgegevens over jou in te zien, te laten corrigeren of te laten verwijderen, of bezwaar te maken tegen hoe ze worden gebruikt. Mail naar {email} en we antwoorden. We bewaren bijna niets over jou, en we kunnen niet wijzigen of verwijderen wat op Solana staat.',
+        law: 'Afhankelijk van waar je woont, heb je mogelijk het recht om persoonsgegevens over jou in te zien, te laten corrigeren of te laten verwijderen, of bezwaar te maken tegen hoe ze worden gebruikt. Mail naar {email} en we antwoorden. Behalve het profiel dat je eventueel maakt, bewaren we bijna niets over jou, en we kunnen niet wijzigen of verwijderen wat op Solana staat.',
       },
       children: {
         title: 'Kinderen',
@@ -1080,7 +1129,7 @@ const nl: Dict = {
 
     cookies: {
       description:
-        'Geen cookies, geen trackers: de vijf instellingen die de app in je browser bewaart, en hoe je ze verwijdert.',
+        'Geen cookies, geen trackers: de zes instellingen die de app in je browser bewaart, en hoe je ze verwijdert.',
       none: {
         title: 'Geen cookies',
         p1: 'S☉Lucky plaatst geen cookies en laadt geen analytics-, advertentie- of trackingscripts. Het beveiligingsbeleid van de site staat alleen scripts van het eigen domein toe.',
@@ -1090,7 +1139,7 @@ const nl: Dict = {
       storage: {
         title: 'Wat de app in je browser bewaart',
         intro:
-          'De app slaat een paar instellingen op in de lokale opslag van je browser, zodat ze er de volgende keer nog zijn. Ze blijven op je apparaat, met één uitzondering: de vlag die je kiest, komt op de loten die je koopt, en wordt aan de live tafel van de pagina “Spelen” getoond zolang je daar bent.',
+          'De app slaat een paar instellingen op in de lokale opslag van je browser, zodat ze er de volgende keer nog zijn. Ze blijven op je apparaat, met twee uitzonderingen: de vlag die je kiest, komt op de loten die je koopt en wordt aan iedereen op de site getoond zolang je er bent, en je login gaat naar onze server als je de site bezoekt, die controleert of hij van jou is.',
         key: 'Sleutel',
         holds: 'Wat erin staat',
         saved: 'Opgeslagen',
@@ -1108,8 +1157,13 @@ const nl: Dict = {
             'De naam van de wallet die je het laatst koppelde en het adres ervan, zodat de app hem opnieuw kan koppelen.',
           when: 'Als je een wallet koppelt; verwijderd als je hem ontkoppelt.',
         },
+        session: {
+          holds:
+            'Je login: het bericht dat je wallet ondertekende, met je adres en de vervaldatum ervan, zodat je 30 dagen ingelogd blijft.',
+          when: 'Als je inlogt of je profiel maakt; verwijderd als je je wallet ontkoppelt.',
+        },
         country: {
-          holds: 'De landvlag die je voor je loten koos, of dat je die privé houdt.',
+          holds: 'De landvlag die je voor je loten koos, of de 🏴‍☠️ piratenvlag.',
           when: 'Als je een vlag kiest.',
         },
         sound: {
@@ -1123,7 +1177,7 @@ const nl: Dict = {
       },
       clear: {
         title: 'Verwijderen',
-        disconnect: 'Ontkoppel je wallet in de app om {key} te verwijderen.',
+        disconnect: 'Ontkoppel je wallet in de app om {key} en {session} te verwijderen.',
         site: 'Wis de gegevens van deze site in de instellingen van je browser om ze allemaal te verwijderen.',
         private: 'In een privévenster worden ze verwijderd als je het sluit.',
         reset: 'Ze verwijderen zet alleen deze instellingen terug; je loten staan op Solana en blijven van jou.',

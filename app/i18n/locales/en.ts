@@ -193,7 +193,7 @@ const en = {
         },
         country: {
           q: 'Why do you show my country?',
-          a: 'S☉Lucky has always shown a flag next to each ticket. We suggest your country from your host connection, without any third-party lookup, and you can change it or keep it private before buying. It is stored on-chain with your ticket.',
+          a: 'S☉Lucky has always shown a flag next to each ticket: the 🏴‍☠️ Pirate flag until you pick a country, in your profile or before buying. It is stored on-chain with your ticket.',
         },
         validator: {
           q: 'Can a validator cheat the draw?',
@@ -465,7 +465,6 @@ const en = {
     delete: 'Delete last digit',
     dip: 'Lucky dip',
     searchCountry: 'Search a country',
-    country: 'Country shown with your ticket',
     notSetUp: 'This game is not set up on this cluster yet.',
     paused: 'Ticket sales are paused.',
     buy: 'Buy {number} for ◎{price}',
@@ -621,12 +620,26 @@ const en = {
     perGuess: 'Each guess: 1 in {n} at the next check',
   },
 
-  /** The roulette's wheel on its play page. */
+  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
   roulette: {
-    wheel: 'The roulette’s wheel, numbers 0 to {max}',
+    /** The croupier's calls over the wheel. */
+    placeBets: 'Place your bets',
+    noMoreBets: 'No more bets',
     spinning: 'Spinning…',
     last: 'Last spin',
-    landed: 'The wheel stopped on {number}',
+    landed: 'The ball stopped on {number}',
+    closestWins: 'The closest bet, {number}, takes ◎{prize}',
+    /** The felt: one button per number, named for screen readers. */
+    table: 'Roulette table, numbers 0 to {max}',
+    free: '{number}, free',
+    taken: '{number}, bet by {who}',
+    mine: '{number}, your bet',
+    selected: '{number}, in your chips',
+    /** Your chips, before they are placed. */
+    slip: 'Your chips',
+    hint: 'Tap free numbers on the table to stack your chips, then place them all at once. Each number takes one bet per round, and the bet closest to the ball, around the wheel, wins.',
+    place: 'Place {n} bet for ◎{price} | Place {n} bets for ◎{price}',
+    clear: 'Clear',
     /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Every minute',
   },
@@ -703,7 +716,13 @@ const en = {
     joinedMany: '{n} new player joined the table | {n} new players joined the table',
     hereNow: '{n} here now',
     locked: '{who} locked in {number}',
+    lockedMany: '{who} locked in {n} numbers',
     potNow: 'The pot is now ◎{pot} with {n} ticket | The pot is now ◎{pot} with {n} tickets',
+    /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
+    login: '{who} logged in',
+    signup: '{who} just joined S☉Lucky',
+    won: '{who} won ◎{amount}',
+    wonWith: '{game}, with number {number}',
   },
 
   /** Progress toasts for a transaction: {label} is one of the actions below. */
@@ -754,6 +773,36 @@ const en = {
     disconnect: 'Disconnect',
   },
 
+  /** The profile form (wallet/ProfileModal.vue): sign up, sign in on a new device, or edit. */
+  profile: {
+    title: {
+      signup: 'Take a seat',
+      signin: 'Welcome back',
+      edit: 'Your profile',
+    },
+    body: 'Pick a name, a face and a flag. Everyone on S☉Lucky sees them when you sign in, bet and win.',
+    signinBody: 'Sign a message with your wallet to sign in as {name} on this device.',
+    name: 'Username',
+    namePlaceholder: 'lucky_pirate',
+    nameHint: '3 to 15 letters, digits or _',
+    nameTaken: 'Someone already has that name.',
+    reroll: 'New face',
+    upload: 'Upload',
+    badImage: 'That picture could not be used. Try another one.',
+    flag: 'Your flag',
+    adult: 'I am 18 or older',
+    signNote:
+      'Your wallet asks you to sign a message: no transaction, no fee. It keeps you signed in on this device for 30 days.',
+    join: 'Sign & join',
+    signIn: 'Sign in',
+    save: 'Save',
+    later: 'Not now',
+    failed: 'Your profile was not saved',
+    /** In the wallet menu. */
+    edit: 'Edit profile',
+    create: 'Make a profile',
+  },
+
   round: {
     title: 'Round {day}',
     back: 'Back to the game',
@@ -797,7 +846,7 @@ const en = {
   },
 
   country: {
-    private: 'Private',
+    private: 'Pirate',
   },
 
   errors: {
@@ -881,7 +930,7 @@ const en = {
       },
       cookies: {
         label: 'Cookies & storage',
-        description: 'No cookies, no trackers: the five settings the app keeps in your browser.',
+        description: 'No cookies, no trackers: the six settings the app keeps in your browser.',
       },
       play: {
         label: 'Responsible play',
@@ -1017,7 +1066,7 @@ const en = {
         intro: 'When you buy a ticket, the transaction and the ticket’s account record, publicly:',
         address: 'your wallet address, and the transactions it signs;',
         number: 'the number you picked, the round and the time of purchase;',
-        flag: 'the country flag you chose for the ticket, or none if you keep it private.',
+        flag: 'the country flag you chose for the ticket, or none if you keep the 🏴‍☠️ Pirate flag.',
         ledger:
           'When a round is drawn, its account also records the winner’s address, the winning number and its flag, and the payout. Solana is a public ledger: anyone can read this data, many people keep copies of it, and it stays there for good. Closing a ticket deletes its account and returns its rent, but the transactions that created and closed it remain in the ledger. Neither we nor anyone else can change or delete it.',
         link: 'A wallet address is not your name, but it can be linked to you, for example through an exchange you used. Use a separate wallet if you want to keep your play apart from the rest of your activity.',
@@ -1028,12 +1077,12 @@ const en = {
         visitBody:
           'The site is hosted on Cloudflare. Like any website, it receives your IP address, your browser’s user agent and the pages you request, to deliver them and protect the site from abuse. Cloudflare keeps operational logs for a limited time under its {policy}. We use them only to run and fix the site.',
         policy: 'own privacy policy',
-        country: 'Your country',
-        countryBody:
-          'Cloudflare tells our server which country each request comes from. The app asks for it once, to suggest the flag for your tickets; you can change it or keep it private before buying. The server reads only the country, not your IP address, and does not keep it.',
-        live: 'The live table on the Play page',
+        live: 'The live table',
         liveBody:
-          'While the Play page is open, your browser keeps a connection to our server so players can see who else is there. It shares three things with the other people on the page: a random id for that connection only, the flag your tickets show (none if you keep your country private), and whether you are entering a number, never the number itself. No wallet address or IP address goes into it, and nothing about the connection is stored or kept after it closes.',
+          'While the site is open, your browser keeps a connection to our server so everyone can see who is there and what happens. Everyone on the site sees a random id for that connection only, the flag you picked (🏴‍☠️ if you keep the Pirate flag), whether you are entering a number, never the number itself, and that you just bought tickets in a game. When you buy, your page also sends the round and your numbers: our server reads those tickets on Solana and shows everyone your profile name and picture, or your shortened wallet address without a profile, with your numbers and the pot. Prizes our server pays out are shown the same way. If you signed in, everyone also sees your name and picture when you arrive. Nothing about the connection is stored or kept after it closes.',
+        profile: 'Your profile',
+        profileBody:
+          'If you make a profile, our server stores it under your wallet address: your username, your flag, your picture (a generated one, or the one you upload, shrunk to 64 pixels), and when you confirmed you are 18 or older. It is public: anyone can look it up by your address, and everyone on the site sees it next to your bets and wins. To sign in, your wallet signs a message that names this site, your address, your 18+ confirmation and an expiry 30 days later. Your browser keeps that signature and sends it when you visit; our server checks it and does not store it. You can change your profile at any time; to have it deleted, email {email}.',
         price: 'The SOL price',
         priceBody:
           'To show pots in dollars, our server fetches the SOL price from Coinbase, or from CoinGecko if Coinbase does not answer, and caches it for a minute. These requests come from our server and carry nothing about you.',
@@ -1057,19 +1106,19 @@ const en = {
       },
       browser: {
         title: 'What stays in your browser',
-        body: 'The app keeps five settings in your browser’s local storage: your theme, your last wallet, your country choice, the sound setting and your language. The {cookies} page lists them.',
+        body: 'The app keeps six settings in your browser’s local storage: your theme, your last wallet, your sign-in, your country choice, the sound setting and your language. The {cookies} page lists them.',
         cache:
           'So that it opens without a connection, the app also keeps copies of the pages you visit and of its own files in your browser’s cache storage. Each new version of the site replaces them.',
       },
       purposes: {
         title: 'Why, and what we never do',
-        body: 'We handle the data above only to show the site, run the game you ask to play, keep the site secure and fix problems. We do not build profiles, show ads, sell data or share it with advertisers.',
+        body: 'We handle the data above only to show the site, run the game you ask to play, keep the site secure and fix problems. We do not track you, build advertising profiles, show ads, sell data or share it with advertisers.',
       },
       rights: {
         title: 'Your choices and rights',
-        flag: 'You can play without a country flag: choose to keep it private before buying.',
+        flag: 'You can play without a country flag, under the 🏴‍☠️ Pirate flag, and without a profile.',
         clear: 'You can clear the settings in your browser at any time, and use a new wallet whenever you like.',
-        law: 'Depending on where you live, you may have the right to access, correct or delete personal data about you, or to object to how it is used. Email {email} and we will answer. We hold almost nothing about you, and we cannot change or delete what is on Solana.',
+        law: 'Depending on where you live, you may have the right to access, correct or delete personal data about you, or to object to how it is used. Email {email} and we will answer. Apart from the profile you may choose to make, we hold almost nothing about you, and we cannot change or delete what is on Solana.',
       },
       children: {
         title: 'Children',
@@ -1082,7 +1131,7 @@ const en = {
     },
 
     cookies: {
-      description: 'No cookies, no trackers: the five settings the app keeps in your browser, and how to remove them.',
+      description: 'No cookies, no trackers: the six settings the app keeps in your browser, and how to remove them.',
       none: {
         title: 'No cookies',
         p1: 'S☉Lucky sets no cookies, and it loads no analytics, advertising or tracking scripts. The site’s security policy only allows scripts from its own domain.',
@@ -1092,7 +1141,7 @@ const en = {
       storage: {
         title: 'What the app keeps in your browser',
         intro:
-          'The app saves a few settings in your browser’s local storage, so they are still there next time. They stay on your device, with one exception: the flag you pick goes on the tickets you buy, and is shown on the Play page’s live table while you are there.',
+          'The app saves a few settings in your browser’s local storage, so they are still there next time. They stay on your device, with two exceptions: the flag you pick goes on the tickets you buy and is shown to everyone on the site while you are there, and your sign-in goes to our server when you visit, which checks that it is yours.',
         key: 'Key',
         holds: 'What it holds',
         saved: 'Saved',
@@ -1109,8 +1158,13 @@ const en = {
           holds: 'The name of the wallet you last connected and its address, so the app can reconnect it.',
           when: 'When you connect a wallet; removed when you disconnect it.',
         },
+        session: {
+          holds:
+            'Your sign-in: the message your wallet signed, with your address and its expiry, so you stay signed in for 30 days.',
+          when: 'When you sign in or make your profile; removed when you disconnect your wallet.',
+        },
         country: {
-          holds: 'The country flag you picked for your tickets, or that you keep it private.',
+          holds: 'The country flag you picked for your tickets, or the 🏴‍☠️ Pirate flag.',
           when: 'When you pick a flag.',
         },
         sound: {
@@ -1124,7 +1178,7 @@ const en = {
       },
       clear: {
         title: 'Removing it',
-        disconnect: 'Disconnect your wallet in the app to remove {key}.',
+        disconnect: 'Disconnect your wallet in the app to remove {key} and {session}.',
         site: 'Clear this site’s data in your browser’s settings to remove all of them.',
         private: 'In a private window, they are deleted when you close it.',
         reset: 'Removing them only resets these settings; your tickets are on Solana and stay yours.',

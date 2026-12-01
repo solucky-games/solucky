@@ -183,7 +183,7 @@ const de: Dict = {
         },
         country: {
           q: 'Warum zeigt ihr mein Land an?',
-          a: 'S☉Lucky hat schon immer neben jedem Ticket eine Flagge angezeigt. Wir schlagen dein Land anhand deiner Verbindung zu unserem Hoster vor, ohne Abfrage bei Dritten, und du kannst es vor dem Kauf ändern oder privat halten. Es wird mit deinem Ticket on-chain gespeichert.',
+          a: 'S☉Lucky hat schon immer neben jedem Ticket eine Flagge angezeigt: die 🏴‍☠️ Piratenflagge, bis du ein Land wählst, in deinem Profil oder vor dem Kauf. Sie wird mit deinem Ticket on-chain gespeichert.',
         },
         validator: {
           q: 'Kann ein Validator bei der Ziehung betrügen?',
@@ -457,7 +457,6 @@ const de: Dict = {
     delete: 'Letzte Ziffer löschen',
     dip: 'Quicktipp',
     searchCountry: 'Land suchen',
-    country: 'Land, das mit deinem Ticket angezeigt wird',
     notSetUp: 'Dieses Spiel ist auf diesem Cluster noch nicht eingerichtet.',
     paused: 'Der Ticketverkauf ist pausiert.',
     buy: '{number} für ◎{price} kaufen',
@@ -617,12 +616,26 @@ const de: Dict = {
     perGuess: 'Jeder Tipp: 1 zu {n} bei der nächsten Prüfung',
   },
 
-  /** The roulette's wheel on its play page. */
+  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
   roulette: {
-    wheel: 'Das Rad des Roulettes, Zahlen 0 bis {max}',
+    /** The croupier's calls over the wheel. */
+    placeBets: 'Machen Sie Ihr Spiel',
+    noMoreBets: 'Nichts geht mehr',
     spinning: 'Das Rad dreht sich…',
     last: 'Letzter Dreh',
-    landed: 'Das Rad ist auf {number} stehen geblieben',
+    landed: 'Die Kugel ist auf {number} liegen geblieben',
+    closestWins: 'Der nächstgelegene Einsatz, {number}, erhält ◎{prize}',
+    /** The felt: one button per number, named for screen readers. */
+    table: 'Roulettetisch, Zahlen 0 bis {max}',
+    free: '{number}, frei',
+    taken: '{number}, gesetzt von {who}',
+    mine: '{number}, dein Einsatz',
+    selected: '{number}, unter deinen Chips',
+    /** Your chips, before they are placed. */
+    slip: 'Deine Chips',
+    hint: 'Tippe auf freie Zahlen auf dem Tisch, um deine Chips zu stapeln, und setze sie dann alle auf einmal. Jede Zahl nimmt pro Runde einen Einsatz an, und der Einsatz, der der Kugel rund um das Rad am nächsten liegt, gewinnt.',
+    place: '{n} Einsatz für ◎{price} setzen | {n} Einsätze für ◎{price} setzen',
+    clear: 'Leeren',
     /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Jede Minute',
   },
@@ -699,7 +712,13 @@ const de: Dict = {
     joinedMany: '{n} neuer Spieler hat am Tisch Platz genommen | {n} neue Spieler haben am Tisch Platz genommen',
     hereNow: '{n} gerade hier',
     locked: '{who} sichert sich {number}',
+    lockedMany: '{who} sichert sich {n} Zahlen',
     potNow: 'Der Pot liegt jetzt bei ◎{pot} mit {n} Ticket | Der Pot liegt jetzt bei ◎{pot} mit {n} Tickets',
+    /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
+    login: '{who} hat sich angemeldet',
+    signup: '{who} ist neu bei S☉Lucky',
+    won: '{who} hat ◎{amount} gewonnen',
+    wonWith: '{game}, mit der Zahl {number}',
   },
 
   /** Progress toasts for a transaction: {label} is one of the actions below. */
@@ -751,6 +770,36 @@ const de: Dict = {
     disconnect: 'Trennen',
   },
 
+  /** The profile form (wallet/ProfileModal.vue): sign up, sign in on a new device, or edit. */
+  profile: {
+    title: {
+      signup: 'Nimm Platz',
+      signin: 'Willkommen zurück',
+      edit: 'Dein Profil',
+    },
+    body: 'Wähle einen Namen, ein Gesicht und eine Flagge. Alle auf S☉Lucky sehen sie, wenn du dich anmeldest, setzt und gewinnst.',
+    signinBody: 'Signiere eine Nachricht mit deiner Wallet, um dich auf diesem Gerät als {name} anzumelden.',
+    name: 'Benutzername',
+    namePlaceholder: 'gluecks_pirat',
+    nameHint: '3 bis 15 Buchstaben, Ziffern oder _',
+    nameTaken: 'Diesen Namen hat schon jemand.',
+    reroll: 'Neues Gesicht',
+    upload: 'Hochladen',
+    badImage: 'Dieses Bild ließ sich nicht verwenden. Versuch es mit einem anderen.',
+    flag: 'Deine Flagge',
+    adult: 'Ich bin 18 oder älter',
+    signNote:
+      'Deine Wallet bittet dich, eine Nachricht zu signieren: keine Transaktion, keine Gebühr. So bleibst du auf diesem Gerät 30 Tage lang angemeldet.',
+    join: 'Signieren & beitreten',
+    signIn: 'Anmelden',
+    save: 'Speichern',
+    later: 'Jetzt nicht',
+    failed: 'Dein Profil wurde nicht gespeichert',
+    /** In the wallet menu. */
+    edit: 'Profil bearbeiten',
+    create: 'Profil erstellen',
+  },
+
   round: {
     title: 'Runde {day}',
     back: 'Zurück zum Spiel',
@@ -795,7 +844,7 @@ const de: Dict = {
   },
 
   country: {
-    private: 'Privat',
+    private: 'Pirat',
   },
 
   errors: {
@@ -884,7 +933,7 @@ const de: Dict = {
       },
       cookies: {
         label: 'Cookies & Speicher',
-        description: 'Keine Cookies, keine Tracker: die fünf Einstellungen, die die App in deinem Browser speichert.',
+        description: 'Keine Cookies, keine Tracker: die sechs Einstellungen, die die App in deinem Browser speichert.',
       },
       play: {
         label: 'Verantwortungsvolles Spielen',
@@ -1021,7 +1070,7 @@ const de: Dict = {
         intro: 'Wenn du ein Ticket kaufst, halten die Transaktion und das Konto des Tickets öffentlich fest:',
         address: 'deine Wallet-Adresse und die Transaktionen, die sie signiert;',
         number: 'die Zahl, die du gewählt hast, die Runde und den Zeitpunkt des Kaufs;',
-        flag: 'die Länderflagge, die du für das Ticket gewählt hast, oder keine, wenn du sie privat hältst.',
+        flag: 'die Länderflagge, die du für das Ticket gewählt hast, oder keine, wenn du bei der 🏴‍☠️ Piratenflagge bleibst.',
         ledger:
           'Wenn eine Runde gezogen wird, hält ihr Konto außerdem die Adresse des Gewinners, die Gewinnzahl und ihre Flagge sowie die Auszahlung fest. Solana ist ein öffentliches Hauptbuch: Alle können diese Daten lesen, viele bewahren Kopien davon auf, und sie bleiben dauerhaft dort. Das Schließen eines Tickets löscht sein Konto und erstattet seine Rent, aber die Transaktionen, die es erstellt und geschlossen haben, bleiben im Hauptbuch. Weder wir noch sonst jemand kann sie ändern oder löschen.',
         link: 'Eine Wallet-Adresse ist nicht dein Name, kann aber mit dir in Verbindung gebracht werden, zum Beispiel über eine Börse, die du genutzt hast. Nutze eine separate Wallet, wenn du dein Spielen vom Rest deiner Aktivität getrennt halten willst.',
@@ -1032,12 +1081,12 @@ const de: Dict = {
         visitBody:
           'Die Website wird bei Cloudflare gehostet. Wie jede Website empfängt sie deine IP-Adresse, den User-Agent deines Browsers und die Seiten, die du aufrufst, um sie auszuliefern und die Website vor Missbrauch zu schützen. Cloudflare speichert Betriebslogs für begrenzte Zeit gemäß seiner {policy}. Wir nutzen sie nur, um die Website zu betreiben und zu reparieren.',
         policy: 'eigenen Datenschutzrichtlinie',
-        country: 'Dein Land',
-        countryBody:
-          'Cloudflare teilt unserem Server mit, aus welchem Land jede Anfrage kommt. Die App fragt es einmal ab, um die Flagge für deine Tickets vorzuschlagen; du kannst sie vor dem Kauf ändern oder privat halten. Der Server liest nur das Land, nicht deine IP-Adresse, und speichert es nicht.',
-        live: 'Der Live-Tisch auf der Seite „Spielen“',
+        live: 'Der Live-Tisch',
         liveBody:
-          'Solange die Seite „Spielen“ geöffnet ist, hält dein Browser eine Verbindung zu unserem Server, damit Spieler sehen können, wer sonst noch da ist. Sie teilt drei Dinge mit den anderen Personen auf der Seite: eine zufällige ID nur für diese Verbindung, die Flagge, die deine Tickets zeigen (keine, wenn du dein Land privat hältst), und ob du gerade eine Zahl eingibst, nie die Zahl selbst. Keine Wallet-Adresse und keine IP-Adresse fließen ein, und nichts über die Verbindung wird gespeichert oder nach ihrem Ende aufbewahrt.',
+          'Solange die Website geöffnet ist, hält dein Browser eine Verbindung zu unserem Server, damit alle sehen können, wer da ist und was passiert. Alle auf der Website sehen eine zufällige ID nur für diese Verbindung, die Flagge, die du gewählt hast (🏴‍☠️, wenn du bei der Piratenflagge bleibst), ob du gerade eine Zahl eingibst, nie die Zahl selbst, und dass du gerade Tickets in einem Spiel gekauft hast. Wenn du kaufst, sendet deine Seite außerdem die Runde und deine Zahlen: Unser Server liest diese Tickets auf Solana und zeigt allen deinen Profilnamen und dein Profilbild, oder ohne Profil deine gekürzte Wallet-Adresse, zusammen mit deinen Zahlen und dem Pot. Gewinne, die unser Server auszahlt, werden genauso angezeigt. Wenn du angemeldet bist, sehen alle außerdem deinen Namen und dein Bild, sobald du ankommst. Nichts über die Verbindung wird gespeichert oder nach ihrem Ende aufbewahrt.',
+        profile: 'Dein Profil',
+        profileBody:
+          'Wenn du ein Profil erstellst, speichert unser Server es unter deiner Wallet-Adresse: deinen Benutzernamen, deine Flagge, dein Bild (ein generiertes oder eines, das du hochlädst, verkleinert auf 64 Pixel) und wann du bestätigt hast, dass du 18 oder älter bist. Es ist öffentlich: Alle können es über deine Adresse abrufen, und alle auf der Website sehen es neben deinen Einsätzen und Gewinnen. Zum Anmelden signiert deine Wallet eine Nachricht, die diese Website, deine Adresse, deine 18+-Bestätigung und ein Ablaufdatum 30 Tage später nennt. Dein Browser behält diese Signatur und sendet sie mit, wenn du die Website besuchst; unser Server prüft sie und speichert sie nicht. Du kannst dein Profil jederzeit ändern; um es löschen zu lassen, schreib an {email}.',
         price: 'Der SOL-Kurs',
         priceBody:
           'Um Pots in Dollar anzuzeigen, ruft unser Server den SOL-Kurs bei Coinbase ab, oder bei CoinGecko, falls Coinbase nicht antwortet, und speichert ihn eine Minute lang zwischen. Diese Anfragen kommen von unserem Server und enthalten nichts über dich.',
@@ -1061,20 +1110,20 @@ const de: Dict = {
       },
       browser: {
         title: 'Was in deinem Browser bleibt',
-        body: 'Die App speichert fünf Einstellungen im lokalen Speicher deines Browsers: dein Farbschema, deine zuletzt genutzte Wallet, deine Länderwahl, die Sound-Einstellung und deine Sprache. Die Seite {cookies} listet sie auf.',
+        body: 'Die App speichert sechs Einstellungen im lokalen Speicher deines Browsers: dein Farbschema, deine zuletzt genutzte Wallet, deine Anmeldung, deine Länderwahl, die Sound-Einstellung und deine Sprache. Die Seite {cookies} listet sie auf.',
         cache:
           'Damit sie auch ohne Verbindung startet, speichert die App außerdem Kopien der besuchten Seiten und ihrer eigenen Dateien im Cache-Speicher deines Browsers. Jede neue Version der Website ersetzt sie.',
       },
       purposes: {
         title: 'Wozu, und was wir nie tun',
-        body: 'Wir verarbeiten die oben genannten Daten nur, um die Website anzuzeigen, das Spiel auszuführen, das du spielen möchtest, die Website sicher zu halten und Probleme zu beheben. Wir erstellen keine Profile, zeigen keine Werbung, verkaufen keine Daten und teilen sie nicht mit Werbetreibenden.',
+        body: 'Wir verarbeiten die oben genannten Daten nur, um die Website anzuzeigen, das Spiel auszuführen, das du spielen möchtest, die Website sicher zu halten und Probleme zu beheben. Wir verfolgen dich nicht, erstellen keine Werbeprofile, zeigen keine Werbung, verkaufen keine Daten und teilen sie nicht mit Werbetreibenden.',
       },
       rights: {
         title: 'Deine Wahlmöglichkeiten und Rechte',
-        flag: 'Du kannst ohne Länderflagge spielen: Entscheide dich vor dem Kauf, sie privat zu halten.',
+        flag: 'Du kannst ohne Länderflagge spielen, unter der 🏴‍☠️ Piratenflagge, und ohne Profil.',
         clear:
           'Du kannst die Einstellungen in deinem Browser jederzeit löschen und eine neue Wallet nutzen, wann immer du willst.',
-        law: 'Je nachdem, wo du lebst, hast du möglicherweise das Recht, auf personenbezogene Daten über dich zuzugreifen, sie berichtigen oder löschen zu lassen oder ihrer Verwendung zu widersprechen. Schreib an {email}, und wir antworten. Wir haben fast nichts über dich gespeichert, und was auf Solana steht, können wir nicht ändern oder löschen.',
+        law: 'Je nachdem, wo du lebst, hast du möglicherweise das Recht, auf personenbezogene Daten über dich zuzugreifen, sie berichtigen oder löschen zu lassen oder ihrer Verwendung zu widersprechen. Schreib an {email}, und wir antworten. Abgesehen von dem Profil, das du anlegen kannst, haben wir fast nichts über dich gespeichert, und was auf Solana steht, können wir nicht ändern oder löschen.',
       },
       children: {
         title: 'Kinder',
@@ -1088,7 +1137,7 @@ const de: Dict = {
 
     cookies: {
       description:
-        'Keine Cookies, keine Tracker: die fünf Einstellungen, die die App in deinem Browser speichert, und wie du sie entfernst.',
+        'Keine Cookies, keine Tracker: die sechs Einstellungen, die die App in deinem Browser speichert, und wie du sie entfernst.',
       none: {
         title: 'Keine Cookies',
         p1: 'S☉Lucky setzt keine Cookies und lädt keine Analyse-, Werbe- oder Tracking-Skripte. Die Sicherheitsrichtlinie der Website erlaubt nur Skripte von ihrer eigenen Domain.',
@@ -1098,7 +1147,7 @@ const de: Dict = {
       storage: {
         title: 'Was die App in deinem Browser speichert',
         intro:
-          'Die App speichert einige Einstellungen im lokalen Speicher deines Browsers, damit sie beim nächsten Mal noch da sind. Sie bleiben auf deinem Gerät, mit einer Ausnahme: Die Flagge, die du wählst, kommt auf die Tickets, die du kaufst, und wird am Live-Tisch der Seite „Spielen“ angezeigt, solange du dort bist.',
+          'Die App speichert einige Einstellungen im lokalen Speicher deines Browsers, damit sie beim nächsten Mal noch da sind. Sie bleiben auf deinem Gerät, mit zwei Ausnahmen: Die Flagge, die du wählst, kommt auf die Tickets, die du kaufst, und wird allen auf der Website angezeigt, solange du dort bist, und deine Anmeldung geht bei jedem Besuch an unseren Server, der prüft, dass sie dir gehört.',
         key: 'Schlüssel',
         holds: 'Inhalt',
         saved: 'Gespeichert',
@@ -1115,8 +1164,13 @@ const de: Dict = {
           holds: 'Der Name der zuletzt verbundenen Wallet und ihre Adresse, damit die App sie wieder verbinden kann.',
           when: 'Wenn du eine Wallet verbindest; entfernt, wenn du sie trennst.',
         },
+        session: {
+          holds:
+            'Deine Anmeldung: die Nachricht, die deine Wallet signiert hat, mit deiner Adresse und ihrem Ablaufdatum, damit du 30 Tage lang angemeldet bleibst.',
+          when: 'Wenn du dich anmeldest oder dein Profil erstellst; entfernt, wenn du deine Wallet trennst.',
+        },
         country: {
-          holds: 'Die Länderflagge, die du für deine Tickets gewählt hast, oder dass du sie privat hältst.',
+          holds: 'Die Länderflagge, die du für deine Tickets gewählt hast, oder die 🏴‍☠️ Piratenflagge.',
           when: 'Wenn du eine Flagge wählst.',
         },
         sound: {
@@ -1130,7 +1184,7 @@ const de: Dict = {
       },
       clear: {
         title: 'Entfernen',
-        disconnect: 'Trenne deine Wallet in der App, um {key} zu entfernen.',
+        disconnect: 'Trenne deine Wallet in der App, um {key} und {session} zu entfernen.',
         site: 'Lösche die Daten dieser Website in den Einstellungen deines Browsers, um alle zu entfernen.',
         private: 'In einem privaten Fenster werden sie gelöscht, wenn du es schließt.',
         reset: 'Das Entfernen setzt nur diese Einstellungen zurück; deine Tickets sind auf Solana und bleiben deine.',

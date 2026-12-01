@@ -181,7 +181,7 @@ const vi: Dict = {
         },
         country: {
           q: 'Vì sao lại hiển thị quốc gia của tôi?',
-          a: 'S☉Lucky luôn hiển thị một lá cờ bên cạnh mỗi vé. Chúng tôi gợi ý quốc gia của bạn dựa trên kết nối tới máy chủ lưu trữ của chúng tôi, không dùng bất kỳ dịch vụ tra cứu bên thứ ba nào, và bạn có thể thay đổi hoặc giữ kín trước khi mua. Thông tin này được lưu trên chuỗi cùng với vé của bạn.',
+          a: 'S☉Lucky luôn hiển thị một lá cờ bên cạnh mỗi vé: cờ Cướp biển 🏴‍☠️ cho đến khi bạn chọn một quốc gia, trong hồ sơ hoặc trước khi mua. Lá cờ được lưu trên chuỗi cùng với vé của bạn.',
         },
         validator: {
           q: 'Validator có thể gian lận khi quay số không?',
@@ -452,7 +452,6 @@ const vi: Dict = {
     delete: 'Xóa chữ số cuối',
     dip: 'Chọn ngẫu nhiên',
     searchCountry: 'Tìm quốc gia',
-    country: 'Quốc gia hiển thị cùng vé của bạn',
     notSetUp: 'Trò chơi này chưa được thiết lập trên cụm này.',
     paused: 'Việc bán vé đang tạm dừng.',
     buy: 'Mua số {number} với giá ◎{price}',
@@ -608,12 +607,26 @@ const vi: Dict = {
     perGuess: 'Mỗi lượt đoán: 1 trên {n} ở lần kiểm tra tới',
   },
 
-  /** The roulette's wheel on its play page. */
+  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
   roulette: {
-    wheel: 'Bánh xe roulette, các số từ 0 đến {max}',
+    /** The croupier's calls over the wheel. */
+    placeBets: 'Mời đặt cược',
+    noMoreBets: 'Ngừng đặt cược',
     spinning: 'Đang quay…',
     last: 'Lượt quay gần nhất',
-    landed: 'Bánh xe dừng ở số {number}',
+    landed: 'Viên bi dừng ở số {number}',
+    closestWins: 'Cược gần nhất, số {number}, nhận ◎{prize}',
+    /** The felt: one button per number, named for screen readers. */
+    table: 'Bàn roulette, các số từ 0 đến {max}',
+    free: 'Số {number}, còn trống',
+    taken: 'Số {number}, do {who} đặt cược',
+    mine: 'Số {number}, cược của bạn',
+    selected: 'Số {number}, trong chip của bạn',
+    /** Your chips, before they are placed. */
+    slip: 'Chip của bạn',
+    hint: 'Chạm vào các số còn trống trên bàn để xếp chip của bạn, rồi đặt tất cả cùng một lúc. Mỗi số chỉ nhận một cược mỗi vòng, và cược gần viên bi nhất, tính quanh bánh xe, sẽ thắng.',
+    place: 'Đặt {n} cược với giá ◎{price}',
+    clear: 'Xóa',
     /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Mỗi phút',
   },
@@ -689,7 +702,13 @@ const vi: Dict = {
     joinedMany: '{n} người chơi mới đã vào bàn',
     hereNow: '{n} người đang ở đây',
     locked: '{who} đã chốt số {number}',
+    lockedMany: '{who} đã chốt {n} số',
     potNow: 'Quỹ thưởng hiện là ◎{pot} với {n} vé',
+    /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
+    login: '{who} đã đăng nhập',
+    signup: '{who} vừa tham gia S☉Lucky',
+    won: '{who} đã thắng ◎{amount}',
+    wonWith: '{game}, với số {number}',
   },
 
   /** Progress toasts for a transaction: {label} is one of the actions below. */
@@ -739,6 +758,36 @@ const vi: Dict = {
     disconnect: 'Ngắt kết nối',
   },
 
+  /** The profile form (wallet/ProfileModal.vue): sign up, sign in on a new device, or edit. */
+  profile: {
+    title: {
+      signup: 'Mời vào bàn',
+      signin: 'Chào mừng bạn trở lại',
+      edit: 'Hồ sơ của bạn',
+    },
+    body: 'Chọn một cái tên, một khuôn mặt và một lá cờ. Mọi người trên S☉Lucky sẽ thấy chúng khi bạn đăng nhập, đặt cược và thắng.',
+    signinBody: 'Ký một tin nhắn bằng ví của bạn để đăng nhập với tên {name} trên thiết bị này.',
+    name: 'Tên người dùng',
+    namePlaceholder: 'lucky_pirate',
+    nameHint: '3 đến 15 chữ cái, chữ số hoặc _',
+    nameTaken: 'Đã có người dùng tên này.',
+    reroll: 'Khuôn mặt mới',
+    upload: 'Tải lên',
+    badImage: 'Không dùng được ảnh này. Hãy thử ảnh khác.',
+    flag: 'Lá cờ của bạn',
+    adult: 'Tôi từ 18 tuổi trở lên',
+    signNote:
+      'Ví của bạn sẽ yêu cầu ký một tin nhắn: không có giao dịch, không mất phí. Nó giữ bạn đăng nhập trên thiết bị này trong 30 ngày.',
+    join: 'Ký và tham gia',
+    signIn: 'Đăng nhập',
+    save: 'Lưu',
+    later: 'Để sau',
+    failed: 'Chưa lưu được hồ sơ của bạn',
+    /** In the wallet menu. */
+    edit: 'Sửa hồ sơ',
+    create: 'Tạo hồ sơ',
+  },
+
   round: {
     title: 'Vòng {day}',
     back: 'Quay lại trò chơi',
@@ -782,7 +831,7 @@ const vi: Dict = {
   },
 
   country: {
-    private: 'Riêng tư',
+    private: 'Cướp biển',
   },
 
   errors: {
@@ -867,7 +916,7 @@ const vi: Dict = {
       },
       cookies: {
         label: 'Cookie và lưu trữ',
-        description: 'Không cookie, không trình theo dõi: năm thiết lập mà ứng dụng lưu trong trình duyệt của bạn.',
+        description: 'Không cookie, không trình theo dõi: sáu thiết lập mà ứng dụng lưu trong trình duyệt của bạn.',
       },
       play: {
         label: 'Chơi có trách nhiệm',
@@ -1004,7 +1053,7 @@ const vi: Dict = {
         intro: 'Khi bạn mua vé, giao dịch và tài khoản của vé ghi lại công khai:',
         address: 'địa chỉ ví của bạn, và các giao dịch mà ví đó ký;',
         number: 'con số bạn chọn, vòng và thời điểm mua;',
-        flag: 'lá cờ quốc gia bạn chọn cho vé, hoặc không có cờ nếu bạn giữ kín.',
+        flag: 'lá cờ quốc gia bạn chọn cho vé, hoặc không có cờ nếu bạn giữ cờ Cướp biển 🏴‍☠️.',
         ledger:
           'Khi một vòng được quay số, tài khoản của vòng còn ghi lại địa chỉ người thắng, con số thắng và lá cờ của nó, cùng số tiền thưởng. Solana là một sổ cái công khai: ai cũng có thể đọc dữ liệu này, nhiều người lưu bản sao của nó, và nó ở đó vĩnh viễn. Đóng một vé sẽ xóa tài khoản của vé và hoàn lại tiền thuê, nhưng các giao dịch đã tạo và đóng vé vẫn còn trong sổ cái. Cả chúng tôi lẫn bất kỳ ai khác đều không thể thay đổi hay xóa nó.',
         link: 'Địa chỉ ví không phải là tên của bạn, nhưng có thể được liên kết với bạn, chẳng hạn qua một sàn giao dịch bạn đã dùng. Hãy dùng một ví riêng nếu bạn muốn tách việc chơi khỏi các hoạt động khác của mình.',
@@ -1015,12 +1064,12 @@ const vi: Dict = {
         visitBody:
           'Trang web được lưu trữ trên Cloudflare. Như mọi trang web, nó nhận địa chỉ IP, user agent của trình duyệt và các trang bạn yêu cầu, để phân phối các trang đó và bảo vệ trang web khỏi bị lạm dụng. Cloudflare lưu nhật ký vận hành trong một thời gian giới hạn theo {policy}. Chúng tôi chỉ dùng chúng để vận hành và sửa lỗi trang web.',
         policy: 'chính sách quyền riêng tư của chính họ',
-        country: 'Quốc gia của bạn',
-        countryBody:
-          'Cloudflare cho máy chủ của chúng tôi biết mỗi yêu cầu đến từ quốc gia nào. Ứng dụng hỏi thông tin này một lần, để gợi ý lá cờ cho vé của bạn; bạn có thể thay đổi hoặc giữ kín trước khi mua. Máy chủ chỉ đọc quốc gia, không đọc địa chỉ IP của bạn, và không lưu lại.',
-        live: 'Bàn trực tiếp trên trang Chơi',
+        live: 'Bàn trực tiếp',
         liveBody:
-          'Khi trang Chơi đang mở, trình duyệt của bạn giữ một kết nối tới máy chủ của chúng tôi để người chơi thấy còn ai khác đang ở đó. Kết nối này chia sẻ ba thứ với những người khác trên trang: một id ngẫu nhiên chỉ dành cho kết nối đó, lá cờ mà vé của bạn hiển thị (không có nếu bạn giữ kín quốc gia), và việc bạn có đang nhập một con số hay không, không bao giờ là chính con số đó. Không có địa chỉ ví hay địa chỉ IP nào trong đó, và không có gì về kết nối được lưu trữ hay giữ lại sau khi nó đóng.',
+          'Khi trang web đang mở, trình duyệt của bạn giữ một kết nối tới máy chủ của chúng tôi để mọi người thấy ai đang ở đó và chuyện gì đang diễn ra. Mọi người trên trang thấy một id ngẫu nhiên chỉ dành cho kết nối đó, lá cờ bạn chọn (🏴‍☠️ nếu bạn giữ cờ Cướp biển), việc bạn có đang nhập một con số hay không, không bao giờ là chính con số đó, và việc bạn vừa mua vé trong một trò chơi. Khi bạn mua, trang của bạn cũng gửi vòng và các số của bạn: máy chủ của chúng tôi đọc những vé đó trên Solana và cho mọi người thấy tên và ảnh hồ sơ của bạn, hoặc địa chỉ ví rút gọn nếu bạn không có hồ sơ, cùng các số của bạn và quỹ thưởng. Các giải thưởng do máy chủ của chúng tôi trả cũng được hiển thị theo cách đó. Nếu bạn đã đăng nhập, mọi người cũng thấy tên và ảnh của bạn khi bạn vào. Không có gì về kết nối được lưu trữ hay giữ lại sau khi nó đóng.',
+        profile: 'Hồ sơ của bạn',
+        profileBody:
+          'Nếu bạn tạo hồ sơ, máy chủ của chúng tôi lưu nó theo địa chỉ ví của bạn: tên người dùng, lá cờ, ảnh của bạn (ảnh được tạo tự động, hoặc ảnh bạn tải lên, thu nhỏ còn 64 pixel), và thời điểm bạn xác nhận mình từ 18 tuổi trở lên. Hồ sơ là công khai: ai cũng có thể tra cứu nó theo địa chỉ của bạn, và mọi người trên trang đều thấy nó bên cạnh các lượt cược và chiến thắng của bạn. Để đăng nhập, ví của bạn ký một tin nhắn ghi tên trang web này, địa chỉ của bạn, xác nhận 18+ của bạn và thời hạn hết hiệu lực sau 30 ngày. Trình duyệt của bạn giữ chữ ký đó và gửi nó khi bạn truy cập; máy chủ của chúng tôi kiểm tra nó và không lưu lại. Bạn có thể thay đổi hồ sơ bất cứ lúc nào; để yêu cầu xóa, hãy gửi email đến {email}.',
         price: 'Giá SOL',
         priceBody:
           'Để hiển thị quỹ thưởng bằng đô la, máy chủ của chúng tôi lấy giá SOL từ Coinbase, hoặc từ CoinGecko nếu Coinbase không phản hồi, và lưu vào bộ nhớ đệm trong một phút. Các yêu cầu này xuất phát từ máy chủ của chúng tôi và không mang thông tin gì về bạn.',
@@ -1044,19 +1093,19 @@ const vi: Dict = {
       },
       browser: {
         title: 'Những gì lưu lại trong trình duyệt của bạn',
-        body: 'Ứng dụng lưu năm thiết lập trong bộ nhớ cục bộ của trình duyệt: giao diện, ví dùng gần nhất, lựa chọn quốc gia, thiết lập âm thanh và ngôn ngữ của bạn. Trang {cookies} liệt kê chúng.',
+        body: 'Ứng dụng lưu sáu thiết lập trong bộ nhớ cục bộ của trình duyệt: giao diện, ví dùng gần nhất, phiên đăng nhập, lựa chọn quốc gia, thiết lập âm thanh và ngôn ngữ của bạn. Trang {cookies} liệt kê chúng.',
         cache:
           'Để mở được khi không có kết nối, ứng dụng còn lưu bản sao của các trang bạn truy cập và các tệp của chính nó trong bộ nhớ đệm của trình duyệt. Mỗi phiên bản mới của trang sẽ thay thế chúng.',
       },
       purposes: {
         title: 'Vì sao, và những gì chúng tôi không bao giờ làm',
-        body: 'Chúng tôi chỉ xử lý dữ liệu nêu trên để hiển thị trang web, vận hành trò chơi mà bạn yêu cầu chơi, giữ an toàn cho trang web và khắc phục sự cố. Chúng tôi không lập hồ sơ người dùng, không hiển thị quảng cáo, không bán dữ liệu hay chia sẻ dữ liệu với nhà quảng cáo.',
+        body: 'Chúng tôi chỉ xử lý dữ liệu nêu trên để hiển thị trang web, vận hành trò chơi mà bạn yêu cầu chơi, giữ an toàn cho trang web và khắc phục sự cố. Chúng tôi không theo dõi bạn, không lập hồ sơ quảng cáo, không hiển thị quảng cáo, không bán dữ liệu hay chia sẻ dữ liệu với nhà quảng cáo.',
       },
       rights: {
         title: 'Lựa chọn và quyền của bạn',
-        flag: 'Bạn có thể chơi mà không có cờ quốc gia: hãy chọn giữ kín trước khi mua.',
+        flag: 'Bạn có thể chơi mà không có cờ quốc gia, dưới cờ Cướp biển 🏴‍☠️, và không cần hồ sơ.',
         clear: 'Bạn có thể xóa các thiết lập trong trình duyệt bất cứ lúc nào, và dùng ví mới bất cứ khi nào bạn muốn.',
-        law: 'Tùy theo nơi bạn sống, bạn có thể có quyền truy cập, chỉnh sửa hoặc xóa dữ liệu cá nhân về bạn, hoặc phản đối cách dữ liệu đó được sử dụng. Hãy gửi email đến {email} và chúng tôi sẽ trả lời. Chúng tôi gần như không nắm giữ gì về bạn, và chúng tôi không thể thay đổi hay xóa những gì nằm trên Solana.',
+        law: 'Tùy theo nơi bạn sống, bạn có thể có quyền truy cập, chỉnh sửa hoặc xóa dữ liệu cá nhân về bạn, hoặc phản đối cách dữ liệu đó được sử dụng. Hãy gửi email đến {email} và chúng tôi sẽ trả lời. Ngoài hồ sơ mà bạn có thể chọn tạo, chúng tôi gần như không nắm giữ gì về bạn, và chúng tôi không thể thay đổi hay xóa những gì nằm trên Solana.',
       },
       children: {
         title: 'Trẻ em',
@@ -1070,7 +1119,7 @@ const vi: Dict = {
 
     cookies: {
       description:
-        'Không cookie, không trình theo dõi: năm thiết lập mà ứng dụng lưu trong trình duyệt của bạn, và cách xóa chúng.',
+        'Không cookie, không trình theo dõi: sáu thiết lập mà ứng dụng lưu trong trình duyệt của bạn, và cách xóa chúng.',
       none: {
         title: 'Không cookie',
         p1: 'S☉Lucky không đặt cookie, và không tải bất kỳ script phân tích, quảng cáo hay theo dõi nào. Chính sách bảo mật của trang web chỉ cho phép script từ chính tên miền của nó.',
@@ -1080,7 +1129,7 @@ const vi: Dict = {
       storage: {
         title: 'Những gì ứng dụng lưu trong trình duyệt của bạn',
         intro:
-          'Ứng dụng lưu một vài thiết lập trong bộ nhớ cục bộ của trình duyệt, để lần sau chúng vẫn còn đó. Chúng ở lại trên thiết bị của bạn, với một ngoại lệ: lá cờ bạn chọn sẽ xuất hiện trên vé bạn mua, và được hiển thị trên bàn trực tiếp của trang Chơi khi bạn ở đó.',
+          'Ứng dụng lưu một vài thiết lập trong bộ nhớ cục bộ của trình duyệt, để lần sau chúng vẫn còn đó. Chúng ở lại trên thiết bị của bạn, với hai ngoại lệ: lá cờ bạn chọn sẽ xuất hiện trên vé bạn mua và được hiển thị cho mọi người trên trang khi bạn ở đó, và phiên đăng nhập của bạn được gửi đến máy chủ của chúng tôi khi bạn truy cập, để máy chủ kiểm tra rằng nó là của bạn.',
         key: 'Khóa',
         holds: 'Nội dung lưu',
         saved: 'Thời điểm lưu',
@@ -1097,8 +1146,13 @@ const vi: Dict = {
           holds: 'Tên của ví bạn kết nối gần nhất và địa chỉ của nó, để ứng dụng có thể kết nối lại.',
           when: 'Khi bạn kết nối ví; bị xóa khi bạn ngắt kết nối.',
         },
+        session: {
+          holds:
+            'Phiên đăng nhập của bạn: tin nhắn mà ví của bạn đã ký, cùng địa chỉ của bạn và thời hạn của nó, để bạn được giữ đăng nhập trong 30 ngày.',
+          when: 'Khi bạn đăng nhập hoặc tạo hồ sơ; bị xóa khi bạn ngắt kết nối ví.',
+        },
         country: {
-          holds: 'Lá cờ quốc gia bạn chọn cho vé, hoặc việc bạn giữ kín nó.',
+          holds: 'Lá cờ quốc gia bạn chọn cho vé, hoặc cờ Cướp biển 🏴‍☠️.',
           when: 'Khi bạn chọn một lá cờ.',
         },
         sound: {
@@ -1112,7 +1166,7 @@ const vi: Dict = {
       },
       clear: {
         title: 'Cách xóa',
-        disconnect: 'Ngắt kết nối ví trong ứng dụng để xóa {key}.',
+        disconnect: 'Ngắt kết nối ví trong ứng dụng để xóa {key} và {session}.',
         site: 'Xóa dữ liệu của trang web này trong phần cài đặt trình duyệt để xóa tất cả.',
         private: 'Trong cửa sổ ẩn danh, chúng bị xóa khi bạn đóng cửa sổ.',
         reset: 'Xóa chúng chỉ đặt lại các thiết lập này; vé của bạn nằm trên Solana và vẫn là của bạn.',
