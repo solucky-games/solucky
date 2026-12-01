@@ -16,7 +16,9 @@ import {
   roundTitle,
   shortAddress,
 } from '../app/utils/format';
+import { ringBestSpot, ringTerritory } from '../app/utils/line';
 import { FAUCET_SOL, faucetUrl, networkHref } from '../app/utils/network';
+import { HOME_GAME, infoPath, playPath, shareImagePath } from '../app/utils/play';
 import { matchLocale } from '../i18n/languages';
 
 function programError(code: number) {
@@ -88,6 +90,36 @@ describe('rounds', () => {
     expect(roundPath(0, 20_382)).toBe('/rounds/daily/2025-10-21');
     expect(roundPath(1, 20_382 * 24 + 14)).toBe('/rounds/hourly/2025-10-21T14');
     expect(roundPath(2, 3)).toBe('/rounds/guess/3');
+    expect(roundTitle(3, (20_382 * 24 + 14) * 60 + 5)).toBe('2025-10-21 14:05 UTC');
+    expect(roundPath(3, (20_382 * 24 + 14) * 60 + 5)).toBe('/rounds/roulette/2025-10-21T14:05');
+  });
+});
+
+describe('the home game', () => {
+  it('puts the roulette at the root, and the other games under their names', () => {
+    expect(HOME_GAME).toBe('roulette');
+    expect(playPath('roulette')).toBe('/');
+    expect(playPath('daily')).toBe('/daily');
+    expect(infoPath('roulette')).toBe('/info');
+    expect(infoPath('daily')).toBe('/info/daily');
+    expect(shareImagePath('roulette')).toBe('/og.png');
+    expect(shareImagePath('daily')).toBe('/og-daily.png');
+  });
+});
+
+describe('the roulette’s wheel', () => {
+  it('measures a number’s arc around the wheel, past the top', () => {
+    // Alone on the wheel, a number wins every pocket.
+    expect(ringTerritory([], 42, 100)).toEqual({ lo: 0, hi: 99, share: 1 });
+    // 5 and 95 split the wheel: a tie goes to the number before the draw, so 0 goes to 95, 50 to 5.
+    expect(ringTerritory([95], 5, 100)).toEqual({ lo: 1, hi: 50, share: 0.5 });
+    // 98 with 1 and 90 taken: 95 to 99; 94 is a tie that goes to 90, 0 is closer to 1.
+    expect(ringTerritory([1, 90], 98, 100)).toEqual({ lo: 95, hi: 99, share: 0.05 });
+    expect(ringBestSpot([], 100)).toBeNull();
+    // With 0 and 10 taken, the best spot is in the wide gap, where it wins 45 pockets.
+    const best = ringBestSpot([0, 10], 100)!;
+    expect(best).toBeGreaterThan(10);
+    expect(ringTerritory([0, 10], best, 100).share).toBe(0.45);
   });
 });
 
