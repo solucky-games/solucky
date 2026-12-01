@@ -1,16 +1,17 @@
 import { OPERATOR } from '../../app/utils/legal';
-import { type Draw, drawMessage, type PushRecord } from './push';
+import { type Draw, drawMessage, isFollowable, type PushRecord } from './push';
 import { sendPush } from './webpush';
 
 /**
  * Tells every browser that follows the drawn game the result, and deletes
  * the subscriptions their push service no longer knows. Returns null when
- * the site has no VAPID keys (draw notifications are off).
+ * the site has no VAPID keys (draw notifications are off), or for a game
+ * nobody can follow (the roulette).
  */
 export async function notifyDraw(draw: Draw) {
   const config = useRuntimeConfig();
   const { vapidKey } = config.public;
-  if (!vapidKey || !config.vapidPrivateKey) return null;
+  if (!vapidKey || !config.vapidPrivateKey || !isFollowable(draw.kind)) return null;
 
   const vapid = { publicKey: vapidKey, privateKey: config.vapidPrivateKey, subject: `mailto:${OPERATOR.email}` };
   const storage = useStorage<PushRecord>('push');
