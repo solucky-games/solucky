@@ -25,6 +25,7 @@ import { getSysvarSlotHashesEncoder } from '@solana/sysvars';
 
 import {
   carryFor,
+  carryInFor,
   chunk,
   closestNumber,
   computeRandomness,
@@ -53,6 +54,8 @@ import {
   getTransferSolInstruction,
   guessOutcome,
   isPinnedSlotExpired,
+  isPrunable,
+  jackpotFor,
   lamportsToSol,
   MAX_TICKETS_PER_TRANSACTION,
   msUntilClose,
@@ -61,6 +64,7 @@ import {
   periodOf,
   periodStart,
   prizeFor,
+  ringOf,
   roundNumbers,
   RoundStatus,
   sessionBudget,
@@ -72,7 +76,7 @@ import {
   winShare,
 } from '../src';
 
-const { Daily, Hourly, Guess } = GameKind;
+const { Daily, Hourly, Guess, Roulette } = GameKind;
 
 describe('time', () => {
   test('daily rounds follow UTC midnight', () => {
@@ -94,6 +98,19 @@ describe('time', () => {
     expect(parsePeriod(Hourly, '2026-10-20T14')).toBe(hour);
     expect(parsePeriod(Hourly, '2026-10-20')).toBeNull();
     expect(periodEnd(Hourly, hour).toISOString()).toBe('2026-10-20T15:00:00.000Z');
+  });
+
+  test('roulette rounds follow the UTC minute', () => {
+    const minute = periodOf(Roulette, Date.UTC(2026, 9, 20, 14, 5, 59));
+    expect(minute).toBe(periodOf(Hourly, Date.UTC(2026, 9, 20, 14)) * 60 + 5);
+    expect(formatPeriod(Roulette, minute)).toBe('2026-10-20T14:05');
+    expect(parsePeriod(Roulette, '2026-10-20T14:05')).toBe(minute);
+    expect(parsePeriod(Roulette, '2026-10-20T14')).toBeNull();
+    expect(parsePeriod(Roulette, '2026-10-20T14:5')).toBeNull();
+    expect(parsePeriod(Daily, '2026-02-30')).toBeNull();
+    expect(periodEnd(Roulette, minute).toISOString()).toBe('2026-10-20T14:06:00.000Z');
+    expect(msUntilClose(Roulette, minute, Date.UTC(2026, 9, 20, 14, 5, 45))).toBe(15_000);
+    expect(gameFromSlug('roulette')).toBe(Roulette);
   });
 
   test('guess rounds are numbered', () => {
@@ -175,6 +192,36 @@ describe('draw', () => {
       for (let target = 0; target <= 60; target++) if (closestNumber(tickets, target) === t) wins++;
       expect(winShare(tickets, new Set([t]), 60)).toBeCloseTo(wins / 61);
     }
+  });
+
+  test('around the wheel the distance wraps, like the program', () => {
+    const ring = ringOf(Roulette, 99);
+    expect(ring).toBe(100);
+    expect(ringOf(Daily, 99)).toBeUndefined();
+    // Same vectors as the program.
+    expect(closestNumber([1, 90], 98, ring)).toBe(1);
+    expect(closestNumber([1, 90], 98)).toBe(90);
+    expect(closestNumber([5, 99], 0, ring)).toBe(99);
+    expect(closestNumber([1, 99], 0, ring)).toBe(99);
+    expect(closestNumber([10, 20], 15, ring)).toBe(10);
+    expect(closestNumber([10, 50], 50, ring)).toBe(50);
+    expect(closestNumber([42], 7, ring)).toBe(42);
+    expect(closestNumber([10, 20], 95, ring)).toBe(10);
+    expect(closestNumber([], 1, ring)).toBeNull();
+    // Two numbers facing each other split the wheel; a lone one takes it all.
+    expect(winShare([0, 50], new Set([0]), 99, ring)).toBe(0.5);
+    expect(winShare([42], new Set([42]), 99, ring)).toBe(1);
+    // The share agrees with the closest-number rule, pocket by pocket.
+    let wins = 0;
+    for (let target = 0; target < 100; target++) if (closestNumber([10, 80], target, ring) === 10) wins++;
+    expect(winShare([10, 80], new Set([10]), 99, ring)).toBe(wins / 100);
+  });
+
+  test('the roulette takes 30% of its jackpot into each round', () => {
+    expect(jackpotFor(1_000n)).toBe(300n);
+    expect(jackpotFor(9n)).toBe(2n);
+    expect(carryInFor(Roulette, 1_000n)).toBe(300n);
+    expect(carryInFor(Daily, 1_000n)).toBe(1_000n);
   });
 
   test('guess batches hit with odds batch / numbers left', () => {
@@ -509,5 +556,17 @@ describe('settling', () => {
     expect(isDue({ ...guess, ticketCount: 5, checked: 5 }, now)).toBe(false);
     expect(isDue({ ...guess, ticketCount: 6, checked: 5 }, now)).toBe(true);
     expect(isDue({ ...guess, status: RoundStatus.Closed, ticketCount: 5, checked: 5 }, now)).toBe(true);
+  });
+
+  test('a roulette round is due once its minute is over, and prunable an hour later', () => {
+    const minute = periodOf(Roulette, now);
+    expect(isDue({ ...round, kind: Roulette, period: minute }, now)).toBe(false);
+    expect(isDue({ ...round, kind: Roulette, period: minute - 1 }, now)).toBe(true);
+    const settled = { ...round, kind: Roulette, status: RoundStatus.Settled, feeCollected: true };
+    // Round `minute - 61` ended exactly an hour ago.
+    expect(isPrunable({ ...settled, period: minute - 61 }, now)).toBe(true);
+    expect(isPrunable({ ...settled, period: minute - 60 }, now)).toBe(false);
+    expect(isPrunable({ ...settled, period: minute - 61, feeCollected: false }, now)).toBe(false);
+    expect(isPrunable({ ...settled, kind: Daily, period: periodOf(Daily, now) - 9 }, now)).toBe(false);
   });
 });

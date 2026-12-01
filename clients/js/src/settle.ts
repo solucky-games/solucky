@@ -21,13 +21,14 @@ import {
   findConfigPda,
   findGamePda,
   findTicketPda,
+  PRUNE_DELAY_SECONDS,
   type Round,
   RoundStatus,
   SOLUCKY_PROGRAM_ADDRESS,
   type SoluckyPlugin,
 } from './generated';
-import { fetchPendingRounds, fetchTicketByIndex } from './queries';
-import { formatPeriod, GAME_SLUGS, isLottery, periodOf } from './time';
+import { fetchPendingRounds, fetchRounds, fetchTicketByIndex } from './queries';
+import { formatPeriod, GAME_SLUGS, GameKind, isLottery, periodEnd, periodOf } from './time';
 
 /** What settling needs from a client: an RPC and the program plugin, with a funded payer behind it. */
 export type SettleClient = {
@@ -143,4 +144,37 @@ export async function settleRounds(client: SettleClient, options: SettleOptions 
     }
   }
   return due;
+}
+
+/** Whether a roulette round can be pruned: settled, its fee collected, and over for an hour. */
+export function isPrunable(round: Round, now: number) {
+  const ended = periodEnd(GameKind.Roulette, round.period).getTime();
+  return round.kind === GameKind.Roulette && !needsWork(round) && now >= ended + Number(PRUNE_DELAY_SECONDS) * 1000;
+}
+
+/**
+ * Prunes the roulette's settled rounds an hour after they end: each one's
+ * rent goes back to the jackpot. A round opens every minute, so this keeps
+ * about an hour of them on-chain. Returns how many it pruned.
+ */
+export async function pruneRounds(client: SettleClient, options: SettleOptions = {}): Promise<number> {
+  const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log } = options;
+  const [rounds, clock, [game]] = await Promise.all([
+    fetchRounds(client.rpc, GameKind.Roulette, programAddress),
+    fetchSysvarClock(client.rpc, { commitment: 'confirmed' }),
+    findGamePda({ kind: GameKind.Roulette }, { programAddress }),
+  ]);
+  const now = Number(clock.unixTimestamp) * 1000;
+  let pruned = 0;
+  for (const round of rounds.reverse()) {
+    if (!isPrunable(round.data, now)) continue;
+    try {
+      await client.solucky.instructions.pruneRound({ round: round.address, game }).sendTransaction();
+      pruned++;
+    } catch (error) {
+      log(`${roundLabel(round.data)}: ${describeError(error)}`);
+    }
+  }
+  if (pruned) log(`roulette: pruned ${pruned} round(s), their rent back in the jackpot`);
+  return pruned;
 }
