@@ -172,7 +172,10 @@ for (const lottery of lotteries) {
   const carry = carriesBefore[lottery.kind]!;
   const carryIn = carryInFor(lottery.kind, carry);
   const pot = round.ticketPrice * BigInt(round.ticketCount) + carryIn;
-  check(round.pot === pot, `${label}: the pot took the carry of the game's last round (the roulette's 30%)`);
+  check(
+    round.pot === pot,
+    `${label}: the pot took ${lottery.kind === GameKind.Roulette ? "30% of the game's jackpot" : "the carry of the game's last round"}`,
+  );
   check(
     round.payout === prizeFor(pot) && round.fee === feeFor(pot, round.feeBps),
     `${label}: 80% to the winner, the fee to the house`,

@@ -32,7 +32,7 @@ test.describe.serial('a day of S☉Lucky', () => {
 
   test('the info page shows the live pot', async ({ page }) => {
     const errors = watchForPageErrors(page);
-    await page.goto('/info');
+    await page.goto('/info/daily');
     await expect(page.getByRole('heading', { name: /Pick a number/ })).toBeVisible();
     await expect(page.getByText(/Today's pot/i)).toBeVisible();
     await expect(page.getByText('Localnet').first()).toBeVisible();
@@ -44,7 +44,7 @@ test.describe.serial('a day of S☉Lucky', () => {
   test('a player connects a wallet and buys a number', async ({ page }) => {
     const errors = watchForPageErrors(page);
     await installTestWallet(page, wallet, { signAndSend: true });
-    await page.goto('/');
+    await page.goto('/daily');
     await connect(page, wallet);
 
     await page.keyboard.type(String(number));
@@ -62,7 +62,7 @@ test.describe.serial('a day of S☉Lucky', () => {
     const errors = watchForPageErrors(page);
     await jumpToNextDay(2_000);
     await installTestWallet(page, wallet);
-    await page.goto('/');
+    await page.goto('/daily');
     await connect(page, wallet);
     const label = new Date(day * 86_400_000).toISOString().slice(0, 10);
     await page.getByRole('button', { name: `Settle ${label}` }).click();
@@ -102,5 +102,27 @@ test('a player buys a guess and checks it', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Check now' }).click();
   await expect(page.getByText(`Not the number: ${spaced(guess)}`, { exact: true })).toBeVisible({ timeout: 60_000 });
+  expect(errors).toEqual([]);
+});
+
+// The home is the roulette's table: its wheel of 0 to 99, a number picked on
+// the keypad. Buying is left to scripts/e2e.ts, whose clock can wait for a
+// fresh minute without moving the other tests' day.
+test('the home is the roulette, a wheel of 0 to 99', async ({ page }) => {
+  const errors = watchForPageErrors(page);
+  const wallet = createTestWallet();
+  await airdrop(wallet.address, 2_000_000_000);
+  await installTestWallet(page, wallet);
+  await page.goto('/');
+  await connect(page, wallet);
+  await expect(page.getByRole('img', { name: 'The roulette’s wheel, numbers 0 to 99' })).toBeVisible();
+
+  // In a minute's last seconds the button says the round is closing instead.
+  const buy = page.getByRole('button', { name: /^(Buy 42 for ◎0\.1|This round is closing)$/ });
+  await page.keyboard.type('42');
+  await expect(buy).toBeVisible();
+  // A third digit would leave the wheel: the pick stays 42.
+  await page.keyboard.type('7');
+  await expect(buy).toBeVisible();
   expect(errors).toEqual([]);
 });

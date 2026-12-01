@@ -12,13 +12,13 @@ test('a player at the table sees another join and buy, live', async ({ browser }
 
   const watcher = await (await browser.newContext()).newPage();
   const watcherErrors = watchForPageErrors(watcher);
-  await watcher.goto('/');
+  await watcher.goto('/daily');
   await expect(watcher.getByText('Live', { exact: true })).toBeVisible();
 
   const page = await (await browser.newContext()).newPage();
   const errors = watchForPageErrors(page);
   await installTestWallet(page, player);
-  await page.goto('/');
+  await page.goto('/daily');
   // The toast and the ticker can both show the line.
   await expect(watcher.getByText('A new player joined the table').first()).toBeVisible();
 
