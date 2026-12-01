@@ -1,5 +1,6 @@
 import { type Account, type Address, getAddressDecoder, getBase64Encoder } from '@solana/kit';
 import {
+  carryInFor,
   chunk,
   type Config,
   countryFromBytes,
@@ -22,8 +23,10 @@ import {
   getTicketSize,
   isLottery,
   isPinnedSlotExpired,
+  maxNumberFor,
   periodOf,
   prizeFor,
+  ringOf,
   type Round,
   RoundStatus,
   type Ticket,
@@ -67,10 +70,10 @@ function stateOf(kind: GameKind): State {
   return state;
 }
 
-/** The game the page is about: `/hourly`, `/rounds/guess/3`… and the daily lottery anywhere else. */
+/** The game the page is about: `/hourly`, `/rounds/guess/3`… and the home game (the roulette) anywhere else. */
 export function useGame() {
   const route = useRoute();
-  return computed(() => gameFromSlug(String(route.params.game ?? '')) ?? GameKind.Daily);
+  return computed(() => gameFromSlug(String(route.params.game ?? '')) ?? HOME_KIND);
 }
 
 /**
@@ -134,6 +137,22 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
 
   async function loadHistory(k: GameKind) {
     stateOf(k).rounds.value = await fetchRounds(client.rpc, k, programAddress);
+  }
+
+  /**
+   * The roulette's last round, the minute before the one on sale, into the
+   * history: polled on its own so its draw shows within seconds, where the
+   * whole history only reloads every few polls.
+   */
+  async function loadLastRound(k: GameKind) {
+    const state = stateOf(k);
+    const period = state.period.value;
+    if (period === null) return;
+    const [address] = await findRoundPda({ kind: k, period: period - 1 }, { programAddress });
+    const account = await fetchRoundHeader(client.rpc, address);
+    if (!account.exists || period !== state.period.value) return;
+    const others = state.rounds.value.filter((r) => r.address !== address);
+    state.rounds.value = [account, ...others].sort((a, b) => b.data.period - a.data.period);
   }
 
   async function refreshGame(k: GameKind) {
@@ -211,13 +230,17 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
     // Polling backs up the round's websocket, and replaces it, more often,
     // on an endpoint without one. A hidden tab skips it (the next poll after
     // it shows again catches up), and the history, a scan of every round of
-    // the game, refreshes less often than the rest.
+    // the game, refreshes less often than the rest. The roulette's round
+    // lasts a minute: it polls every few seconds, its last round included.
+    // ponytail: each viewer polls the RPC on its own; fan the round out through the `_live` socket if that load bites.
+    const roulette = k === GameKind.Roulette;
     let polls = 0;
     setInterval(
       () => {
         if (document.visibilityState === 'hidden') return;
         polls++;
         void loadRound(k).catch(() => {});
+        if (roulette) void loadLastRound(k).catch(() => {});
         if (polls % 2 === 0) {
           // A poll that gets through clears the error a failed load left on the page.
           void Promise.all([loadConfig(), loadGame(k), polls % 4 === 0 ? loadHistory(k) : null]).then(
@@ -226,13 +249,13 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
           );
         }
       },
-      subscriptions ? 15_000 : 8_000,
+      roulette ? 3_000 : subscriptions ? 15_000 : 8_000,
     );
     // The watchers live in their own scope so they outlive the component that
     // first showed the game.
     effectScope(true).run(() => {
       if (!isLottery(k)) return reportGuesses(state);
-      // A new round starts every UTC day or hour (cluster time).
+      // A new round starts every UTC day, hour or minute (cluster time).
       watch(now, (ms) => {
         const period = periodOf(k, ms);
         if (period !== state.period.value) {
@@ -254,11 +277,20 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
   const gameData = computed(() => s.value.game.value?.data ?? null);
   const ticketPrice = computed(() => round.value?.data.ticketPrice ?? gameData.value?.ticketPrice ?? null);
   const feeBps = computed(() => round.value?.data.feeBps ?? gameData.value?.feeBps ?? 0);
-  const maxNumber = computed(() => round.value?.data.maxNumber ?? config.value?.data.maxNumber ?? fallbackMax);
-  /** What the last draw of this game left; it joins the pot of the next round drawn. */
+  const maxNumber = computed(
+    () => round.value?.data.maxNumber ?? maxNumberFor(kind.value, config.value?.data.maxNumber ?? fallbackMax),
+  );
+  /** The roulette's wheel (its pockets), around which the distance wraps; `undefined` on a number line. */
+  const ring = computed(() => ringOf(kind.value, maxNumber.value));
+  /**
+   * What the last draw of this game left; it joins the pot of the next round
+   * drawn. The roulette's is a jackpot, 30% of which joins each round.
+   */
   const carry = computed(() => gameData.value?.carry ?? 0n);
-  /** The round's tickets plus the carry: what the winner will share. */
-  const pot = computed(() => (round.value?.data.pot ?? 0n) + carry.value);
+  /** The part of the carry the next draw adds to the round's pot. */
+  const carryIn = computed(() => carryInFor(kind.value, carry.value));
+  /** The round's tickets plus the carry joining them: what the winner will share. */
+  const pot = computed(() => (round.value?.data.pot ?? 0n) + carryIn.value);
   const prize = computed(() => prizeFor(pot.value));
   const takenNumbers = computed(() => new Set(tickets.value.map((t) => t.data.number)));
   /** Guess: guesses already checked, guesses waiting for the next check, and numbers not tried yet. */
@@ -273,7 +305,7 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
     if (!myTickets.value.length) return null;
     if (lottery.value) {
       const mine = new Set(myTickets.value.map((ticket) => ticket.data.number));
-      return winShare([...takenNumbers.value], mine, maxNumber.value);
+      return winShare([...takenNumbers.value], mine, maxNumber.value, ring.value);
     }
     const waiting = myTickets.value.filter((ticket) => ticket.data.index >= checked.value).length;
     return waiting / numbersLeft.value;
@@ -317,12 +349,22 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
       count,
       transactions: 0,
       lottery: lottery.value,
-      roundExists: !!round.value,
+      // The roulette's jackpot pays back a new round's rent when it can, so the session doesn't.
+      roundExists: !!round.value || jackpotFronts.value,
       ticketSize: getTicketSize(),
       roundSize: getRoundSize(),
       rentPerByte: rentPerByte.value,
     });
   }
+
+  /**
+   * Whether the roulette's jackpot pays back the rent of the round on sale to
+   * whoever opens it: it holds that much, and nobody opened the round yet.
+   */
+  const jackpotFronts = computed(() => {
+    if (kind.value !== GameKind.Roulette || round.value || rentPerByte.value === null) return false;
+    return carry.value >= (128n + BigInt(getRoundSize())) * rentPerByte.value;
+  });
 
   /** How many of `numbers` the wallet holds in a round, by the cluster's confirmed state. */
   async function countHeld(k: GameKind, period: number, numbers: readonly number[], owner: Address) {
@@ -531,11 +573,27 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
     }
   }
 
-  /** The connected wallet's tickets from this game's settled rounds, whose rent can be returned. */
+  /**
+   * The connected wallet's tickets from this game's settled rounds, whose
+   * rent can be returned. On the roulette, also those whose round was pruned
+   * an hour after it ended: only settled rounds are.
+   */
   async function reclaimable(): Promise<Account<Ticket>[]> {
     if (!wallet.value) return [];
     const done = new Set<Address>(settled.value.map((r) => r.address));
     const mine = await fetchOwnerTickets(client.rpc, wallet.value, programAddress);
+    if (kind.value === GameKind.Roulette) {
+      const known = new Set<Address>(s.value.rounds.value.map((r) => r.address));
+      const unknown = [...new Set(mine.map((t) => t.data.round))].filter((round) => !known.has(round));
+      for (const run of chunk(unknown, 100)) {
+        const { value } = await client.rpc
+          .getMultipleAccounts(run, { encoding: 'base64', dataSlice: { offset: 0, length: 0 } })
+          .send();
+        value.forEach((account, i) => {
+          if (!account) done.add(run[i]!);
+        });
+      }
+    }
     return mine.filter((t) => done.has(t.data.round));
   }
 
@@ -580,7 +638,10 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
     ticketPrice,
     feeBps,
     maxNumber,
+    ring,
     carry,
+    carryIn,
+    jackpotFronts,
     pot,
     prize,
     takenNumbers,
