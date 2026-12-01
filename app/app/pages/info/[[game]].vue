@@ -1,10 +1,17 @@
 <script setup lang="ts">
-import { GAME_SLUGS, isLottery } from '@solucky/client';
+import { GAME_SLUGS, gameFromSlug, GameKind, isLottery } from '@solucky/client';
 
-// Each game's own page, how it plays and its rules: `/info` for the daily
-// lottery, `/info/hourly` and `/info/guess` for the others. The game's table
-// links here; the header's game tabs switch between them.
-definePageMeta({ validate: (route) => !route.params.game || ['hourly', 'guess'].includes(String(route.params.game)) });
+import { HOME_GAME } from '~/utils/play';
+
+// Each game's own page, how it plays and its rules: `/info` for the roulette,
+// `/info/daily`, `/info/hourly` and `/info/guess` for the others. The game's
+// table links here; the header's game tabs switch between them.
+definePageMeta({
+  validate: (route) => {
+    const slug = String(route.params.game ?? '');
+    return !slug || (slug !== HOME_GAME && gameFromSlug(slug) !== null);
+  },
+});
 
 const { t, localeProperties } = useI18n();
 const localePath = useLocalePath();
@@ -18,8 +25,10 @@ const name = computed(() => t(`games.${slug.value}.name`));
 
 // The on-chain config decides the range. The server renders the env's copy of
 // it; the browser switches to the config's once it loads.
-const { maxNumber } = useLottery();
+const { maxNumber, config: chain } = useLottery();
 const max = computed(() => formatNumber(maxNumber.value));
+// The lotteries' and Guess's range, whichever game the page is about (the roulette's wheel is its own).
+const lotteryMax = computed(() => chain.value?.data.maxNumber ?? Number(config.maxNumber));
 const lead = computed(() => t(`landing.${slug.value}.lead`, { max: max.value }));
 
 const title = computed(() => `${t('landing.title', { game: name.value })} · S☉Lucky`);
@@ -65,12 +74,18 @@ const fairness = computed(() => [
   { id: 'open', icon: 'i-lucide-code' },
 ]);
 
-// The questions, under home.faq.items: Guess's own one comes second on its page only.
+// The questions, under home.faq.items: the roulette's and Guess's own ones come second on their pages only.
 const faq = computed(() =>
-  (lottery.value
-    ? (['what', 'real', 'price', 'odds', 'draw', 'country', 'validator'] as const)
-    : (['what', 'guess', 'real', 'price', 'odds', 'draw', 'country', 'validator'] as const)
-  ).map((id) => ({
+  [
+    'what',
+    ...(game.value === GameKind.Roulette ? ['roulette'] : lottery.value ? [] : ['guess']),
+    'real',
+    'price',
+    'odds',
+    'draw',
+    'country',
+    'validator',
+  ].map((id) => ({
     label: t(`home.faq.items.${id}.q`),
     // “Is this real money?” has its own answer where tickets cost test SOL.
     content:
@@ -80,7 +95,7 @@ const faq = computed(() =>
   })),
 );
 
-// The two other games, in the order of their kinds.
+// The other games, in the order of their kinds.
 const others = computed(() => GAME_SLUGS.map((_, kind) => kind).filter((kind) => kind !== game.value));
 
 // Structured data, in the page's language: what S☉Lucky is, its games, how this one plays, the questions.
@@ -308,15 +323,15 @@ useHead(() => ({
       </UContainer>
     </section>
 
-    <!-- The two other games. -->
+    <!-- The other games. -->
     <section id="games" class="py-12 sm:py-24">
       <UContainer>
         <LandingSectionHead
           :tag="t('games.tag')"
           :title="t('games.others')"
-          :description="t('games.description', { max })"
+          :description="t('games.description', { max: formatNumber(lotteryMax) })"
         />
-        <div class="reveal-stagger mx-auto grid max-w-4xl gap-8 md:grid-cols-2">
+        <div class="reveal-stagger mx-auto grid max-w-6xl gap-8 md:grid-cols-2 lg:grid-cols-3">
           <div v-for="(kind, i) in others" :key="kind" :style="{ '--i': i }">
             <LandingGameCard :kind="kind" />
           </div>

@@ -5,7 +5,7 @@ import { GAME_SLUGS, type GameKind } from '@solucky/client';
  * The games, in the header: each one's mark and name, with its pot and the
  * time to its draw (`AppGameTabsLive`). They switch the page between the
  * games: on a game's own page to the others' pages, and anywhere else to
- * the others' tables. The page's
+ * the others' tables. The home game (the roulette) leads. The page's
  * game stands out of the track; its pill carries a view-transition name, so
  * it glides to the next game on a switch. `wide` fills the row the tabs get
  * under the bar on narrower screens.
@@ -26,7 +26,7 @@ const games = computed(() =>
     // A round's page is part of its game without being the page the tab leads to.
     const here: 'page' | 'true' | undefined = current ? (route.path === to ? 'page' : 'true') : undefined;
     return { slug, kind, to, current, here };
-  }),
+  }).sort((a, b) => Number(b.kind === HOME_KIND) - Number(a.kind === HOME_KIND)),
 );
 </script>
 
@@ -36,7 +36,7 @@ const games = computed(() =>
     class="rounded-full p-1 shadow-(--neu-in-sm)"
     :class="props.wide ? 'w-full' : 'w-max'"
   >
-    <ul class="grid grid-cols-3 gap-1">
+    <ul class="grid grid-cols-4 gap-1">
       <li v-for="g in games" :key="g.slug" class="min-w-0">
         <NuxtLink
           :to="g.to"
