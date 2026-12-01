@@ -1,12 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import { allow, countryFromHeaders, MAX_MESSAGE_LENGTH, parseClientMessage, validCountry } from '../server/utils/live';
+import { allow, MAX_MESSAGE_LENGTH, parseClientMessage, validCountry } from '../server/utils/live';
 
 describe('live table protocol', () => {
   it('accepts hellos and keypad updates', () => {
     expect(parseClientMessage('{"t":"hi","cc":"es","fresh":true}')).toEqual({ t: 'hi', cc: 'ES', fresh: true });
     expect(parseClientMessage('{"t":"hi"}')).toEqual({ t: 'hi', cc: null, fresh: false });
     expect(parseClientMessage('{"t":"pick","on":true}')).toEqual({ t: 'pick', on: true });
+  });
+
+  it('accepts a bet nudge for a game, without any number', () => {
+    expect(parseClientMessage('{"t":"bet","g":3}')).toEqual({ t: 'bet', g: 3 });
+    expect(parseClientMessage('{"t":"bet","g":3,"number":7}')).toEqual({ t: 'bet', g: 3 });
+    expect(parseClientMessage('{"t":"bet","g":4}')).toBeNull();
+    expect(parseClientMessage('{"t":"bet","g":-1}')).toBeNull();
+    expect(parseClientMessage('{"t":"bet","g":"3"}')).toBeNull();
+    expect(parseClientMessage('{"t":"bet"}')).toBeNull();
   });
 
   it('drops anything malformed, oversized or unknown', () => {
@@ -27,11 +36,31 @@ describe('live table protocol', () => {
     expect(parseClientMessage('{"t":"hi","cc":"<script>"}')).toEqual({ t: 'hi', cc: null, fresh: false });
   });
 
-  it('reads the country the edge network already set', () => {
-    const headers: Record<string, string> = { 'x-vercel-ip-country': 'jp' };
-    expect(countryFromHeaders((name) => headers[name])).toBe('JP');
-    expect(countryFromHeaders(() => 'XX')).toBeNull();
-    expect(countryFromHeaders(() => undefined)).toBeNull();
+  it('passes a sign-in proof on, only when it has the right shape', () => {
+    const proof = { address: '11111111111111111111111111111111', expires: 1_900_000_000, signature: 'c2ln' };
+    expect(parseClientMessage(JSON.stringify({ t: 'hi', fresh: true, proof }))).toEqual({
+      t: 'hi',
+      cc: null,
+      fresh: true,
+      proof,
+    });
+    const notAnAddress = { ...proof, address: 'nope' };
+    expect(parseClientMessage(JSON.stringify({ t: 'hi', proof: notAnAddress }))).toEqual({
+      t: 'hi',
+      cc: null,
+      fresh: false,
+    });
+  });
+
+  it('keeps the round and numbers of a bet only when they make sense', () => {
+    expect(parseClientMessage('{"t":"bet","g":3,"p":42,"n":[7,9]}')).toEqual({ t: 'bet', g: 3, p: 42, n: [7, 9] });
+    // Still a nudge, without numbers the server could read.
+    expect(parseClientMessage('{"t":"bet","g":3,"p":42,"n":[7,7]}')).toEqual({ t: 'bet', g: 3 });
+    expect(parseClientMessage('{"t":"bet","g":3,"p":42,"n":[]}')).toEqual({ t: 'bet', g: 3 });
+    expect(parseClientMessage('{"t":"bet","g":3,"p":-1,"n":[7]}')).toEqual({ t: 'bet', g: 3 });
+    expect(parseClientMessage('{"t":"bet","g":3,"p":42,"n":[1.5]}')).toEqual({ t: 'bet', g: 3 });
+    const many = Array.from({ length: 21 }, (_, i) => i);
+    expect(parseClientMessage(JSON.stringify({ t: 'bet', g: 0, p: 1, n: many }))).toEqual({ t: 'bet', g: 0 });
   });
 
   it('rate-limits each connection', () => {

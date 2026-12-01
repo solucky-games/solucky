@@ -4,17 +4,18 @@ import { payer } from '@solana/kit-plugin-signer';
 import {
   GameKind,
   msUntilClose,
+  type Paid,
   periodOf,
   pruneRounds,
   type Round,
-  rpcEndpoint,
   settleRounds,
   SOLUCKY_PROGRAM_ADDRESS,
   soluckyProgram,
 } from '@solucky/client';
 
+import { announceWin } from '../utils/durable';
 import { notifyDraw } from '../utils/notify';
-import { CLUSTER_RPC } from '../utils/rpc';
+import { serverRpcUrl } from '../utils/rpc';
 
 /** How long one run keeps settling: Cloudflare starts the next one a minute later. */
 const RUN_MS = 50_000;
@@ -43,20 +44,13 @@ export default defineTask({
     const bytes = (Array.isArray(key) ? key : JSON.parse(String(key))) as number[];
     const signer = await createKeyPairSignerFromBytes(new Uint8Array(bytes));
     const { public: site } = config;
-    // A provider's URL with its token stays on the server; the site's own
-    // public endpoint and the cluster's are the fallbacks.
-    const endpoint = config.rpcUpstream
-      ? { rpcUrl: config.rpcUpstream }
-      : site.rpcUrl
-        ? rpcEndpoint({ url: site.rpcUrl, wsUrl: site.rpcWsUrl, token: site.rpcToken, tokenIn: 'path' })
-        : { rpcUrl: CLUSTER_RPC[site.cluster] ?? CLUSTER_RPC.devnet! };
     const priorityFee = BigInt(config.crankPriorityFee || 0);
     const programAddress = site.programId ? address(site.programId) : SOLUCKY_PROGRAM_ADDRESS;
     const client = createClient()
       .use(payer(signer))
       .use(
         solanaRpc({
-          rpcUrl: endpoint.rpcUrl,
+          rpcUrl: serverRpcUrl(config),
           transactionConfig: {
             version: 0,
             ...(priorityFee > BigInt(0) && { microLamportsPerComputeUnit: priorityFee as MicroLamports }),
@@ -75,12 +69,16 @@ export default defineTask({
       log(`${what} failed: ${error instanceof Error ? error.message : String(error)}`);
       return 0;
     };
+    // Everyone on the site hears who won (a live toast).
+    const onPaid = async ({ kind, period, owner, number, payout }: Paid) => {
+      await announceWin({ kind, period, owner, number, payout: String(payout) }).catch(failed('win toast'));
+    };
     await pruneRounds(client, { programAddress, log }).catch(failed('pruning'));
 
     const deadline = Date.now() + RUN_MS;
     let passes = 0;
     while (Date.now() < deadline) {
-      const due = await settleRounds(client, { programAddress, log, onDraw }).catch(failed('pass'));
+      const due = await settleRounds(client, { programAddress, log, onDraw, onPaid }).catch(failed('pass'));
       passes++;
       // The next minute's turn, plus a second for the cluster's clock to pass it.
       const turn = msUntilClose(GameKind.Roulette, periodOf(GameKind.Roulette)) + 1_000;

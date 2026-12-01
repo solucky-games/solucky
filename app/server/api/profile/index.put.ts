@@ -1,0 +1,25 @@
+import { broadcast, forwardToDurable } from '../../utils/durable';
+import { parseProfileInput, parseProof, saveProfile, verifyProof } from '../../utils/profile';
+
+/**
+ * Saves the signed-in player's profile: their username (409 when someone else
+ * holds it), flag and picture. The first save tells the whole site a new
+ * player joined. Runs in the Durable Object, where names are claimed.
+ */
+export default defineEventHandler(async (event) => {
+  const forwarded = await forwardToDurable(event);
+  if (forwarded) return forwarded;
+
+  const body = await readBody(event);
+  const proof = parseProof(body?.proof);
+  if (!proof || !(await verifyProof(proof, getRequestURL(event).host))) throw createError({ statusCode: 401 });
+  const input = parseProfileInput(body);
+  if (!input) throw createError({ statusCode: 400, statusMessage: 'Not a profile' });
+
+  const saved = await saveProfile(proof.address, input);
+  if (saved === 'taken') throw createError({ statusCode: 409, statusMessage: 'Name taken' });
+  if (saved === 'invalid') throw createError({ statusCode: 400, statusMessage: 'No picture' });
+  const { name, cc, av } = saved.profile;
+  if (saved.created) broadcast({ t: 'signup', who: { a: proof.address, name, cc, av } }, event);
+  return { name, cc, av };
+});

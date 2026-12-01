@@ -1,3 +1,5 @@
+import { rpcEndpoint } from '@solucky/client';
+
 /** Each cluster's public endpoint, which the RPC proxy and the crank fall back on. */
 export const CLUSTER_RPC: Record<string, string> = {
   mainnet: 'https://api.mainnet-beta.solana.com',
@@ -44,4 +46,17 @@ export function isRpcCall(call: RpcCall | null | undefined, programId: string): 
     return Array.isArray(call.params) && call.params[0] === programId;
   }
   return true;
+}
+
+/**
+ * The RPC endpoint the server itself reads and sends through (the crank, the
+ * live table's bet check): a provider's URL with its token stays on the
+ * server; the site's own public endpoint and the cluster's are the fallbacks.
+ */
+export function serverRpcUrl(config: ReturnType<typeof useRuntimeConfig>): string {
+  const { public: site } = config;
+  if (config.rpcUpstream) return config.rpcUpstream;
+  if (site.rpcUrl)
+    return rpcEndpoint({ url: site.rpcUrl, wsUrl: site.rpcWsUrl, token: site.rpcToken, tokenIn: 'path' }).rpcUrl;
+  return CLUSTER_RPC[site.cluster] ?? CLUSTER_RPC.devnet!;
 }

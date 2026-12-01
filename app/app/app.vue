@@ -98,6 +98,9 @@ useSeoMeta({
     </NuxtLayout>
     <ClientOnly>
       <LazyAppLangSuggest />
+      <!-- The live table on every page: its toasts, and the profile form a connected wallet opens. -->
+      <AppLive />
+      <WalletProfileModal />
     </ClientOnly>
   </UApp>
 </template>

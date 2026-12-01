@@ -448,6 +448,7 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
             ? t('batch.oneApproval', { n: sets.length }, sets.length)
             : undefined,
       );
+      if (signature) announceBet(k, period, numbers);
       await after(k);
       if (viaSession) await quick.refresh().catch(() => {});
       return signature;
@@ -481,6 +482,7 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
             .sendTransaction(config),
         t(isLottery(k) ? 'tx.bought' : 'guess.bought', { number: formatNumber(number) }),
       );
+      if (signature) announceBet(k, period, [number]);
       await after(k);
       return signature;
     } finally {
@@ -652,6 +654,8 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
     pending,
     totals,
     refresh: () => refreshGame(kind.value),
+    /** Reads the round on sale and its tickets again, now. */
+    reloadRound: () => loadRound(kind.value),
     sessionCost,
     buy,
     buyMany,

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {
-  flagEmoji,
   getRoundSize,
   getTicketSize,
   type LotteryKind,
@@ -20,7 +19,6 @@ import { freeIn, MAX_BATCH, type Pattern, pickNumbers } from '../../utils/batch'
  * approval, or none with quick buy.
  */
 const { t } = useI18n();
-const intl = useIntlLocale();
 const lottery = useLottery();
 const {
   kind,
@@ -40,7 +38,7 @@ const {
   error,
 } = lottery;
 const { connected, balance } = useWallet();
-const { country, set: setCountry } = useCountry();
+const { country } = useCountry();
 const { rentPerByte } = useRent();
 const quick = useQuickBuy();
 const sound = useSound();
@@ -173,12 +171,6 @@ const patterns = computed(() => [
   { label: t('batch.spread'), value: 'spread', icon: 'i-lucide-ruler' },
 ]);
 
-const countries = computed(() => countryOptions(intl.value, t('country.private')));
-const selectedCountry = computed({
-  get: () => countries.value.find((c) => c.value === country.value) ?? countries.value[0],
-  set: (option) => setCountry(option?.value ?? null),
-});
-
 // The strip: the whole line, the range, and the picks on it.
 const at = (n: number) => `${(n / Math.max(1, maxNumber.value)) * 100}%`;
 const mine = computed(() => myTickets.value.map((ticket) => ticket.data.number).slice(0, 300));
@@ -297,22 +289,6 @@ async function buy() {
           {{ isLottery ? t('batch.shareHint') : t('guess.perGuess', { n: formatNumber(numbersLeft) }) }}
         </p>
       </div>
-
-      <USelectMenu
-        v-model="selectedCountry"
-        :items="countries"
-        label-key="label"
-        :search-input="{ placeholder: t('pick.searchCountry') }"
-        class="w-full"
-        :aria-label="t('pick.country')"
-      >
-        <template #leading>
-          <span>{{ selectedCountry?.flag ?? flagEmoji(null) }}</span>
-        </template>
-        <template #item-leading="{ item }">
-          <span>{{ item.flag }}</span>
-        </template>
-      </USelectMenu>
     </div>
 
     <ClientOnly>

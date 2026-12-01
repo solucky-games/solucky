@@ -42,7 +42,12 @@ export type SettleOptions = {
   log?: (message: string) => void;
   /** Called with a round right after a draw found its winner (draw notifications). */
   onDraw?: (round: Round) => Promise<void> | void;
+  /** Called right after a winner is paid: the only step that knows who won (live win toasts). */
+  onPaid?: (paid: Paid) => Promise<void> | void;
 };
+
+/** A prize just paid: the round, the winning ticket's owner and number, and the payout. */
+export type Paid = Pick<Round, 'kind' | 'period' | 'payout'> & { owner: Address; number: number };
 
 /** `daily 2026-10-21`, `hourly 2026-10-21T14`, `guess 3`: how logs name a round. */
 export function roundLabel({ kind, period }: Pick<Round, 'kind' | 'period'>): string {
@@ -77,7 +82,7 @@ async function step(
   round: Account<Round>,
   slot: bigint,
   treasury: Address,
-  { programAddress = SOLUCKY_PROGRAM_ADDRESS, onDraw }: SettleOptions,
+  { programAddress = SOLUCKY_PROGRAM_ADDRESS, onDraw, onPaid }: SettleOptions,
 ) {
   const { kind, status, targetSlot, ticketCount, checked } = round.data;
   const label = roundLabel(round.data);
@@ -107,6 +112,8 @@ async function step(
       const ticket = await winningTicket(client, round, programAddress);
       if (!ticket) throw new Error('the winning ticket was not found');
       await ix.claimPrize({ round: round.address, ticket: ticket.address, owner: ticket.data.owner }).sendTransaction();
+      const { owner, number } = ticket.data;
+      await onPaid?.({ kind, period: round.data.period, payout: round.data.payout, owner, number });
       return `${label}: paid the winner ${ticket.data.owner} (number ${ticket.data.number})`;
     }
     case RoundStatus.Settled: {

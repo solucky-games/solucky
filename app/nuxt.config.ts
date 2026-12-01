@@ -209,6 +209,8 @@ export default defineNuxtConfig({
   // table (server/routes/_live.ts). Draw notification subscriptions
   // (server/utils/push.ts) live in the PUSH KV namespace on Cloudflare
   // (wrangler.jsonc), and in .data/push under the working directory on Node.
+  // Player profiles (server/utils/profile.ts) live in the live table's
+  // Durable Object on Cloudflare, and in .data/profiles on Node.
   nitro: {
     compressPublicAssets: true,
     experimental: { websocket: true, tasks: true },
@@ -219,6 +221,11 @@ export default defineNuxtConfig({
       push: process.env.NITRO_PRESET?.startsWith('cloudflare')
         ? { driver: 'cloudflare-kv-binding', binding: 'PUSH' }
         : { driver: 'fs', base: './.data/push' },
+      // Player profiles: on Cloudflare the live table's Durable Object
+      // mounts its own storage here (server/plugins/durable.ts).
+      ...(!process.env.NITRO_PRESET?.startsWith('cloudflare') && {
+        profiles: { driver: 'fs', base: './.data/profiles' },
+      }),
     },
   },
 
