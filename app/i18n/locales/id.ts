@@ -5,7 +5,7 @@ const id: Dict = {
   meta: {
     title: 'S☉Lucky: permainan lotre di Solana',
     description:
-      'Pilih angka di lotre harian atau lotre per jam, atau buru angka yang tersembunyi. Pemenang mendapat 80% pot. Setiap tiket, pot, dan undian ada di Solana dan bisa diperiksa siapa pun.',
+      'Putar rolet setiap menit, pilih angka di lotre harian atau lotre per jam, atau buru angka yang tersembunyi. Pemenang mendapat 80% pot. Setiap tiket, pot, dan undian ada di Solana dan bisa diperiksa siapa pun.',
     ogImageAlt: 'S☉Lucky, permainan lotre di Solana',
   },
 
@@ -88,7 +88,7 @@ const id: Dict = {
   },
 
   home: {
-    lead: 'Undian setiap hari, undian setiap jam, dan angka tersembunyi untuk diburu. Pemenang mendapat 80% pot, dan sisanya dibawa ke ronde berikutnya. Setiap tiket, setiap lamport, dan setiap undian ada di Solana, tempat siapa pun bisa memeriksanya.',
+    lead: 'Rolet yang berputar setiap menit, undian setiap hari, undian setiap jam, dan angka tersembunyi untuk diburu. Pemenang mendapat 80% pot, dan sisanya dibawa ke ronde berikutnya. Setiap tiket, setiap lamport, dan setiap undian ada di Solana, tempat siapa pun bisa memeriksanya.',
     playNow: 'Main sekarang',
     howItWorks: 'Cara kerja',
 
@@ -152,7 +152,11 @@ const id: Dict = {
       items: {
         what: {
           q: 'Apa itu S☉Lucky?',
-          a: 'S☉Lucky adalah tiga permainan lotre di Solana buatan Nexow, Inc.: lotre harian, lotre per jam, dan Tebak Angka. Setiap tiket, setiap pot, dan setiap undian adalah akun dari program Solana sumber terbuka, jadi siapa pun bisa memeriksanya. Pemenang mendapat 80% pot; biaya pengelola diambil dari sisanya, dan yang tersisa dibawa ke ronde berikutnya dari permainan itu.',
+          a: 'S☉Lucky adalah empat permainan lotre di Solana buatan Nexow, Inc.: rolet, lotre harian, lotre per jam, dan Tebak Angka. Setiap tiket, setiap pot, dan setiap undian adalah akun dari program Solana sumber terbuka, jadi siapa pun bisa memeriksanya. Pemenang mendapat 80% pot; biaya pengelola diambil dari sisanya, dan yang tersisa dibawa ke ronde berikutnya dari permainan itu (di rolet, ke jackpot-nya).',
+        },
+        roulette: {
+          q: 'Bagaimana cara kerja rolet?',
+          a: 'Ronde baru dibuka setiap menit (UTC), pada roda berisi angka 0 sampai 99 secara berurutan, tempat 99 bersebelahan dengan 0. Setiap angka hanya bisa dipegang satu tiket per ronde. Beberapa detik setelah menit berakhir, sebuah angka diundi secara acak, dan tiket yang paling dekat dengannya di sepanjang roda menang; jika seri, angka sebelum angka yang diundi yang menang. Pot terdiri dari tiket ronde itu ditambah 30% jackpot rolet: pemenang mendapat 80% darinya, biaya pengelola diambil dari sisanya, dan yang tersisa kembali ke jackpot. Jika saldo jackpot cukup, jackpot juga mengembalikan sewa akun ronde kepada pemain yang membuka ronde; satu jam setelah ronde berakhir, akun itu ditutup dan sewanya kembali ke jackpot.',
         },
         guess: {
           q: 'Bagaimana cara kerja Tebak Angka?',
@@ -165,11 +169,11 @@ const id: Dict = {
         },
         price: {
           q: 'Berapa harga satu tiket?',
-          a: 'Harga setiap permainan ditetapkan on-chain dan ditampilkan di halaman Main-nya. Selain harga, akun tiket menyimpan deposit sewa kecil yang kamu dapatkan kembali dengan menutup tiket setelah ronde dibayar. Tiket pertama sebuah ronde juga membayar sewa akun ronde, yang tetap on-chain sebagai catatan publiknya; di lotre, setiap tiket juga membayar 4 byte yang dipakai angkanya di sana.',
+          a: 'Harga setiap permainan ditetapkan on-chain dan ditampilkan di halaman Main-nya. Selain harga, akun tiket menyimpan deposit sewa kecil yang kamu dapatkan kembali dengan menutup tiket setelah ronde dibayar. Tiket pertama sebuah ronde juga membayar sewa akun ronde, yang tetap on-chain sebagai catatan publiknya; di rolet, jackpot mengembalikan sewa itu jika saldonya cukup, dan akunnya ditutup satu jam setelah ronde berakhir. Di lotre dan rolet, setiap tiket juga membayar 4 byte yang dipakai angkanya di sana.',
         },
         odds: {
           q: 'Bagaimana peluangku dihitung?',
-          a: 'Di lotre, tiket yang paling dekat dengan angka yang diundi akan menang, jadi peluangmu adalah bagian rentang angka yang lebih dekat ke angkamu daripada ke angka orang lain: angka yang jauh dari tiket lain mencakup bagian yang lebih besar. Di Tebak Angka, setiap pemeriksaan menemukan angkanya dengan peluang sebesar jumlah tebakan baru dibagi angka yang belum dicoba.',
+          a: 'Di lotre dan rolet, tiket yang paling dekat dengan angka yang diundi akan menang, jadi peluangmu adalah bagian rentang angka yang lebih dekat ke angkamu daripada ke angka orang lain: angka yang jauh dari tiket lain mencakup bagian yang lebih besar. Di roda rolet, jaraknya melingkar, jadi 99 bersebelahan dengan 0. Di Tebak Angka, setiap pemeriksaan menemukan angkanya dengan peluang sebesar jumlah tebakan baru dibagi angka yang belum dicoba.',
         },
         draw: {
           q: 'Bagaimana jika tidak ada yang mengundi ronde?',
@@ -213,8 +217,8 @@ const id: Dict = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
     title: '{game} di Solana',
@@ -344,6 +348,48 @@ const id: Dict = {
         description: 'Coba angka yang belum dicoba siapa pun. Semoga beruntung!',
       },
     },
+    roulette: {
+      kicker: 'Rolet · satu putaran setiap menit',
+      title: 'Pilih angka.',
+      titleEnd: 'Menang setiap menit.',
+      lead: 'Ronde baru setiap menit (UTC), pada roda berisi angka 0 sampai 99. Pilih angka yang masih kosong: beberapa detik setelah menit berakhir, sebuah angka diundi secara acak, dan tiket yang paling dekat dengannya di sepanjang roda memenangkan 80% pot. Setiap ronde, 30% jackpot ikut masuk ke pot.',
+      how: {
+        title: 'Empat langkah, satu putaran setiap menit',
+        description:
+          'Ronde mengikuti jam UTC: ronde baru dibuka di awal setiap menit dan diundi beberapa detik setelah menit itu berakhir.',
+      },
+      steps: {
+        wallet: {
+          title: 'Hubungkan dompet',
+          description:
+            'Solflare, Phantom, Backpack, atau dompet apa pun yang mendukung Wallet Standard. Tanpa akun, tanpa email.',
+          when: 'Kapan saja',
+        },
+        number: {
+          title: 'Pilih angka-angkamu',
+          description:
+            'Angka kosong berapa pun dari 0 sampai 99 di roda. Setiap angka hanya bisa dipegang satu tiket per ronde; pegang beberapa angka untuk mencakup lebih banyak bagian roda.',
+          when: 'Hingga akhir menit',
+        },
+        pot: {
+          title: 'Jackpot ikut bergabung',
+          description:
+            'Setiap tiket menambahkan harganya ke pot, dan saat undian, 30% jackpot rolet ikut masuk ke pot. Jika saldo jackpot cukup, jackpot juga mengembalikan sewa akun ronde kepada siapa pun yang membuka ronde.',
+          when: 'Sepanjang menit',
+        },
+        win: {
+          title: 'Menang saat roda berhenti',
+          description:
+            'Sebuah angka acak diundi, dan tiket yang paling dekat dengannya di sepanjang roda memenangkan 80% pot. Biaya pengelola diambil dari sisanya, dan yang tersisa kembali ke jackpot.',
+          when: 'Beberapa detik setelah menit berakhir',
+        },
+      },
+      cta: {
+        kicker: 'Diputar setiap menit',
+        title: 'Roda segera berputar lagi',
+        description: 'Pilih angka yang belum diambil siapa pun di menit ini. Semoga beruntung!',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -352,8 +398,10 @@ const id: Dict = {
     pot: 'Pot hari ini',
     potHour: 'Pot jam ini',
     toDraw: 'menuju undian · {day}',
+    potMinute: 'Pot menit ini',
     tickets: '{n} tiket hari ini',
     ticketsHour: '{n} tiket jam ini',
+    ticketsMinute: '{n} tiket menit ini',
     guesses: '{n} tebakan di ronde ini',
   },
 
@@ -502,6 +550,7 @@ const id: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Termasuk ◎{carry} yang dibawa dari ronde sebelumnya',
+    jackpot: 'Termasuk ◎{carry} saat undian: 30% dari jackpot ◎{jackpot}',
     split: '80% untuk pemenang · {fee} biaya pengelola · sisanya ke ronde berikutnya',
     inPlay: 'Angka yang dimainkan',
     empty: 'Belum ada tiket',
@@ -511,15 +560,21 @@ const id: Dict = {
     noMatch: 'Tidak ada yang cocok dengan “{query}”',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Permainan',
-    title: 'Tiga cara bermain',
+    title: 'Empat cara bermain',
     description:
-      'Angka yang sama, dari 0 sampai {max}. Pemenang mendapat 80% pot; biaya pengelola diambil dari sisanya, dan yang tersisa dibawa ke ronde berikutnya.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Dua cara bermain lainnya',
+      'Angka dari 0 sampai {max} di lotre dan Tebak Angka, dan dari 0 sampai 99 di roda rolet. Pemenang mendapat 80% pot; biaya pengelola diambil dari sisanya, dan yang tersisa dibawa ke ronde berikutnya.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Tiga cara bermain lainnya',
     discover: 'Jelajahi',
+    roulette: {
+      name: 'Rolet',
+      short: 'Rolet',
+      description:
+        'Undian setiap menit pada roda berisi 100 angka. Tiket yang paling dekat dengan angka yang diundi di sepanjang roda akan menang, dan 30% jackpot ikut masuk ke setiap pot.',
+    },
     daily: {
       name: 'Lotre harian',
       short: 'Harian',
@@ -555,6 +610,16 @@ const id: Dict = {
     foundByOther: 'Pemain lain menemukan angkanya',
     nextRound: 'Ronde baru dengan angka baru sedang dijual.',
     perGuess: 'Setiap tebakan: 1 dari {n} pada pemeriksaan berikutnya',
+  },
+
+  /** The roulette's wheel on its play page. */
+  roulette: {
+    wheel: 'Roda rolet, angka 0 sampai {max}',
+    spinning: 'Berputar…',
+    last: 'Putaran terakhir',
+    landed: 'Roda berhenti di {number}',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Setiap menit',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -682,7 +747,10 @@ const id: Dict = {
     title: 'Ronde {day}',
     back: 'Kembali ke permainan',
     notDate:
-      'Ini bukan ronde dari permainan ini. Ronde harian diberi nama YYYY-MM-DD, ronde per jam YYYY-MM-DDTHH, dan ronde Tebak Angka dengan nomornya.',
+      'Ini bukan ronde dari permainan ini. Ronde harian diberi nama YYYY-MM-DD, ronde per jam YYYY-MM-DDTHH, ronde rolet YYYY-MM-DDTHH:MM, dan ronde Tebak Angka dengan nomornya.',
+    pruned: 'Ronde ini sudah tidak ada on-chain',
+    prunedHint:
+      'Akun ronde rolet ditutup satu jam setelah ronde berakhir, dan sewanya kembali ke jackpot; ronde yang tidak dimainkan siapa pun memang tidak pernah punya akun. Undiannya tetap tercatat di riwayat transaksi program.',
     kicker: 'Ronde',
     nobody: 'Tidak ada yang bermain di ronde ini',
     beFirst: 'Jadilah yang pertama membeli tiket di ronde ini.',
@@ -773,6 +841,9 @@ const id: Dict = {
       sessionExpired: 'Beli cepat sudah berakhir. Perpanjang atau matikan.',
       sessionBudgetLow: 'Sisa beli cepat tidak cukup untuk tiket-tiket ini. Tambah dana, atau beli dengan dompetmu.',
       invalidSessionExpiry: 'Beli cepat harus berakhir di masa depan, paling lama 30 hari lagi.',
+      notPrunable: 'Hanya ronde rolet yang bisa dibersihkan.',
+      feeNotCollected: 'Biaya ronde ini belum ditarik.',
+      pruneTooEarly: 'Sebuah ronde tetap on-chain selama satu jam setelah berakhir.',
     },
   },
 
@@ -863,14 +934,14 @@ const id: Dict = {
       rounds: {
         title: 'Cara kerja ronde',
         intro: 'Program menegakkan aturan-aturan ini; situs hanya menampilkannya:',
-        day: 'S☉Lucky punya tiga permainan. Di lotre harian, satu ronde berjalan setiap hari UTC, dari pukul 00:00 UTC hingga tengah malam berikutnya; di lotre per jam, setiap jam UTC. Di Tebak Angka, ronde tidak punya waktu berakhir: ronde berjalan sampai sebuah tebakan menemukan angkanya.',
+        day: 'S☉Lucky punya empat permainan. Di rolet, satu ronde berjalan setiap menit UTC; di lotre harian, setiap hari UTC, dari pukul 00:00 UTC hingga tengah malam berikutnya; di lotre per jam, setiap jam UTC. Di Tebak Angka, ronde tidak punya waktu berakhir: ronde berjalan sampai sebuah tebakan menemukan angkanya.',
         number:
-          'Satu tiket adalah satu angka, dari 0 hingga angka tertinggi yang ditetapkan dalam konfigurasi program. Setiap angka hanya bisa dipegang satu tiket per ronde.',
+          'Satu tiket adalah satu angka, dari 0 hingga angka tertinggi yang ditetapkan dalam konfigurasi program, atau dari 0 hingga 99 di rolet. Setiap angka hanya bisa dipegang satu tiket per ronde.',
         price:
           'Setiap permainan punya harga tiket dan biaya pengelolanya sendiri. Keduanya disalin, bersama angka tertinggi, saat ronde dibuka, dan tetap sama selama ronde itu. Biaya tidak pernah bisa lebih dari 20% pot. Saat membeli, kamu tidak pernah membayar lebih dari harga yang ditampilkan kepadamu.',
-        pot: 'Harga setiap tiket masuk ke pot ronde, yang disimpan di akun milik ronde itu sendiri di Solana. Di lotre, sebuah angka acak dari 0 sampai angka tertinggi diundi dan tiket yang paling dekat dengannya menang; jika seri, angka yang lebih kecil yang menang. Di Tebak Angka, tebakan baru diperiksa per kelompok: sebuah kelompok memuat angkanya dengan peluang sebesar jumlah tebakannya dibagi angka yang belum dicoba, peluang yang sama seperti untuk angka yang disembunyikan saat ronde dibuka.',
-        draw: 'Setelah sebuah ronde lotre berakhir, atau begitu ada tebakan baru yang menunggu pemeriksaan, siapa pun bisa menutup ronde, mengundinya, dan membayarnya. Pemilik tiket pemenang menerima 80% pot, biaya pengelola masuk ke treasury, dan sisanya tetap di program untuk ronde berikutnya dari permainan itu yang akan diundi.',
-        rent: 'Akun tiket juga menyimpan deposit sewa kecil, yang kamu dapatkan kembali dengan menutup tiket setelah rondenya dibayar. Tiket pertama dalam sebuah ronde juga membayar sewa akun ronde, yang tetap ada di Solana sebagai catatan publik ronde itu. Di lotre, setiap tiket juga membayar sewa untuk 4 byte yang dipakai angkanya di akun itu, dan sewa ini tidak dikembalikan.',
+        pot: 'Harga setiap tiket masuk ke pot ronde, yang disimpan di akun milik ronde itu sendiri di Solana. Di lotre, sebuah angka acak dari 0 sampai angka tertinggi diundi dan tiket yang paling dekat dengannya menang; jika seri, angka yang lebih kecil yang menang. Di rolet, sebuah angka acak dari 0 sampai 99 diundi dan tiket yang paling dekat dengannya di sepanjang roda menang, tempat 99 bersebelahan dengan 0; jika seri, angka sebelum angka yang diundi yang menang, dan saat undian, 30% jackpot rolet ikut masuk ke pot. Di Tebak Angka, tebakan baru diperiksa per kelompok: sebuah kelompok memuat angkanya dengan peluang sebesar jumlah tebakannya dibagi angka yang belum dicoba, peluang yang sama seperti untuk angka yang disembunyikan saat ronde dibuka.',
+        draw: 'Setelah sebuah ronde lotre berakhir, atau begitu ada tebakan baru yang menunggu pemeriksaan, siapa pun bisa menutup ronde, mengundinya, dan membayarnya. Pemilik tiket pemenang menerima 80% pot, biaya pengelola masuk ke treasury, dan sisanya tetap di program untuk ronde berikutnya dari permainan itu yang akan diundi (di rolet, di jackpot-nya).',
+        rent: 'Akun tiket juga menyimpan deposit sewa kecil, yang kamu dapatkan kembali dengan menutup tiket setelah rondenya dibayar. Tiket pertama dalam sebuah ronde juga membayar sewa akun ronde, yang tetap ada di Solana sebagai catatan publik ronde itu. Di rolet, jackpot mengembalikan sewa itu kepada pembeli pertama ronde jika saldonya cukup, dan setelah ronde dibayar, akunnya bisa ditutup satu jam setelah ronde berakhir, dengan sewanya kembali ke jackpot. Di lotre dan rolet, setiap tiket juga membayar sewa untuk 4 byte yang dipakai angkanya di akun itu, dan sewa ini tidak dikembalikan kepada pembeli.',
       },
       wallet: {
         title: 'Dompet dan transaksimu',

@@ -5,7 +5,7 @@ const es: Dict = {
   meta: {
     title: 'S☉Lucky: juegos de lotería en Solana',
     description:
-      'Elige un número en la lotería diaria o en la horaria, o da con el número oculto. El ganador se lleva el 80 % del pozo. Cada boleto, cada pozo y cada sorteo vive en Solana, y cualquiera puede comprobarlo.',
+      'Gira la ruleta cada minuto, elige un número en la lotería diaria o en la horaria, o da con el número oculto. El ganador se lleva el 80 % del pozo. Cada boleto, cada pozo y cada sorteo vive en Solana, y cualquiera puede comprobarlo.',
     ogImageAlt: 'S☉Lucky, juegos de lotería en Solana',
   },
 
@@ -89,7 +89,7 @@ const es: Dict = {
   },
 
   home: {
-    lead: 'Un sorteo cada día, un sorteo cada hora y un número oculto por descubrir. El ganador se lleva el 80 % del pozo, y el resto pasa a la siguiente ronda. Cada boleto, cada lamport y cada sorteo vive en Solana, donde cualquiera puede comprobarlo.',
+    lead: 'Una ruleta que gira cada minuto, un sorteo cada día, un sorteo cada hora y un número oculto por descubrir. El ganador se lleva el 80 % del pozo, y el resto pasa a la siguiente ronda. Cada boleto, cada lamport y cada sorteo vive en Solana, donde cualquiera puede comprobarlo.',
     playNow: 'Jugar ahora',
     howItWorks: 'Cómo funciona',
 
@@ -153,7 +153,11 @@ const es: Dict = {
       items: {
         what: {
           q: '¿Qué es S☉Lucky?',
-          a: 'S☉Lucky son tres juegos de lotería en Solana, creados por Nexow, Inc.: una lotería diaria, una lotería horaria y Adivina el número. Cada boleto, cada pozo y cada sorteo es una cuenta de un programa de Solana de código abierto, así que cualquiera puede comprobarlos. El ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda del juego.',
+          a: 'S☉Lucky son cuatro juegos de lotería en Solana, creados por Nexow, Inc.: una ruleta, una lotería diaria, una lotería horaria y Adivina el número. Cada boleto, cada pozo y cada sorteo es una cuenta de un programa de Solana de código abierto, así que cualquiera puede comprobarlos. El ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda del juego (en la ruleta, a su jackpot).',
+        },
+        roulette: {
+          q: '¿Cómo funciona la ruleta?',
+          a: 'Cada minuto (UTC) abre una nueva ronda, en una rueda con los números del 0 al 99 en orden, donde el 99 está junto al 0. Cada número solo puede tenerlo un boleto por ronda. Segundos después de que termine el minuto se sortea un número al azar, y gana el boleto más cercano a él en la rueda; en caso de empate, gana el número anterior al sorteado. El pozo son los boletos de la ronda más el 30 % del jackpot de la ruleta: el ganador se lleva el 80 % de él, la comisión de la casa sale del resto, y lo que queda vuelve al jackpot. Cuando el jackpot tiene suficiente, también le devuelve la renta de la cuenta de la ronda al jugador que abre la ronda; una hora después de que termine la ronda, esa cuenta se cierra y su renta vuelve al jackpot.',
         },
         guess: {
           q: '¿Cómo funciona Adivina el número?',
@@ -166,11 +170,11 @@ const es: Dict = {
         },
         price: {
           q: '¿Cuánto cuesta un boleto?',
-          a: 'El precio de cada juego se fija on-chain y se muestra en su página Jugar. Además del precio, la cuenta de un boleto guarda un pequeño depósito de renta que recuperas al cerrar el boleto una vez pagada la ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda on-chain como su registro público; en las loterías, cada boleto paga además los 4 bytes que su número ocupa allí.',
+          a: 'El precio de cada juego se fija on-chain y se muestra en su página Jugar. Además del precio, la cuenta de un boleto guarda un pequeño depósito de renta que recuperas al cerrar el boleto una vez pagada la ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda on-chain como su registro público; en la ruleta, el jackpot devuelve esa renta cuando tiene suficiente, y la cuenta se cierra una hora después de que termine la ronda. En las loterías y en la ruleta, cada boleto paga además los 4 bytes que su número ocupa allí.',
         },
         odds: {
           q: '¿Cómo se calculan mis probabilidades?',
-          a: 'En las loterías gana el boleto más cercano al número sorteado, así que tu probabilidad es la parte del rango de números que queda más cerca de tus números que de los de cualquier otra persona: un número alejado de los demás boletos cubre una parte mayor. En Adivina el número, cada comprobación encuentra el número con una probabilidad igual a los nuevos intentos divididos entre los números que aún no se han probado.',
+          a: 'En las loterías y en la ruleta gana el boleto más cercano al número sorteado, así que tu probabilidad es la parte del rango de números que queda más cerca de tus números que de los de cualquier otra persona: un número alejado de los demás boletos cubre una parte mayor. En la rueda de la ruleta la distancia da la vuelta, así que el 99 está junto al 0. En Adivina el número, cada comprobación encuentra el número con una probabilidad igual a los nuevos intentos divididos entre los números que aún no se han probado.',
         },
         draw: {
           q: '¿Y si nadie sortea la ronda?',
@@ -214,11 +218,11 @@ const es: Dict = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
-    /** Each game's own page's title (/info, /info/hourly, /info/guess). */
+    /** Each game's own page's title. */
     title: '{game} en Solana',
     daily: {
       kicker: 'Lotería diaria · un sorteo al día',
@@ -346,6 +350,48 @@ const es: Dict = {
         description: 'Prueba un número que nadie haya probado aún. ¡Buena suerte!',
       },
     },
+    roulette: {
+      kicker: 'Ruleta · un giro cada minuto',
+      title: 'Elige un número.',
+      titleEnd: 'Gana cada minuto.',
+      lead: 'Una nueva ronda cada minuto (UTC), en una rueda con los números del 0 al 99. Elige números libres: segundos después de que termine el minuto se sortea un número al azar, y el boleto más cercano a él en la rueda gana el 80 % del pozo. En cada ronda, el 30 % del jackpot se suma al pozo.',
+      how: {
+        title: 'Cuatro pasos, un giro por minuto',
+        description:
+          'Las rondas siguen el reloj UTC: una nueva abre al inicio de cada minuto y se sortea segundos después de que termina.',
+      },
+      steps: {
+        wallet: {
+          title: 'Conecta una billetera',
+          description:
+            'Solflare, Phantom, Backpack o cualquier billetera compatible con el Wallet Standard. Sin cuenta y sin correo.',
+          when: 'En cualquier momento',
+        },
+        number: {
+          title: 'Elige tus números',
+          description:
+            'Cualquier número libre del 0 al 99 en la rueda. Cada número solo puede tenerlo un boleto por ronda; ten varios para cubrir más de la rueda.',
+          when: 'Hasta que termine el minuto',
+        },
+        pot: {
+          title: 'El jackpot se suma',
+          description:
+            'Cada boleto suma su precio al pozo, y en el sorteo se le suma el 30 % del jackpot de la ruleta. Cuando el jackpot tiene suficiente, también le devuelve la renta de la cuenta de la ronda a quien abre la ronda.',
+          when: 'Todo el minuto',
+        },
+        win: {
+          title: 'Gana cuando la rueda se detiene',
+          description:
+            'Se sortea un número al azar, y el boleto más cercano a él en la rueda gana el 80 % del pozo. La comisión de la casa sale del resto, y lo que queda vuelve al jackpot.',
+          when: 'Segundos después del minuto',
+        },
+      },
+      cta: {
+        kicker: 'Gira cada minuto',
+        title: 'La rueda vuelve a girar pronto',
+        description: 'Elige un número que nadie haya elegido en este minuto. ¡Buena suerte!',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -354,8 +400,10 @@ const es: Dict = {
     pot: 'Pozo de hoy',
     potHour: 'Pozo de esta hora',
     toDraw: 'para el sorteo · {day}',
+    potMinute: 'Pozo de este minuto',
     tickets: '{n} boleto hoy | {n} boletos hoy',
     ticketsHour: '{n} boleto en esta hora | {n} boletos en esta hora',
+    ticketsMinute: '{n} boleto en este minuto | {n} boletos en este minuto',
     guesses: '{n} intento en esta ronda | {n} intentos en esta ronda',
   },
 
@@ -506,6 +554,7 @@ const es: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Incluye ◎{carry} que pasaron de la ronda anterior',
+    jackpot: 'Incluye ◎{carry} en el sorteo: el 30 % del jackpot de ◎{jackpot}',
     split: '80 % al ganador · {fee} de comisión de la casa · el resto a la siguiente ronda',
     inPlay: 'Números en juego',
     empty: 'Aún no hay boletos',
@@ -515,15 +564,21 @@ const es: Dict = {
     noMatch: 'Nada en juego coincide con «{query}»',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Juegos',
-    title: 'Tres formas de jugar',
+    title: 'Cuatro formas de jugar',
     description:
-      'Los mismos números, del 0 al {max}. El ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Dos formas más de jugar',
+      'Números del 0 al {max} en las loterías y en Adivina el número, y del 0 al 99 en la rueda de la ruleta. El ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Tres formas más de jugar',
     discover: 'Descubrir',
+    roulette: {
+      name: 'Ruleta',
+      short: 'Ruleta',
+      description:
+        'Un sorteo cada minuto en una rueda de 100 números. Gana el boleto más cercano al número sorteado en la rueda, y el 30 % del jackpot se suma a cada pozo.',
+    },
     daily: {
       name: 'Lotería diaria',
       short: 'Diaria',
@@ -557,6 +612,16 @@ const es: Dict = {
     foundByOther: 'Otro jugador encontró el número',
     nextRound: 'Ya está a la venta una nueva ronda con un nuevo número.',
     perGuess: 'Cada intento: 1 entre {n} en la próxima comprobación',
+  },
+
+  /** The roulette's wheel on its play page. */
+  roulette: {
+    wheel: 'La rueda de la ruleta, números del 0 al {max}',
+    spinning: 'Girando…',
+    last: 'Último giro',
+    landed: 'La rueda se detuvo en el {number}',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Cada minuto',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -686,7 +751,10 @@ const es: Dict = {
     title: 'Ronda {day}',
     back: 'Volver al juego',
     notDate:
-      'Esto no es una ronda de este juego. Las rondas diarias se nombran YYYY-MM-DD, las horarias YYYY-MM-DDTHH y las de Adivina el número por su número.',
+      'Esto no es una ronda de este juego. Las rondas diarias se nombran YYYY-MM-DD, las horarias YYYY-MM-DDTHH, las de la ruleta YYYY-MM-DDTHH:MM y las de Adivina el número por su número.',
+    pruned: 'Esta ronda ya no está on-chain',
+    prunedHint:
+      'La cuenta de una ronda de la ruleta se cierra una hora después de que termine la ronda, y su renta vuelve al jackpot; una ronda en la que nadie jugó nunca tuvo cuenta. Su sorteo queda en el historial de transacciones del programa.',
     kicker: 'Ronda',
     nobody: 'Nadie jugó en esta ronda',
     beFirst: 'Compra el primer boleto de esta ronda.',
@@ -779,6 +847,9 @@ const es: Dict = {
       sessionBudgetLow:
         'A la compra rápida le queda muy poco para estos boletos. Añade fondos o compra con tu billetera.',
       invalidSessionExpiry: 'La compra rápida debe terminar en el futuro, dentro de 30 días como máximo.',
+      notPrunable: 'Solo se pueden eliminar las rondas de la ruleta.',
+      feeNotCollected: 'La comisión de esta ronda aún no se cobró.',
+      pruneTooEarly: 'Una ronda se queda on-chain durante una hora después de terminar.',
     },
   },
 
@@ -865,14 +936,14 @@ const es: Dict = {
       rounds: {
         title: 'Cómo funciona una ronda',
         intro: 'El programa hace cumplir estas reglas; el sitio solo las muestra:',
-        day: 'S☉Lucky tiene tres juegos. En la lotería diaria hay una ronda por día UTC, de las 00:00 UTC a la medianoche siguiente; en la lotería horaria, una por hora UTC. En Adivina el número, una ronda no tiene hora de fin: dura hasta que un intento encuentra su número.',
+        day: 'S☉Lucky tiene cuatro juegos. En la ruleta hay una ronda por minuto UTC; en la lotería diaria, una por día UTC, de las 00:00 UTC a la medianoche siguiente; en la lotería horaria, una por hora UTC. En Adivina el número, una ronda no tiene hora de fin: dura hasta que un intento encuentra su número.',
         number:
-          'Un boleto es un número, del 0 al número más alto fijado en la configuración del programa. Cada número solo puede tenerlo un boleto por ronda.',
+          'Un boleto es un número, del 0 al número más alto fijado en la configuración del programa, o del 0 al 99 en la ruleta. Cada número solo puede tenerlo un boleto por ronda.',
         price:
           'Cada juego tiene su propio precio de boleto y su propia comisión de la casa. Se copian, junto con el número más alto, cuando abre una ronda, y se mantienen fijos durante esa ronda. La comisión nunca puede superar el 20 % del pozo. Al comprar, nunca pagas más que el precio que se te mostró.',
-        pot: 'El precio de cada boleto va al pozo de la ronda, que guarda la propia cuenta de la ronda en Solana. En las loterías se sortea un número al azar del 0 al número más alto y gana el boleto más cercano a él; en caso de empate, gana el número más bajo. En Adivina el número, los nuevos intentos se comprueban por lotes: un lote contiene el número con una probabilidad igual a sus intentos divididos entre los números aún no probados, la misma que tendría un número oculto al abrir la ronda.',
-        draw: 'Cuando una ronda de lotería ha terminado, o en cuanto hay nuevos intentos esperando una comprobación, cualquiera puede cerrar la ronda, sortearla y pagarla. El dueño del boleto ganador recibe el 80 % del pozo, la comisión de la casa va a la tesorería y el resto queda en el programa para sortearse en la siguiente ronda del juego.',
-        rent: 'La cuenta de un boleto también guarda un pequeño depósito de renta, que recuperas al cerrar el boleto una vez pagada su ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda en Solana como registro público de la ronda. En las loterías, cada boleto paga además la renta de los 4 bytes que su número ocupa en esa cuenta, que no se devuelve.',
+        pot: 'El precio de cada boleto va al pozo de la ronda, que guarda la propia cuenta de la ronda en Solana. En las loterías se sortea un número al azar del 0 al número más alto y gana el boleto más cercano a él; en caso de empate, gana el número más bajo. En la ruleta se sortea un número al azar del 0 al 99 y gana el boleto más cercano a él en la rueda, donde el 99 está junto al 0; en caso de empate gana el número anterior al sorteado, y el 30 % del jackpot de la ruleta se suma al pozo en el sorteo. En Adivina el número, los nuevos intentos se comprueban por lotes: un lote contiene el número con una probabilidad igual a sus intentos divididos entre los números aún no probados, la misma que tendría un número oculto al abrir la ronda.',
+        draw: 'Cuando una ronda de lotería ha terminado, o en cuanto hay nuevos intentos esperando una comprobación, cualquiera puede cerrar la ronda, sortearla y pagarla. El dueño del boleto ganador recibe el 80 % del pozo, la comisión de la casa va a la tesorería y el resto queda en el programa para sortearse en la siguiente ronda del juego (en la ruleta, en su jackpot).',
+        rent: 'La cuenta de un boleto también guarda un pequeño depósito de renta, que recuperas al cerrar el boleto una vez pagada su ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda en Solana como registro público de la ronda. En la ruleta, el jackpot le devuelve esa renta al primer comprador de la ronda cuando tiene suficiente, y una vez pagada la ronda, su cuenta puede cerrarse una hora después de que termine, y su renta vuelve al jackpot. En las loterías y en la ruleta, cada boleto paga además la renta de los 4 bytes que su número ocupa en esa cuenta, que no se le devuelve al comprador.',
       },
       wallet: {
         title: 'Tu billetera y tus transacciones',

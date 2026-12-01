@@ -5,7 +5,7 @@ const nl: Dict = {
   meta: {
     title: 'S☉Lucky: loterijspellen op Solana',
     description:
-      'Kies een getal in de dagelijkse loterij of de uurloterij, of spoor het verborgen getal op. De winnaar krijgt 80% van de pot. Elk lot, elke pot en elke trekking staat op Solana en kan door iedereen worden gecontroleerd.',
+      'Speel elke minuut roulette, kies een getal in de dagelijkse loterij of de uurloterij, of spoor het verborgen getal op. De winnaar krijgt 80% van de pot. Elk lot, elke pot en elke trekking staat op Solana en kan door iedereen worden gecontroleerd.',
     ogImageAlt: 'S☉Lucky, loterijspellen op Solana',
   },
 
@@ -89,7 +89,7 @@ const nl: Dict = {
   },
 
   home: {
-    lead: 'Elke dag een trekking, elk uur een trekking, en een verborgen getal om op te sporen. De winnaar krijgt 80% van de pot, en de rest schuift door naar de volgende ronde. Elk lot, elke lamport en elke trekking staat op Solana, waar iedereen het kan controleren.',
+    lead: 'Een roulette die elke minuut draait, elke dag een trekking, elk uur een trekking, en een verborgen getal om op te sporen. De winnaar krijgt 80% van de pot, en de rest schuift door naar de volgende ronde. Elk lot, elke lamport en elke trekking staat op Solana, waar iedereen het kan controleren.',
     playNow: 'Nu spelen',
     howItWorks: 'Zo werkt het',
 
@@ -153,7 +153,11 @@ const nl: Dict = {
       items: {
         what: {
           q: 'Wat is S☉Lucky?',
-          a: 'S☉Lucky is een set van drie loterijspellen op Solana, gemaakt door Nexow, Inc.: een dagelijkse loterij, een uurloterij en Raad het getal. Elk lot, elke pot en elke trekking is een account van een opensource Solana-programma, dus iedereen kan het controleren. De winnaar krijgt 80% van de pot; de huiscommissie gaat van de rest af, en wat overblijft, schuift door naar de volgende ronde van het spel.',
+          a: 'S☉Lucky is een set van vier loterijspellen op Solana, gemaakt door Nexow, Inc.: een roulette, een dagelijkse loterij, een uurloterij en Raad het getal. Elk lot, elke pot en elke trekking is een account van een opensource Solana-programma, dus iedereen kan het controleren. De winnaar krijgt 80% van de pot; de huiscommissie gaat van de rest af, en wat overblijft, schuift door naar de volgende ronde van het spel (bij de roulette naar de jackpot ervan).',
+        },
+        roulette: {
+          q: 'Hoe werkt de roulette?',
+          a: 'Elke minuut (UTC) opent er een nieuwe ronde, op een rad met de getallen 0 tot 99 op volgorde, waarop 99 naast 0 ligt. Elk getal kan per ronde door één lot worden bezet. Enkele seconden na het einde van de minuut wordt er willekeurig een getal getrokken, en het lot dat er rond het rad het dichtst bij ligt, wint; bij een gelijkspel wint het getal vóór het getrokken getal. De pot bestaat uit de loten van de ronde plus 30% van de jackpot van de roulette: de winnaar krijgt daar 80% van, de huiscommissie gaat van de rest af, en wat overblijft, gaat terug naar de jackpot. Als de jackpot genoeg bevat, betaalt hij ook de rent van het account van de ronde terug aan de speler die de ronde opent; een uur na het einde van de ronde wordt dat account gesloten en gaat de rent ervan terug naar de jackpot.',
         },
         guess: {
           q: 'Hoe werkt Raad het getal?',
@@ -166,11 +170,11 @@ const nl: Dict = {
         },
         price: {
           q: 'Wat kost een lot?',
-          a: 'De prijs van elk spel wordt on-chain vastgesteld en staat op de pagina “Spelen” van dat spel. Naast de prijs houdt een lotaccount een kleine borg voor rent vast, die je terugkrijgt door het lot te sluiten zodra de ronde is uitbetaald. Het eerste lot van een ronde betaalt ook de rent van het account van de ronde, dat on-chain blijft als openbare registratie ervan; in de loterijen betaalt elk lot ook voor de 4 bytes die zijn getal daarin inneemt.',
+          a: 'De prijs van elk spel wordt on-chain vastgesteld en staat op de pagina “Spelen” van dat spel. Naast de prijs houdt een lotaccount een kleine borg voor rent vast, die je terugkrijgt door het lot te sluiten zodra de ronde is uitbetaald. Het eerste lot van een ronde betaalt ook de rent van het account van de ronde, dat on-chain blijft als openbare registratie ervan; bij de roulette betaalt de jackpot die rent terug als hij genoeg bevat, en wordt het account een uur na het einde van de ronde gesloten. In de loterijen en bij de roulette betaalt elk lot ook voor de 4 bytes die zijn getal daarin inneemt.',
         },
         odds: {
           q: 'Hoe wordt mijn kans berekend?',
-          a: 'In de loterijen wint het lot dat het dichtst bij het getrokken getal ligt. Je kans is dus het deel van het getallenbereik dat dichter bij jouw getallen ligt dan bij die van wie dan ook: een getal ver van de andere loten dekt er meer van. Bij Raad het getal vindt elke controle het getal met een kans van de nieuwe pogingen gedeeld door de getallen die nog niet geprobeerd zijn.',
+          a: 'In de loterijen en bij de roulette wint het lot dat het dichtst bij het getrokken getal ligt. Je kans is dus het deel van het getallenbereik dat dichter bij jouw getallen ligt dan bij die van wie dan ook: een getal ver van de andere loten dekt er meer van. Op het rad van de roulette loopt de afstand rond, dus 99 ligt naast 0. Bij Raad het getal vindt elke controle het getal met een kans van de nieuwe pogingen gedeeld door de getallen die nog niet geprobeerd zijn.',
         },
         draw: {
           q: 'Wat als niemand de ronde trekt?',
@@ -214,8 +218,8 @@ const nl: Dict = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
     title: '{game} op Solana',
@@ -345,6 +349,48 @@ const nl: Dict = {
         description: 'Probeer een getal dat nog niemand heeft geprobeerd. Veel geluk!',
       },
     },
+    roulette: {
+      kicker: 'Roulette · elke minuut een draai',
+      title: 'Kies een getal.',
+      titleEnd: 'Win elke minuut.',
+      lead: 'Elke minuut een nieuwe ronde (UTC), op een rad met de getallen 0 tot 99. Kies vrije getallen: enkele seconden na het einde van de minuut wordt er willekeurig een getal getrokken, en het lot dat er rond het rad het dichtst bij ligt, wint 80% van de pot. Elke ronde komt er 30% van de jackpot bij de pot.',
+      how: {
+        title: 'Vier stappen, elke minuut een draai',
+        description:
+          'Rondes volgen de UTC-klok: aan het begin van elke minuut opent een nieuwe, die enkele seconden na het einde ervan wordt getrokken.',
+      },
+      steps: {
+        wallet: {
+          title: 'Koppel een wallet',
+          description:
+            'Solflare, Phantom, Backpack of elke andere wallet die de Wallet Standard ondersteunt. Geen account, geen e-mail.',
+          when: 'Altijd',
+        },
+        number: {
+          title: 'Kies je getallen',
+          description:
+            'Elk vrij getal van 0 tot 99 op het rad. Elk getal kan per ronde door één lot worden bezet; neem er meerdere om meer van het rad te dekken.',
+          when: 'Tot het einde van de minuut',
+        },
+        pot: {
+          title: 'De jackpot doet mee',
+          description:
+            'Elk lot voegt zijn prijs toe aan de pot, en bij de trekking komt daar 30% van de jackpot van de roulette bij. Als de jackpot genoeg bevat, betaalt hij ook de rent van het account van de ronde terug aan wie de ronde opent.',
+          when: 'De hele minuut',
+        },
+        win: {
+          title: 'Win als het rad stilstaat',
+          description:
+            'Er wordt een willekeurig getal getrokken, en het lot dat er rond het rad het dichtst bij ligt, wint 80% van de pot. De huiscommissie gaat van de rest af, en wat overblijft, gaat terug naar de jackpot.',
+          when: 'Enkele seconden na de minuut',
+        },
+      },
+      cta: {
+        kicker: 'Draait elke minuut',
+        title: 'Het rad draait zo weer',
+        description: 'Kies een getal dat deze minuut nog niemand heeft genomen. Veel geluk!',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -353,8 +399,10 @@ const nl: Dict = {
     pot: 'Pot van vandaag',
     potHour: 'Pot van dit uur',
     toDraw: 'tot de trekking · {day}',
+    potMinute: 'Pot van deze minuut',
     tickets: 'vandaag {n} lot | vandaag {n} loten',
     ticketsHour: 'dit uur {n} lot | dit uur {n} loten',
+    ticketsMinute: 'deze minuut {n} lot | deze minuut {n} loten',
     guesses: '{n} poging in deze ronde | {n} pogingen in deze ronde',
   },
 
@@ -504,6 +552,7 @@ const nl: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Inclusief ◎{carry} doorgeschoven uit de vorige ronde',
+    jackpot: 'Inclusief ◎{carry} bij de trekking: 30% van de jackpot van ◎{jackpot}',
     split: '80% naar de winnaar · {fee} huiscommissie · de rest naar de volgende ronde',
     inPlay: 'Getallen in het spel',
     empty: 'Nog geen loten',
@@ -513,15 +562,21 @@ const nl: Dict = {
     noMatch: 'Niets in het spel komt overeen met ‘{query}’',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Spellen',
-    title: 'Drie manieren om te spelen',
+    title: 'Vier manieren om te spelen',
     description:
-      'Dezelfde getallen, van 0 tot {max}. De winnaar krijgt 80% van de pot; de huiscommissie gaat van de rest af, en wat overblijft, schuift door naar de volgende ronde.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Nog twee manieren om te spelen',
+      'Getallen van 0 tot {max} in de loterijen en bij Raad het getal, en van 0 tot 99 op het rad van de roulette. De winnaar krijgt 80% van de pot; de huiscommissie gaat van de rest af, en wat overblijft, schuift door naar de volgende ronde.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Nog drie manieren om te spelen',
     discover: 'Ontdekken',
+    roulette: {
+      name: 'Roulette',
+      short: 'Roulette',
+      description:
+        'Elke minuut een trekking op een rad van 100 getallen. Het lot dat rond het rad het dichtst bij het getrokken getal ligt, wint, en bij elke pot komt 30% van de jackpot.',
+    },
     daily: {
       name: 'Dagelijkse loterij',
       short: 'Dagelijks',
@@ -557,6 +612,16 @@ const nl: Dict = {
     foundByOther: 'Een andere speler heeft het getal gevonden',
     nextRound: 'Er is een nieuwe ronde met een nieuw getal te koop.',
     perGuess: 'Elke gok: 1 op {n} bij de volgende controle',
+  },
+
+  /** The roulette's wheel on its play page. */
+  roulette: {
+    wheel: 'Het rad van de roulette, getallen 0 tot {max}',
+    spinning: 'Draait…',
+    last: 'Laatste draai',
+    landed: 'Het rad stopte op {number}',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Elke minuut',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -685,7 +750,10 @@ const nl: Dict = {
     title: 'Ronde {day}',
     back: 'Terug naar het spel',
     notDate:
-      'Dit is geen ronde van dit spel. Dagelijkse rondes heten YYYY-MM-DD, uurrondes YYYY-MM-DDTHH, en rondes van Raad het getal heten naar hun nummer.',
+      'Dit is geen ronde van dit spel. Dagelijkse rondes heten YYYY-MM-DD, uurrondes YYYY-MM-DDTHH, rouletterondes YYYY-MM-DDTHH:MM, en rondes van Raad het getal heten naar hun nummer.',
+    pruned: 'Deze ronde staat niet meer on-chain',
+    prunedHint:
+      'Het account van een rouletteronde wordt een uur na het einde van de ronde gesloten, en de rent ervan gaat terug naar de jackpot; een ronde waarin niemand speelde, heeft er nooit een gehad. De trekking ervan blijft in de transactiegeschiedenis van het programma staan.',
     kicker: 'Ronde',
     nobody: 'Niemand speelde in deze ronde',
     beFirst: 'Koop in deze ronde als eerste een lot.',
@@ -778,6 +846,9 @@ const nl: Dict = {
       sessionExpired: 'Snel kopen is afgelopen. Verleng het of zet het uit.',
       sessionBudgetLow: 'Snel kopen heeft te weinig over voor deze loten. Voeg geld toe, of koop met je wallet.',
       invalidSessionExpiry: 'Snel kopen moet in de toekomst eindigen, binnen 30 dagen.',
+      notPrunable: 'Alleen rouletterondes kunnen worden opgeruimd.',
+      feeNotCollected: 'De commissie van deze ronde is nog niet geïnd.',
+      pruneTooEarly: 'Een ronde blijft na het einde ervan nog een uur on-chain.',
     },
   },
 
@@ -865,14 +936,14 @@ const nl: Dict = {
       rounds: {
         title: 'Hoe een ronde werkt',
         intro: 'Het programma dwingt deze regels af; de site toont ze alleen:',
-        day: 'S☉Lucky heeft drie spellen. In de dagelijkse loterij loopt er één ronde per UTC-dag, van 00:00 UTC tot de volgende middernacht; in de uurloterij één per UTC-uur. Bij Raad het getal heeft een ronde geen eindtijd: ze loopt tot een poging het getal ervan vindt.',
+        day: 'S☉Lucky heeft vier spellen. Bij de roulette loopt er één ronde per UTC-minuut; in de dagelijkse loterij één per UTC-dag, van 00:00 UTC tot de volgende middernacht; in de uurloterij één per UTC-uur. Bij Raad het getal heeft een ronde geen eindtijd: ze loopt tot een poging het getal ervan vindt.',
         number:
-          'Een lot is één getal, van 0 tot het hoogste getal dat in de configuratie van het programma is ingesteld. Elk getal kan per ronde door één lot worden bezet.',
+          'Een lot is één getal, van 0 tot het hoogste getal dat in de configuratie van het programma is ingesteld, of van 0 tot 99 bij de roulette. Elk getal kan per ronde door één lot worden bezet.',
         price:
           'Elk spel heeft een eigen lotprijs en huiscommissie. Die worden, samen met het hoogste getal, overgenomen wanneer een ronde opent, en liggen voor die ronde vast. De commissie kan nooit meer zijn dan 20% van de pot. Als je koopt, betaal je nooit meer dan de prijs die je te zien kreeg.',
-        pot: 'De prijs van elk lot gaat naar de pot van de ronde, die wordt bewaard door het eigen account van de ronde op Solana. In de loterijen wordt een willekeurig getal van 0 tot het hoogste getal getrokken en wint het lot dat er het dichtst bij ligt; bij een gelijkspel wint het laagste getal. Bij Raad het getal worden nieuwe pogingen in groepen gecontroleerd: een groep bevat het getal met een kans van zijn pogingen gedeeld door de getallen die nog niet geprobeerd zijn, dezelfde kans als bij een getal dat bij de opening van de ronde werd verborgen.',
-        draw: 'Zodra een loterijronde is afgelopen, of zodra er nieuwe pogingen op een controle wachten, kan iedereen de ronde sluiten, trekken en uitbetalen. De eigenaar van het winnende lot ontvangt 80% van de pot, de huiscommissie gaat naar de treasury, en de rest blijft in het programma om in de volgende ronde van het spel te worden getrokken.',
-        rent: 'Een lotaccount houdt ook een kleine borg voor rent vast, die je terugkrijgt door het lot te sluiten zodra de ronde ervan is uitbetaald. Het eerste lot van een ronde betaalt ook de rent van het account van de ronde, dat op Solana blijft als openbare registratie van de ronde. In de loterijen betaalt elk lot ook de rent van de 4 bytes die zijn getal in dat account inneemt; die krijg je niet terug.',
+        pot: 'De prijs van elk lot gaat naar de pot van de ronde, die wordt bewaard door het eigen account van de ronde op Solana. In de loterijen wordt een willekeurig getal van 0 tot het hoogste getal getrokken en wint het lot dat er het dichtst bij ligt; bij een gelijkspel wint het laagste getal. Bij de roulette wordt een willekeurig getal van 0 tot 99 getrokken en wint het lot dat er rond het rad het dichtst bij ligt, waarbij 99 naast 0 ligt; bij een gelijkspel wint het getal vóór het getrokken getal, en bij de trekking komt 30% van de jackpot van de roulette bij de pot. Bij Raad het getal worden nieuwe pogingen in groepen gecontroleerd: een groep bevat het getal met een kans van zijn pogingen gedeeld door de getallen die nog niet geprobeerd zijn, dezelfde kans als bij een getal dat bij de opening van de ronde werd verborgen.',
+        draw: 'Zodra een loterijronde is afgelopen, of zodra er nieuwe pogingen op een controle wachten, kan iedereen de ronde sluiten, trekken en uitbetalen. De eigenaar van het winnende lot ontvangt 80% van de pot, de huiscommissie gaat naar de treasury, en de rest blijft in het programma om in de volgende ronde van het spel te worden getrokken (bij de roulette in de jackpot ervan).',
+        rent: 'Een lotaccount houdt ook een kleine borg voor rent vast, die je terugkrijgt door het lot te sluiten zodra de ronde ervan is uitbetaald. Het eerste lot van een ronde betaalt ook de rent van het account van de ronde, dat op Solana blijft als openbare registratie van de ronde. Bij de roulette betaalt de jackpot die rent terug aan de eerste koper van de ronde als hij genoeg bevat, en zodra de ronde is uitbetaald, kan het account ervan een uur na het einde van de ronde worden gesloten, waarbij de rent teruggaat naar de jackpot. In de loterijen en bij de roulette betaalt elk lot ook de rent van de 4 bytes die zijn getal in dat account inneemt; die krijgt de koper niet terug.',
       },
       wallet: {
         title: 'Je wallet en transacties',

@@ -5,7 +5,7 @@ const vi: Dict = {
   meta: {
     title: 'S☉Lucky: các trò chơi xổ số trên Solana',
     description:
-      'Chọn một con số trong xổ số hằng ngày hoặc hằng giờ, hoặc truy tìm con số ẩn. Người thắng nhận 80% quỹ thưởng. Mọi vé, quỹ thưởng và lượt quay số đều nằm trên Solana và ai cũng có thể kiểm tra.',
+      'Quay roulette mỗi phút, chọn một con số trong xổ số hằng ngày hoặc hằng giờ, hoặc truy tìm con số ẩn. Người thắng nhận 80% quỹ thưởng. Mọi vé, quỹ thưởng và lượt quay số đều nằm trên Solana và ai cũng có thể kiểm tra.',
     ogImageAlt: 'S☉Lucky, các trò chơi xổ số trên Solana',
   },
 
@@ -88,7 +88,7 @@ const vi: Dict = {
   },
 
   home: {
-    lead: 'Mỗi ngày một lượt quay số, mỗi giờ một lượt quay số, và một con số ẩn để truy tìm. Người thắng nhận 80% quỹ thưởng, phần còn lại được chuyển sang vòng tiếp theo. Mọi vé, mọi lamport và mọi lượt quay số đều nằm trên Solana, nơi ai cũng có thể kiểm tra.',
+    lead: 'Roulette quay mỗi phút, mỗi ngày một lượt quay số, mỗi giờ một lượt quay số, và một con số ẩn để truy tìm. Người thắng nhận 80% quỹ thưởng, phần còn lại được chuyển sang vòng tiếp theo. Mọi vé, mọi lamport và mọi lượt quay số đều nằm trên Solana, nơi ai cũng có thể kiểm tra.',
     playNow: 'Chơi ngay',
     howItWorks: 'Cách hoạt động',
 
@@ -152,7 +152,11 @@ const vi: Dict = {
       items: {
         what: {
           q: 'S☉Lucky là gì?',
-          a: 'S☉Lucky là bộ ba trò chơi xổ số trên Solana do Nexow, Inc. tạo ra: xổ số hằng ngày, xổ số hằng giờ và Đoán số. Mọi vé, mọi quỹ thưởng và mọi lượt quay số đều là một tài khoản của một chương trình Solana mã nguồn mở, nên ai cũng có thể kiểm tra. Người thắng nhận 80% quỹ thưởng; phí nhà cái được trừ từ phần còn lại, và phần dư được chuyển sang vòng tiếp theo của trò chơi.',
+          a: 'S☉Lucky là bộ bốn trò chơi xổ số trên Solana do Nexow, Inc. tạo ra: roulette, xổ số hằng ngày, xổ số hằng giờ và Đoán số. Mọi vé, mọi quỹ thưởng và mọi lượt quay số đều là một tài khoản của một chương trình Solana mã nguồn mở, nên ai cũng có thể kiểm tra. Người thắng nhận 80% quỹ thưởng; phí nhà cái được trừ từ phần còn lại, và phần dư được chuyển sang vòng tiếp theo của trò chơi (với roulette, vào giải độc đắc của nó).',
+        },
+        roulette: {
+          q: 'Roulette hoạt động thế nào?',
+          a: 'Mỗi phút (UTC) một vòng mới mở ra, trên một bánh xe có các số từ 0 đến 99 theo thứ tự, trong đó 99 nằm cạnh 0. Mỗi số chỉ thuộc về một vé trong mỗi vòng. Vài giây sau khi phút đó kết thúc, một số ngẫu nhiên được quay ra, và vé gần nó nhất tính quanh bánh xe sẽ thắng; nếu hòa, số nằm trước số được quay ra thắng. Quỹ thưởng gồm tiền vé của vòng cộng 30% giải độc đắc của roulette: người thắng nhận 80% trong đó, phí nhà cái được trừ từ phần còn lại, và phần dư quay về giải độc đắc. Khi giải độc đắc có đủ tiền, nó còn hoàn lại tiền thuê tài khoản của vòng cho người chơi mở vòng; một giờ sau khi vòng kết thúc, tài khoản đó được đóng và tiền thuê của nó quay về giải độc đắc.',
         },
         guess: {
           q: 'Đoán số hoạt động thế nào?',
@@ -165,11 +169,11 @@ const vi: Dict = {
         },
         price: {
           q: 'Một vé giá bao nhiêu?',
-          a: 'Giá vé của mỗi trò chơi được đặt trên chuỗi và hiển thị trên trang Chơi của trò chơi đó. Ngoài giá vé, tài khoản vé còn giữ một khoản đặt cọc tiền thuê nhỏ, bạn sẽ nhận lại khi đóng vé sau khi vòng đã được trả thưởng. Vé đầu tiên của một vòng còn trả tiền thuê cho tài khoản của vòng, tài khoản này ở lại trên chuỗi làm hồ sơ công khai của vòng; trong các trò xổ số, mỗi vé còn trả cho 4 byte mà con số của nó chiếm trong đó.',
+          a: 'Giá vé của mỗi trò chơi được đặt trên chuỗi và hiển thị trên trang Chơi của trò chơi đó. Ngoài giá vé, tài khoản vé còn giữ một khoản đặt cọc tiền thuê nhỏ, bạn sẽ nhận lại khi đóng vé sau khi vòng đã được trả thưởng. Vé đầu tiên của một vòng còn trả tiền thuê cho tài khoản của vòng, tài khoản này ở lại trên chuỗi làm hồ sơ công khai của vòng; với roulette, giải độc đắc hoàn lại khoản tiền thuê đó khi có đủ tiền, và tài khoản được đóng một giờ sau khi vòng kết thúc. Trong các trò xổ số và roulette, mỗi vé còn trả cho 4 byte mà con số của nó chiếm trong đó.',
         },
         odds: {
           q: 'Tỉ lệ thắng của tôi được tính thế nào?',
-          a: 'Trong các trò xổ số, vé gần số được quay ra nhất sẽ thắng, nên cơ hội của bạn là phần của dải số nằm gần các số của bạn hơn số của bất kỳ ai khác: một số nằm xa các vé khác sẽ chiếm phần lớn hơn. Trong Đoán số, mỗi lần kiểm tra tìm ra con số với tỉ lệ bằng số lượt đoán mới chia cho số con số chưa được thử.',
+          a: 'Trong các trò xổ số và roulette, vé gần số được quay ra nhất sẽ thắng, nên cơ hội của bạn là phần của dải số nằm gần các số của bạn hơn số của bất kỳ ai khác: một số nằm xa các vé khác sẽ chiếm phần lớn hơn. Quanh bánh xe roulette, khoảng cách được tính vòng quanh, nên 99 nằm cạnh 0. Trong Đoán số, mỗi lần kiểm tra tìm ra con số với tỉ lệ bằng số lượt đoán mới chia cho số con số chưa được thử.',
         },
         draw: {
           q: 'Nếu không ai quay số cho vòng thì sao?',
@@ -213,11 +217,11 @@ const vi: Dict = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
-    /** Each game's own page's title (/info, /info/hourly, /info/guess). */
+    /** Each game's own page's title. */
     title: '{game} trên Solana',
     daily: {
       kicker: 'Xổ số hằng ngày · mỗi ngày một lượt quay số',
@@ -342,6 +346,48 @@ const vi: Dict = {
         description: 'Hãy thử một con số chưa ai thử. Chúc may mắn!',
       },
     },
+    roulette: {
+      kicker: 'Roulette · mỗi phút một lượt quay',
+      title: 'Chọn một con số.',
+      titleEnd: 'Thắng mỗi phút.',
+      lead: 'Mỗi phút một vòng mới (UTC), trên một bánh xe có các số từ 0 đến 99. Chọn các số còn trống: vài giây sau khi phút đó kết thúc, một số ngẫu nhiên được quay ra, và vé gần nó nhất quanh bánh xe giành 80% quỹ thưởng. Mỗi vòng, 30% giải độc đắc được cộng vào quỹ thưởng.',
+      how: {
+        title: 'Bốn bước, mỗi phút một lượt quay',
+        description:
+          'Các vòng theo đồng hồ UTC: vòng mới mở vào đầu mỗi phút và được quay số vài giây sau khi phút đó kết thúc.',
+      },
+      steps: {
+        wallet: {
+          title: 'Kết nối ví',
+          description:
+            'Solflare, Phantom, Backpack hoặc bất kỳ ví nào hỗ trợ Wallet Standard. Không cần tài khoản, không cần email.',
+          when: 'Bất cứ lúc nào',
+        },
+        number: {
+          title: 'Chọn các con số của bạn',
+          description:
+            'Bất kỳ số nào còn trống từ 0 đến 99 trên bánh xe. Mỗi số chỉ thuộc về một vé trong mỗi vòng; giữ nhiều số để phủ được nhiều phần bánh xe hơn.',
+          when: 'Đến hết phút',
+        },
+        pot: {
+          title: 'Giải độc đắc góp thêm',
+          description:
+            'Mỗi vé cộng giá của nó vào quỹ thưởng, và khi quay số, 30% giải độc đắc của roulette được cộng thêm vào. Khi giải độc đắc có đủ tiền, nó còn hoàn lại tiền thuê tài khoản của vòng cho người mở vòng.',
+          when: 'Suốt cả phút',
+        },
+        win: {
+          title: 'Thắng khi bánh xe dừng',
+          description:
+            'Một số ngẫu nhiên được quay ra, và vé gần nó nhất quanh bánh xe giành 80% quỹ thưởng. Phí nhà cái được trừ từ phần còn lại, và phần dư quay về giải độc đắc.',
+          when: 'Vài giây sau khi hết phút',
+        },
+      },
+      cta: {
+        kicker: 'Quay mỗi phút',
+        title: 'Bánh xe sắp quay lần nữa',
+        description: 'Chọn một con số chưa ai lấy trong phút này. Chúc may mắn!',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -350,8 +396,10 @@ const vi: Dict = {
     pot: 'Quỹ thưởng hôm nay',
     potHour: 'Quỹ thưởng giờ này',
     toDraw: 'đến giờ quay số · {day}',
+    potMinute: 'Quỹ thưởng phút này',
     tickets: '{n} vé hôm nay',
     ticketsHour: '{n} vé trong giờ này',
+    ticketsMinute: '{n} vé trong phút này',
     guesses: '{n} lượt đoán trong vòng này',
   },
 
@@ -500,6 +548,7 @@ const vi: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Bao gồm ◎{carry} chuyển sang từ vòng trước',
+    jackpot: 'Bao gồm ◎{carry} khi quay số: 30% của giải độc đắc ◎{jackpot}',
     split: '80% cho người thắng · {fee} phí nhà cái · phần còn lại cho vòng tiếp theo',
     inPlay: 'Các số đang chơi',
     empty: 'Chưa có vé nào',
@@ -509,15 +558,21 @@ const vi: Dict = {
     noMatch: 'Không có gì khớp với “{query}”',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Trò chơi',
-    title: 'Ba cách để chơi',
+    title: 'Bốn cách để chơi',
     description:
-      'Cùng các số, từ 0 đến {max}. Người thắng nhận 80% quỹ thưởng; phí nhà cái được trừ từ phần còn lại, và phần dư được chuyển sang vòng tiếp theo.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Thêm hai cách để chơi',
+      'Các số từ 0 đến {max} trong các trò xổ số và Đoán số, và từ 0 đến 99 trên bánh xe roulette. Người thắng nhận 80% quỹ thưởng; phí nhà cái được trừ từ phần còn lại, và phần dư được chuyển sang vòng tiếp theo.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Thêm ba cách để chơi',
     discover: 'Khám phá',
+    roulette: {
+      name: 'Roulette',
+      short: 'Roulette',
+      description:
+        'Mỗi phút một lượt quay số trên bánh xe 100 số. Vé gần số được quay ra nhất quanh bánh xe sẽ thắng, và 30% giải độc đắc được cộng vào mọi quỹ thưởng.',
+    },
     daily: {
       name: 'Xổ số hằng ngày',
       short: 'Hằng ngày',
@@ -551,6 +606,16 @@ const vi: Dict = {
     foundByOther: 'Một người chơi khác đã tìm ra con số',
     nextRound: 'Một vòng mới với con số mới đang mở bán.',
     perGuess: 'Mỗi lượt đoán: 1 trên {n} ở lần kiểm tra tới',
+  },
+
+  /** The roulette's wheel on its play page. */
+  roulette: {
+    wheel: 'Bánh xe roulette, các số từ 0 đến {max}',
+    spinning: 'Đang quay…',
+    last: 'Lượt quay gần nhất',
+    landed: 'Bánh xe dừng ở số {number}',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Mỗi phút',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -678,7 +743,10 @@ const vi: Dict = {
     title: 'Vòng {day}',
     back: 'Quay lại trò chơi',
     notDate:
-      'Đây không phải là một vòng của trò chơi này. Vòng hằng ngày được đặt tên theo dạng YYYY-MM-DD, vòng hằng giờ theo dạng YYYY-MM-DDTHH, và vòng Đoán số theo số thứ tự của chúng.',
+      'Đây không phải là một vòng của trò chơi này. Vòng hằng ngày được đặt tên theo dạng YYYY-MM-DD, vòng hằng giờ theo dạng YYYY-MM-DDTHH, vòng roulette theo dạng YYYY-MM-DDTHH:MM, và vòng Đoán số theo số thứ tự của chúng.',
+    pruned: 'Vòng này không còn trên chuỗi',
+    prunedHint:
+      'Tài khoản của một vòng roulette được đóng một giờ sau khi vòng kết thúc, và tiền thuê của nó quay về giải độc đắc; một vòng không ai chơi thì chưa từng có tài khoản. Kết quả quay số của vòng vẫn còn trong lịch sử giao dịch của chương trình.',
     kicker: 'Vòng',
     nobody: 'Không ai chơi trong vòng này',
     beFirst: 'Hãy là người đầu tiên mua vé trong vòng này.',
@@ -768,6 +836,9 @@ const vi: Dict = {
       sessionExpired: 'Mua nhanh đã kết thúc. Hãy gia hạn hoặc tắt nó.',
       sessionBudgetLow: 'Mua nhanh không còn đủ tiền cho các vé này. Hãy nạp thêm, hoặc mua bằng ví của bạn.',
       invalidSessionExpiry: 'Mua nhanh phải kết thúc trong tương lai, trong vòng 30 ngày.',
+      notPrunable: 'Chỉ có thể xóa các vòng roulette.',
+      feeNotCollected: 'Phí của vòng này chưa được thu.',
+      pruneTooEarly: 'Một vòng ở lại trên chuỗi trong một giờ sau khi kết thúc.',
     },
   },
 
@@ -855,14 +926,14 @@ const vi: Dict = {
       rounds: {
         title: 'Một vòng diễn ra thế nào',
         intro: 'Chương trình thực thi các quy tắc này; trang web chỉ hiển thị chúng:',
-        day: 'S☉Lucky có ba trò chơi. Trong xổ số hằng ngày, mỗi ngày UTC có một vòng, từ 00:00 UTC đến nửa đêm tiếp theo; trong xổ số hằng giờ, mỗi giờ UTC có một vòng. Trong Đoán số, một vòng không có thời điểm kết thúc: nó kéo dài cho đến khi một lượt đoán tìm ra con số của vòng.',
+        day: 'S☉Lucky có bốn trò chơi. Trong roulette, mỗi phút UTC có một vòng; trong xổ số hằng ngày, mỗi ngày UTC có một vòng, từ 00:00 UTC đến nửa đêm tiếp theo; trong xổ số hằng giờ, mỗi giờ UTC có một vòng. Trong Đoán số, một vòng không có thời điểm kết thúc: nó kéo dài cho đến khi một lượt đoán tìm ra con số của vòng.',
         number:
-          'Một vé là một con số, từ 0 đến số lớn nhất được đặt trong cấu hình của chương trình. Mỗi số chỉ thuộc về một vé trong mỗi vòng.',
+          'Một vé là một con số, từ 0 đến số lớn nhất được đặt trong cấu hình của chương trình, hoặc từ 0 đến 99 trong roulette. Mỗi số chỉ thuộc về một vé trong mỗi vòng.',
         price:
           'Mỗi trò chơi có giá vé và phí nhà cái riêng. Chúng được sao chép, cùng với số lớn nhất, khi một vòng mở, và giữ nguyên trong suốt vòng đó. Phí không bao giờ được vượt quá 20% quỹ thưởng. Khi mua, bạn không bao giờ trả nhiều hơn mức giá đã được hiển thị cho bạn.',
-        pot: 'Giá của mỗi vé được đưa vào quỹ thưởng của vòng, do chính tài khoản của vòng trên Solana nắm giữ. Trong các trò xổ số, một số ngẫu nhiên từ 0 đến số lớn nhất được quay ra và vé gần nó nhất sẽ thắng; nếu hòa, số nhỏ hơn thắng. Trong Đoán số, các lượt đoán mới được kiểm tra theo từng lô: một lô chứa con số với tỉ lệ bằng số lượt đoán trong lô chia cho số con số chưa được thử, đúng bằng tỉ lệ đối với một con số được giấu từ khi vòng mở.',
-        draw: 'Khi một vòng xổ số đã kết thúc, hoặc ngay khi có lượt đoán mới đang chờ kiểm tra, bất kỳ ai cũng có thể đóng vòng, quay số và trả thưởng. Chủ sở hữu vé thắng nhận 80% quỹ thưởng, phí nhà cái được chuyển vào kho bạc, và phần còn lại ở lại trong chương trình cho vòng tiếp theo của trò chơi được quay số.',
-        rent: 'Tài khoản vé còn giữ một khoản đặt cọc tiền thuê nhỏ, bạn sẽ nhận lại khi đóng vé sau khi vòng của nó đã được trả thưởng. Vé đầu tiên của một vòng còn trả tiền thuê cho tài khoản của vòng, tài khoản này ở lại trên Solana làm hồ sơ công khai của vòng. Trong các trò xổ số, mỗi vé còn trả tiền thuê cho 4 byte mà con số của nó chiếm trong tài khoản đó, khoản này không được hoàn lại.',
+        pot: 'Giá của mỗi vé được đưa vào quỹ thưởng của vòng, do chính tài khoản của vòng trên Solana nắm giữ. Trong các trò xổ số, một số ngẫu nhiên từ 0 đến số lớn nhất được quay ra và vé gần nó nhất sẽ thắng; nếu hòa, số nhỏ hơn thắng. Trong roulette, một số ngẫu nhiên từ 0 đến 99 được quay ra và vé gần nó nhất quanh bánh xe sẽ thắng, trên bánh xe đó 99 nằm cạnh 0; nếu hòa, số nằm trước số được quay ra thắng, và 30% giải độc đắc của roulette được cộng vào quỹ thưởng khi quay số. Trong Đoán số, các lượt đoán mới được kiểm tra theo từng lô: một lô chứa con số với tỉ lệ bằng số lượt đoán trong lô chia cho số con số chưa được thử, đúng bằng tỉ lệ đối với một con số được giấu từ khi vòng mở.',
+        draw: 'Khi một vòng xổ số đã kết thúc, hoặc ngay khi có lượt đoán mới đang chờ kiểm tra, bất kỳ ai cũng có thể đóng vòng, quay số và trả thưởng. Chủ sở hữu vé thắng nhận 80% quỹ thưởng, phí nhà cái được chuyển vào kho bạc, và phần còn lại ở lại trong chương trình cho vòng tiếp theo của trò chơi được quay số (với roulette, trong giải độc đắc của nó).',
+        rent: 'Tài khoản vé còn giữ một khoản đặt cọc tiền thuê nhỏ, bạn sẽ nhận lại khi đóng vé sau khi vòng của nó đã được trả thưởng. Vé đầu tiên của một vòng còn trả tiền thuê cho tài khoản của vòng, tài khoản này ở lại trên Solana làm hồ sơ công khai của vòng. Với roulette, giải độc đắc hoàn lại khoản tiền thuê đó cho người mua đầu tiên của vòng khi có đủ tiền, và khi vòng đã được trả thưởng, tài khoản của nó có thể được đóng một giờ sau khi vòng kết thúc, với tiền thuê quay về giải độc đắc. Trong các trò xổ số và roulette, mỗi vé còn trả tiền thuê cho 4 byte mà con số của nó chiếm trong tài khoản đó, khoản này không được hoàn lại cho người mua.',
       },
       wallet: {
         title: 'Ví và giao dịch của bạn',

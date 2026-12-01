@@ -5,7 +5,7 @@ const fr: Dict = {
   meta: {
     title: 'S☉Lucky : des jeux de loterie sur Solana',
     description:
-      'Choisis un numéro à la loterie quotidienne ou horaire, ou traque le numéro caché. Le gagnant remporte 80 % de la cagnotte. Chaque ticket, chaque cagnotte et chaque tirage vivent sur Solana et peuvent être vérifiés par n’importe qui.',
+      'Fais tourner la roulette chaque minute, choisis un numéro à la loterie quotidienne ou horaire, ou traque le numéro caché. Le gagnant remporte 80 % de la cagnotte. Chaque ticket, chaque cagnotte et chaque tirage vivent sur Solana et peuvent être vérifiés par n’importe qui.',
     ogImageAlt: 'S☉Lucky, des jeux de loterie sur Solana',
   },
 
@@ -89,7 +89,7 @@ const fr: Dict = {
   },
 
   home: {
-    lead: 'Un tirage chaque jour, un tirage chaque heure, et un numéro caché à débusquer. Le gagnant remporte 80 % de la cagnotte, et le reste est reporté sur la manche suivante. Chaque ticket, chaque lamport et chaque tirage vivent sur Solana, où n’importe qui peut les vérifier.',
+    lead: 'Une roulette qui tourne chaque minute, un tirage chaque jour, un tirage chaque heure, et un numéro caché à débusquer. Le gagnant remporte 80 % de la cagnotte, et le reste est reporté sur la manche suivante. Chaque ticket, chaque lamport et chaque tirage vivent sur Solana, où n’importe qui peut les vérifier.',
     playNow: 'Jouer maintenant',
     howItWorks: 'Comment ça marche',
 
@@ -154,7 +154,11 @@ const fr: Dict = {
       items: {
         what: {
           q: 'Qu’est-ce que S☉Lucky ?',
-          a: 'S☉Lucky, ce sont trois jeux de loterie sur Solana, créés par Nexow, Inc. : une loterie quotidienne, une loterie horaire et Devine le numéro. Chaque ticket, chaque cagnotte et chaque tirage est un compte d’un programme Solana open source, que n’importe qui peut vérifier. Le gagnant remporte 80 % de la cagnotte ; la commission de la maison est prélevée sur le reste, et le solde est reporté sur la manche suivante du jeu.',
+          a: 'S☉Lucky, ce sont quatre jeux de loterie sur Solana, créés par Nexow, Inc. : une roulette, une loterie quotidienne, une loterie horaire et Devine le numéro. Chaque ticket, chaque cagnotte et chaque tirage est un compte d’un programme Solana open source, que n’importe qui peut vérifier. Le gagnant remporte 80 % de la cagnotte ; la commission de la maison est prélevée sur le reste, et le solde est reporté sur la manche suivante du jeu (pour la roulette, sur son jackpot).',
+        },
+        roulette: {
+          q: 'Comment fonctionne la roulette ?',
+          a: 'Une nouvelle manche s’ouvre chaque minute (UTC), sur une roue portant les numéros de 0 à 99 dans l’ordre, où le 99 est voisin du 0. Chaque numéro ne peut être détenu que par un seul ticket par manche. Quelques secondes après la fin de la minute, un numéro est tiré au hasard, et le ticket le plus proche sur la roue gagne ; en cas d’égalité, le numéro qui précède le numéro tiré l’emporte. La cagnotte se compose des tickets de la manche plus 30 % du jackpot de la roulette : le gagnant en remporte 80 %, la commission de la maison est prélevée sur le reste, et le solde retourne au jackpot. Quand le jackpot contient assez, il rembourse aussi le loyer du compte de la manche au joueur qui ouvre la manche ; une heure après la fin de la manche, ce compte est fermé et son loyer retourne au jackpot.',
         },
         guess: {
           q: 'Comment fonctionne Devine le numéro ?',
@@ -167,11 +171,11 @@ const fr: Dict = {
         },
         price: {
           q: 'Combien coûte un ticket ?',
-          a: 'Le prix de chaque jeu est fixé on-chain et affiché sur sa page Jouer. En plus du prix, un compte de ticket contient un petit dépôt de loyer, que tu récupères en fermant le ticket une fois la manche payée. Le premier ticket d’une manche paie aussi le loyer du compte de la manche, qui reste on-chain comme son registre public ; dans les loteries, chaque ticket paie aussi les 4 octets que son numéro y occupe.',
+          a: 'Le prix de chaque jeu est fixé on-chain et affiché sur sa page Jouer. En plus du prix, un compte de ticket contient un petit dépôt de loyer, que tu récupères en fermant le ticket une fois la manche payée. Le premier ticket d’une manche paie aussi le loyer du compte de la manche, qui reste on-chain comme son registre public ; pour la roulette, le jackpot rembourse ce loyer quand il contient assez, et le compte est fermé une heure après la fin de la manche. Dans les loteries et à la roulette, chaque ticket paie aussi les 4 octets que son numéro y occupe.',
         },
         odds: {
           q: 'Comment mes chances sont-elles calculées ?',
-          a: 'Dans les loteries, le ticket le plus proche du numéro tiré gagne : ta chance est donc la part de la plage de numéros plus proche de tes numéros que de ceux de n’importe qui d’autre. Un numéro éloigné des autres tickets en couvre une plus grande part. Dans Devine le numéro, chaque vérification trouve le numéro avec une probabilité égale aux nouvelles propositions divisées par les numéros pas encore essayés.',
+          a: 'Dans les loteries et à la roulette, le ticket le plus proche du numéro tiré gagne : ta chance est donc la part de la plage de numéros plus proche de tes numéros que de ceux de n’importe qui d’autre. Un numéro éloigné des autres tickets en couvre une plus grande part. Sur la roue de la roulette, la distance fait le tour, donc le 99 est voisin du 0. Dans Devine le numéro, chaque vérification trouve le numéro avec une probabilité égale aux nouvelles propositions divisées par les numéros pas encore essayés.',
         },
         draw: {
           q: 'Et si personne ne tire la manche ?',
@@ -215,11 +219,11 @@ const fr: Dict = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
-    /** Each game's own page's title (/info, /info/hourly, /info/guess). */
+    /** Each game's own page's title. */
     title: '{game} sur Solana',
     daily: {
       kicker: 'Loterie quotidienne · un tirage par jour',
@@ -347,6 +351,48 @@ const fr: Dict = {
         description: 'Essaie un numéro que personne n’a encore essayé. Bonne chance !',
       },
     },
+    roulette: {
+      kicker: 'Roulette · un tour chaque minute',
+      title: 'Choisis un numéro.',
+      titleEnd: 'Gagne chaque minute.',
+      lead: 'Une nouvelle manche chaque minute (UTC), sur une roue portant les numéros de 0 à 99. Choisis des numéros libres : quelques secondes après la fin de la minute, un numéro est tiré au hasard, et le ticket le plus proche sur la roue remporte 80 % de la cagnotte. À chaque manche, 30 % du jackpot rejoint la cagnotte.',
+      how: {
+        title: 'Quatre étapes, un tour par minute',
+        description:
+          'Les manches suivent l’horloge UTC : une nouvelle manche s’ouvre au début de chaque minute et est tirée quelques secondes après sa fin.',
+      },
+      steps: {
+        wallet: {
+          title: 'Connecte un portefeuille',
+          description:
+            'Solflare, Phantom, Backpack ou n’importe quel portefeuille compatible avec le Wallet Standard. Pas de compte, pas d’e-mail.',
+          when: 'À tout moment',
+        },
+        number: {
+          title: 'Choisis tes numéros',
+          description:
+            'N’importe quel numéro libre de 0 à 99 sur la roue. Chaque numéro ne peut être détenu que par un seul ticket par manche ; prends-en plusieurs pour couvrir une plus grande part de la roue.',
+          when: 'Jusqu’à la fin de la minute',
+        },
+        pot: {
+          title: 'Le jackpot s’en mêle',
+          description:
+            'Chaque ticket ajoute son prix à la cagnotte, et au tirage, 30 % du jackpot de la roulette la rejoint. Quand le jackpot contient assez, il rembourse aussi le loyer du compte de la manche à la personne qui ouvre la manche.',
+          when: 'Toute la minute',
+        },
+        win: {
+          title: 'Gagne quand la roue s’arrête',
+          description:
+            'Un numéro est tiré au hasard, et le ticket le plus proche sur la roue remporte 80 % de la cagnotte. La commission de la maison est prélevée sur le reste, et le solde retourne au jackpot.',
+          when: 'Quelques secondes après la minute',
+        },
+      },
+      cta: {
+        kicker: 'Elle tourne chaque minute',
+        title: 'La roue va bientôt tourner à nouveau',
+        description: 'Choisis un numéro que personne n’a encore pris cette minute-ci. Bonne chance !',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -355,8 +401,10 @@ const fr: Dict = {
     pot: 'Cagnotte du jour',
     potHour: 'Cagnotte de cette heure',
     toDraw: 'avant le tirage · {day}',
+    potMinute: 'Cagnotte de cette minute',
     tickets: '{n} ticket aujourd’hui | {n} tickets aujourd’hui',
     ticketsHour: '{n} ticket cette heure-ci | {n} tickets cette heure-ci',
+    ticketsMinute: '{n} ticket cette minute-ci | {n} tickets cette minute-ci',
     guesses: '{n} proposition dans cette manche | {n} propositions dans cette manche',
   },
 
@@ -507,6 +555,7 @@ const fr: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Dont ◎{carry} reportés de la manche précédente',
+    jackpot: 'Dont ◎{carry} au tirage : 30 % du jackpot de ◎{jackpot}',
     split: '80 % au gagnant · {fee} de commission de la maison · le reste à la manche suivante',
     inPlay: 'Numéros en jeu',
     empty: 'Aucun ticket pour l’instant',
@@ -516,15 +565,21 @@ const fr: Dict = {
     noMatch: 'Rien en jeu ne correspond à « {query} »',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Jeux',
-    title: 'Trois façons de jouer',
+    title: 'Quatre façons de jouer',
     description:
-      'Les mêmes numéros, de 0 à {max}. Le gagnant remporte 80 % de la cagnotte ; la commission de la maison est prélevée sur le reste, et le solde est reporté sur la manche suivante.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Deux autres façons de jouer',
+      'Des numéros de 0 à {max} dans les loteries et Devine le numéro, et de 0 à 99 sur la roue de la roulette. Le gagnant remporte 80 % de la cagnotte ; la commission de la maison est prélevée sur le reste, et le solde est reporté sur la manche suivante.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Trois autres façons de jouer',
     discover: 'Découvrir',
+    roulette: {
+      name: 'Roulette',
+      short: 'Roulette',
+      description:
+        'Un tirage chaque minute sur une roue de 100 numéros. Le ticket le plus proche du numéro tiré sur la roue gagne, et 30 % du jackpot rejoint chaque cagnotte.',
+    },
     daily: {
       name: 'Loterie quotidienne',
       short: 'Quotidienne',
@@ -558,6 +613,16 @@ const fr: Dict = {
     foundByOther: 'Un autre joueur a trouvé le numéro',
     nextRound: 'Une nouvelle manche avec un nouveau numéro est en vente.',
     perGuess: 'Chaque essai : 1 sur {n} à la prochaine vérification',
+  },
+
+  /** The roulette's wheel on its play page. */
+  roulette: {
+    wheel: 'La roue de la roulette, numéros de 0 à {max}',
+    spinning: 'La roue tourne…',
+    last: 'Dernier tour',
+    landed: 'La roue s’est arrêtée sur le {number}',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Chaque minute',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -689,7 +754,10 @@ const fr: Dict = {
     title: 'Manche du {day}',
     back: 'Retour au jeu',
     notDate:
-      'Ce n’est pas une manche de ce jeu. Les manches quotidiennes sont nommées YYYY-MM-DD, les manches horaires YYYY-MM-DDTHH, et celles de Devine le numéro par leur numéro.',
+      'Ce n’est pas une manche de ce jeu. Les manches quotidiennes sont nommées YYYY-MM-DD, les manches horaires YYYY-MM-DDTHH, celles de la roulette YYYY-MM-DDTHH:MM, et celles de Devine le numéro par leur numéro.',
+    pruned: 'Cette manche n’est plus on-chain',
+    prunedHint:
+      'Le compte d’une manche de la roulette est fermé une heure après la fin de la manche, et son loyer retourne au jackpot ; une manche où personne n’a joué n’en a jamais eu. Son tirage reste dans l’historique des transactions du programme.',
     kicker: 'Manche',
     nobody: 'Personne n’a joué dans cette manche',
     beFirst: 'Sois la première personne à acheter un ticket dans cette manche.',
@@ -783,6 +851,9 @@ const fr: Dict = {
       sessionBudgetLow:
         'Il reste trop peu dans l’achat rapide pour ces tickets. Ajoute des fonds, ou achète avec ton portefeuille.',
       invalidSessionExpiry: 'L’achat rapide doit se terminer dans le futur, d’ici 30 jours au plus.',
+      notPrunable: 'Seules les manches de la roulette peuvent être supprimées.',
+      feeNotCollected: 'La commission de cette manche n’a pas encore été perçue.',
+      pruneTooEarly: 'Une manche reste on-chain pendant une heure après sa fin.',
     },
   },
 
@@ -870,14 +941,14 @@ const fr: Dict = {
       rounds: {
         title: 'Comment fonctionne une manche',
         intro: 'Le programme applique ces règles ; le site ne fait que les afficher :',
-        day: 'S☉Lucky propose trois jeux. Dans la loterie quotidienne, une manche a lieu par jour UTC, de 00:00 UTC au minuit suivant ; dans la loterie horaire, par heure UTC. Dans Devine le numéro, une manche n’a pas d’heure de fin : elle dure jusqu’à ce qu’une proposition trouve son numéro.',
+        day: 'S☉Lucky propose quatre jeux. À la roulette, une manche a lieu par minute UTC ; dans la loterie quotidienne, par jour UTC, de 00:00 UTC au minuit suivant ; dans la loterie horaire, par heure UTC. Dans Devine le numéro, une manche n’a pas d’heure de fin : elle dure jusqu’à ce qu’une proposition trouve son numéro.',
         number:
-          'Un ticket correspond à un numéro, de 0 au numéro le plus élevé fixé dans la configuration du programme. Chaque numéro ne peut être détenu que par un seul ticket par manche.',
+          'Un ticket correspond à un numéro, de 0 au numéro le plus élevé fixé dans la configuration du programme, ou de 0 à 99 à la roulette. Chaque numéro ne peut être détenu que par un seul ticket par manche.',
         price:
           'Chaque jeu a son propre prix de ticket et sa propre commission de la maison. Ils sont copiés, avec le numéro le plus élevé, à l’ouverture d’une manche, et restent fixes pour cette manche. La commission ne peut jamais dépasser 20 % de la cagnotte. Quand tu achètes, tu ne paies jamais plus que le prix qui t’a été affiché.',
-        pot: 'Le prix de chaque ticket va dans la cagnotte de la manche, détenue par le compte propre de la manche sur Solana. Dans les loteries, un numéro aléatoire entre 0 et le numéro le plus élevé est tiré, et le ticket le plus proche gagne ; en cas d’égalité, le numéro le plus bas l’emporte. Dans Devine le numéro, les nouvelles propositions sont vérifiées par lots : un lot contient le numéro avec une probabilité égale à ses propositions divisées par les numéros pas encore essayés, la même que pour un numéro caché à l’ouverture de la manche.',
-        draw: 'Une fois qu’une manche de loterie est terminée, ou dès que de nouvelles propositions attendent une vérification, n’importe qui peut clôturer la manche, la tirer et la payer. Le propriétaire du ticket gagnant reçoit 80 % de la cagnotte, la commission de la maison va à la trésorerie, et le reste demeure dans le programme pour être tiré lors de la manche suivante du jeu.',
-        rent: 'Un compte de ticket contient aussi un petit dépôt de loyer, que tu récupères en fermant le ticket une fois sa manche payée. Le premier ticket d’une manche paie aussi le loyer du compte de la manche, qui reste sur Solana comme registre public de la manche. Dans les loteries, chaque ticket paie aussi le loyer des 4 octets que son numéro occupe dans ce compte, qui n’est pas restitué.',
+        pot: 'Le prix de chaque ticket va dans la cagnotte de la manche, détenue par le compte propre de la manche sur Solana. Dans les loteries, un numéro aléatoire entre 0 et le numéro le plus élevé est tiré, et le ticket le plus proche gagne ; en cas d’égalité, le numéro le plus bas l’emporte. À la roulette, un numéro aléatoire entre 0 et 99 est tiré, et le ticket le plus proche sur la roue gagne, le 99 étant voisin du 0 ; en cas d’égalité, le numéro qui précède le numéro tiré l’emporte, et 30 % du jackpot de la roulette rejoint la cagnotte au tirage. Dans Devine le numéro, les nouvelles propositions sont vérifiées par lots : un lot contient le numéro avec une probabilité égale à ses propositions divisées par les numéros pas encore essayés, la même que pour un numéro caché à l’ouverture de la manche.',
+        draw: 'Une fois qu’une manche de loterie est terminée, ou dès que de nouvelles propositions attendent une vérification, n’importe qui peut clôturer la manche, la tirer et la payer. Le propriétaire du ticket gagnant reçoit 80 % de la cagnotte, la commission de la maison va à la trésorerie, et le reste demeure dans le programme pour être tiré lors de la manche suivante du jeu (pour la roulette, dans son jackpot).',
+        rent: 'Un compte de ticket contient aussi un petit dépôt de loyer, que tu récupères en fermant le ticket une fois sa manche payée. Le premier ticket d’une manche paie aussi le loyer du compte de la manche, qui reste sur Solana comme registre public de la manche. À la roulette, le jackpot rembourse ce loyer au premier acheteur de la manche quand il contient assez, et une fois la manche payée, son compte peut être fermé une heure après sa fin, son loyer retournant au jackpot. Dans les loteries et à la roulette, chaque ticket paie aussi le loyer des 4 octets que son numéro occupe dans ce compte, qui n’est pas restitué à l’acheteur.',
       },
       wallet: {
         title: 'Ton portefeuille et tes transactions',

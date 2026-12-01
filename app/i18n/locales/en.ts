@@ -16,7 +16,7 @@ const en = {
   meta: {
     title: 'S☉Lucky: lottery games on Solana',
     description:
-      'Pick a number in the daily or hourly lottery, or hunt down the hidden number. The winner takes 80% of the pot. Every ticket, pot and draw lives on Solana and can be checked by anyone.',
+      'Spin the roulette every minute, pick a number in the daily or hourly lottery, or hunt down the hidden number. The winner takes 80% of the pot. Every ticket, pot and draw lives on Solana and can be checked by anyone.',
     ogImageAlt: 'S☉Lucky, lottery games on Solana',
   },
 
@@ -100,7 +100,7 @@ const en = {
   },
 
   home: {
-    lead: 'A draw every day, a draw every hour, and a hidden number to hunt down. The winner takes 80% of the pot, and the rest carries over to the next round. Every ticket, every lamport and every draw lives on Solana, where anyone can check it.',
+    lead: 'A roulette that spins every minute, a draw every day, a draw every hour, and a hidden number to hunt down. The winner takes 80% of the pot, and the rest carries over to the next round. Every ticket, every lamport and every draw lives on Solana, where anyone can check it.',
     playNow: 'Play now',
     howItWorks: 'How it works',
 
@@ -164,7 +164,11 @@ const en = {
       items: {
         what: {
           q: 'What is S☉Lucky?',
-          a: 'S☉Lucky is a set of three lottery games on Solana, made by Nexow, Inc.: a daily lottery, an hourly lottery and Guess the number. Every ticket, pot and draw is an account of an open-source Solana program, so anyone can check it. The winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the game’s next round.',
+          a: 'S☉Lucky is a set of four lottery games on Solana, made by Nexow, Inc.: a roulette, a daily lottery, an hourly lottery and Guess the number. Every ticket, pot and draw is an account of an open-source Solana program, so anyone can check it. The winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the game’s next round (on the roulette, to its jackpot).',
+        },
+        roulette: {
+          q: 'How does the roulette work?',
+          a: 'A new round opens every minute (UTC), on a wheel of the numbers 0 to 99 in order, where 99 sits next to 0. Each number can be held by one ticket per round. Seconds after the minute ends, a number is drawn at random, and the ticket closest to it around the wheel wins; a tie goes to the number before the drawn one. The pot is the round’s tickets plus 30% of the roulette’s jackpot: the winner takes 80% of it, the house fee comes out of the rest, and what is left goes back to the jackpot. When the jackpot holds enough, it also pays back the rent of the round’s account to the player who opens the round; an hour after the round ends, that account is closed and its rent returns to the jackpot.',
         },
         guess: {
           q: 'How does Guess the number work?',
@@ -177,11 +181,11 @@ const en = {
         },
         price: {
           q: 'How much does a ticket cost?',
-          a: 'Each game’s price is set on-chain and shown on its Play page. Besides the price, a ticket account holds a small rent deposit that you get back by closing the ticket once the round is paid. The first ticket of a round also pays the rent of the round’s account, which stays on-chain as its public record; in the lotteries, each ticket also pays for the 4 bytes its number takes there.',
+          a: 'Each game’s price is set on-chain and shown on its Play page. Besides the price, a ticket account holds a small rent deposit that you get back by closing the ticket once the round is paid. The first ticket of a round also pays the rent of the round’s account, which stays on-chain as its public record; on the roulette, the jackpot pays that rent back when it holds enough, and the account is closed an hour after the round ends. In the lotteries and the roulette, each ticket also pays for the 4 bytes its number takes there.',
         },
         odds: {
           q: 'How are my odds calculated?',
-          a: 'In the lotteries, the ticket closest to the drawn number wins, so your chance is the share of the number range that lies closer to your numbers than to anyone else’s: a number far from the other tickets covers more of it. In Guess the number, each check finds the number with odds of the new guesses over the numbers not tried yet.',
+          a: 'In the lotteries and the roulette, the ticket closest to the drawn number wins, so your chance is the share of the number range that lies closer to your numbers than to anyone else’s: a number far from the other tickets covers more of it. Around the roulette’s wheel the distance wraps, so 99 is next to 0. In Guess the number, each check finds the number with odds of the new guesses over the numbers not tried yet.',
         },
         draw: {
           q: 'What if nobody draws the round?',
@@ -225,11 +229,11 @@ const en = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
-    /** Each game's own page's title (/info, /info/hourly, /info/guess). */
+    /** Each game's own page's title. */
     title: '{game} on Solana',
     daily: {
       kicker: 'Daily lottery · one draw a day',
@@ -355,6 +359,48 @@ const en = {
         description: 'Try a number nobody has tried yet. Good luck!',
       },
     },
+    roulette: {
+      kicker: 'Roulette · a spin every minute',
+      title: 'Pick a number.',
+      titleEnd: 'Win every minute.',
+      lead: 'A new round every minute (UTC), on a wheel of the numbers 0 to 99. Pick free numbers: seconds after the minute ends, a number is drawn at random, and the ticket closest to it around the wheel wins 80% of the pot. Every round, 30% of the jackpot joins the pot.',
+      how: {
+        title: 'Four steps, one spin a minute',
+        description:
+          'Rounds follow the UTC clock: a new one opens at the start of every minute and is drawn seconds after it ends.',
+      },
+      steps: {
+        wallet: {
+          title: 'Connect a wallet',
+          description:
+            'Solflare, Phantom, Backpack or any wallet that speaks the Wallet Standard. No account, no email.',
+          when: 'Any time',
+        },
+        number: {
+          title: 'Pick your numbers',
+          description:
+            'Any free number from 0 to 99 on the wheel. Each number can be held by one ticket per round; hold several to cover more of the wheel.',
+          when: 'Until the minute ends',
+        },
+        pot: {
+          title: 'The jackpot joins in',
+          description:
+            'Every ticket adds its price to the pot, and at the draw 30% of the roulette’s jackpot joins it. When the jackpot holds enough, it also pays back the rent of the round’s account to whoever opens the round.',
+          when: 'All minute',
+        },
+        win: {
+          title: 'Win when the wheel stops',
+          description:
+            'A random number is drawn, and the ticket closest to it around the wheel wins 80% of the pot. The house fee comes out of the rest, and what is left goes back to the jackpot.',
+          when: 'Seconds after the minute',
+        },
+      },
+      cta: {
+        kicker: 'Spun every minute',
+        title: 'The wheel spins again soon',
+        description: 'Pick a number nobody has taken this minute. Good luck!',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -363,8 +409,10 @@ const en = {
     pot: "Today's pot",
     potHour: 'This hour’s pot',
     toDraw: 'to the draw · {day}',
+    potMinute: 'This minute’s pot',
     tickets: '{n} ticket today | {n} tickets today',
     ticketsHour: '{n} ticket this hour | {n} tickets this hour',
+    ticketsMinute: '{n} ticket this minute | {n} tickets this minute',
     guesses: '{n} guess in this round | {n} guesses in this round',
   },
 
@@ -514,6 +562,7 @@ const en = {
   pot: {
     title: 'SOLPOT',
     carried: 'Includes ◎{carry} carried over from the last round',
+    jackpot: 'Includes ◎{carry} at the draw: 30% of the ◎{jackpot} jackpot',
     split: '80% to the winner · {fee} house fee · the rest to the next round',
     inPlay: 'Numbers in play',
     empty: 'No tickets yet',
@@ -523,15 +572,21 @@ const en = {
     noMatch: 'Nothing in play matches “{query}”',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Games',
-    title: 'Three ways to play',
+    title: 'Four ways to play',
     description:
-      'Same numbers, from 0 to {max}. The winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the next round.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Two more ways to play',
+      'Numbers from 0 to {max} in the lotteries and Guess the number, and from 0 to 99 on the roulette’s wheel. The winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the next round.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Three more ways to play',
     discover: 'Discover',
+    roulette: {
+      name: 'Roulette',
+      short: 'Roulette',
+      description:
+        'A draw every minute on a wheel of 100 numbers. The ticket closest to the drawn number around the wheel wins, and 30% of the jackpot joins every pot.',
+    },
     daily: {
       name: 'Daily lottery',
       short: 'Daily',
@@ -564,6 +619,16 @@ const en = {
     foundByOther: 'Another player found the number',
     nextRound: 'A new round with a new number is on sale.',
     perGuess: 'Each guess: 1 in {n} at the next check',
+  },
+
+  /** The roulette's wheel on its play page. */
+  roulette: {
+    wheel: 'The roulette’s wheel, numbers 0 to {max}',
+    spinning: 'Spinning…',
+    last: 'Last spin',
+    landed: 'The wheel stopped on {number}',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Every minute',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -693,7 +758,10 @@ const en = {
     title: 'Round {day}',
     back: 'Back to the game',
     notDate:
-      'This is not a round of this game. Daily rounds are named YYYY-MM-DD, hourly rounds YYYY-MM-DDTHH, and Guess rounds by their number.',
+      'This is not a round of this game. Daily rounds are named YYYY-MM-DD, hourly rounds YYYY-MM-DDTHH, roulette rounds YYYY-MM-DDTHH:MM, and Guess rounds by their number.',
+    pruned: 'This round is no longer on-chain',
+    prunedHint:
+      'A roulette round’s account is closed an hour after the round ends, and its rent goes back to the jackpot; a round nobody played never had one. Its draw stays in the program’s transaction history.',
     kicker: 'Round',
     nobody: 'Nobody played this round',
     beFirst: 'Be the first to buy a ticket in this round.',
@@ -783,6 +851,9 @@ const en = {
       sessionExpired: 'Quick buy has ended. Renew it or turn it off.',
       sessionBudgetLow: 'Quick buy has too little left for these tickets. Add funds, or buy with your wallet.',
       invalidSessionExpiry: 'Quick buy must end in the future, within 30 days.',
+      notPrunable: 'Only roulette rounds can be pruned.',
+      feeNotCollected: 'The fee of this round has not been collected yet.',
+      pruneTooEarly: 'A round stays on-chain for an hour after it ends.',
     },
   },
 
@@ -869,14 +940,14 @@ const en = {
       rounds: {
         title: 'How a round works',
         intro: 'The program enforces these rules; the site only shows them:',
-        day: 'S☉Lucky has three games. In the daily lottery, a round runs per UTC day, from 00:00 UTC to the next midnight; in the hourly lottery, per UTC hour. In Guess the number, a round has no end time: it runs until a guess finds its number.',
+        day: 'S☉Lucky has four games. On the roulette, a round runs per UTC minute; in the daily lottery, per UTC day, from 00:00 UTC to the next midnight; in the hourly lottery, per UTC hour. In Guess the number, a round has no end time: it runs until a guess finds its number.',
         number:
-          'A ticket is one number, from 0 to the highest number set in the program’s configuration. Each number can be held by one ticket per round.',
+          'A ticket is one number, from 0 to the highest number set in the program’s configuration, or from 0 to 99 on the roulette. Each number can be held by one ticket per round.',
         price:
           'Each game has its own ticket price and house fee. They are copied, with the highest number, when a round opens, and stay fixed for that round. The fee can never be more than 20% of the pot. When you buy, you never pay more than the price you were shown.',
-        pot: 'Every ticket’s price goes into the round’s pot, held by the round’s own account on Solana. In the lotteries, a random number from 0 to the highest number is drawn and the ticket closest to it wins; a tie goes to the lower number. In Guess the number, new guesses are checked in batches: a batch holds the number with odds of its guesses over the numbers not tried yet, the same odds as for a number hidden when the round opened.',
-        draw: 'Once a lottery round has ended, or as soon as new guesses wait for a check, anyone can close the round, draw it and pay it. The winning ticket’s owner receives 80% of the pot, the house fee goes to the treasury, and the rest stays in the program for the game’s next round to be drawn.',
-        rent: 'A ticket account also holds a small rent deposit, which you get back by closing the ticket once its round is paid. The first ticket of a round also pays the rent of the round’s account, which stays on Solana as the round’s public record. In the lotteries, each ticket also pays the rent of the 4 bytes its number takes in that account, which is not returned.',
+        pot: 'Every ticket’s price goes into the round’s pot, held by the round’s own account on Solana. In the lotteries, a random number from 0 to the highest number is drawn and the ticket closest to it wins; a tie goes to the lower number. On the roulette, a random number from 0 to 99 is drawn and the ticket closest to it around the wheel wins, where 99 is next to 0; a tie goes to the number before the drawn one, and 30% of the roulette’s jackpot joins the pot at the draw. In Guess the number, new guesses are checked in batches: a batch holds the number with odds of its guesses over the numbers not tried yet, the same odds as for a number hidden when the round opened.',
+        draw: 'Once a lottery round has ended, or as soon as new guesses wait for a check, anyone can close the round, draw it and pay it. The winning ticket’s owner receives 80% of the pot, the house fee goes to the treasury, and the rest stays in the program for the game’s next round to be drawn (on the roulette, in its jackpot).',
+        rent: 'A ticket account also holds a small rent deposit, which you get back by closing the ticket once its round is paid. The first ticket of a round also pays the rent of the round’s account, which stays on Solana as the round’s public record. On the roulette, the jackpot pays that rent back to the round’s first buyer when it holds enough, and once the round is paid, its account can be closed an hour after it ends, its rent going back to the jackpot. In the lotteries and on the roulette, each ticket also pays the rent of the 4 bytes its number takes in that account, which is not returned to the buyer.',
       },
       wallet: {
         title: 'Your wallet and transactions',

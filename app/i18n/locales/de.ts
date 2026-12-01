@@ -5,7 +5,7 @@ const de: Dict = {
   meta: {
     title: 'S☉Lucky: Lotteriespiele auf Solana',
     description:
-      'Wähle eine Zahl in der täglichen oder stündlichen Lotterie, oder spür die versteckte Zahl auf. Der Gewinner erhält 80 % des Pots. Jedes Ticket, jeder Pot und jede Ziehung liegt auf Solana und kann von allen überprüft werden.',
+      'Dreh jede Minute das Roulette, wähle eine Zahl in der täglichen oder stündlichen Lotterie, oder spür die versteckte Zahl auf. Der Gewinner erhält 80 % des Pots. Jedes Ticket, jeder Pot und jede Ziehung liegt auf Solana und kann von allen überprüft werden.',
     ogImageAlt: 'S☉Lucky, Lotteriespiele auf Solana',
   },
 
@@ -90,7 +90,7 @@ const de: Dict = {
   },
 
   home: {
-    lead: 'Eine Ziehung jeden Tag, eine Ziehung jede Stunde und eine versteckte Zahl zum Aufspüren. Der Gewinner erhält 80 % des Pots, und der Rest geht in die nächste Runde über. Jedes Ticket, jeder Lamport und jede Ziehung liegt auf Solana, wo alle es überprüfen können.',
+    lead: 'Ein Roulette, das sich jede Minute dreht, eine Ziehung jeden Tag, eine Ziehung jede Stunde und eine versteckte Zahl zum Aufspüren. Der Gewinner erhält 80 % des Pots, und der Rest geht in die nächste Runde über. Jedes Ticket, jeder Lamport und jede Ziehung liegt auf Solana, wo alle es überprüfen können.',
     playNow: 'Jetzt spielen',
     howItWorks: 'So funktioniert’s',
 
@@ -154,7 +154,11 @@ const de: Dict = {
       items: {
         what: {
           q: 'Was ist S☉Lucky?',
-          a: 'S☉Lucky sind drei Lotteriespiele auf Solana, entwickelt von Nexow, Inc.: eine tägliche Lotterie, eine stündliche Lotterie und Errate die Zahl. Jedes Ticket, jeder Pot und jede Ziehung ist ein Konto eines quelloffenen Solana-Programms, sodass alle sie überprüfen können. Der Gewinner erhält 80 % des Pots; die Hausgebühr geht vom Rest ab, und was übrig bleibt, geht in die nächste Runde des Spiels über.',
+          a: 'S☉Lucky sind vier Lotteriespiele auf Solana, entwickelt von Nexow, Inc.: ein Roulette, eine tägliche Lotterie, eine stündliche Lotterie und Errate die Zahl. Jedes Ticket, jeder Pot und jede Ziehung ist ein Konto eines quelloffenen Solana-Programms, sodass alle sie überprüfen können. Der Gewinner erhält 80 % des Pots; die Hausgebühr geht vom Rest ab, und was übrig bleibt, geht in die nächste Runde des Spiels über (beim Roulette in seinen Jackpot).',
+        },
+        roulette: {
+          q: 'Wie funktioniert das Roulette?',
+          a: 'Jede Minute (UTC) öffnet eine neue Runde, auf einem Rad mit den Zahlen 0 bis 99 der Reihe nach, auf dem die 99 neben der 0 liegt. Jede Zahl kann pro Runde nur von einem Ticket belegt werden. Sekunden nach dem Ende der Minute wird eine Zufallszahl gezogen, und das Ticket, das ihr auf dem Rad am nächsten liegt, gewinnt; bei Gleichstand gewinnt die Zahl vor der gezogenen. Der Pot besteht aus den Tickets der Runde plus 30 % des Roulette-Jackpots: Der Gewinner erhält 80 % davon, die Hausgebühr geht vom Rest ab, und was übrig bleibt, fließt zurück in den Jackpot. Wenn der Jackpot genug enthält, erstattet er außerdem dem Spieler, der die Runde eröffnet, die Rent für das Konto der Runde; eine Stunde nach dem Ende der Runde wird dieses Konto geschlossen, und seine Rent geht zurück in den Jackpot.',
         },
         guess: {
           q: 'Wie funktioniert Errate die Zahl?',
@@ -167,11 +171,11 @@ const de: Dict = {
         },
         price: {
           q: 'Was kostet ein Ticket?',
-          a: 'Der Preis jedes Spiels wird on-chain festgelegt und auf seiner Seite „Spielen“ angezeigt. Neben dem Preis hält ein Ticketkonto eine kleine Rent-Kaution, die du zurückbekommst, wenn du das Ticket schließt, sobald die Runde ausgezahlt ist. Das erste Ticket einer Runde zahlt außerdem die Rent für das Konto der Runde, das als ihr öffentlicher Nachweis on-chain bleibt; in den Lotterien zahlt jedes Ticket zudem für die 4 Bytes, die seine Zahl dort belegt.',
+          a: 'Der Preis jedes Spiels wird on-chain festgelegt und auf seiner Seite „Spielen“ angezeigt. Neben dem Preis hält ein Ticketkonto eine kleine Rent-Kaution, die du zurückbekommst, wenn du das Ticket schließt, sobald die Runde ausgezahlt ist. Das erste Ticket einer Runde zahlt außerdem die Rent für das Konto der Runde, das als ihr öffentlicher Nachweis on-chain bleibt; beim Roulette erstattet der Jackpot diese Rent, wenn er genug enthält, und das Konto wird eine Stunde nach dem Ende der Runde geschlossen. In den Lotterien und beim Roulette zahlt jedes Ticket zudem für die 4 Bytes, die seine Zahl dort belegt.',
         },
         odds: {
           q: 'Wie werden meine Chancen berechnet?',
-          a: 'In den Lotterien gewinnt das Ticket, das der gezogenen Zahl am nächsten liegt. Deine Chance ist also der Anteil des Zahlenbereichs, der näher an deinen Zahlen liegt als an denen aller anderen: Eine Zahl weit weg von den anderen Tickets deckt mehr davon ab. Bei „Errate die Zahl“ findet jede Prüfung die Zahl mit einer Chance von neuen Tipps geteilt durch die noch nicht probierten Zahlen.',
+          a: 'In den Lotterien und beim Roulette gewinnt das Ticket, das der gezogenen Zahl am nächsten liegt. Deine Chance ist also der Anteil des Zahlenbereichs, der näher an deinen Zahlen liegt als an denen aller anderen: Eine Zahl weit weg von den anderen Tickets deckt mehr davon ab. Auf dem Rad des Roulettes wird der Abstand im Kreis gemessen, die 99 liegt also neben der 0. Bei „Errate die Zahl“ findet jede Prüfung die Zahl mit einer Chance von neuen Tipps geteilt durch die noch nicht probierten Zahlen.',
         },
         draw: {
           q: 'Was, wenn niemand die Runde zieht?',
@@ -215,11 +219,11 @@ const de: Dict = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
-    /** Each game's own page's title (/info, /info/hourly, /info/guess). */
+    /** Each game's own page's title. */
     title: '{game} auf Solana',
     daily: {
       kicker: 'Tägliche Lotterie · eine Ziehung am Tag',
@@ -347,6 +351,48 @@ const de: Dict = {
         description: 'Versuch eine Zahl, die noch niemand versucht hat. Viel Glück!',
       },
     },
+    roulette: {
+      kicker: 'Roulette · jede Minute ein Dreh',
+      title: 'Wähle eine Zahl.',
+      titleEnd: 'Gewinne jede Minute.',
+      lead: 'Jede Minute eine neue Runde (UTC), auf einem Rad mit den Zahlen 0 bis 99. Wähle freie Zahlen: Sekunden nach dem Ende der Minute wird eine Zufallszahl gezogen, und das Ticket, das ihr auf dem Rad am nächsten liegt, gewinnt 80 % des Pots. In jeder Runde kommen 30 % des Jackpots in den Pot.',
+      how: {
+        title: 'Vier Schritte, ein Dreh pro Minute',
+        description:
+          'Die Runden folgen der UTC-Uhr: Eine neue öffnet zu Beginn jeder Minute und wird Sekunden nach deren Ende gezogen.',
+      },
+      steps: {
+        wallet: {
+          title: 'Verbinde eine Wallet',
+          description:
+            'Solflare, Phantom, Backpack oder jede Wallet, die den Wallet Standard unterstützt. Kein Konto, keine E-Mail.',
+          when: 'Jederzeit',
+        },
+        number: {
+          title: 'Wähle deine Zahlen',
+          description:
+            'Eine beliebige freie Zahl von 0 bis 99 auf dem Rad. Jede Zahl kann pro Runde nur von einem Ticket belegt werden; belege mehrere, um mehr vom Rad abzudecken.',
+          when: 'Bis zum Ende der Minute',
+        },
+        pot: {
+          title: 'Der Jackpot spielt mit',
+          description:
+            'Jedes Ticket legt seinen Preis in den Pot, und bei der Ziehung kommen 30 % des Roulette-Jackpots hinzu. Wenn der Jackpot genug enthält, erstattet er außerdem demjenigen, der die Runde eröffnet, die Rent für das Konto der Runde.',
+          when: 'Die ganze Minute',
+        },
+        win: {
+          title: 'Gewinne, wenn das Rad stehen bleibt',
+          description:
+            'Eine Zufallszahl wird gezogen, und das Ticket, das ihr auf dem Rad am nächsten liegt, gewinnt 80 % des Pots. Die Hausgebühr geht vom Rest ab, und was übrig bleibt, fließt zurück in den Jackpot.',
+          when: 'Sekunden nach Ende der Minute',
+        },
+      },
+      cta: {
+        kicker: 'Jede Minute gedreht',
+        title: 'Das Rad dreht sich bald wieder',
+        description: 'Wähle eine Zahl, die in dieser Minute noch niemand genommen hat. Viel Glück!',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -355,8 +401,10 @@ const de: Dict = {
     pot: 'Heutiger Pot',
     potHour: 'Pot dieser Stunde',
     toDraw: 'bis zur Ziehung · {day}',
+    potMinute: 'Pot dieser Minute',
     tickets: 'heute {n} Ticket | heute {n} Tickets',
     ticketsHour: '{n} Ticket in dieser Stunde | {n} Tickets in dieser Stunde',
+    ticketsMinute: '{n} Ticket in dieser Minute | {n} Tickets in dieser Minute',
     guesses: '{n} Tipp in dieser Runde | {n} Tipps in dieser Runde',
   },
 
@@ -507,6 +555,7 @@ const de: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Enthält ◎{carry}, übertragen aus der letzten Runde',
+    jackpot: 'Enthält bei der Ziehung ◎{carry}: 30 % des Jackpots von ◎{jackpot}',
     split: '80 % an den Gewinner · {fee} Hausgebühr · der Rest an die nächste Runde',
     inPlay: 'Zahlen im Spiel',
     empty: 'Noch keine Tickets',
@@ -516,15 +565,21 @@ const de: Dict = {
     noMatch: 'Nichts im Spiel passt zu „{query}“',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Spiele',
-    title: 'Drei Arten zu spielen',
+    title: 'Vier Arten zu spielen',
     description:
-      'Dieselben Zahlen, von 0 bis {max}. Der Gewinner erhält 80 % des Pots; die Hausgebühr geht vom Rest ab, und was übrig bleibt, geht in die nächste Runde über.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Zwei weitere Arten zu spielen',
+      'Zahlen von 0 bis {max} in den Lotterien und bei „Errate die Zahl“, und von 0 bis 99 auf dem Rad des Roulettes. Der Gewinner erhält 80 % des Pots; die Hausgebühr geht vom Rest ab, und was übrig bleibt, geht in die nächste Runde über.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Drei weitere Arten zu spielen',
     discover: 'Entdecken',
+    roulette: {
+      name: 'Roulette',
+      short: 'Roulette',
+      description:
+        'Eine Ziehung jede Minute auf einem Rad mit 100 Zahlen. Das Ticket, das der gezogenen Zahl auf dem Rad am nächsten liegt, gewinnt, und 30 % des Jackpots kommen in jeden Pot.',
+    },
     daily: {
       name: 'Tägliche Lotterie',
       short: 'Täglich',
@@ -560,6 +615,16 @@ const de: Dict = {
     foundByOther: 'Ein anderer Spieler hat die Zahl gefunden',
     nextRound: 'Eine neue Runde mit einer neuen Zahl ist im Verkauf.',
     perGuess: 'Jeder Tipp: 1 zu {n} bei der nächsten Prüfung',
+  },
+
+  /** The roulette's wheel on its play page. */
+  roulette: {
+    wheel: 'Das Rad des Roulettes, Zahlen 0 bis {max}',
+    spinning: 'Das Rad dreht sich…',
+    last: 'Letzter Dreh',
+    landed: 'Das Rad ist auf {number} stehen geblieben',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Jede Minute',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -690,7 +755,10 @@ const de: Dict = {
     title: 'Runde {day}',
     back: 'Zurück zum Spiel',
     notDate:
-      'Das ist keine Runde dieses Spiels. Tägliche Runden heißen YYYY-MM-DD, stündliche YYYY-MM-DDTHH und Runden von „Errate die Zahl“ nach ihrer Nummer.',
+      'Das ist keine Runde dieses Spiels. Tägliche Runden heißen YYYY-MM-DD, stündliche YYYY-MM-DDTHH, Roulette-Runden YYYY-MM-DDTHH:MM und Runden von „Errate die Zahl“ nach ihrer Nummer.',
+    pruned: 'Diese Runde ist nicht mehr on-chain',
+    prunedHint:
+      'Das Konto einer Roulette-Runde wird eine Stunde nach dem Ende der Runde geschlossen, und seine Rent geht zurück in den Jackpot; eine Runde, in der niemand gespielt hat, hatte nie eines. Ihre Ziehung bleibt im Transaktionsverlauf des Programms.',
     kicker: 'Runde',
     nobody: 'In dieser Runde hat niemand gespielt',
     beFirst: 'Sei der Erste, der in dieser Runde ein Ticket kauft.',
@@ -784,6 +852,9 @@ const de: Dict = {
       sessionBudgetLow:
         'Im Schnellkauf ist für diese Tickets zu wenig übrig. Lade Guthaben auf oder kaufe mit deiner Wallet.',
       invalidSessionExpiry: 'Der Schnellkauf muss in der Zukunft enden, innerhalb von 30 Tagen.',
+      notPrunable: 'Nur Roulette-Runden können entfernt werden.',
+      feeNotCollected: 'Die Gebühr dieser Runde wurde noch nicht eingezogen.',
+      pruneTooEarly: 'Eine Runde bleibt nach ihrem Ende eine Stunde lang on-chain.',
     },
   },
 
@@ -872,14 +943,14 @@ const de: Dict = {
       rounds: {
         title: 'Wie eine Runde abläuft',
         intro: 'Das Programm setzt diese Regeln durch; die Website zeigt sie nur an:',
-        day: 'S☉Lucky hat drei Spiele. In der täglichen Lotterie läuft pro UTC-Tag eine Runde, von 00:00 UTC bis zur nächsten Mitternacht; in der stündlichen Lotterie pro UTC-Stunde. Bei „Errate die Zahl“ hat eine Runde kein Ende: Sie läuft, bis ein Tipp ihre Zahl findet.',
+        day: 'S☉Lucky hat vier Spiele. Beim Roulette läuft pro UTC-Minute eine Runde; in der täglichen Lotterie pro UTC-Tag, von 00:00 UTC bis zur nächsten Mitternacht; in der stündlichen Lotterie pro UTC-Stunde. Bei „Errate die Zahl“ hat eine Runde kein Ende: Sie läuft, bis ein Tipp ihre Zahl findet.',
         number:
-          'Ein Ticket ist eine Zahl, von 0 bis zur höchsten Zahl, die in der Konfiguration des Programms festgelegt ist. Jede Zahl kann pro Runde nur von einem Ticket belegt werden.',
+          'Ein Ticket ist eine Zahl, von 0 bis zur höchsten Zahl, die in der Konfiguration des Programms festgelegt ist, oder beim Roulette von 0 bis 99. Jede Zahl kann pro Runde nur von einem Ticket belegt werden.',
         price:
           'Jedes Spiel hat seinen eigenen Ticketpreis und seine eigene Hausgebühr. Sie werden beim Öffnen einer Runde zusammen mit der höchsten Zahl übernommen und bleiben für diese Runde fest. Die Gebühr kann nie mehr als 20 % des Pots betragen. Beim Kauf zahlst du nie mehr als den Preis, der dir angezeigt wurde.',
-        pot: 'Der Preis jedes Tickets fließt in den Pot der Runde, den das eigene Konto der Runde auf Solana verwahrt. In den Lotterien wird eine Zufallszahl von 0 bis zur höchsten Zahl gezogen, und das Ticket, das ihr am nächsten liegt, gewinnt; bei Gleichstand gewinnt die niedrigere Zahl. Bei „Errate die Zahl“ werden neue Tipps in Stapeln geprüft: Ein Stapel enthält die Zahl mit einer Chance von seinen Tipps geteilt durch die noch nicht probierten Zahlen, dieselbe Chance wie für eine Zahl, die beim Öffnen der Runde versteckt wurde.',
-        draw: 'Sobald eine Lotterierunde beendet ist oder neue Tipps auf eine Prüfung warten, können alle die Runde schließen, ziehen und auszahlen. Der Besitzer des Gewinnertickets erhält 80 % des Pots, die Hausgebühr geht an die Treasury, und der Rest bleibt im Programm für die nächste gezogene Runde des Spiels.',
-        rent: 'Ein Ticketkonto hält außerdem eine kleine Rent-Kaution, die du zurückbekommst, wenn du das Ticket schließt, sobald seine Runde ausgezahlt ist. Das erste Ticket einer Runde zahlt außerdem die Rent für das Konto der Runde, das als öffentlicher Nachweis der Runde auf Solana bleibt. In den Lotterien zahlt jedes Ticket außerdem die Rent für die 4 Bytes, die seine Zahl in diesem Konto belegt; sie wird nicht erstattet.',
+        pot: 'Der Preis jedes Tickets fließt in den Pot der Runde, den das eigene Konto der Runde auf Solana verwahrt. In den Lotterien wird eine Zufallszahl von 0 bis zur höchsten Zahl gezogen, und das Ticket, das ihr am nächsten liegt, gewinnt; bei Gleichstand gewinnt die niedrigere Zahl. Beim Roulette wird eine Zufallszahl von 0 bis 99 gezogen, und das Ticket, das ihr auf dem Rad am nächsten liegt, gewinnt, wobei die 99 neben der 0 liegt; bei Gleichstand gewinnt die Zahl vor der gezogenen, und bei der Ziehung kommen 30 % des Roulette-Jackpots in den Pot. Bei „Errate die Zahl“ werden neue Tipps in Stapeln geprüft: Ein Stapel enthält die Zahl mit einer Chance von seinen Tipps geteilt durch die noch nicht probierten Zahlen, dieselbe Chance wie für eine Zahl, die beim Öffnen der Runde versteckt wurde.',
+        draw: 'Sobald eine Lotterierunde beendet ist oder neue Tipps auf eine Prüfung warten, können alle die Runde schließen, ziehen und auszahlen. Der Besitzer des Gewinnertickets erhält 80 % des Pots, die Hausgebühr geht an die Treasury, und der Rest bleibt im Programm für die nächste gezogene Runde des Spiels (beim Roulette in seinem Jackpot).',
+        rent: 'Ein Ticketkonto hält außerdem eine kleine Rent-Kaution, die du zurückbekommst, wenn du das Ticket schließt, sobald seine Runde ausgezahlt ist. Das erste Ticket einer Runde zahlt außerdem die Rent für das Konto der Runde, das als öffentlicher Nachweis der Runde auf Solana bleibt. Beim Roulette erstattet der Jackpot diese Rent dem ersten Käufer der Runde, wenn er genug enthält, und sobald die Runde ausgezahlt ist, kann ihr Konto eine Stunde nach ihrem Ende geschlossen werden; seine Rent geht dann zurück in den Jackpot. In den Lotterien und beim Roulette zahlt jedes Ticket außerdem die Rent für die 4 Bytes, die seine Zahl in diesem Konto belegt; sie wird dem Käufer nicht erstattet.',
       },
       wallet: {
         title: 'Deine Wallet und Transaktionen',

@@ -5,7 +5,7 @@ const tr: Dict = {
   meta: {
     title: 'S☉Lucky: Solana’da piyango oyunları',
     description:
-      'Günlük ya da saatlik piyangoda bir sayı seçin veya gizli sayının peşine düşün. Kazanan, havuzun %80’ini alır. Her bilet, havuz ve çekiliş Solana’da yer alır ve herkes tarafından kontrol edilebilir.',
+      'Her dakika ruleti çevirin, günlük ya da saatlik piyangoda bir sayı seçin veya gizli sayının peşine düşün. Kazanan, havuzun %80’ini alır. Her bilet, havuz ve çekiliş Solana’da yer alır ve herkes tarafından kontrol edilebilir.',
     ogImageAlt: 'S☉Lucky, Solana’da piyango oyunları',
   },
 
@@ -88,7 +88,7 @@ const tr: Dict = {
   },
 
   home: {
-    lead: 'Her gün bir çekiliş, her saat bir çekiliş ve bulunmayı bekleyen gizli bir sayı. Kazanan, havuzun %80’ini alır; kalanı bir sonraki tura aktarılır. Her bilet, her lamport ve her çekiliş Solana’da yer alır; orada herkes kontrol edebilir.',
+    lead: 'Her dakika dönen bir rulet, her gün bir çekiliş, her saat bir çekiliş ve bulunmayı bekleyen gizli bir sayı. Kazanan, havuzun %80’ini alır; kalanı bir sonraki tura aktarılır. Her bilet, her lamport ve her çekiliş Solana’da yer alır; orada herkes kontrol edebilir.',
     playNow: 'Hemen oynayın',
     howItWorks: 'Nasıl çalışır',
 
@@ -151,7 +151,11 @@ const tr: Dict = {
       items: {
         what: {
           q: 'S☉Lucky nedir?',
-          a: 'S☉Lucky, Nexow, Inc. tarafından geliştirilen ve Solana üzerinde çalışan üç piyango oyunudur: günlük piyango, saatlik piyango ve Sayıyı Tahmin Et. Her bilet, her havuz ve her çekiliş açık kaynaklı bir Solana programının hesabıdır; bu yüzden herkes kontrol edebilir. Kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da oyunun bir sonraki turuna aktarılır.',
+          a: 'S☉Lucky, Nexow, Inc. tarafından geliştirilen ve Solana üzerinde çalışan dört piyango oyunudur: rulet, günlük piyango, saatlik piyango ve Sayıyı Tahmin Et. Her bilet, her havuz ve her çekiliş açık kaynaklı bir Solana programının hesabıdır; bu yüzden herkes kontrol edebilir. Kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da oyunun bir sonraki turuna (rulette ise jackpot’una) aktarılır.',
+        },
+        roulette: {
+          q: 'Rulet nasıl işler?',
+          a: 'Her dakika (UTC) yeni bir tur açılır; çarkta 0 ile 99 arasındaki sayılar sırayla dizilidir ve 99, 0’ın yanındadır. Her sayı, tur başına yalnızca bir bilete ait olabilir. Dakika bittikten birkaç saniye sonra rastgele bir sayı çekilir ve çark üzerinde ona en yakın bilet kazanır; eşitlik durumunda çekilen sayıdan önceki sayı kazanır. Havuz, turun biletleri ile ruletin jackpot’unun %30’undan oluşur: kazanan bunun %80’ini alır, kasa payı kalandan düşülür, geriye kalan da jackpot’a geri döner. Jackpot, yeterli bakiyesi olduğunda turun hesabının kirasını da turu açan oyuncuya geri öder; tur bittikten bir saat sonra bu hesap kapatılır ve kirası jackpot’a geri döner.',
         },
         guess: {
           q: 'Sayıyı Tahmin Et nasıl işler?',
@@ -164,11 +168,11 @@ const tr: Dict = {
         },
         price: {
           q: 'Bir bilet ne kadar?',
-          a: 'Her oyunun fiyatı zincir üstünde belirlenir ve o oyunun Oyna sayfasında gösterilir. Bilet hesabı, fiyatın yanı sıra küçük bir kira depozitosu da tutar; tur ödendikten sonra bileti kapatarak bunu geri alırsınız. Bir turun ilk bileti ayrıca turun hesabının kirasını da öder; bu hesap, turun herkese açık kaydı olarak zincir üstünde kalır. Piyangolarda her bilet, sayısının orada kapladığı 4 baytın bedelini de öder.',
+          a: 'Her oyunun fiyatı zincir üstünde belirlenir ve o oyunun Oyna sayfasında gösterilir. Bilet hesabı, fiyatın yanı sıra küçük bir kira depozitosu da tutar; tur ödendikten sonra bileti kapatarak bunu geri alırsınız. Bir turun ilk bileti ayrıca turun hesabının kirasını da öder; bu hesap, turun herkese açık kaydı olarak zincir üstünde kalır. Rulette jackpot, yeterli bakiyesi olduğunda bu kirayı geri öder ve hesap, tur bittikten bir saat sonra kapatılır. Piyangolarda ve rulette her bilet, sayısının orada kapladığı 4 baytın bedelini de öder.',
         },
         odds: {
           q: 'Kazanma şansım nasıl hesaplanır?',
-          a: 'Piyangolarda çekilen sayıya en yakın bilet kazanır; bu yüzden şansınız, sayı aralığının sizin sayılarınıza başkalarınınkinden daha yakın olan payıdır: diğer biletlerden uzak bir sayı bu aralığın daha büyük bir kısmını kapsar. Sayıyı Tahmin Et oyununda her kontrol, sayıyı yeni tahminlerin henüz denenmemiş sayılara oranı kadar bir olasılıkla bulur.',
+          a: 'Piyangolarda ve rulette çekilen sayıya en yakın bilet kazanır; bu yüzden şansınız, sayı aralığının sizin sayılarınıza başkalarınınkinden daha yakın olan payıdır: diğer biletlerden uzak bir sayı bu aralığın daha büyük bir kısmını kapsar. Ruletin çarkında mesafe çember boyunca ölçülür, yani 99, 0’ın yanındadır. Sayıyı Tahmin Et oyununda her kontrol, sayıyı yeni tahminlerin henüz denenmemiş sayılara oranı kadar bir olasılıkla bulur.',
         },
         draw: {
           q: 'Turun çekilişini kimse yapmazsa ne olur?',
@@ -212,8 +216,8 @@ const tr: Dict = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
     title: 'Solana’da {game}',
@@ -342,6 +346,48 @@ const tr: Dict = {
         description: 'Henüz kimsenin denemediği bir sayı deneyin. Bol şans!',
       },
     },
+    roulette: {
+      kicker: 'Rulet · her dakika bir dönüş',
+      title: 'Bir sayı seçin.',
+      titleEnd: 'Her dakika kazanın.',
+      lead: 'Her dakika yeni bir tur (UTC), 0 ile 99 arasındaki sayılardan oluşan bir çarkta. Boştaki sayıları seçin: dakika bittikten birkaç saniye sonra rastgele bir sayı çekilir ve çark üzerinde ona en yakın bilet havuzun %80’ini kazanır. Her turda jackpot’un %30’u havuza katılır.',
+      how: {
+        title: 'Dört adım, dakikada bir dönüş',
+        description:
+          'Turlar UTC saatini izler: her dakikanın başında yeni bir tur açılır ve dakika bittikten birkaç saniye sonra çekilir.',
+      },
+      steps: {
+        wallet: {
+          title: 'Bir cüzdan bağlayın',
+          description:
+            'Solflare, Phantom, Backpack ya da Wallet Standard ile uyumlu herhangi bir cüzdan. Hesap yok, e-posta yok.',
+          when: 'Her zaman',
+        },
+        number: {
+          title: 'Sayılarınızı seçin',
+          description:
+            'Çarkta 0 ile 99 arasındaki boştaki herhangi bir sayı. Her sayı, tur başına yalnızca bir bilete ait olabilir; çarkın daha büyük bir kısmını kapsamak için birkaç sayı alın.',
+          when: 'Dakika bitene kadar',
+        },
+        pot: {
+          title: 'Jackpot da katılır',
+          description:
+            'Her bilet, fiyatını havuza ekler ve çekilişte ruletin jackpot’unun %30’u da havuza katılır. Jackpot, yeterli bakiyesi olduğunda turun hesabının kirasını da turu açan kişiye geri öder.',
+          when: 'Dakika boyunca',
+        },
+        win: {
+          title: 'Çark durunca kazanın',
+          description:
+            'Rastgele bir sayı çekilir ve çark üzerinde ona en yakın bilet havuzun %80’ini kazanır. Kasa payı kalandan düşülür; geriye kalan da jackpot’a geri döner.',
+          when: 'Dakika bittikten saniyeler sonra',
+        },
+      },
+      cta: {
+        kicker: 'Her dakika döner',
+        title: 'Çark birazdan yeniden dönecek',
+        description: 'Bu dakika henüz kimsenin almadığı bir sayı seçin. Bol şans!',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -350,8 +396,10 @@ const tr: Dict = {
     pot: 'Bugünkü havuz',
     potHour: 'Bu saatin havuzu',
     toDraw: 'çekilişe kalan · {day}',
+    potMinute: 'Bu dakikanın havuzu',
     tickets: 'bugün {n} bilet | bugün {n} bilet',
     ticketsHour: 'bu saat {n} bilet | bu saat {n} bilet',
+    ticketsMinute: 'bu dakika {n} bilet | bu dakika {n} bilet',
     guesses: 'bu turda {n} tahmin | bu turda {n} tahmin',
   },
 
@@ -500,6 +548,7 @@ const tr: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Önceki turdan aktarılan ◎{carry} dahil',
+    jackpot: 'Çekilişte eklenen ◎{carry} dahil: ◎{jackpot} tutarındaki jackpot’un %30’u',
     split: 'Kazanana %80 · {fee} kasa payı · kalanı bir sonraki tura',
     inPlay: 'Oyundaki sayılar',
     empty: 'Henüz bilet yok',
@@ -509,15 +558,21 @@ const tr: Dict = {
     noMatch: 'Oyunda “{query}” ile eşleşen bir şey yok',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Oyunlar',
-    title: 'Oynamanın üç yolu',
+    title: 'Oynamanın dört yolu',
     description:
-      'Aynı sayılar, 0 ile {max} arası. Kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da bir sonraki tura aktarılır.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Oynamanın iki yolu daha',
+      'Piyangolarda ve Sayıyı Tahmin Et oyununda 0 ile {max} arası, ruletin çarkında ise 0 ile 99 arası sayılar. Kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da bir sonraki tura aktarılır.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Oynamanın üç yolu daha',
     discover: 'Keşfedin',
+    roulette: {
+      name: 'Rulet',
+      short: 'Rulet',
+      description:
+        'Her dakika 100 sayılık bir çarkta bir çekiliş. Çark üzerinde çekilen sayıya en yakın bilet kazanır ve jackpot’un %30’u her havuza katılır.',
+    },
     daily: {
       name: 'Günlük piyango',
       short: 'Günlük',
@@ -551,6 +606,16 @@ const tr: Dict = {
     foundByOther: 'Başka bir oyuncu sayıyı buldu',
     nextRound: 'Yeni bir sayıyla yeni bir tur satışta.',
     perGuess: 'Her tahmin: sonraki kontrolde {n} ihtimalde 1',
+  },
+
+  /** The roulette's wheel on its play page. */
+  roulette: {
+    wheel: 'Ruletin çarkı, 0 ile {max} arası sayılar',
+    spinning: 'Dönüyor…',
+    last: 'Son dönüş',
+    landed: 'Çark {number} sayısında durdu',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Her dakika',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -679,7 +744,10 @@ const tr: Dict = {
     title: '{day} turu',
     back: 'Oyuna dönün',
     notDate:
-      'Bu, bu oyunun bir turu değil. Günlük turlar YYYY-MM-DD, saatlik turlar YYYY-MM-DDTHH biçiminde, Sayıyı Tahmin Et turları ise numaralarıyla adlandırılır.',
+      'Bu, bu oyunun bir turu değil. Günlük turlar YYYY-MM-DD, saatlik turlar YYYY-MM-DDTHH, rulet turları YYYY-MM-DDTHH:MM biçiminde, Sayıyı Tahmin Et turları ise numaralarıyla adlandırılır.',
+    pruned: 'Bu tur artık zincir üstünde değil',
+    prunedHint:
+      'Bir rulet turunun hesabı, tur bittikten bir saat sonra kapatılır ve kirası jackpot’a geri döner; kimsenin oynamadığı bir turun ise hiç hesabı olmadı. Turun çekilişi, programın işlem geçmişinde kalır.',
     kicker: 'Tur',
     nobody: 'Bu turda kimse oynamadı',
     beFirst: 'Bu turda bilet alan ilk kişi siz olun.',
@@ -770,6 +838,9 @@ const tr: Dict = {
       sessionBudgetLow:
         'Hızlı alımda bu biletler için yeterli bakiye kalmadı. Bakiye ekleyin ya da cüzdanınızla satın alın.',
       invalidSessionExpiry: 'Hızlı alımın bitişi gelecekte ve en fazla 30 gün sonra olmalıdır.',
+      notPrunable: 'Yalnızca rulet turları temizlenebilir.',
+      feeNotCollected: 'Bu turun kasa payı henüz tahsil edilmedi.',
+      pruneTooEarly: 'Bir tur, bittikten sonra bir saat boyunca zincir üstünde kalır.',
     },
   },
 
@@ -858,14 +929,14 @@ const tr: Dict = {
       rounds: {
         title: 'Bir tur nasıl işler',
         intro: 'Bu kuralları program uygular; site yalnızca gösterir:',
-        day: 'S☉Lucky’de üç oyun vardır. Günlük piyangoda her UTC gününde, 00:00 UTC’den bir sonraki gece yarısına kadar bir tur sürer; saatlik piyangoda ise her UTC saatinde. Sayıyı Tahmin Et oyununda bir turun bitiş zamanı yoktur: bir tahmin sayısını bulana kadar sürer.',
+        day: 'S☉Lucky’de dört oyun vardır. Rulette her UTC dakikasında bir tur sürer; günlük piyangoda her UTC gününde, 00:00 UTC’den bir sonraki gece yarısına kadar; saatlik piyangoda ise her UTC saatinde. Sayıyı Tahmin Et oyununda bir turun bitiş zamanı yoktur: bir tahmin sayısını bulana kadar sürer.',
         number:
-          'Bir bilet, 0 ile programın yapılandırmasında belirlenen en yüksek sayı arasındaki tek bir sayıdır. Her sayı, tur başına yalnızca bir bilete ait olabilir.',
+          'Bir bilet, 0 ile programın yapılandırmasında belirlenen en yüksek sayı arasındaki, rulette ise 0 ile 99 arasındaki tek bir sayıdır. Her sayı, tur başına yalnızca bir bilete ait olabilir.',
         price:
           'Her oyunun kendi bilet fiyatı ve kasa payı vardır. Bunlar, bir tur açıldığında en yüksek sayıyla birlikte kopyalanır ve o tur boyunca sabit kalır. Kasa payı hiçbir zaman havuzun %20’sinden fazla olamaz. Satın alırken, size gösterilen fiyattan asla fazlasını ödemezsiniz.',
-        pot: 'Her biletin fiyatı, turun Solana’daki kendi hesabında tutulan tur havuzuna girer. Piyangolarda 0 ile en yüksek sayı arasında rastgele bir sayı çekilir ve ona en yakın bilet kazanır; eşitlik durumunda küçük sayı kazanır. Sayıyı Tahmin Et oyununda yeni tahminler gruplar hâlinde kontrol edilir: bir grubun sayıyı içerme olasılığı, tahminlerinin henüz denenmemiş sayılara oranıdır; bu, tur açılırken gizlenmiş bir sayı için geçerli olasılığın aynısıdır.',
-        draw: 'Bir piyango turu sona erdiğinde ya da yeni tahminler kontrol beklemeye başlar başlamaz, herkes turu kapatabilir, çekilişini yapabilir ve ödemesini gerçekleştirebilir. Kazanan biletin sahibi havuzun %80’ini alır, kasa payı hazineye gider ve kalanı, oyunun çekilecek bir sonraki turu için programda kalır.',
-        rent: 'Bir bilet hesabı ayrıca küçük bir kira depozitosu tutar; bileti, turu ödendikten sonra kapatarak bunu geri alırsınız. Bir turun ilk bileti, turun hesabının kirasını da öder; bu hesap, turun herkese açık kaydı olarak Solana’da kalır. Piyangolarda her bilet, sayısının bu hesapta kapladığı 4 baytın kirasını da öder; bu kira iade edilmez.',
+        pot: 'Her biletin fiyatı, turun Solana’daki kendi hesabında tutulan tur havuzuna girer. Piyangolarda 0 ile en yüksek sayı arasında rastgele bir sayı çekilir ve ona en yakın bilet kazanır; eşitlik durumunda küçük sayı kazanır. Rulette 0 ile 99 arasında rastgele bir sayı çekilir ve 99’un 0’ın yanında olduğu çark üzerinde ona en yakın bilet kazanır; eşitlik durumunda çekilen sayıdan önceki sayı kazanır ve çekilişte ruletin jackpot’unun %30’u havuza katılır. Sayıyı Tahmin Et oyununda yeni tahminler gruplar hâlinde kontrol edilir: bir grubun sayıyı içerme olasılığı, tahminlerinin henüz denenmemiş sayılara oranıdır; bu, tur açılırken gizlenmiş bir sayı için geçerli olasılığın aynısıdır.',
+        draw: 'Bir piyango turu sona erdiğinde ya da yeni tahminler kontrol beklemeye başlar başlamaz, herkes turu kapatabilir, çekilişini yapabilir ve ödemesini gerçekleştirebilir. Kazanan biletin sahibi havuzun %80’ini alır, kasa payı hazineye gider ve kalanı, oyunun çekilecek bir sonraki turu için programda kalır (rulette ise jackpot’ta).',
+        rent: 'Bir bilet hesabı ayrıca küçük bir kira depozitosu tutar; bileti, turu ödendikten sonra kapatarak bunu geri alırsınız. Bir turun ilk bileti, turun hesabının kirasını da öder; bu hesap, turun herkese açık kaydı olarak Solana’da kalır. Rulette jackpot, yeterli bakiyesi olduğunda bu kirayı turun ilk alıcısına geri öder; tur ödendikten sonra da turun hesabı, tur bittikten bir saat sonra kapatılabilir ve kirası jackpot’a geri döner. Piyangolarda ve rulette her bilet, sayısının bu hesapta kapladığı 4 baytın kirasını da öder; bu kira alıcıya iade edilmez.',
       },
       wallet: {
         title: 'Cüzdanınız ve işlemleriniz',
