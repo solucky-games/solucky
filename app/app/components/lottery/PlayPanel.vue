@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {
-  flagEmoji,
   GAME_SLUGS,
   getRoundSize,
   getTicketSize,
@@ -19,7 +18,6 @@ import {
  * the player down the page until its own place scrolls into view.
  */
 const { t } = useI18n();
-const intl = useIntlLocale();
 const lottery = useLottery();
 const {
   kind,
@@ -40,7 +38,7 @@ const {
   error,
 } = lottery;
 const { connected, balance } = useWallet();
-const { country, set: setCountry } = useCountry();
+const { country } = useCountry();
 const live = useLive();
 const sound = useSound();
 const now = useNow();
@@ -151,12 +149,6 @@ const buyLabel = computed(() => {
   }
   const price = ticketPrice.value === null ? '…' : formatSol(ticketPrice.value);
   return t('pick.buy', { number: formatNumber(number.value), price });
-});
-
-const countries = computed(() => countryOptions(intl.value, t('country.private')));
-const selectedCountry = computed({
-  get: () => countries.value.find((c) => c.value === country.value) ?? countries.value[0],
-  set: (option) => setCountry(option?.value ?? null),
 });
 
 function press(digit: number) {
@@ -460,22 +452,6 @@ const KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
             />
           </UTooltip>
         </div>
-
-        <USelectMenu
-          v-model="selectedCountry"
-          :items="countries"
-          label-key="label"
-          :search-input="{ placeholder: t('pick.searchCountry') }"
-          class="w-full"
-          :aria-label="t('pick.country')"
-        >
-          <template #leading>
-            <span>{{ selectedCountry?.flag ?? flagEmoji(null) }}</span>
-          </template>
-          <template #item-leading="{ item }">
-            <span>{{ item.flag }}</span>
-          </template>
-        </USelectMenu>
       </div>
 
       <div class="space-y-3 md:col-span-2">

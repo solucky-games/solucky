@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GAME_SLUGS, gameFromSlug } from '@solucky/client';
+import { GAME_SLUGS, gameFromSlug, GameKind } from '@solucky/client';
 
 import { HOME_GAME } from '~/utils/play';
 
@@ -120,7 +120,12 @@ let leftAt = 0;
       <LotteryStage class="enter" style="--i: 1" />
       <LotteryLiveBar class="enter" style="--i: 2" :feed="feed" />
 
-      <div class="grid grid-cols-1 items-start gap-7 lg:grid-cols-12 lg:items-stretch">
+      <!-- The roulette plays at its casino table: the wheel, the felt and the bets; the bets in play below it. -->
+      <template v-if="game === GameKind.Roulette">
+        <RouletteTable class="enter" style="--i: 3" />
+        <LotteryTicketsPanel class="enter" style="--i: 4" />
+      </template>
+      <div v-else class="grid grid-cols-1 items-start gap-7 lg:grid-cols-12 lg:items-stretch">
         <LotteryPlayPanel class="enter lg:col-span-7" style="--i: 3" />
         <LotteryTicketsPanel class="enter lg:col-span-5" style="--i: 4" />
       </div>
@@ -144,20 +149,5 @@ let leftAt = 0;
     opacity: 0;
     transform: translateY(1.25rem);
   }
-}
-</style>
-
-<style>
-/*
- * The table's own toasts (useTableFeed): a lit dot of the news' color at the
- * start. Not scoped: toasts render in the app's toaster.
- */
-.table-toast {
-  --tint: var(--ui-primary);
-  border-inline-start: 3px solid var(--tint);
-}
-
-.table-toast-join {
-  --tint: var(--ui-secondary);
 }
 </style>
