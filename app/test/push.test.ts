@@ -85,12 +85,15 @@ describe('draw notifications', () => {
   it('reads games and draws strictly', () => {
     expect(parseGames([2, 0, 2])).toEqual([0, 2]);
     expect(parseGames([])).toEqual([]);
+    // The roulette (3) draws every minute: nobody can follow it.
     expect(parseGames([3])).toBeNull();
+    expect(parseGames([4])).toBeNull();
     expect(parseGames('0')).toBeNull();
     const draw = { kind: 0, period: 20_382, drawnNumber: 1_234_567, winningNumber: 1_234_500, payout: '80000000' };
     expect(parseDraw(draw)).toEqual({ ...draw, payout: 80_000_000n });
     expect(parseDraw({ ...draw, payout: 80_000_000 })).toBeNull();
     expect(parseDraw({ ...draw, kind: 7 })).toBeNull();
+    expect(parseDraw({ ...draw, kind: 3 })).toBeNull();
     expect(parseDraw({ ...draw, period: -1 })).toBeNull();
   });
 
