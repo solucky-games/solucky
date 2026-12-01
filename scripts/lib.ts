@@ -68,7 +68,7 @@ if (!Number.isSafeInteger(MAX_NUMBER) || MAX_NUMBER <= 0 || MAX_NUMBER > 0xffff_
 /** Priority fee for every transaction, in micro-lamports per compute unit. */
 export const PRIORITY_FEE = BigInt(process.env.SOLANA_PRIORITY_FEE || 0);
 
-export const GAMES = [GameKind.Daily, GameKind.Hourly, GameKind.Guess] as const;
+export const GAMES = [GameKind.Daily, GameKind.Hourly, GameKind.Guess, GameKind.Roulette] as const;
 
 export { roundLabel };
 
@@ -121,7 +121,7 @@ export type SoluckyClient = ReturnType<typeof clientFor>;
 const BPF_LOADER_UPGRADEABLE = address('BPFLoaderUpgradeab1e11111111111111111111111');
 
 /**
- * Creates the config and opens the three games at one price and fee, in one
+ * Creates the config and opens the four games at one price and fee, in one
  * transaction. The client's payer must be the program's upgrade authority.
  */
 export async function initialize(
@@ -156,12 +156,13 @@ export function log(message: string): void {
  * Tells the app a round was won, so it notifies the players who follow the
  * game (app/server/api/push/draw.post.ts). Needs SOLUCKY_APP_URL and
  * SOLUCKY_PUSH_SECRET; without them, or if the app does not answer, the
- * draw goes on without notifications.
+ * draw goes on without notifications. The roulette draws every minute, and
+ * nobody can follow it.
  */
 export async function reportDraw(round: Round): Promise<void> {
   const app = process.env.SOLUCKY_APP_URL;
   const secret = process.env.SOLUCKY_PUSH_SECRET;
-  if (!app || !secret) return;
+  if (!app || !secret || round.kind === GameKind.Roulette) return;
   const { kind, period, drawnNumber, winningNumber, payout } = round;
   try {
     const response = await fetch(`${app.replace(/\/$/, '')}/api/push/draw`, {

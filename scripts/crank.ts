@@ -1,6 +1,7 @@
 /**
  * Settles finished lottery rounds (close → draw → pay the winner → collect the
- * fee) and checks new Guess guesses (seal → draw → pay a winner).
+ * fee), checks new Guess guesses (seal → draw → pay a winner), and prunes the
+ * roulette rounds settled over an hour ago.
  *
  *   bun run crank            settle everything due, then exit (for cron)
  *   bun run crank --watch    keep running, checking every --interval seconds
@@ -8,7 +9,7 @@
 import { parseArgs } from 'node:util';
 
 import { createSoluckyClient, log, PROGRAM_ADDRESS, RPC_URL } from './lib';
-import { settleRounds } from './settle';
+import { pruneRounds, settleRounds } from './settle';
 
 const { values: args } = parseArgs({
   options: {
@@ -24,6 +25,7 @@ const deadline = Date.now() + Number(args.timeout) * 1000;
 log(`crank on ${RPC_URL} for ${PROGRAM_ADDRESS} as ${client.payer.address}`);
 
 for (;;) {
+  await pruneRounds(client).catch((error: unknown) => log(`pruning failed: ${String(error)}`));
   const pending = await settleRounds(client);
   if (!args.watch && (pending === 0 || Date.now() > deadline)) {
     log(pending === 0 ? 'every finished round is settled' : `${pending} round(s) still pending, giving up`);

@@ -6,15 +6,17 @@
  *   SOLANA_RPC_URL=http://127.0.0.1:8899 bun run e2e
  *
  * Loads the program from `target/deploy` if needed. Three fresh players buy
- * tickets in the daily and hourly lotteries and guesses in Guess the number,
- * the clock jumps past midnight UTC, the crank settles everything, and the
- * script checks the draws, the 80% payouts, the fees, the carries and the rent
- * refund. CI runs it on every push.
+ * tickets in the roulette and the daily and hourly lotteries and guesses in
+ * Guess the number, the clock jumps past midnight UTC, the crank settles
+ * everything, and the script checks the draws, the 80% payouts, the fees, the
+ * carries (the roulette's 30% jackpot slice) and the rent refund. CI runs it
+ * on every push.
  */
 import { type Address, fetchEncodedAccount, generateKeyPairSigner, type TransactionSigner } from '@solana/kit';
 import { fetchSysvarClock } from '@solana/sysvars';
 import {
   carryFor,
+  carryInFor,
   closestNumber,
   computeRandomness,
   countryToBytes,
@@ -30,8 +32,10 @@ import {
   getCloseTicketInstruction,
   guessOutcome,
   type LotteryKind,
+  MINUTE_MS,
   periodOf,
   prizeFor,
+  ringOf,
   roundNumbers,
   RoundStatus,
 } from '@solucky/client';
@@ -62,20 +66,23 @@ const setMaxNumber = (maxNumber: number) =>
     .updateConfig({ authority: operator, authorityArg: null, treasury: null, maxNumber, paused: null })
     .sendTransaction();
 
-// 1. The program, its config and the three games are in place.
+// 1. The program, its config and the four games are in place.
 const config = await prepareLocalnet(operator);
 const { treasury, maxNumber } = config.data;
 const games = await Promise.all(GAMES.map(fetchGame));
 check(
   games.every((g) => g.ticketPrice > 0n),
-  'program, config and the three games are set up',
+  'program, config and the four games are set up',
 );
 
-// 2. Three players buy tickets in the lotteries on sale.
+// 2. Three players buy tickets in the lotteries on sale, from the top of a
+// minute, so the roulette's round stays on sale while they do.
 const players: TransactionSigner[] = await Promise.all([1, 2, 3].map(() => generateKeyPairSigner()));
 const [alice, bob, carol] = players as [TransactionSigner, TransactionSigner, TransactionSigner];
 await Promise.all(players.map((p) => fund(admin, p.address, 5n * SOL)));
-const now = Number((await fetchSysvarClock(admin.rpc)).unixTimestamp) * 1000;
+const clock = async () => Number((await fetchSysvarClock(admin.rpc)).unixTimestamp) * 1000;
+await timeTravel((periodOf(GameKind.Roulette, await clock()) + 1) * MINUTE_MS + 1_000);
+const now = await clock();
 
 function buy(player: TransactionSigner, kind: number, period: number, number: number, country: string | null = 'ES') {
   return clientFor(player)
@@ -91,10 +98,12 @@ function buy(player: TransactionSigner, kind: number, period: number, number: nu
 }
 
 const base = Math.floor(Math.random() * (maxNumber - 2_000));
+// The roulette first, while its minute is young; its wheel ends at 99.
 const lotteries = [
-  { kind: GameKind.Daily as LotteryKind, numbers: [7, 77, 42, 1_000] },
-  { kind: GameKind.Hourly as LotteryKind, numbers: [3, 1_500] },
-].map(({ kind, numbers }) => ({ kind, period: periodOf(kind, now), numbers: numbers.map((n) => base + n) }));
+  { kind: GameKind.Roulette as LotteryKind, numbers: [5, 95] },
+  { kind: GameKind.Daily as LotteryKind, numbers: [7, 77, 42, 1_000].map((n) => base + n) },
+  { kind: GameKind.Hourly as LotteryKind, numbers: [3, 1_500].map((n) => base + n) },
+].map(({ kind, numbers }) => ({ kind, period: periodOf(kind, now), numbers }));
 
 for (const lottery of lotteries) {
   const address = await roundPda(lottery.kind, lottery.period);
@@ -116,7 +125,7 @@ for (const lottery of lotteries) {
   );
 }
 
-const daily = lotteries[0]!;
+const daily = lotteries.find((lottery) => lottery.kind === GameKind.Daily)!;
 const duplicate = await buy(bob, daily.kind, daily.period, daily.numbers[0]!).then(
   () => null,
   (error: unknown) => describeError(error),
@@ -160,14 +169,16 @@ for (const lottery of lotteries) {
   const address = await roundPda(lottery.kind, lottery.period);
   const round = await fetchRound(address);
   check(round.status === RoundStatus.Settled, `${label}: settled`);
-  const pot = round.ticketPrice * BigInt(round.ticketCount) + carriesBefore[lottery.kind]!;
-  check(round.pot === pot, `${label}: the pot took the carry of the game's last round`);
+  const carry = carriesBefore[lottery.kind]!;
+  const carryIn = carryInFor(lottery.kind, carry);
+  const pot = round.ticketPrice * BigInt(round.ticketCount) + carryIn;
+  check(round.pot === pot, `${label}: the pot took the carry of the game's last round (the roulette's 30%)`);
   check(
     round.payout === prizeFor(pot) && round.fee === feeFor(pot, round.feeBps),
     `${label}: 80% to the winner, the fee to the house`,
   );
   check(
-    (await fetchGame(lottery.kind)).carry === carryFor(pot, round.feeBps),
+    (await fetchGame(lottery.kind)).carry === carry - carryIn + carryFor(pot, round.feeBps),
     `${label}: the rest carries over to the next round`,
   );
   const randomness = await computeRandomness({
@@ -178,7 +189,10 @@ for (const lottery of lotteries) {
   });
   check(Buffer.from(randomness).equals(Buffer.from(round.randomness)), `${label}: the draw recomputes off-chain`);
   check(drawnNumber(randomness, round.maxNumber) === round.drawnNumber, `${label}: the drawn number matches`);
-  check(closestNumber(round.numbers, round.drawnNumber) === round.winningNumber, `${label}: the closest number won`);
+  check(
+    closestNumber(round.numbers, round.drawnNumber, ringOf(round.kind, round.maxNumber)) === round.winningNumber,
+    `${label}: the closest number won`,
+  );
   const [ticket] = await findTicketPda(
     { round: address, number: round.winningNumber },
     { programAddress: PROGRAM_ADDRESS },

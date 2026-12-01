@@ -3,7 +3,7 @@
  * `@solucky/client` (settle.ts), signed by the operator keypair, with each
  * draw reported to the app for the draw notifications.
  */
-import { settleRounds as settle } from '@solucky/client';
+import { pruneRounds as prune, settleRounds as settle } from '@solucky/client';
 
 import { log, PROGRAM_ADDRESS, reportDraw, type SoluckyClient } from './lib';
 
@@ -16,4 +16,9 @@ export { isDue, needsWork } from '@solucky/client';
  */
 export function settleRounds(client: SoluckyClient): Promise<number> {
   return settle(client, { programAddress: PROGRAM_ADDRESS, log, onDraw: reportDraw });
+}
+
+/** Prunes the roulette rounds settled over an hour ago; their rent goes back to the jackpot. */
+export function pruneRounds(client: SoluckyClient): Promise<number> {
+  return prune(client, { programAddress: PROGRAM_ADDRESS, log });
 }
