@@ -1,6 +1,9 @@
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { GAME_SLUGS } from '@solucky/client';
+
+import { HOME_GAME, playPath } from './app/utils/play';
 import { DEFAULT_LOCALE, LOCALES } from './i18n/languages';
 
 /**
@@ -34,32 +37,33 @@ const securityHeaders = {
 };
 
 /**
- * The dApp pages, in every language: the games' tables (`/`, `/hourly`,
- * `/guess`) and their rounds talk to a wallet and an RPC endpoint, so they
- * only render in the browser.
+ * The dApp pages, in every language: the games' tables (`/` for the
+ * roulette, then `/daily`, `/hourly`, `/guess`) and their rounds talk to a
+ * wallet and an RPC endpoint, so they only render in the browser.
  */
 const browserOnly = Object.fromEntries(
   LOCALES.flatMap(({ code }) => {
     const prefix = code === DEFAULT_LOCALE ? '' : `/${code}`;
+    const localized = (path: string) => (path === '/' ? prefix || '/' : prefix + path);
     return [
-      [prefix || '/', { ssr: false }],
-      [`${prefix}/hourly`, { ssr: false }],
-      [`${prefix}/guess`, { ssr: false }],
+      ...GAME_SLUGS.map((slug) => [localized(playPath(slug)), { ssr: false }]),
       [`${prefix}/rounds/**`, { ssr: false }],
     ];
   }),
 );
 
 /**
- * The daily lottery's table is the home (pages/[[game]].vue), so `/daily`
- * leads there; the tables used to live under `/play`. In every language.
+ * The home game's table and page are the home and `/info`
+ * (pages/[[game]].vue, pages/info/[[game]].vue), so its own name leads there;
+ * the tables used to live under `/play`. In every language.
  */
 const tableRedirects = Object.fromEntries(
   LOCALES.flatMap(({ code }) => {
     const prefix = code === DEFAULT_LOCALE ? '' : `/${code}`;
     const redirect = (to: string) => ({ redirect: { to, statusCode: 301 } });
     return [
-      [`${prefix}/daily`, redirect(prefix || '/')],
+      [`${prefix}/${HOME_GAME}`, redirect(prefix || '/')],
+      [`${prefix}/info/${HOME_GAME}`, redirect(`${prefix}/info`)],
       [`${prefix}/play`, redirect(prefix || '/')],
       [`${prefix}/play/**`, redirect(`${prefix}/**`)],
     ];

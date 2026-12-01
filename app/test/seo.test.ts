@@ -33,8 +33,10 @@ describe('fill', () => {
 
 describe('browserOnlyPage', () => {
   it('reads the language and the game of play and round pages', () => {
-    expect(browserOnlyPage('/')).toMatchObject({ kind: 'play', slug: 'daily', locale: { code: 'en' } });
-    expect(browserOnlyPage('/fr')).toMatchObject({ kind: 'play', slug: 'daily', locale: { code: 'fr' } });
+    // The home is the roulette's table.
+    expect(browserOnlyPage('/')).toMatchObject({ kind: 'play', slug: 'roulette', locale: { code: 'en' } });
+    expect(browserOnlyPage('/fr')).toMatchObject({ kind: 'play', slug: 'roulette', locale: { code: 'fr' } });
+    expect(browserOnlyPage('/fr/daily')).toMatchObject({ kind: 'play', slug: 'daily', locale: { code: 'fr' } });
     expect(browserOnlyPage('/fr/hourly?x=1')).toMatchObject({
       kind: 'play',
       slug: 'hourly',
@@ -61,6 +63,9 @@ describe('sitemapXml', () => {
     expect(sitemap.match(/<url>/g)).toHaveLength(INDEXED_PATHS.length * LOCALES.length);
     expect(sitemap).toContain(`<loc>${ORIGIN}/ja/info/guess</loc>`);
     expect(sitemap).toContain(`<loc>${ORIGIN}/ja/guess</loc>`);
+    expect(sitemap).toContain(`<loc>${ORIGIN}/ja/daily</loc>`);
+    expect(sitemap).toContain(`<loc>${ORIGIN}/info/daily</loc>`);
+    expect(sitemap).not.toContain('/roulette<');
     expect(sitemap).toContain(`<loc>${ORIGIN}/legal/terms</loc>`);
   });
 
@@ -101,7 +106,7 @@ describe('llmsTxt', () => {
     expect(text.startsWith('# S☉Lucky\n\n> ')).toBe(true);
     expect(text).toContain(`[${en.games.hourly.name}](${ORIGIN}/info/hourly)`);
     expect(text).toContain(`[${en.nav.play}](${ORIGIN}/hourly)`);
-    for (const slug of ['daily', 'hourly', 'guess'] as const) {
+    for (const slug of ['daily', 'hourly', 'guess', 'roulette'] as const) {
       for (const step of Object.values(en.landing[slug].steps)) expect(text).toContain(`**${step.title}**`);
     }
     for (const item of Object.values(en.home.faq.items)) expect(text).toContain(`### ${item.q}`);
@@ -119,7 +124,14 @@ describe('shellHead', () => {
     const page = browserOnlyPage('/de/daily')!;
     const { title, head, noscript } = shellHead(page, '/de/daily', ORIGIN);
     expect(title).toBe('Tägliche Lotterie · S☉Lucky');
-    // The daily lottery's address is the home.
+    expect(head).toContain(`rel="canonical" href="${ORIGIN}/de/daily"`);
+    expect(head).toContain(`hreflang="x-default" href="${ORIGIN}/daily"`);
+    expect(head).toContain(`property="og:image" content="${ORIGIN}/og-daily.png"`);
+    expect(noscript).toContain(`href="${ORIGIN}/de/info/daily"`);
+  });
+
+  it('gives the home, the roulette’s table, the site’s own card', () => {
+    const { head, noscript } = shellHead(browserOnlyPage('/de')!, '/de', ORIGIN);
     expect(head).toContain(`rel="canonical" href="${ORIGIN}/de"`);
     expect(head).toContain(`hreflang="x-default" href="${ORIGIN}/"`);
     expect(head).toContain(`property="og:image" content="${ORIGIN}/og.png"`);

@@ -11,7 +11,7 @@
 import { GAME_SLUGS, type GameSlug } from '@solucky/client';
 
 import { LEGAL_PAGES, LEGAL_UPDATED, OPERATOR } from '../../app/utils/legal';
-import { infoPath, playPath, shareImagePath } from '../../app/utils/play';
+import { HOME_GAME, infoPath, playPath, shareImagePath } from '../../app/utils/play';
 import { DEFAULT_LOCALE, type Locale, type LocaleInfo, LOCALES } from '../../i18n/languages';
 import ar from '../../i18n/locales/ar';
 import de from '../../i18n/locales/de';
@@ -69,17 +69,14 @@ export function localizedPath(code: string, path: string): string {
 }
 
 /**
- * The pages worth indexing, in every language: each game's table (the daily
- * lottery's is the home, `/`) and its own page (the daily lottery's is
- * `/info`), then the legal pages.
+ * The pages worth indexing, in every language: each game's table (the
+ * roulette's is the home, `/`) and its own page (the roulette's is `/info`),
+ * then the legal pages.
  */
+const HOME_FIRST = [HOME_GAME, ...GAME_SLUGS.filter((slug) => slug !== HOME_GAME)];
 export const INDEXED_PATHS: readonly { path: string; lastmod?: string }[] = [
-  { path: '/' },
-  { path: '/hourly' },
-  { path: '/guess' },
-  { path: '/info' },
-  { path: '/info/hourly' },
-  { path: '/info/guess' },
+  ...HOME_FIRST.map((slug) => ({ path: playPath(slug) })),
+  ...HOME_FIRST.map((slug) => ({ path: infoPath(slug) })),
   ...LEGAL_PAGES.map((page) => ({ path: page.to, lastmod: LEGAL_UPDATED })),
 ];
 
@@ -169,13 +166,15 @@ export function llmsTxt(facts: SiteFacts, d: Dict = en): string {
       return `- **${rule.title}**${game}: ${rule.description}`;
     },
   );
-  const faq = (['what', 'real', 'price', 'odds', 'guess', 'draw', 'country', 'validator'] as const).map((id) => {
-    const answer =
-      id === 'real' && facts.cluster !== 'mainnet'
-        ? fill(d.home.faq.items.real.test, { cluster: facts.clusterLabel })
-        : fill(d.home.faq.items[id].a, { max });
-    return `### ${d.home.faq.items[id].q}\n\n${answer}`;
-  });
+  const faq = (['what', 'real', 'price', 'odds', 'roulette', 'guess', 'draw', 'country', 'validator'] as const).map(
+    (id) => {
+      const answer =
+        id === 'real' && facts.cluster !== 'mainnet'
+          ? fill(d.home.faq.items.real.test, { cluster: facts.clusterLabel })
+          : fill(d.home.faq.items[id].a, { max });
+      return `### ${d.home.faq.items[id].q}\n\n${answer}`;
+    },
+  );
   const legal = LEGAL_PAGES.map((page) => `- [${d.legal.pages[page.key].label}](${url(page.to)})`);
   const languages = LOCALES.map((l: LocaleInfo) => `${l.english} (${url(localizedPath(l.code, '/'))})`).join(', ');
 
@@ -227,7 +226,7 @@ export function browserOnlyPage(path: string): { locale: LocaleInfo; kind: 'play
   // A table is `/` or `/<slug>`; a round is `/rounds/<slug>/<period>`.
   const round = rest[0] === 'rounds' && rest.length === 3;
   if (!round && rest.length > 1) return null;
-  const slug = ((round ? rest[1] : rest[0]) ?? 'daily') as GameSlug;
+  const slug = ((round ? rest[1] : rest[0]) ?? HOME_GAME) as GameSlug;
   if (!GAME_SLUGS.includes(slug)) return null;
   return { locale, kind: round ? 'round' : 'play', slug };
 }
@@ -247,7 +246,7 @@ export function shellHead(
   const game = d.games[page.slug];
   const title = `${game.name} · S☉Lucky`;
   const description = page.kind === 'play' ? `${game.description} ${d.play.description}` : game.description;
-  // The daily lottery's table is the home, /; /daily leads there.
+  // The home game's table is the home, /; /roulette leads there.
   const route = page.kind === 'play' ? playPath(page.slug) : null;
   const canonical = route ? `${origin}${localizedPath(page.locale.code, route)}` : `${origin}${path.split('?')[0]}`;
   const attr = (text: string) => xml(text);

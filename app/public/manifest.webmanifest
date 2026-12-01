@@ -2,7 +2,7 @@
   "id": "/",
   "name": "S☉Lucky",
   "short_name": "S☉Lucky",
-  "description": "The daily lottery on Solana",
+  "description": "A roulette every minute and lotteries on Solana",
   "lang": "en",
   "start_url": "/",
   "scope": "/",
@@ -16,9 +16,15 @@
   ],
   "shortcuts": [
     {
+      "name": "Roulette",
+      "short_name": "Roulette",
+      "url": "/",
+      "icons": [{ "src": "/favicon.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
       "name": "Daily lottery",
       "short_name": "Daily",
-      "url": "/",
+      "url": "/daily",
       "icons": [{ "src": "/favicon.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
