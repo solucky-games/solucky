@@ -18,6 +18,16 @@ const ja: Dict = {
     label: '言語',
   },
 
+  music: {
+    label: '音楽プレーヤー',
+    play: '再生',
+    pause: '一時停止',
+    next: '次の曲',
+    previous: '前の曲',
+    volume: '音量',
+    seek: '再生位置',
+    credit: '音楽：{artist}、{license}',
+  },
   settings: {
     label: '設定',
     theme: 'テーマ',
@@ -566,6 +576,28 @@ const ja: Dict = {
       '宝くじと数字当ての番号は0から{max}まで、ルーレットのホイールの番号は0から99までです。当選者はポットの80%を獲得し、運営手数料は残りから差し引かれ、余った分は次のラウンドに繰り越されます。',
     others: 'ほかの3つの遊び方',
     discover: '詳しく見る',
+    soon: '近日公開',
+    lottery: { short: '宝くじ' },
+    poker: {
+      name: 'ポーカー',
+      short: 'ポーカー',
+      description: 'ポーカーがS☉Luckyに登場します。まだオープンしていません。',
+    },
+    blackjack: {
+      name: 'ブラックジャック',
+      short: '21',
+      description: 'ブラックジャック（21）がS☉Luckyに登場します。まだオープンしていません。',
+    },
+    baccarat: {
+      name: 'バカラ',
+      short: 'バカラ',
+      description: 'バカラがS☉Luckyに登場します。まだオープンしていません。',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'QueensがS☉Luckyに登場します。まだオープンしていません。',
+    },
     roulette: {
       name: 'ルーレット',
       short: 'ルーレット',
@@ -832,6 +864,27 @@ const ja: Dict = {
 
   country: {
     private: '海賊',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'エラー {code}',
+    title: 'ここに運はありません',
+    body: '招き猫が何度も招いてみましたが、このページは現れませんでした。',
+    brokenTitle: '何かが壊れました',
+    brokenBody: '招き猫がテーブルから何かを落としてしまいました。少ししてからもう一度お試しください。',
+    home: 'ホームに戻る',
+    retry: '再試行',
+    pet: '招き猫をなでる',
+    quips: {
+      look: 'ニャー？コインの下を全部探しましたが、何もありませんでした。',
+      wheel: '{code}はルーレットにすらありません。99までです。',
+      wave: '招くのは福です。迷子のページではありません。',
+      fetch: '取ってきてあげたいけれど、取ってこられるのはコインだけです。',
+      bag: '幸運の袋にも入っていません。',
+      again: 'もう一回なでてください。ページは戻りませんが、気持ちいいです。',
+      jackpot: 'ジャックポット！なでなでの、ですけど。ページはまだ見つかりません。',
+    },
   },
 
   errors: {

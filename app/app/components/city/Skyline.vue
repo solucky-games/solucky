@@ -285,7 +285,7 @@ onBeforeUnmount(() => {
   animation-play-state: paused !important;
 }
 
-/* Night falls from the page into the city: clear on top, magenta at the horizon. */
+/* Night falls from the page into the city: clear on top, red at the horizon. */
 .sky {
   position: absolute;
   inset: 0;

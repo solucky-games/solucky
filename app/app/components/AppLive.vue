@@ -6,6 +6,8 @@ import type { Who } from '~/utils/profile';
 // The whole site's live toasts, on every page: visitors arriving (batched),
 // players signing up and in, bets read on-chain and wins just paid (useLive).
 // Your own news is skipped: your bets already have the transaction's toast.
+// Sound: a short tick for others' bets. The long pot sound is only for your
+// own win (DrawReveal, the roulette's table), never for someone else's news.
 
 /** Joins this close together share one toast. */
 const JOIN_BATCH_MS = 4_000;
@@ -77,7 +79,7 @@ const stop = live.onEvent((event) => {
       const now = Date.now();
       if (now - lastBet < BET_TOAST_MS) break;
       lastBet = now;
-      sound.play('pot');
+      sound.play('click');
       const [number] = event.n;
       toast.add({
         title:
@@ -93,7 +95,6 @@ const stop = live.onEvent((event) => {
       break;
     }
     case 'win':
-      sound.play('pot');
       toast.add({
         title: t('live.won', { who: name(event.who), amount: formatSol(BigInt(event.payout), 3) }),
         description: t('live.wonWith', { game: game(event.g), number: formatNumber(event.number) }),

@@ -18,6 +18,16 @@ const vi: Dict = {
     label: 'Ngôn ngữ',
   },
 
+  music: {
+    label: 'Trình phát nhạc',
+    play: 'Phát',
+    pause: 'Tạm dừng',
+    next: 'Bài tiếp theo',
+    previous: 'Bài trước',
+    volume: 'Âm lượng',
+    seek: 'Vị trí trong bài',
+    credit: 'Nhạc của {artist}, {license}',
+  },
   settings: {
     label: 'Cài đặt',
     theme: 'Giao diện',
@@ -566,6 +576,28 @@ const vi: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Thêm ba cách để chơi',
     discover: 'Khám phá',
+    soon: 'Sắp có',
+    lottery: { short: 'Xổ số' },
+    poker: {
+      name: 'Poker',
+      short: 'Poker',
+      description: 'Poker sắp có trên S☉Lucky. Hiện chưa mở.',
+    },
+    blackjack: {
+      name: 'Blackjack',
+      short: '21',
+      description: 'Blackjack, trò chơi 21 điểm, sắp có trên S☉Lucky. Hiện chưa mở.',
+    },
+    baccarat: {
+      name: 'Baccarat',
+      short: 'Baccarat',
+      description: 'Baccarat sắp có trên S☉Lucky. Hiện chưa mở.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens sắp có trên S☉Lucky. Hiện chưa mở.',
+    },
     roulette: {
       name: 'Roulette',
       short: 'Roulette',
@@ -832,6 +864,27 @@ const vi: Dict = {
 
   country: {
     private: 'Cướp biển',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'Lỗi {code}',
+    title: 'Ở đây không có may mắn',
+    body: 'Mèo thần tài của chúng tôi vẫy mãi vẫy mãi, nhưng trang này chẳng bao giờ xuất hiện.',
+    brokenTitle: 'Có gì đó bị hỏng',
+    brokenBody: 'Mèo thần tài vừa làm rơi thứ gì đó khỏi bàn. Hãy thử lại sau giây lát.',
+    home: 'Đưa tôi về trang chủ',
+    retry: 'Thử lại',
+    pet: 'Vuốt ve mèo thần tài',
+    quips: {
+      look: 'Meo? Tôi đã tìm dưới từng đồng xu. Chẳng có gì.',
+      wheel: 'Số {code} còn chẳng có trên vòng quay. Nó chỉ đến 99.',
+      wave: 'Tôi vẫy để gọi may mắn, không phải để tìm trang thất lạc.',
+      fetch: 'Tôi sẽ tha nó về cho bạn, nhưng tôi chỉ tha xu thôi.',
+      bag: 'Trong túi may mắn của tôi cũng không có.',
+      again: 'Vuốt ve tôi lần nữa đi. Trang sẽ không quay lại, nhưng dễ chịu lắm.',
+      jackpot: 'Trúng độc đắc! Tiếc là độc đắc vuốt ve. Trang vẫn biến mất.',
+    },
   },
 
   errors: {

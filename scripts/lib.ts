@@ -137,6 +137,8 @@ export async function initialize(
     await ix.initialize({
       authority: client.payer,
       treasury: setup.treasury,
+      // The program itself, not the address in the IDL: SOLUCKY_PROGRAM_ID may name another deployment.
+      program: PROGRAM_ADDRESS,
       programData,
       maxNumber: setup.maxNumber,
     }),

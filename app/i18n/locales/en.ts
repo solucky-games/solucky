@@ -30,6 +30,16 @@ const en = {
     label: 'Language',
   },
 
+  music: {
+    label: 'Music player',
+    play: 'Play',
+    pause: 'Pause',
+    next: 'Next track',
+    previous: 'Previous track',
+    volume: 'Volume',
+    seek: 'Position in the track',
+    credit: 'Music by {artist}, {license}',
+  },
   settings: {
     label: 'Settings',
     theme: 'Theme',
@@ -580,6 +590,31 @@ const en = {
     /** On a game's page, over the cards of the three others. */
     others: 'Three more ways to play',
     discover: 'Discover',
+    /** In the header and on its page, a game that is not open yet. */
+    soon: 'Soon',
+    /** The header's tab over the daily and hourly lotteries and Guess the number. */
+    lottery: { short: 'Lottery' },
+    /** Games to come: a tab and a page each, nothing to play yet. */
+    poker: {
+      name: 'Poker',
+      short: 'Poker',
+      description: 'Poker is coming to S☉Lucky. It is not open yet.',
+    },
+    blackjack: {
+      name: 'Blackjack',
+      short: '21',
+      description: 'Blackjack, the game of 21, is coming to S☉Lucky. It is not open yet.',
+    },
+    baccarat: {
+      name: 'Baccarat',
+      short: 'Baccarat',
+      description: 'Baccarat is coming to S☉Lucky. It is not open yet.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens is coming to S☉Lucky. It is not open yet.',
+    },
     roulette: {
       name: 'Roulette',
       short: 'Roulette',
@@ -847,6 +882,27 @@ const en = {
 
   country: {
     private: 'Pirate',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'Error {code}',
+    title: 'No luck here',
+    body: 'Our lucky cat waved and waved, but this page never showed up.',
+    brokenTitle: 'Something broke',
+    brokenBody: 'The lucky cat knocked something off the table. Try again in a moment.',
+    home: 'Take me home',
+    retry: 'Try again',
+    pet: 'Pet the lucky cat',
+    quips: {
+      look: 'Meow? I checked under every coin. Nothing.',
+      wheel: '{code} isn’t even on the wheel. It stops at 99.',
+      wave: 'I wave for luck, not for lost pages.',
+      fetch: 'I’d fetch it for you, but I only fetch coins.',
+      bag: 'Not in my lucky bag either.',
+      again: 'Pet me again. It won’t bring the page back, but it’s nice.',
+      jackpot: 'Jackpot! Of pets, sadly. The page is still gone.',
+    },
   },
 
   errors: {

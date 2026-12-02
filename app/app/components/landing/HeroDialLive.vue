@@ -91,8 +91,8 @@ const summary = computed(() => {
     <svg viewBox="-100 -100 200 200" class="absolute inset-0 size-full" role="img" :aria-label="summary">
       <defs>
         <linearGradient id="hero-dial-arc" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" style="stop-color: var(--color-violet-400)" />
-          <stop offset="1" style="stop-color: var(--color-fuchsia-500)" />
+          <stop offset="0" style="stop-color: var(--color-red-500)" />
+          <stop offset="1" style="stop-color: var(--color-amber-500)" />
         </linearGradient>
         <linearGradient id="hero-dial-sweep" gradientUnits="userSpaceOnUse" x1="0" y1="-66" x2="-48" y2="-46">
           <stop offset="0" style="stop-color: var(--ui-primary); stop-opacity: 0.22" />

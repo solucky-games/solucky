@@ -18,6 +18,16 @@ const ar: Dict = {
     label: 'اللغة',
   },
 
+  music: {
+    label: 'مشغل الموسيقى',
+    play: 'تشغيل',
+    pause: 'إيقاف مؤقت',
+    next: 'المقطع التالي',
+    previous: 'المقطع السابق',
+    volume: 'مستوى الصوت',
+    seek: 'الموضع في المقطع',
+    credit: 'الموسيقى من {artist}، {license}',
+  },
   settings: {
     label: 'الإعدادات',
     theme: 'المظهر',
@@ -569,6 +579,28 @@ const ar: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'ثلاث طرق أخرى للعب',
     discover: 'اكتشف',
+    soon: 'قريبًا',
+    lottery: { short: 'اليانصيب' },
+    poker: {
+      name: 'البوكر',
+      short: 'بوكر',
+      description: 'البوكر قادم إلى S☉Lucky. لم يُفتح بعد.',
+    },
+    blackjack: {
+      name: 'بلاك جاك',
+      short: '21',
+      description: 'بلاك جاك، لعبة الـ21، قادمة إلى S☉Lucky. لم تُفتح بعد.',
+    },
+    baccarat: {
+      name: 'الباكارا',
+      short: 'باكارا',
+      description: 'الباكارا قادمة إلى S☉Lucky. لم تُفتح بعد.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens قادمة إلى S☉Lucky. لم تُفتح بعد.',
+    },
     roulette: {
       name: 'الروليت',
       short: 'روليت',
@@ -837,6 +869,27 @@ const ar: Dict = {
 
   country: {
     private: 'قرصان',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'خطأ {code}',
+    title: 'لا حظّ هنا',
+    body: 'لوّح قطّ الحظّ لدينا مرارًا وتكرارًا، لكن هذه الصفحة لم تظهر أبدًا.',
+    brokenTitle: 'حدث عطل ما',
+    brokenBody: 'أسقط قطّ الحظّ شيئًا عن الطاولة. أعد المحاولة بعد قليل.',
+    home: 'خذني إلى الصفحة الرئيسية',
+    retry: 'أعد المحاولة',
+    pet: 'داعب قطّ الحظّ',
+    quips: {
+      look: 'مياو؟ بحثت تحت كل عملة. لا شيء.',
+      wheel: 'الرقم {code} ليس على العجلة أصلًا. إنها تتوقف عند 99.',
+      wave: 'ألوّح لجلب الحظ، لا للعثور على الصفحات الضائعة.',
+      fetch: 'كنت سأجلبها لك، لكنني لا أجلب إلا العملات.',
+      bag: 'وليست في كيس حظّي أيضًا.',
+      again: 'داعبني مرة أخرى. لن تعود الصفحة، لكنه شعور لطيف.',
+      jackpot: 'الجائزة الكبرى! من المداعبات للأسف. الصفحة ما زالت مفقودة.',
+    },
   },
 
   errors: {

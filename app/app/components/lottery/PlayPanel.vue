@@ -154,12 +154,12 @@ const buyLabel = computed(() => {
 function press(digit: number) {
   if (spinning.value) return;
   live.touchKeypad();
-  sound.play('click');
   const next = digits.value === '0' ? String(digit) : digits.value + digit;
   if (next.length > maxDigits.value || Number(next) > maxNumber.value) {
     sound.play('wrong');
     return;
   }
+  sound.play('click');
   digits.value = next;
 }
 

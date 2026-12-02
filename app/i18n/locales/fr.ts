@@ -18,6 +18,16 @@ const fr: Dict = {
     label: 'Langue',
   },
 
+  music: {
+    label: 'Lecteur de musique',
+    play: 'Lire',
+    pause: 'Pause',
+    next: 'Piste suivante',
+    previous: 'Piste précédente',
+    volume: 'Volume',
+    seek: 'Position dans la piste',
+    credit: 'Musique de {artist}, {license}',
+  },
   settings: {
     label: 'Réglages',
     theme: 'Thème',
@@ -573,6 +583,28 @@ const fr: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Trois autres façons de jouer',
     discover: 'Découvrir',
+    soon: 'Bientôt',
+    lottery: { short: 'Loterie' },
+    poker: {
+      name: 'Poker',
+      short: 'Poker',
+      description: 'Le poker arrive sur S☉Lucky. Il n’est pas encore ouvert.',
+    },
+    blackjack: {
+      name: 'Blackjack',
+      short: '21',
+      description: 'Le blackjack, le jeu du 21, arrive sur S☉Lucky. Il n’est pas encore ouvert.',
+    },
+    baccarat: {
+      name: 'Baccara',
+      short: 'Baccara',
+      description: 'Le baccara arrive sur S☉Lucky. Il n’est pas encore ouvert.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens arrive sur S☉Lucky. Il n’est pas encore ouvert.',
+    },
     roulette: {
       name: 'Roulette',
       short: 'Roulette',
@@ -844,6 +876,27 @@ const fr: Dict = {
 
   country: {
     private: 'Pirate',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'Erreur {code}',
+    title: 'Pas de chance ici',
+    body: 'Notre chat porte-bonheur a fait signe encore et encore, mais cette page n’est jamais venue.',
+    brokenTitle: 'Quelque chose a cassé',
+    brokenBody: 'Le chat porte-bonheur a fait tomber quelque chose de la table. Réessaie dans un instant.',
+    home: 'Ramène-moi à l’accueil',
+    retry: 'Réessayer',
+    pet: 'Caresser le chat porte-bonheur',
+    quips: {
+      look: 'Miaou ? J’ai regardé sous chaque pièce. Rien.',
+      wheel: '{code} n’est même pas sur la roue. Elle s’arrête à 99.',
+      wave: 'Je fais signe pour la chance, pas pour les pages perdues.',
+      fetch: 'Je te la rapporterais bien, mais je ne rapporte que des pièces.',
+      bag: 'Pas dans mon sac porte-bonheur non plus.',
+      again: 'Caresse-moi encore. Ça ne fera pas revenir la page, mais c’est agréable.',
+      jackpot: 'Jackpot ! De caresses, hélas. La page a toujours disparu.',
+    },
   },
 
   errors: {

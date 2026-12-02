@@ -16,9 +16,11 @@ const floating = 'bg-default ring-0 shadow-(--neu-lg) rounded-2xl';
 export default defineAppConfig({
   ui: {
     colors: {
-      primary: 'violet',
-      // Readouts and live signals.
-      secondary: 'cyan',
+      primary: 'red',
+      // Readouts and live signals: the gold of the lucky cat's coin.
+      secondary: 'yellow',
+      // Out of the gold's way.
+      warning: 'orange',
       neutral: 'slate',
     },
     button: {
