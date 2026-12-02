@@ -26,12 +26,17 @@ log(`crank on ${RPC_URL} for ${PROGRAM_ADDRESS} as ${client.payer.address}`);
 
 for (;;) {
   await pruneRounds(client).catch((error: unknown) => log(`pruning failed: ${String(error)}`));
-  const pending = await settleRounds(client);
+  // A pass the RPC refuses (a rate limit, a timeout) is tried again after the
+  // interval, like the site's crank does, rather than hammering the endpoint.
+  const pending = await settleRounds(client).catch((error: unknown) => {
+    log(`pass failed: ${error instanceof Error ? error.message : String(error)}`);
+    return null;
+  });
   if (!args.watch && (pending === 0 || Date.now() > deadline)) {
-    log(pending === 0 ? 'every finished round is settled' : `${pending} round(s) still pending, giving up`);
+    log(pending === 0 ? 'every finished round is settled' : 'rounds still pending, giving up');
     process.exit(pending === 0 ? 0 : 1);
   }
   // Each pass moves a round one step; the draw needs ~8 slots after the close,
   // so a guess is checked a few seconds after it is bought.
-  await Bun.sleep(args.watch && pending === 0 ? interval : 3_000);
+  await Bun.sleep(pending === null || (args.watch && pending === 0) ? interval : 3_000);
 }
