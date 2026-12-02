@@ -38,7 +38,7 @@ const SOON_ICONS: Record<SoonGame, string> = {
   poker: 'i-lucide-spade',
   blackjack: 'i-lucide-club',
   baccarat: 'i-lucide-diamond',
-  queens: 'i-lucide-heart',
+  queens: 'i-lucide-crown',
 };
 
 const { t } = useI18n();
