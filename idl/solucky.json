@@ -311,6 +311,117 @@
       ]
     },
     {
+      "name": "cancel_match",
+      "docs": [
+        "Gives a waiting match's stake and rent back to its opener: its opener",
+        "at any time, anyone once nobody kept it waiting."
+      ],
+      "discriminator": [
+        142,
+        136,
+        247,
+        45,
+        92,
+        112,
+        180,
+        83
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "queens_match",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.players [0]",
+                "account": "Match"
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.nonce",
+                "account": "Match"
+              }
+            ]
+          }
+        },
+        {
+          "name": "opener",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_table",
+      "docs": [
+        "Gives an open table's stake and rent back to its opener."
+      ],
+      "discriminator": [
+        242,
+        161,
+        251,
+        74,
+        29,
+        143,
+        155,
+        203
+      ],
+      "accounts": [
+        {
+          "name": "opener",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "table"
+          ]
+        },
+        {
+          "name": "table",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  98,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table.opener",
+                "account": "Table"
+              },
+              {
+                "kind": "account",
+                "path": "table.nonce",
+                "account": "Table"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "claim_prize",
       "docs": [
         "Pays the winner."
@@ -390,6 +501,127 @@
           "relations": [
             "ticket"
           ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim_timeout",
+      "docs": [
+        "Ends a match whose seat to move ran out of time."
+      ],
+      "discriminator": [
+        130,
+        234,
+        45,
+        53,
+        120,
+        90,
+        86,
+        178
+      ],
+      "accounts": [
+        {
+          "name": "queens_match",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.players [0]",
+                "account": "Match"
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.nonce",
+                "account": "Match"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_match",
+      "docs": [
+        "Closes a paid match an hour after it ended: the fee to the treasury,",
+        "the rent back to the opener."
+      ],
+      "discriminator": [
+        79,
+        174,
+        36,
+        80,
+        233,
+        185,
+        176,
+        239
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "queens_match",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.players [0]",
+                "account": "Match"
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.nonce",
+                "account": "Match"
+              }
+            ]
+          }
+        },
+        {
+          "name": "opener",
+          "writable": true
+        },
+        {
+          "name": "treasury",
+          "writable": true
         }
       ],
       "args": []
@@ -495,6 +727,80 @@
         },
         {
           "name": "owner",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_table",
+      "docs": [
+        "Closes a dealt table an hour later: the house's take to the treasury,",
+        "the rent back to the opener."
+      ],
+      "discriminator": [
+        149,
+        214,
+        44,
+        14,
+        190,
+        244,
+        132,
+        48
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "table",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  98,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table.opener",
+                "account": "Table"
+              },
+              {
+                "kind": "account",
+                "path": "table.nonce",
+                "account": "Table"
+              }
+            ]
+          }
+        },
+        {
+          "name": "opener",
+          "writable": true
+        },
+        {
+          "name": "treasury",
           "writable": true
         }
       ],
@@ -630,6 +936,123 @@
         {
           "name": "treasury",
           "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "deal_match",
+      "docs": [
+        "Deals a joined match from the pinned slot's hash: the armies, their",
+        "squares and the seat that moves first."
+      ],
+      "discriminator": [
+        172,
+        88,
+        22,
+        143,
+        11,
+        133,
+        45,
+        167
+      ],
+      "accounts": [
+        {
+          "name": "queens_match",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.players [0]",
+                "account": "Match"
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.nonce",
+                "account": "Match"
+              }
+            ]
+          }
+        },
+        {
+          "name": "slot_hashes",
+          "docs": [
+            "deserialize on-chain."
+          ],
+          "address": "SysvarS1otHashes111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "deal_table",
+      "docs": [
+        "Deals a joined table from the pinned slot's hash and pays the players."
+      ],
+      "discriminator": [
+        193,
+        154,
+        203,
+        223,
+        187,
+        18,
+        165,
+        150
+      ],
+      "accounts": [
+        {
+          "name": "table",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  98,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table.opener",
+                "account": "Table"
+              },
+              {
+                "kind": "account",
+                "path": "table.nonce",
+                "account": "Table"
+              }
+            ]
+          }
+        },
+        {
+          "name": "opener",
+          "writable": true
+        },
+        {
+          "name": "joiner",
+          "writable": true
+        },
+        {
+          "name": "slot_hashes",
+          "docs": [
+            "deserialize on-chain."
+          ],
+          "address": "SysvarS1otHashes111111111111111111111111111"
         }
       ],
       "args": []
@@ -782,6 +1205,387 @@
       ]
     },
     {
+      "name": "join_match",
+      "docs": [
+        "Takes the second seat of a waiting match for the same stake, and pins",
+        "the slot that will deal it."
+      ],
+      "discriminator": [
+        244,
+        8,
+        47,
+        130,
+        192,
+        59,
+        179,
+        44
+      ],
+      "accounts": [
+        {
+          "name": "joiner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "queens_match",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.players [0]",
+                "account": "Match"
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.nonce",
+                "account": "Match"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "delegate",
+          "type": "pubkey"
+        },
+        {
+          "name": "stake",
+          "type": "u64"
+        },
+        {
+          "name": "fee_bps",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "join_table",
+      "docs": [
+        "Takes the other side of an open table with the same stake, and pins",
+        "the slot that will deal the hand."
+      ],
+      "discriminator": [
+        14,
+        117,
+        84,
+        51,
+        95,
+        146,
+        171,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "joiner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "table",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  98,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table.opener",
+                "account": "Table"
+              },
+              {
+                "kind": "account",
+                "path": "table.nonce",
+                "account": "Table"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "stake",
+          "type": "u64"
+        },
+        {
+          "name": "side",
+          "type": {
+            "defined": {
+              "name": "Side"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "keep_match",
+      "docs": [
+        "Keeps a waiting match open for another 90 seconds."
+      ],
+      "discriminator": [
+        237,
+        128,
+        83,
+        180,
+        213,
+        89,
+        148,
+        205
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "queens_match",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.players [0]",
+                "account": "Match"
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.nonce",
+                "account": "Match"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "offer_draw",
+      "docs": [
+        "Offers a draw at move number `ply`, or accepts the other seat's offer."
+      ],
+      "discriminator": [
+        87,
+        16,
+        73,
+        235,
+        76,
+        137,
+        216,
+        229
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "queens_match",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.players [0]",
+                "account": "Match"
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.nonce",
+                "account": "Match"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "ply",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "open_match",
+      "docs": [
+        "Opens a Queens match and stakes on it: it waits for a second player",
+        "(`invited`, or anyone if it is the default key). `delegate` is a key",
+        "the opener's browser keeps to make the moves."
+      ],
+      "discriminator": [
+        208,
+        231,
+        100,
+        44,
+        102,
+        12,
+        220,
+        99
+      ],
+      "accounts": [
+        {
+          "name": "opener",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "game"
+        },
+        {
+          "name": "queens_match",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "opener"
+              },
+              {
+                "kind": "arg",
+                "path": "nonce"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "nonce",
+          "type": "u64"
+        },
+        {
+          "name": "stake_tier",
+          "type": "u8"
+        },
+        {
+          "name": "time_tier",
+          "type": "u8"
+        },
+        {
+          "name": "delegate",
+          "type": "pubkey"
+        },
+        {
+          "name": "invited",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
       "name": "open_session",
       "docs": [
         "Starts a quick-buy session for a key the owner's browser keeps, or",
@@ -848,6 +1652,163 @@
       ]
     },
     {
+      "name": "open_table",
+      "docs": [
+        "Opens a baccarat table: `stake` on `side`, waiting for a second player."
+      ],
+      "discriminator": [
+        251,
+        98,
+        127,
+        54,
+        103,
+        12,
+        106,
+        246
+      ],
+      "accounts": [
+        {
+          "name": "opener",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "game"
+        },
+        {
+          "name": "table",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  98,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "opener"
+              },
+              {
+                "kind": "arg",
+                "path": "nonce"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "nonce",
+          "type": "u64"
+        },
+        {
+          "name": "stake",
+          "type": "u64"
+        },
+        {
+          "name": "side",
+          "type": {
+            "defined": {
+              "name": "Side"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "play_move",
+      "docs": [
+        "Plays the move from one square to another, as the match's move number",
+        "`ply`, and ends the match if it mates or draws."
+      ],
+      "discriminator": [
+        238,
+        70,
+        57,
+        142,
+        51,
+        180,
+        219,
+        31
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "queens_match",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.players [0]",
+                "account": "Match"
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.nonce",
+                "account": "Match"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "ply",
+          "type": "u16"
+        },
+        {
+          "name": "from",
+          "type": "u8"
+        },
+        {
+          "name": "to",
+          "type": "u8"
+        }
+      ]
+    },
+    {
       "name": "prune_round",
       "docs": [
         "Closes a settled roulette round an hour after it ends; its rent goes",
@@ -910,6 +1871,57 @@
                 "kind": "account",
                 "path": "round.kind",
                 "account": "Round"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "resign_match",
+      "docs": [
+        "Gives up the match."
+      ],
+      "discriminator": [
+        225,
+        122,
+        82,
+        109,
+        149,
+        204,
+        10,
+        149
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "queens_match",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.players [0]",
+                "account": "Match"
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.nonce",
+                "account": "Match"
               }
             ]
           }
@@ -1001,6 +2013,61 @@
       ]
     },
     {
+      "name": "settle_match",
+      "docs": [
+        "Pays a finished match: the winner, or each player on a draw."
+      ],
+      "discriminator": [
+        71,
+        124,
+        117,
+        96,
+        191,
+        217,
+        116,
+        24
+      ],
+      "accounts": [
+        {
+          "name": "queens_match",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.players [0]",
+                "account": "Match"
+              },
+              {
+                "kind": "account",
+                "path": "queens_match.nonce",
+                "account": "Match"
+              }
+            ]
+          }
+        },
+        {
+          "name": "opener",
+          "writable": true
+        },
+        {
+          "name": "joiner",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "update_config",
       "docs": [
         "Changes the config. A new `max_number` applies to the next rounds."
@@ -1083,6 +2150,19 @@
       ]
     },
     {
+      "name": "Match",
+      "discriminator": [
+        236,
+        63,
+        169,
+        38,
+        15,
+        56,
+        196,
+        162
+      ]
+    },
+    {
       "name": "Round",
       "discriminator": [
         87,
@@ -1106,6 +2186,19 @@
         188,
         72,
         144
+      ]
+    },
+    {
+      "name": "Table",
+      "discriminator": [
+        34,
+        100,
+        138,
+        97,
+        236,
+        129,
+        230,
+        112
       ]
     },
     {
@@ -1163,6 +2256,58 @@
       ]
     },
     {
+      "name": "MatchDealt",
+      "discriminator": [
+        4,
+        142,
+        199,
+        191,
+        149,
+        135,
+        20,
+        127
+      ]
+    },
+    {
+      "name": "MatchEnded",
+      "discriminator": [
+        13,
+        110,
+        70,
+        20,
+        143,
+        199,
+        207,
+        66
+      ]
+    },
+    {
+      "name": "MatchJoined",
+      "discriminator": [
+        94,
+        7,
+        113,
+        154,
+        236,
+        126,
+        100,
+        39
+      ]
+    },
+    {
+      "name": "MatchOpened",
+      "discriminator": [
+        0,
+        236,
+        203,
+        77,
+        152,
+        152,
+        153,
+        30
+      ]
+    },
+    {
       "name": "PrizeClaimed",
       "discriminator": [
         213,
@@ -1212,6 +2357,71 @@
         61,
         252,
         30
+      ]
+    },
+    {
+      "name": "TableCancelled",
+      "discriminator": [
+        183,
+        146,
+        31,
+        248,
+        2,
+        214,
+        160,
+        202
+      ]
+    },
+    {
+      "name": "TableClosed",
+      "discriminator": [
+        187,
+        170,
+        71,
+        249,
+        213,
+        114,
+        159,
+        192
+      ]
+    },
+    {
+      "name": "TableDealt",
+      "discriminator": [
+        247,
+        121,
+        93,
+        57,
+        219,
+        86,
+        123,
+        89
+      ]
+    },
+    {
+      "name": "TableJoined",
+      "discriminator": [
+        29,
+        211,
+        20,
+        117,
+        168,
+        33,
+        234,
+        24
+      ]
+    },
+    {
+      "name": "TableOpened",
+      "discriminator": [
+        32,
+        27,
+        47,
+        3,
+        173,
+        4,
+        220,
+        38
       ]
     },
     {
@@ -1403,6 +2613,131 @@
       "code": 6034,
       "name": "PruneTooEarly",
       "msg": "A round stays on-chain for an hour after it ends"
+    },
+    {
+      "code": 6035,
+      "name": "StakeTooLow",
+      "msg": "The stake is below the table minimum"
+    },
+    {
+      "code": 6036,
+      "name": "TableNotOpen",
+      "msg": "The table is not open"
+    },
+    {
+      "code": 6037,
+      "name": "TableNotJoined",
+      "msg": "The table is not waiting for its deal"
+    },
+    {
+      "code": 6038,
+      "name": "TableNotDealt",
+      "msg": "The table has not been dealt"
+    },
+    {
+      "code": 6039,
+      "name": "OwnTable",
+      "msg": "You cannot join your own table"
+    },
+    {
+      "code": 6040,
+      "name": "TableChanged",
+      "msg": "The table changed: its stake or side is not the one you accepted"
+    },
+    {
+      "code": 6041,
+      "name": "TableCloseTooEarly",
+      "msg": "A table stays on-chain for an hour after its deal"
+    },
+    {
+      "code": 6042,
+      "name": "InvalidMode",
+      "msg": "Unknown stake or clock"
+    },
+    {
+      "code": 6043,
+      "name": "MatchNotWaiting",
+      "msg": "The match is not waiting for a player"
+    },
+    {
+      "code": 6044,
+      "name": "MatchExpired",
+      "msg": "Nobody kept this match waiting; its stake goes back to its opener"
+    },
+    {
+      "code": 6045,
+      "name": "MatchStillWaiting",
+      "msg": "The match is still waiting for a player"
+    },
+    {
+      "code": 6046,
+      "name": "MatchChanged",
+      "msg": "The match changed: its stake, fee or clock is not the one you accepted"
+    },
+    {
+      "code": 6047,
+      "name": "OwnMatch",
+      "msg": "You cannot play against yourself"
+    },
+    {
+      "code": 6048,
+      "name": "NotInvited",
+      "msg": "This match is kept for another player"
+    },
+    {
+      "code": 6049,
+      "name": "MatchNotDealing",
+      "msg": "The match is not waiting for its deal"
+    },
+    {
+      "code": 6050,
+      "name": "MatchNotPlaying",
+      "msg": "The match is not being played"
+    },
+    {
+      "code": 6051,
+      "name": "NotInMatch",
+      "msg": "This key does not play in this match"
+    },
+    {
+      "code": 6052,
+      "name": "NotYourTurn",
+      "msg": "It is not your turn"
+    },
+    {
+      "code": 6053,
+      "name": "StaleMove",
+      "msg": "The board has moved on since this was sent"
+    },
+    {
+      "code": 6054,
+      "name": "IllegalMove",
+      "msg": "That move is not allowed"
+    },
+    {
+      "code": 6055,
+      "name": "OutOfTime",
+      "msg": "Your clock ran out"
+    },
+    {
+      "code": 6056,
+      "name": "ClockRunning",
+      "msg": "The clock has not run out"
+    },
+    {
+      "code": 6057,
+      "name": "MatchNotOver",
+      "msg": "The match is not over"
+    },
+    {
+      "code": 6058,
+      "name": "MatchNotSettled",
+      "msg": "The match has not been paid"
+    },
+    {
+      "code": 6059,
+      "name": "MatchCloseTooEarly",
+      "msg": "A match stays on-chain for an hour after it ends"
     }
   ],
   "types": [
@@ -1509,6 +2844,38 @@
       }
     },
     {
+      "name": "EndReason",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "Checkmate"
+          },
+          {
+            "name": "Stalemate"
+          },
+          {
+            "name": "Material"
+          },
+          {
+            "name": "Agreed"
+          },
+          {
+            "name": "Time"
+          },
+          {
+            "name": "Resigned"
+          },
+          {
+            "name": "MoveCap"
+          }
+        ]
+      }
+    },
+    {
       "name": "FeeCollected",
       "type": {
         "kind": "struct",
@@ -1599,6 +2966,410 @@
           {
             "name": "fee_bps",
             "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Match",
+      "docs": [
+        "A match of Queens between two players, for the same stake each. The",
+        "account holds the stakes on top of its rent until `settle_match` pays",
+        "them out, then the house fee until `close_match`. Its fields are in a",
+        "fixed order (`status` at 8, the tiers at 9 and 10, the players at 11 and",
+        "43) for the lobby's filters; new fields only go at the end."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "MatchStatus"
+              }
+            }
+          },
+          {
+            "name": "stake_tier",
+            "docs": [
+              "Index of the stake in `QUEENS_STAKES` and of the clock in `QUEENS_CLOCKS`."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "time_tier",
+            "type": "u8"
+          },
+          {
+            "name": "players",
+            "docs": [
+              "The opener (seat 0) and the joiner (seat 1). While the match waits,",
+              "seat 1 is the only wallet that may join (a rematch), or the default",
+              "key for anyone."
+            ],
+            "type": {
+              "array": [
+                "pubkey",
+                2
+              ]
+            }
+          },
+          {
+            "name": "delegates",
+            "docs": [
+              "For each seat, a key its browser keeps: it can make the seat's moves,",
+              "and nothing else, without asking the wallet."
+            ],
+            "type": {
+              "array": [
+                "pubkey",
+                2
+              ]
+            }
+          },
+          {
+            "name": "nonce",
+            "docs": [
+              "The opener's own number for the match's address."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "stake",
+            "docs": [
+              "Each player's stake, in lamports, and the game's fee when the match opened."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "expires_slot",
+            "docs": [
+              "While waiting: the last slot a second player can join at."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "target_slot",
+            "docs": [
+              "Slot pinned by `join_match`; the deal uses it or the next produced slot."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "draw_slot",
+            "docs": [
+              "Slot whose hash dealt the match, and that hash. The deal is",
+              "`queens::deal(sha256(\"queens\" || slot_hash || draw_slot || match))`."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "slot_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "armies",
+            "docs": [
+              "Each seat's army as dealt: its queens in the low two bits, its wildcard above."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                2
+              ]
+            }
+          },
+          {
+            "name": "board",
+            "docs": [
+              "The 64 squares (`queens::Board`)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          },
+          {
+            "name": "turn",
+            "docs": [
+              "The seat to move, the moves played, and the last one (from, to)."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "plies",
+            "type": "u16"
+          },
+          {
+            "name": "last_move",
+            "type": {
+              "array": [
+                "u8",
+                2
+              ]
+            }
+          },
+          {
+            "name": "clocks",
+            "docs": [
+              "Slots each seat has left, and the slot the seat to move's clock started."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                2
+              ]
+            }
+          },
+          {
+            "name": "turn_slot",
+            "type": "u64"
+          },
+          {
+            "name": "draw_offer",
+            "docs": [
+              "A standing draw offer: 0 for none, or 1 + the seat that made it."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "result",
+            "type": {
+              "defined": {
+                "name": "MatchResult"
+              }
+            }
+          },
+          {
+            "name": "reason",
+            "type": {
+              "defined": {
+                "name": "EndReason"
+              }
+            }
+          },
+          {
+            "name": "payout",
+            "docs": [
+              "The winner's amount, or each player's stake back on a draw."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          },
+          {
+            "name": "ended_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MatchDealt",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "queens_match",
+            "type": "pubkey"
+          },
+          {
+            "name": "slot",
+            "type": "u64"
+          },
+          {
+            "name": "slot_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "armies",
+            "type": {
+              "array": [
+                "u8",
+                2
+              ]
+            }
+          },
+          {
+            "name": "first",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MatchEnded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "queens_match",
+            "type": "pubkey"
+          },
+          {
+            "name": "result",
+            "type": {
+              "defined": {
+                "name": "MatchResult"
+              }
+            }
+          },
+          {
+            "name": "reason",
+            "type": {
+              "defined": {
+                "name": "EndReason"
+              }
+            }
+          },
+          {
+            "name": "plies",
+            "type": "u16"
+          },
+          {
+            "name": "payout",
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MatchJoined",
+      "docs": [
+        "A second player joined, or an expired slot was pinned again."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "queens_match",
+            "type": "pubkey"
+          },
+          {
+            "name": "joiner",
+            "type": "pubkey"
+          },
+          {
+            "name": "target_slot",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MatchOpened",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "queens_match",
+            "type": "pubkey"
+          },
+          {
+            "name": "opener",
+            "type": "pubkey"
+          },
+          {
+            "name": "stake",
+            "type": "u64"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "time_tier",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MatchResult",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "Seat0"
+          },
+          {
+            "name": "Seat1"
+          },
+          {
+            "name": "Draw"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MatchStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Waiting"
+          },
+          {
+            "name": "Dealing"
+          },
+          {
+            "name": "Playing"
+          },
+          {
+            "name": "Over"
+          },
+          {
+            "name": "Settled"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Outcome",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "Player"
+          },
+          {
+            "name": "Banker"
+          },
+          {
+            "name": "Tie"
           }
         ]
       }
@@ -1995,6 +3766,351 @@
       }
     },
     {
+      "name": "Side",
+      "docs": [
+        "A side of a baccarat table: the hand its player backs."
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Player"
+          },
+          {
+            "name": "Banker"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Table",
+      "docs": [
+        "A baccarat hand between two players: its opener backs one side, the",
+        "player who joins backs the other, both with the same stake. The account",
+        "holds the stakes on top of its rent until the deal pays them out, then",
+        "the house's take until `close_table`. Its fields are in a fixed order",
+        "(`opener` at 8, `joiner` at 40, `status` at 72) for the lobby's filters;",
+        "new fields only go at the end."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "opener",
+            "type": "pubkey"
+          },
+          {
+            "name": "joiner",
+            "docs": [
+              "The second player, or the default key until someone joins."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "TableStatus"
+              }
+            }
+          },
+          {
+            "name": "opener_side",
+            "type": {
+              "defined": {
+                "name": "Side"
+              }
+            }
+          },
+          {
+            "name": "stake",
+            "docs": [
+              "Each player's stake, in lamports."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "nonce",
+            "docs": [
+              "The opener's own number for the table's address."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "fee_bps",
+            "docs": [
+              "The game's fee when the table opened."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "opened_at",
+            "type": "i64"
+          },
+          {
+            "name": "target_slot",
+            "docs": [
+              "Slot pinned by `join_table`; the deal uses it or the next produced slot."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "draw_slot",
+            "docs": [
+              "Slot whose hash the deal used, that hash, and",
+              "`sha256(slot_hash || draw_slot || table)`."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "slot_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "randomness",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "player_cards",
+            "docs": [
+              "Cards 0 to 51 (rank `c % 13` from the ace, suit `c / 13`), `NO_CARD`",
+              "for a third card not drawn."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                3
+              ]
+            }
+          },
+          {
+            "name": "banker_cards",
+            "type": {
+              "array": [
+                "u8",
+                3
+              ]
+            }
+          },
+          {
+            "name": "outcome",
+            "type": {
+              "defined": {
+                "name": "Outcome"
+              }
+            }
+          },
+          {
+            "name": "payout",
+            "docs": [
+              "The winner's amount, or each player's stake back on a tie."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "docs": [
+              "The house's take: the fee, plus the commission on a Banker win."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "dealt_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TableCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "table",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TableClosed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "table",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TableDealt",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "table",
+            "type": "pubkey"
+          },
+          {
+            "name": "slot",
+            "type": "u64"
+          },
+          {
+            "name": "slot_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "randomness",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "player_cards",
+            "type": {
+              "array": [
+                "u8",
+                3
+              ]
+            }
+          },
+          {
+            "name": "banker_cards",
+            "type": {
+              "array": [
+                "u8",
+                3
+              ]
+            }
+          },
+          {
+            "name": "outcome",
+            "type": {
+              "defined": {
+                "name": "Outcome"
+              }
+            }
+          },
+          {
+            "name": "payout",
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TableJoined",
+      "docs": [
+        "A second player joined, or an expired slot was pinned again."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "table",
+            "type": "pubkey"
+          },
+          {
+            "name": "joiner",
+            "type": "pubkey"
+          },
+          {
+            "name": "target_slot",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TableOpened",
+      "docs": [
+        "A baccarat table opened: `side` is the opener's."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "table",
+            "type": "pubkey"
+          },
+          {
+            "name": "opener",
+            "type": "pubkey"
+          },
+          {
+            "name": "side",
+            "type": {
+              "defined": {
+                "name": "Side"
+              }
+            }
+          },
+          {
+            "name": "stake",
+            "type": "u64"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TableStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Open"
+          },
+          {
+            "name": "Joined"
+          },
+          {
+            "name": "Dealt"
+          }
+        ]
+      }
+    },
+    {
       "name": "Ticket",
       "docs": [
         "A number held by one player in one round. Its address is derived from the",
@@ -2089,6 +4205,25 @@
   ],
   "constants": [
     {
+      "name": "BACCARAT",
+      "docs": [
+        "Baccarat, one player against another: a game only so `set_game` can set",
+        "its minimum stake (the game's `ticket_price`) and its fee. Its hands are",
+        "`Table` accounts, never rounds."
+      ],
+      "type": "u8",
+      "value": "4"
+    },
+    {
+      "name": "BANKER_COMMISSION_BPS",
+      "docs": [
+        "The casino's commission on a Banker win: 5% of the stake it won, on top",
+        "of the game's fee."
+      ],
+      "type": "u16",
+      "value": "500"
+    },
+    {
       "name": "CONFIG_SEED",
       "type": "bytes",
       "value": "[99, 111, 110, 102, 105, 103]"
@@ -2163,6 +4298,11 @@
       "value": "3000"
     },
     {
+      "name": "MATCH_SEED",
+      "type": "bytes",
+      "value": "[109, 97, 116, 99, 104]"
+    },
+    {
       "name": "MAX_FEE_BPS",
       "docs": [
         "Highest house fee the authority can ever set: 20%, the part of the pot",
@@ -2205,6 +4345,14 @@
       "value": "2000000"
     },
     {
+      "name": "NO_CARD",
+      "docs": [
+        "A hand's empty third card."
+      ],
+      "type": "u8",
+      "value": "255"
+    },
+    {
       "name": "PRUNE_DELAY_SECONDS",
       "docs": [
         "A settled roulette round stays on-chain this long after it ends; then",
@@ -2212,6 +4360,51 @@
       ],
       "type": "i64",
       "value": "3600"
+    },
+    {
+      "name": "QUEENS",
+      "docs": [
+        "Queens, one player against another on a chessboard: a game only so",
+        "`set_game` can set its entry (the game's `ticket_price`, which the stake",
+        "tiers multiply) and its fee. Its games are `Match` accounts, never rounds."
+      ],
+      "type": "u8",
+      "value": "5"
+    },
+    {
+      "name": "QUEENS_GRACE_SLOTS",
+      "docs": [
+        "Slots of each move that are not charged to the clock: the time a move",
+        "takes to land, which no player controls."
+      ],
+      "type": "u64",
+      "value": "2"
+    },
+    {
+      "name": "QUEENS_MAX_PLIES",
+      "docs": [
+        "A match that reaches this many moves is a draw."
+      ],
+      "type": "u16",
+      "value": "600"
+    },
+    {
+      "name": "QUEENS_START_SLOTS",
+      "docs": [
+        "Slots between the deal and the start of the first clock (10 seconds), to",
+        "read the board."
+      ],
+      "type": "u64",
+      "value": "25"
+    },
+    {
+      "name": "QUEENS_WAIT_SLOTS",
+      "docs": [
+        "A waiting match can be joined for this many slots (90 seconds) after its",
+        "opener last showed up; then anyone can send the stake back."
+      ],
+      "type": "u64",
+      "value": "225"
     },
     {
       "name": "ROULETTE",
@@ -2240,6 +4433,11 @@
       "name": "SESSION_SEED",
       "type": "bytes",
       "value": "[115, 101, 115, 115, 105, 111, 110]"
+    },
+    {
+      "name": "TABLE_SEED",
+      "type": "bytes",
+      "value": "[116, 97, 98, 108, 101]"
     },
     {
       "name": "TICKET_SEED",

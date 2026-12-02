@@ -9,12 +9,14 @@
  * tickets in the roulette and the daily and hourly lotteries and guesses in
  * Guess the number, the clock jumps past midnight UTC, the crank settles
  * everything, and the script checks the draws, the 80% payouts, the fees, the
- * carries (the roulette's 30% jackpot slice) and the rent refund. CI runs it
- * on every push.
+ * carries (the roulette's 30% jackpot slice) and the rent refund. Then two of
+ * them play a hand of baccarat, which the crank deals. CI runs it on every
+ * push.
  */
 import { type Address, fetchEncodedAccount, generateKeyPairSigner, type TransactionSigner } from '@solana/kit';
 import { fetchSysvarClock } from '@solana/sysvars';
 import {
+  BACCARAT,
   carryFor,
   carryInFor,
   closestNumber,
@@ -26,10 +28,17 @@ import {
   drawnNumber,
   feeFor,
   fetchRoundTickets,
+  commissionFor,
   findRoundPda,
+  findTablePda,
   findTicketPda,
   GameKind,
   getCloseTicketInstruction,
+  handTotal,
+  Outcome,
+  PRUNE_DELAY_SECONDS,
+  Side,
+  TableStatus,
   guessOutcome,
   type LotteryKind,
   MINUTE_MS,
@@ -41,7 +50,7 @@ import {
 } from '@solucky/client';
 
 import { clientFor, gamePda, GAMES, log, PROGRAM_ADDRESS, roundLabel } from './lib';
-import { settleRounds } from './settle';
+import { settleRounds, settleTables } from './settle';
 import { assertLocalRpc, fund, localOperator, prepareLocalnet, SOL, timeTravel } from './surfnet';
 
 function check(condition: unknown, message: string): asserts condition {
@@ -258,4 +267,56 @@ await clientFor(alice).sendTransaction(
 const refunded = aliceTickets.reduce((n, t) => n + t.lamports, 0n);
 check((await balance(alice.address)) > aliceBefore + refunded - 100_000n, 'ticket rent comes back to its owner');
 
-log(`E2E passed: ${lotteries.map(roundLabel).join(', ')} and ${guessLabel}.`);
+// 8. Baccarat: Alice opens a table on the Banker, Bob takes the Player, and
+// the crank deals it once the pinned slot passes, paying the winner at once.
+const baccaratGame = await gamePda(BACCARAT);
+if (!(await admin.solucky.accounts.game.fetchMaybe(baccaratGame)).exists) {
+  await admin.solucky.instructions
+    .setGame({ authority: operator, kind: BACCARAT, ticketPrice: SOL / 10n, feeBps: 500 })
+    .sendTransaction();
+}
+const { ticketPrice: stake, feeBps: baccaratFee } = await fetchGame(BACCARAT);
+const nonce = BigInt(Date.now());
+const [table] = await findTablePda({ opener: alice.address, nonce }, { programAddress: PROGRAM_ADDRESS });
+await clientFor(alice)
+  .solucky.instructions.openTable({ opener: alice, game: baccaratGame, table, nonce, stake, side: Side.Banker })
+  .sendTransaction();
+await clientFor(bob).solucky.instructions.joinTable({ joiner: bob, table, stake, side: Side.Player }).sendTransaction();
+check((await balance(table)) >= 2n * stake, 'baccarat: the table holds both stakes');
+
+const [aliceStake, bobStake] = await Promise.all([balance(alice.address), balance(bob.address)]);
+for (let pass = 0; ; pass++) {
+  await settleTables(admin);
+  if ((await admin.solucky.accounts.table.fetch(table)).data.status === TableStatus.Dealt) break;
+  if (pass > 40) throw new Error('E2E failed: the table was not dealt');
+  await Bun.sleep(1_000);
+}
+const hand = (await admin.solucky.accounts.table.fetch(table)).data;
+const [player, banker] = [handTotal(hand.playerCards), handTotal(hand.bankerCards)];
+const outcome = player > banker ? Outcome.Player : player < banker ? Outcome.Banker : Outcome.Tie;
+check(hand.outcome === outcome, `baccarat: Player ${player}, Banker ${banker}: ${Outcome[outcome]}`);
+const take =
+  outcome === Outcome.Tie
+    ? 0n
+    : feeFor(2n * stake, baccaratFee) + (outcome === Outcome.Banker ? commissionFor(stake) : 0n);
+const [aliceGot, bobGot] = await Promise.all([balance(alice.address), balance(bob.address)]);
+check(
+  aliceGot - aliceStake === (outcome === Outcome.Tie ? stake : outcome === Outcome.Banker ? 2n * stake - take : 0n) &&
+    bobGot - bobStake === (outcome === Outcome.Tie ? stake : outcome === Outcome.Player ? 2n * stake - take : 0n),
+  'baccarat: the deal paid the winner the pot less the house take, or both stakes on a tie',
+);
+
+// An hour later anyone closes it: the take to the treasury, the rent back to Alice.
+await timeTravel(Number(hand.dealtAt + PRUNE_DELAY_SECONDS) * 1000 + 2_000);
+const [treasuryAtDeal, aliceAtDeal, held] = await Promise.all([
+  balance(treasury),
+  balance(alice.address),
+  balance(table),
+]);
+await admin.solucky.instructions.closeTable({ table, opener: alice.address, treasury }).sendTransaction();
+check(
+  (await balance(treasury)) - treasuryAtDeal === take && (await balance(alice.address)) - aliceAtDeal === held - take,
+  'baccarat: closing sends the take to the treasury and the rent to the opener',
+);
+
+log(`E2E passed: ${lotteries.map(roundLabel).join(', ')}, ${guessLabel} and a hand of baccarat.`);

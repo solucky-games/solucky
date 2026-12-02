@@ -8,6 +8,10 @@
 
 import type { ReadonlyUint8Array } from '@solana/kit';
 
+export const B_A_C_C_A_R_A_T: number = 4;
+
+export const BANKER_COMMISSION_BPS: number = 500;
+
 export const CONFIG_SEED: ReadonlyUint8Array = new Uint8Array([99, 111, 110, 102, 105, 103]);
 
 export const D_A_I_L_Y: number = 0;
@@ -28,6 +32,8 @@ export const HOUR_SECONDS: bigint = 3600n;
 
 export const JACKPOT_SHARE_BPS: number = 3000;
 
+export const MATCH_SEED: ReadonlyUint8Array = new Uint8Array([109, 97, 116, 99, 104]);
+
 export const MAX_FEE_BPS: number = 2000;
 
 export const MAX_LOTTERY_TICKETS: number = 1000000;
@@ -38,7 +44,19 @@ export const MIN_TICKET_PRICE: bigint = 2000000n;
 
 export const MINUTE_SECONDS: bigint = 60n;
 
+export const NO_CARD: number = 255;
+
 export const PRUNE_DELAY_SECONDS: bigint = 3600n;
+
+export const Q_U_E_E_N_S: number = 5;
+
+export const QUEENS_GRACE_SLOTS: bigint = 2n;
+
+export const QUEENS_MAX_PLIES: number = 600;
+
+export const QUEENS_START_SLOTS: bigint = 25n;
+
+export const QUEENS_WAIT_SLOTS: bigint = 225n;
 
 export const R_O_U_L_E_T_T_E: number = 3;
 
@@ -47,6 +65,8 @@ export const ROULETTE_MAX_NUMBER: number = 99;
 export const ROUND_SEED: ReadonlyUint8Array = new Uint8Array([114, 111, 117, 110, 100]);
 
 export const SESSION_SEED: ReadonlyUint8Array = new Uint8Array([115, 101, 115, 115, 105, 111, 110]);
+
+export const TABLE_SEED: ReadonlyUint8Array = new Uint8Array([116, 97, 98, 108, 101]);
 
 export const TICKET_SEED: ReadonlyUint8Array = new Uint8Array([116, 105, 99, 107, 101, 116]);
 

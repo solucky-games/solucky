@@ -155,8 +155,7 @@ useHead(() => ({
           <h1
             class="mt-7 text-[2.75rem] leading-[1.02] font-light tracking-tight wrap-break-word text-highlighted min-[24rem]:text-5xl sm:text-7xl"
           >
-            <span class="rise inline-block" style="--rise: 1">{{ t(`landing.${slug}.title`) }}</span
-            ><br />
+            <span class="rise inline-block" style="--rise: 1">{{ t(`landing.${slug}.title`) }}</span><br />
             <span class="rise text-lucky inline-block pb-1 font-normal" style="--rise: 2">{{
               t(`landing.${slug}.titleEnd`)
             }}</span>

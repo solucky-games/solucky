@@ -72,4 +72,54 @@ pub enum SoluckyError {
     FeeNotCollected,
     #[msg("A round stays on-chain for an hour after it ends")]
     PruneTooEarly,
+    #[msg("The stake is below the table minimum")]
+    StakeTooLow,
+    #[msg("The table is not open")]
+    TableNotOpen,
+    #[msg("The table is not waiting for its deal")]
+    TableNotJoined,
+    #[msg("The table has not been dealt")]
+    TableNotDealt,
+    #[msg("You cannot join your own table")]
+    OwnTable,
+    #[msg("The table changed: its stake or side is not the one you accepted")]
+    TableChanged,
+    #[msg("A table stays on-chain for an hour after its deal")]
+    TableCloseTooEarly,
+    #[msg("Unknown stake or clock")]
+    InvalidMode,
+    #[msg("The match is not waiting for a player")]
+    MatchNotWaiting,
+    #[msg("Nobody kept this match waiting; its stake goes back to its opener")]
+    MatchExpired,
+    #[msg("The match is still waiting for a player")]
+    MatchStillWaiting,
+    #[msg("The match changed: its stake, fee or clock is not the one you accepted")]
+    MatchChanged,
+    #[msg("You cannot play against yourself")]
+    OwnMatch,
+    #[msg("This match is kept for another player")]
+    NotInvited,
+    #[msg("The match is not waiting for its deal")]
+    MatchNotDealing,
+    #[msg("The match is not being played")]
+    MatchNotPlaying,
+    #[msg("This key does not play in this match")]
+    NotInMatch,
+    #[msg("It is not your turn")]
+    NotYourTurn,
+    #[msg("The board has moved on since this was sent")]
+    StaleMove,
+    #[msg("That move is not allowed")]
+    IllegalMove,
+    #[msg("Your clock ran out")]
+    OutOfTime,
+    #[msg("The clock has not run out")]
+    ClockRunning,
+    #[msg("The match is not over")]
+    MatchNotOver,
+    #[msg("The match has not been paid")]
+    MatchNotSettled,
+    #[msg("A match stays on-chain for an hour after it ends")]
+    MatchCloseTooEarly,
 }

@@ -91,6 +91,8 @@ export async function prepareLocalnet(operator: KeyPairSigner): Promise<Account<
   const treasury = await generateKeyPairSigner();
   await fund(client, treasury.address, SOL);
   await initialize(client, { treasury: treasury.address, maxNumber: MAX_NUMBER, ticketPrice: SOL / 10n, feeBps: 500 });
-  log(`opened the four games: ◎0.1 tickets, 5% fee, numbers 0 to ${MAX_NUMBER}, treasury ${treasury.address}`);
+  log(
+    `opened the four games and baccarat: ◎0.1 tickets, 5% fee, numbers 0 to ${MAX_NUMBER}, treasury ${treasury.address}`,
+  );
   return client.solucky.accounts.config.fetch(configAddress);
 }

@@ -21,28 +21,30 @@
     "deploy:devnet": "NITRO_PRESET=cloudflare_durable nuxt build && wrangler deploy --env devnet"
   },
   "dependencies": {
-    "@iconify-json/lucide": "1.2.152",
-    "@iconify-json/simple-icons": "1.2.101",
-    "@nuxt/ui": "4.12.0",
+    "@iconify-json/lucide": "1.2.161",
+    "@iconify-json/simple-icons": "1.2.104",
+    "@nuxt/ui": "4.13.1",
     "@nuxtjs/i18n": "10.6.0",
     "@solana/kit": "8.6.0",
-    "@solana/kit-plugin-signer": "0.19.0",
     "@solana/kit-plugin-rpc": "0.23.0",
+    "@solana/kit-plugin-signer": "0.19.0",
     "@solana/kit-plugin-wallet": "0.23.0",
     "@solana/sysvars": "8.6.0",
     "@solucky/client": "workspace:*",
-    "nuxt": "4.6.4",
+    "nuxt": "4.7.0",
     "tailwindcss": "4.3.5",
-    "vue": "3.5.45"
+    "three": "0.187.0",
+    "vue": "3.5.46"
   },
   "devDependencies": {
-    "@intlify/message-compiler": "11.4.18",
+    "@intlify/message-compiler": "11.4.23",
     "@nuxt/eslint": "1.17.0",
-    "@playwright/test": "1.65.0",
+    "@playwright/test": "1.65.1",
+    "@types/three": "0.187.0",
     "eslint": "10.14.0",
     "typescript": "6.0.3",
-    "vitest": "5.1.0",
+    "vitest": "5.1.1",
     "vue-tsc": "3.3.14",
-    "wrangler": "4.158.0"
+    "wrangler": "4.166.0"
   }
 }

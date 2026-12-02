@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { chipTone, easeOut, landingRun, normalizeAngle, pocketColor } from '../app/utils/roulette';
+import { chipTone, easeOut, landingRun, normalizeAngle, outsideBets, pocketColor } from '../app/utils/roulette';
 
 describe('roulette', () => {
   it('colors the pockets green, red and black', () => {
@@ -8,6 +8,26 @@ describe('roulette', () => {
     expect(pocketColor(1)).toBe('red');
     expect(pocketColor(2)).toBe('black');
     expect(pocketColor(99)).toBe('red');
+  });
+
+  it('lays the outside bets out as at a casino, 0 in none', () => {
+    const [thirds, chances] = outsideBets(100);
+    const ends = (bet: { numbers: number[] }) => [bet.numbers[0], bet.numbers.at(-1), bet.numbers.length];
+    expect(thirds!.map(ends)).toEqual([
+      [1, 33, 33],
+      [34, 66, 33],
+      [67, 99, 33],
+    ]);
+    expect(chances!.map((bet) => bet.name)).toEqual([null, 'even', 'red', 'black', 'odd', null]);
+    expect(chances!.map(ends)).toEqual([
+      [1, 49, 49],
+      [2, 98, 49],
+      [1, 99, 50],
+      [2, 98, 49],
+      [1, 99, 50],
+      [50, 99, 50],
+    ]);
+    expect(chances![2]!.numbers.every((n) => pocketColor(n) === 'red')).toBe(true);
   });
 
   it('stops the ball in the drawn pocket, after a full turn at least', () => {

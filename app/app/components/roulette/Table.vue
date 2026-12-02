@@ -85,6 +85,20 @@ function toggle(n: number) {
   sound.play('click');
 }
 
+/** An outside bet's free numbers: all of them join your chips, or leave them if they are all in. */
+function toggleArea(numbers: number[]) {
+  if (busy.value) return;
+  live.touchKeypad();
+  const next = new Set(selected.value);
+  const all = numbers.every((n) => next.has(n));
+  for (const n of numbers) {
+    if (all) next.delete(n);
+    else next.add(n);
+  }
+  selected.value = next;
+  sound.play('click');
+}
+
 function clear() {
   selected.value = new Set();
   sound.play('click');
@@ -269,7 +283,7 @@ const call = computed(() => {
         <p class="kicker flex items-center gap-3 rounded-full px-5 py-2 text-sm text-highlighted shadow-(--neu-in-sm)">
           <span
             class="led-dot"
-            :class="spinning || closing ? 'animate-breathe text-warning' : 'text-success'"
+            :class="spinning || closing ? 'animate-breathe text-warning' : 'text-tertiary'"
             aria-hidden="true"
           />
           {{ call }}
@@ -324,6 +338,7 @@ const call = computed(() => {
           :drawn="shown?.data.drawnNumber ?? null"
           :winning="shown?.data.winningNumber ?? null"
           @toggle="toggle"
+          @area="toggleArea"
         />
 
         <UAlert
@@ -350,7 +365,7 @@ const call = computed(() => {
             />
           </div>
           <p v-if="!count" class="text-xs text-pretty text-muted">{{ t('roulette.hint') }}</p>
-          <ul v-else class="flex flex-wrap gap-1.5" dir="ltr">
+          <ul v-else class="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto" dir="ltr">
             <li v-for="n in [...selected].sort((a, b) => a - b)" :key="n">
               <UButton
                 :label="formatNumber(n)"

@@ -5,7 +5,7 @@ const props = defineProps<{ index?: string; label: string }>();
 
 <template>
   <span class="kicker inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 shadow-(--neu-in-sm)">
-    <span class="led-dot text-primary" aria-hidden="true" />
+    <span class="led-dot text-tertiary" aria-hidden="true" />
     <span v-if="props.index" class="text-primary" aria-hidden="true">{{ props.index }}</span>
     {{ props.label }}
   </span>

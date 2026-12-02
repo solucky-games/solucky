@@ -193,7 +193,7 @@ function editProfile() {
             v-if="faucet.available.value"
             :label="t('header.getSol')"
             icon="i-lucide-droplets"
-            color="success"
+            color="tertiary"
             variant="soft"
             size="sm"
             block
@@ -214,6 +214,17 @@ function editProfile() {
             @click="dashOpen = false"
           />
         </div>
+
+        <UButton
+          :label="t('player.yourPage')"
+          icon="i-lucide-user"
+          color="neutral"
+          variant="soft"
+          size="sm"
+          block
+          :to="localePath(`/${me?.name ?? address}`)"
+          @click="dashOpen = false"
+        />
 
         <UButton
           v-if="canSignMessage"

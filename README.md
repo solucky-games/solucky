@@ -32,6 +32,8 @@ S☉Lucky has four **games**. In each, players buy **tickets** at the game's pri
 | **Hourly lottery** | one UTC hour | the ticket closest to a random number drawn after the hour |
 | **Guess the number** | until someone finds the number | the guess that hits it |
 
+**Queens** is apart from these: staked chess between two players (`/queens`). Both stake the same entry (1, 5 or 20 times the game's price) on a clock of one, three or five minutes each; the program deals each a king, one to three queens and a wildcard from a slot hash, checks every move and both clocks, and pays the winner both entries minus the house fee. A draw returns each entry. `bun run admin game queens --price <SOL> --fee-bps <n>` opens it.
+
 Every game splits the pot the same way: **80% to the winner**, the game's house fee (at most 20%) out of the rest, and **what is left carries over** to the game's next round drawn. Each game has its own price and fee. The roulette's carry is a **jackpot**: only 30% of it joins each round drawn, so it builds up over rounds as long as the fee is below 20%.
 
 ```mermaid

@@ -38,7 +38,7 @@ const SOON_ICONS: Record<SoonGame, string> = {
   poker: 'i-lucide-spade',
   blackjack: 'i-lucide-club',
   baccarat: 'i-lucide-diamond',
-  queens: 'i-lucide-heart',
+  queens: 'i-lucide-crown',
 };
 
 const { t } = useI18n();
@@ -82,7 +82,7 @@ const tabs = computed<Tab[]>(() => {
         current,
         here: here(current, to),
         icon: SOON_ICONS[slug],
-        soon: true,
+        soon: !OPEN_GAMES.has(slug),
       };
     }),
     {
@@ -109,7 +109,7 @@ const tabs = computed<Tab[]>(() => {
   >
     <!--
       The subtabs stay in thirds. So do the header's tabs on a phone, in rows of three; from md up they share
-      one row, each taking the room its name needs ("21" beside "Baccarat") and never shrinking.
+      one row, each taking the room its name needs ("Poker" beside "Blackjack") and never shrinking.
     -->
     <ul class="grid grid-cols-3 gap-1" :class="{ 'md:flex': !props.sub }">
       <li v-for="g in tabs" :key="g.key" class="min-w-0" :class="{ 'md:flex-auto md:shrink-0': !props.sub }">
@@ -137,7 +137,8 @@ const tabs = computed<Tab[]>(() => {
           <span class="relative min-w-0 text-start leading-tight">
             <span class="block truncate text-[0.8rem] font-medium">{{ g.label }}</span>
             <span v-if="g.soon" class="block truncate font-mono text-[0.65rem] text-muted">{{ t('games.soon') }}</span>
-            <ClientOnly v-else>
+            <!-- An open card game has no pot to show: its name alone. -->
+            <ClientOnly v-else-if="g.kind !== undefined || g.kinds">
               <LazyAppGameTabsLive
                 :key="`${g.key}:${g.current}`"
                 :kind="g.kind"

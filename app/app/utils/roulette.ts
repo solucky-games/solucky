@@ -10,6 +10,38 @@ export function pocketColor(n: number): 'green' | 'red' | 'black' {
   return n % 2 ? 'red' : 'black';
 }
 
+/** An outside bet: its name (`roulette.red`…), or none for a range of numbers. */
+export interface OutsideBet {
+  name: 'red' | 'black' | 'even' | 'odd' | null;
+  numbers: number[];
+}
+
+/**
+ * The table's outside bets on a wheel of `ring` numbers, in rows, as at a
+ * casino: thirds of the numbers, then the low half, even, red, black, odd
+ * and the high half. 0 is in none. Around a wheel numbered in order the
+ * colors alternate, so red is odd and black is even.
+ */
+export function outsideBets(ring: number): OutsideBet[][] {
+  const top = ring - 1;
+  const half = Math.floor(top / 2);
+  const third = Math.floor(top / 3);
+  const span = (lo: number, hi: number) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  const all = span(1, top);
+  const where = (name: OutsideBet['name'], keep: (n: number) => boolean) => ({ name, numbers: all.filter(keep) });
+  return [
+    [span(1, third), span(third + 1, 2 * third), span(2 * third + 1, top)].map((numbers) => ({ name: null, numbers })),
+    [
+      { name: null, numbers: span(1, half) },
+      where('even', (n) => n % 2 === 0),
+      where('red', (n) => pocketColor(n) === 'red'),
+      where('black', (n) => pocketColor(n) === 'black'),
+      where('odd', (n) => n % 2 === 1),
+      { name: null, numbers: span(half + 1, top) },
+    ],
+  ];
+}
+
 /** The angle `x` brought into 0 (included) to 360 (excluded). */
 export function normalizeAngle(x: number): number {
   return ((x % 360) + 360) % 360;

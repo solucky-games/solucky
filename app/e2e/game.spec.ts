@@ -147,7 +147,7 @@ test('the header groups the lotteries under subtabs', async ({ page }) => {
   const errors = watchForPageErrors(page);
   await page.goto('/daily');
   const games = page.getByRole('banner').getByRole('navigation', { name: 'Games' });
-  await expect(games.getByRole('link')).toHaveText([/Roulette/, /Poker/, /21/, /Baccarat/, /Queens/, /Lottery/]);
+  await expect(games.getByRole('link')).toHaveText([/Roulette/, /Poker/, /Blackjack/, /Baccarat/, /Queens/, /Lottery/]);
   await expect(games.getByRole('link', { name: /Lottery/ })).toHaveAttribute('aria-current', 'page');
 
   const lottery = page.getByRole('navigation', { name: 'Lottery', exact: true });

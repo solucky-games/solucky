@@ -37,7 +37,7 @@ const fine = computed(() => props.kind === GameKind.Hourly || props.kind === Gam
 <template>
   <div class="relative mx-auto aspect-square w-full max-w-[30rem] @container" dir="ltr">
     <!-- The disc, the track pressed into it, and the raised core. -->
-    <div class="absolute inset-0 rounded-full bg-default shadow-(--neu-lg)" aria-hidden="true" />
+    <div class="rim-lucky absolute inset-0 rounded-full bg-default shadow-(--neu-hero)" aria-hidden="true" />
     <div class="absolute inset-[9%] rounded-full shadow-(--neu-in)" aria-hidden="true" />
     <svg viewBox="-100 -100 200 200" class="pointer-events-none absolute inset-0 size-full" aria-hidden="true">
       <line
