@@ -12,6 +12,7 @@ import {
   setTransactionMessageComputeUnitPrice,
   setTransactionMessageFeePayerSigner,
   setTransactionMessageLifetimeUsingBlockhash,
+  getAddressDecoder,
   getAddressEncoder,
   getBase64Decoder,
   getSolanaErrorFromTransactionError,
@@ -319,6 +320,10 @@ describe('accounts', () => {
     expect(fields[ROUND_OFFSETS.feeCollected]).toBe(0);
     const collected = getRoundEncoder().encode({ ...getRoundDecoder().decode(fields), feeCollected: true });
     expect(collected[ROUND_OFFSETS.feeCollected]).toBe(1);
+    // `fetchWins` filters on the winner's 32 bytes.
+    const winner = address('JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF');
+    const won = getRoundEncoder().encode({ ...getRoundDecoder().decode(fields), winner });
+    expect(getAddressDecoder().decode(won.slice(ROUND_OFFSETS.winner, ROUND_OFFSETS.winner + 32))).toBe(winner);
     const data = new Uint8Array([...fields, 7, 0, 0, 0, 0x40, 0x6f, 0x40, 0x01]);
     expect(roundNumbers(data)).toEqual([7, 21_000_000]);
     expect(roundNumbers(fields)).toEqual([]);

@@ -30,7 +30,7 @@ import type { GameKind } from './time';
 export const TICKET_OFFSETS = { round: 8, owner: 40, number: 72, index: 76 } as const;
 
 /** Byte offsets of `Round` fields: `fee_collected` is the last one before the bump. */
-export const ROUND_OFFSETS = { kind: 8, feeCollected: 222 } as const;
+export const ROUND_OFFSETS = { kind: 8, winner: 172, feeCollected: 222 } as const;
 
 type ProgramAccountsRpc = Rpc<GetProgramAccountsApi>;
 type Filter = { dataSize: bigint } | { memcmp: { offset: bigint; bytes: Base58EncodedBytes; encoding: 'base58' } };
@@ -118,6 +118,20 @@ export async function fetchRounds(
   if (kind !== undefined) filters.push(memcmp(ROUND_OFFSETS.kind, Uint8Array.of(kind)));
   const rounds = await programAccounts(rpc, filters, decodeRound, programAddress, getRoundSize());
   return rounds.sort((a, b) => b.data.period - a.data.period);
+}
+
+/**
+ * The rounds a wallet won, of every game, newest draw first. Their headers
+ * only, like `fetchRounds`. Roulette rounds are pruned an hour after they end.
+ */
+export async function fetchWins(
+  rpc: ProgramAccountsRpc,
+  winner: Address,
+  programAddress: Address = SOLUCKY_PROGRAM_ADDRESS,
+): Promise<Account<Round>[]> {
+  const filters = [memcmp(0, getRoundDiscriminatorBytes()), memcmp(ROUND_OFFSETS.winner, winner)];
+  const rounds = await programAccounts(rpc, filters, decodeRound, programAddress, getRoundSize());
+  return rounds.sort((a, b) => Number(b.data.drawSlot - a.data.drawSlot));
 }
 
 /**
