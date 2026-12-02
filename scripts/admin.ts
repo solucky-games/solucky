@@ -1,22 +1,27 @@
 /**
- * Operator commands for the program's config and its four games.
+ * Operator commands for the program's config, its four games and baccarat.
  *
  *   bun run admin status
  *   bun run admin init --treasury <address> [--price 0.1] [--fee-bps 500] [--max-number <n>]
  *   bun run admin set [--max-number <n>] [--treasury <address>] [--authority <address>] [--pause | --resume]
- *   bun run admin game <daily|hourly|guess|roulette> [--price <SOL>] [--fee-bps <n>]
+ *   bun run admin game <daily|hourly|guess|roulette|baccarat|queens> [--price <SOL>] [--fee-bps <n>]
  *
  * `init` must be signed by the program's upgrade authority; it opens the
- * four games at the same price and fee, with numbers from 0 to --max-number
+ * four games and baccarat at the same price and fee, with numbers from 0 to --max-number
  * (default: SOLUCKY_MAX_NUMBER; the roulette's wheel is always 0 to 99).
  * `game` opens a game, or changes its price or fee for the rounds it opens
  * next. The roulette's jackpot only grows with a fee below 20% (2000 bps).
+ * Baccarat's price is its tables' minimum stake; a change applies to the
+ * tables opened next. Queens' price is its entry (its matches stake 1, 5 or
+ * 20 times that); a change applies to the matches opened next.
  */
 import { parseArgs } from 'node:util';
 
 import { address } from '@solana/kit';
 import { fetchSysvarClock } from '@solana/sysvars';
 import {
+  BACCARAT,
+  QUEENS,
   describeError,
   findConfigPda,
   findRoundPda,
@@ -146,8 +151,9 @@ async function set() {
 }
 
 async function game() {
-  const kind = gameFromSlug(positionals[1] ?? '');
-  if (kind === null) throw new Error(`Name a game: ${GAME_SLUGS.join(', ')}`);
+  const slug = positionals[1] ?? '';
+  const kind = slug === 'baccarat' ? BACCARAT : slug === 'queens' ? QUEENS : gameFromSlug(slug);
+  if (kind === null) throw new Error(`Name a game: ${GAME_SLUGS.join(', ')}, baccarat, queens`);
   const current = await client.solucky.accounts.game.fetchMaybe(await gamePda(kind));
   const ticketPrice = args.price ? solToLamports(args.price) : current.exists ? current.data.ticketPrice : null;
   const feeBps = integer(args['fee-bps'], 'fee-bps') ?? (current.exists ? current.data.feeBps : 500);
@@ -155,7 +161,7 @@ async function game() {
   const result = await client.solucky.instructions
     .setGame({ authority: client.payer, kind, ticketPrice, feeBps })
     .sendTransaction();
-  log(`Updated ${GAME_SLUGS[kind]}: ${result.context.signature}`);
+  log(`Updated ${slug}: ${result.context.signature}`);
 }
 
 const commands: Record<string, () => Promise<void>> = { status, init, set, game };

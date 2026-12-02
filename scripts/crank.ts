@@ -1,7 +1,8 @@
 /**
  * Settles finished lottery rounds (close → draw → pay the winner → collect the
  * fee), checks new Guess guesses (seal → draw → pay a winner), and prunes the
- * roulette rounds settled over an hour ago.
+ * roulette rounds settled over an hour ago; deals and closes the baccarat
+ * tables.
  *
  *   bun run crank            settle everything due, then exit (for cron)
  *   bun run crank --watch    keep running, checking every --interval seconds
@@ -9,7 +10,7 @@
 import { parseArgs } from 'node:util';
 
 import { createSoluckyClient, log, PROGRAM_ADDRESS, RPC_URL } from './lib';
-import { pruneRounds, settleRounds } from './settle';
+import { pruneRounds, settleMatches, settleRounds, settleTables } from './settle';
 
 const { values: args } = parseArgs({
   options: {
@@ -26,6 +27,8 @@ log(`crank on ${RPC_URL} for ${PROGRAM_ADDRESS} as ${client.payer.address}`);
 
 for (;;) {
   await pruneRounds(client).catch((error: unknown) => log(`pruning failed: ${String(error)}`));
+  await settleTables(client).catch((error: unknown) => log(`baccarat failed: ${String(error)}`));
+  await settleMatches(client).catch((error: unknown) => log(`queens failed: ${String(error)}`));
   // A pass the RPC refuses (a rate limit, a timeout) is tried again after the
   // interval, like the site's crank does, rather than hammering the endpoint.
   const pending = await settleRounds(client).catch((error: unknown) => {
