@@ -109,7 +109,7 @@ const tabs = computed<Tab[]>(() => {
   >
     <!--
       The subtabs stay in thirds. So do the header's tabs on a phone, in rows of three; from md up they share
-      one row, each taking the room its name needs ("21" beside "Baccarat") and never shrinking.
+      one row, each taking the room its name needs ("Poker" beside "Blackjack") and never shrinking.
     -->
     <ul class="grid grid-cols-3 gap-1" :class="{ 'md:flex': !props.sub }">
       <li v-for="g in tabs" :key="g.key" class="min-w-0" :class="{ 'md:flex-auto md:shrink-0': !props.sub }">

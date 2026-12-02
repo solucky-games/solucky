@@ -10,6 +10,7 @@
  * (AppLive, on every page) and closed with the last. Reconnects with backoff;
  * a dropped socket only dims the "live" light, the game keeps working without it.
  */
+import type { BlackjackView } from '~/utils/blackjack';
 import type { Who } from '~/utils/profile';
 
 export type LiveStatus = 'connecting' | 'live' | 'offline';
@@ -27,7 +28,7 @@ export type LiveEvent =
   | { t: 'bet'; g: number }
   /** A player with a profile signed in. */
   | { t: 'login'; who: Who; online: number }
-  | Extract<ServerMessage, { t: 'signup' | 'play' | 'win' }>;
+  | Extract<ServerMessage, { t: 'signup' | 'play' | 'win' | 'bj' }>;
 
 type ServerMessage =
   | { t: 'hello'; id: string; online: number; peers: LivePeer[] }
@@ -41,7 +42,9 @@ type ServerMessage =
   /** Tickets confirmed on-chain: the numbers, the pot after them (lamports) and the round's ticket count. */
   | { t: 'play'; who: Who; g: number; n: number[]; pot: string; count: number }
   /** A prize just paid (lamports). */
-  | { t: 'win'; who: Who; g: number; number: number; payout: string };
+  | { t: 'win'; who: Who; g: number; number: number; payout: string }
+  /** Your blackjack table as you see it, or null for none (useBlackjack). */
+  | { t: 'bj'; v: BlackjackView | null };
 
 const HEARTBEAT_MS = 20_000;
 /** The keypad counts as "in use" this long after the last key. */
@@ -82,6 +85,11 @@ function hello(fresh: boolean) {
   const proof = fresh ? currentProof() : null;
   if (fresh) announcedAs = proof?.address ?? '';
   send({ t: 'hi', cc: useCountry().country.value, fresh, ...(proof && { proof }) });
+}
+
+/** Sends a message on the live socket, if it is open: blackjack's moves (useBlackjack). */
+export function sendLive(message: object) {
+  send(message);
 }
 
 /** Tells the table this tab just signed in, so everyone hears it by name. */
@@ -155,6 +163,7 @@ export function useLive() {
       case 'signup':
       case 'play':
       case 'win':
+      case 'bj':
         emit(message);
         break;
     }

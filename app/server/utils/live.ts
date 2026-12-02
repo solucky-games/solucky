@@ -7,6 +7,9 @@
  * others to read that game's round from the chain now rather than at their
  * next poll. It carries no number, and a fake one only costs a reload.
  *
+ * Blackjack's tables play over it too (server/utils/blackjack.ts): there
+ * the server deals, so each player only hears their own table.
+ *
  * It is also where the whole site hears what happens, as toasts: players
  * signing up and in (with a profile, server/utils/profile.ts), bets the
  * server read on-chain itself, so nobody can fake one, and wins the crank
@@ -16,7 +19,9 @@
  * in server/routes/_live.ts.
  */
 
+import type { BlackjackView } from '../../app/utils/blackjack';
 import type { Who } from '../../app/utils/profile';
+import type { BlackjackMove } from './blackjack';
 import { parseProof, type Proof } from './profile';
 
 /** Everyone on the site is subscribed to this topic. */
@@ -42,7 +47,12 @@ export type ClientMessage =
    * period `p` and the numbers `n`, the server reads them on-chain and tells
    * everyone who bet.
    */
-  | { t: 'bet'; g: number; p?: number; n?: number[] };
+  | { t: 'bet'; g: number; p?: number; n?: number[] }
+  /** Blackjack: sit down (with the sign-in `proof`, to show up by name), leave, or a move at the table. */
+  | { t: 'bj'; a: 'join'; proof?: Proof }
+  | { t: 'bj'; a: 'leave' | BlackjackMove };
+
+const BLACKJACK_ACTIONS: readonly unknown[] = ['join', 'leave', 'hit', 'stand', 'again', 'late'];
 
 /** The game kinds a bet nudge can name (`GameKind`: 0 daily, 1 hourly, 2 guess, 3 roulette). */
 const GAMES = 4;
@@ -68,7 +78,9 @@ export type ServerMessage =
   /** Tickets confirmed on-chain: game, numbers, the pot after them (lamports) and the round's ticket count. */
   | { t: 'play'; who: Who; g: number; n: number[]; pot: string; count: number }
   /** A prize was just paid (lamports). */
-  | { t: 'win'; who: Who; g: number; number: number; payout: string };
+  | { t: 'win'; who: Who; g: number; number: number; payout: string }
+  /** Your blackjack table as you see it, or null for none. */
+  | { t: 'bj'; v: BlackjackView | null };
 
 /** An ISO 3166 alpha-2 code, as the flag picker uses. Cloudflare's XX (unknown) and T1 (Tor) are not countries. */
 export function validCountry(value: unknown): string | null {
@@ -110,6 +122,11 @@ export function parseClientMessage(raw: string): ClientMessage | null {
   ) {
     const numbers = isWhole(message.p) ? betNumbers(message.n) : undefined;
     return { t: 'bet', g: message.g as number, ...(numbers && { p: message.p as number, n: numbers }) };
+  }
+  if (message.t === 'bj' && BLACKJACK_ACTIONS.includes(message.a)) {
+    if (message.a !== 'join') return { t: 'bj', a: message.a as 'leave' | BlackjackMove };
+    const proof = parseProof(message.proof) ?? undefined;
+    return { t: 'bj', a: 'join', ...(proof && { proof }) };
   }
   return null;
 }
