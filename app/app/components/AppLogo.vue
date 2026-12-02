@@ -6,9 +6,9 @@
       <img
         src="/logo.png"
         alt=""
-        class="h-5 w-auto transition-transform duration-500 group-hover:rotate-[-12deg]"
-        width="38"
-        height="32"
+        class="h-7 w-auto transition-transform duration-500 group-hover:rotate-[-12deg]"
+        width="268"
+        height="320"
       />
     </span>
     <!-- On phones the bar has room for the mark only; the name stays for screen readers. -->
