@@ -18,6 +18,16 @@ const pt: Dict = {
     label: 'Idioma',
   },
 
+  music: {
+    label: 'Player de música',
+    play: 'Reproduzir',
+    pause: 'Pausar',
+    next: 'Próxima faixa',
+    previous: 'Faixa anterior',
+    volume: 'Volume',
+    seek: 'Posição na faixa',
+    credit: 'Música de {artist}, {license}',
+  },
   settings: {
     label: 'Configurações',
     theme: 'Tema',
@@ -572,6 +582,28 @@ const pt: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Mais três jeitos de jogar',
     discover: 'Descobrir',
+    soon: 'Em breve',
+    lottery: { short: 'Loteria' },
+    poker: {
+      name: 'Pôquer',
+      short: 'Pôquer',
+      description: 'O pôquer está chegando ao S☉Lucky. Ainda não está aberto.',
+    },
+    blackjack: {
+      name: 'Blackjack',
+      short: '21',
+      description: 'O blackjack, o jogo do 21, está chegando ao S☉Lucky. Ainda não está aberto.',
+    },
+    baccarat: {
+      name: 'Bacará',
+      short: 'Bacará',
+      description: 'O bacará está chegando ao S☉Lucky. Ainda não está aberto.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens está chegando ao S☉Lucky. Ainda não está aberto.',
+    },
     roulette: {
       name: 'Roleta',
       short: 'Roleta',
@@ -840,6 +872,27 @@ const pt: Dict = {
 
   country: {
     private: 'Pirata',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'Erro {code}',
+    title: 'Nada de sorte aqui',
+    body: 'Nosso gato da sorte acenou e acenou, mas esta página nunca apareceu.',
+    brokenTitle: 'Algo quebrou',
+    brokenBody: 'O gato da sorte derrubou alguma coisa da mesa. Tente de novo daqui a pouco.',
+    home: 'Voltar ao início',
+    retry: 'Tentar de novo',
+    pet: 'Fazer carinho no gato da sorte',
+    quips: {
+      look: 'Miau? Olhei embaixo de cada moeda. Nada.',
+      wheel: 'O {code} nem está na roleta. Ela vai só até 99.',
+      wave: 'Eu aceno para dar sorte, não para achar páginas perdidas.',
+      fetch: 'Eu buscaria para você, mas só busco moedas.',
+      bag: 'Também não está no meu saquinho da sorte.',
+      again: 'Faça carinho de novo. Não vai trazer a página de volta, mas é gostoso.',
+      jackpot: 'Jackpot! De carinho, infelizmente. A página continua sumida.',
+    },
   },
 
   errors: {

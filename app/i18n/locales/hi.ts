@@ -18,6 +18,16 @@ const hi: Dict = {
     label: 'भाषा',
   },
 
+  music: {
+    label: 'म्यूज़िक प्लेयर',
+    play: 'चलाएँ',
+    pause: 'रोकें',
+    next: 'अगला ट्रैक',
+    previous: 'पिछला ट्रैक',
+    volume: 'आवाज़',
+    seek: 'ट्रैक में स्थिति',
+    credit: 'संगीत: {artist}, {license}',
+  },
   settings: {
     label: 'सेटिंग्स',
     theme: 'थीम',
@@ -570,6 +580,28 @@ const hi: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'खेलने के तीन और तरीक़े',
     discover: 'जानें',
+    soon: 'जल्द',
+    lottery: { short: 'लॉटरी' },
+    poker: {
+      name: 'पोकर',
+      short: 'पोकर',
+      description: 'पोकर S☉Lucky पर आ रहा है। यह अभी खुला नहीं है।',
+    },
+    blackjack: {
+      name: 'ब्लैकजैक',
+      short: '21',
+      description: 'ब्लैकजैक, यानी 21 का खेल, S☉Lucky पर आ रहा है। यह अभी खुला नहीं है।',
+    },
+    baccarat: {
+      name: 'बैकारेट',
+      short: 'बैकारेट',
+      description: 'बैकारेट S☉Lucky पर आ रहा है। यह अभी खुला नहीं है।',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens S☉Lucky पर आ रहा है। यह अभी खुला नहीं है।',
+    },
     roulette: {
       name: 'रूलेट',
       short: 'रूलेट',
@@ -839,6 +871,27 @@ const hi: Dict = {
 
   country: {
     private: 'समुद्री डाकू',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'त्रुटि {code}',
+    title: 'यहाँ किस्मत नहीं',
+    body: 'हमारी लकी बिल्ली ने बार-बार हाथ हिलाया, पर यह पेज कभी नहीं आया।',
+    brokenTitle: 'कुछ टूट गया',
+    brokenBody: 'लकी बिल्ली ने मेज़ से कुछ गिरा दिया। थोड़ी देर में फिर से कोशिश करें।',
+    home: 'होम पर ले चलें',
+    retry: 'फिर से कोशिश करें',
+    pet: 'लकी बिल्ली को सहलाएँ',
+    quips: {
+      look: 'म्याऊँ? मैंने हर सिक्के के नीचे देखा। कुछ नहीं।',
+      wheel: '{code} तो पहिए पर है ही नहीं। वह 99 पर रुक जाता है।',
+      wave: 'मैं किस्मत के लिए हाथ हिलाती हूँ, खोए पेजों के लिए नहीं।',
+      fetch: 'मैं आपके लिए ले आती, पर मैं सिर्फ़ सिक्के लाती हूँ।',
+      bag: 'मेरी लकी थैली में भी नहीं है।',
+      again: 'मुझे फिर से सहलाइए। पेज वापस नहीं आएगा, पर अच्छा लगता है।',
+      jackpot: 'जैकपॉट! अफ़सोस, बस सहलाने का। पेज अब भी गायब है।',
+    },
   },
 
   errors: {

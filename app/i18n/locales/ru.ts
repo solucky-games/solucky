@@ -18,6 +18,16 @@ const ru: Dict = {
     label: 'Язык',
   },
 
+  music: {
+    label: 'Музыкальный плеер',
+    play: 'Воспроизвести',
+    pause: 'Пауза',
+    next: 'Следующий трек',
+    previous: 'Предыдущий трек',
+    volume: 'Громкость',
+    seek: 'Позиция в треке',
+    credit: 'Музыка: {artist}, {license}',
+  },
   settings: {
     label: 'Настройки',
     theme: 'Тема',
@@ -572,6 +582,28 @@ const ru: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Ещё три способа играть',
     discover: 'Подробнее',
+    soon: 'Скоро',
+    lottery: { short: 'Лотерея' },
+    poker: {
+      name: 'Покер',
+      short: 'Покер',
+      description: 'Покер появится на S☉Lucky. Он пока не открыт.',
+    },
+    blackjack: {
+      name: 'Блэкджек',
+      short: '21',
+      description: 'Блэкджек, игра в 21, появится на S☉Lucky. Он пока не открыт.',
+    },
+    baccarat: {
+      name: 'Баккара',
+      short: 'Баккара',
+      description: 'Баккара появится на S☉Lucky. Она пока не открыта.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens появится на S☉Lucky. Игра пока не открыта.',
+    },
     roulette: {
       name: 'Рулетка',
       short: 'Рулетка',
@@ -843,6 +875,27 @@ const ru: Dict = {
 
   country: {
     private: 'Пират',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'Ошибка {code}',
+    title: 'Здесь удачи нет',
+    body: 'Наш кот удачи махал и махал лапой, но эта страница так и не появилась.',
+    brokenTitle: 'Что-то сломалось',
+    brokenBody: 'Кот удачи смахнул что-то со стола. Попробуйте ещё раз через минуту.',
+    home: 'На главную',
+    retry: 'Повторить',
+    pet: 'Погладить кота удачи',
+    quips: {
+      look: 'Мяу? Я заглянул под каждую монетку. Ничего.',
+      wheel: 'Числа {code} даже нет на колесе. Оно заканчивается на 99.',
+      wave: 'Я машу лапой на удачу, а не за потерянными страницами.',
+      fetch: 'Я бы принёс её вам, но приношу только монетки.',
+      bag: 'В моём мешочке удачи её тоже нет.',
+      again: 'Погладьте меня ещё. Страница не вернётся, но это приятно.',
+      jackpot: 'Джекпот! Правда, только по поглаживаниям. Страницы всё ещё нет.',
+    },
   },
 
   errors: {

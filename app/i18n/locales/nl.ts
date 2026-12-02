@@ -18,6 +18,16 @@ const nl: Dict = {
     label: 'Taal',
   },
 
+  music: {
+    label: 'Muziekspeler',
+    play: 'Afspelen',
+    pause: 'Pauzeren',
+    next: 'Volgend nummer',
+    previous: 'Vorig nummer',
+    volume: 'Volume',
+    seek: 'Positie in het nummer',
+    credit: 'Muziek van {artist}, {license}',
+  },
   settings: {
     label: 'Instellingen',
     theme: 'Thema',
@@ -570,6 +580,28 @@ const nl: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Nog drie manieren om te spelen',
     discover: 'Ontdekken',
+    soon: 'Binnenkort',
+    lottery: { short: 'Loterij' },
+    poker: {
+      name: 'Poker',
+      short: 'Poker',
+      description: 'Poker komt naar S☉Lucky. Het is nog niet open.',
+    },
+    blackjack: {
+      name: 'Blackjack',
+      short: '21',
+      description: 'Blackjack, het spel van 21, komt naar S☉Lucky. Het is nog niet open.',
+    },
+    baccarat: {
+      name: 'Baccarat',
+      short: 'Baccarat',
+      description: 'Baccarat komt naar S☉Lucky. Het is nog niet open.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens komt naar S☉Lucky. Het is nog niet open.',
+    },
     roulette: {
       name: 'Roulette',
       short: 'Roulette',
@@ -840,6 +872,27 @@ const nl: Dict = {
 
   country: {
     private: 'Piraat',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'Fout {code}',
+    title: 'Hier geen geluk',
+    body: 'Onze gelukskat zwaaide en zwaaide, maar deze pagina kwam nooit opdagen.',
+    brokenTitle: 'Er ging iets kapot',
+    brokenBody: 'De gelukskat heeft iets van tafel gegooid. Probeer het zo nog eens.',
+    home: 'Breng me naar de start',
+    retry: 'Opnieuw proberen',
+    pet: 'Aai de gelukskat',
+    quips: {
+      look: 'Miauw? Ik heb onder elke munt gekeken. Niets.',
+      wheel: '{code} staat niet eens op het wiel. Het stopt bij 99.',
+      wave: 'Ik zwaai voor geluk, niet voor verloren pagina’s.',
+      fetch: 'Ik zou hem voor je halen, maar ik haal alleen munten.',
+      bag: 'Ook niet in mijn geluksbuidel.',
+      again: 'Aai me nog eens. De pagina komt er niet door terug, maar het is fijn.',
+      jackpot: 'Jackpot! Aan aaitjes, helaas. De pagina is nog steeds weg.',
+    },
   },
 
   errors: {

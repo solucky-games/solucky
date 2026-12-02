@@ -18,6 +18,16 @@ const zhcn: Dict = {
     label: '语言',
   },
 
+  music: {
+    label: '音乐播放器',
+    play: '播放',
+    pause: '暂停',
+    next: '下一首',
+    previous: '上一首',
+    volume: '音量',
+    seek: '播放位置',
+    credit: '音乐：{artist}，{license}',
+  },
   settings: {
     label: '设置',
     theme: '主题',
@@ -546,6 +556,28 @@ const zhcn: Dict = {
       '每日和每小时彩票以及“猜数字”的号码从 0 到 {max}，轮盘上的号码从 0 到 99。赢家拿走奖池的 80%；平台手续费从剩余部分中扣除，余下的滚入下一期。',
     others: '另外三种玩法',
     discover: '了解更多',
+    soon: '即将推出',
+    lottery: { short: '彩票' },
+    poker: {
+      name: '扑克',
+      short: '扑克',
+      description: '扑克即将登陆 S☉Lucky，目前尚未开放。',
+    },
+    blackjack: {
+      name: '二十一点',
+      short: '21',
+      description: '二十一点（Blackjack）即将登陆 S☉Lucky，目前尚未开放。',
+    },
+    baccarat: {
+      name: '百家乐',
+      short: '百家乐',
+      description: '百家乐即将登陆 S☉Lucky，目前尚未开放。',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens 即将登陆 S☉Lucky，目前尚未开放。',
+    },
     roulette: {
       name: '轮盘',
       short: '轮盘',
@@ -807,6 +839,27 @@ const zhcn: Dict = {
 
   country: {
     private: '海盗',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: '错误 {code}',
+    title: '这里没有好运',
+    body: '我们的招财猫招了又招，可这个页面始终没有出现。',
+    brokenTitle: '出了点问题',
+    brokenBody: '招财猫把桌上的东西碰掉了。请稍后再试。',
+    home: '带我回首页',
+    retry: '重试',
+    pet: '摸摸招财猫',
+    quips: {
+      look: '喵？每枚硬币底下我都找过了。什么都没有。',
+      wheel: '{code} 根本不在轮盘上。轮盘只到 99。',
+      wave: '我招的是财，不是丢失的页面。',
+      fetch: '我倒想帮你叼回来，可我只会叼硬币。',
+      bag: '我的福袋里也没有。',
+      again: '再摸摸我吧。页面不会回来，但很舒服。',
+      jackpot: '大奖！可惜只是摸摸大奖。页面还是不见了。',
+    },
   },
 
   errors: {

@@ -18,6 +18,16 @@ const th: Dict = {
     label: 'ภาษา',
   },
 
+  music: {
+    label: 'เครื่องเล่นเพลง',
+    play: 'เล่น',
+    pause: 'หยุดชั่วคราว',
+    next: 'เพลงถัดไป',
+    previous: 'เพลงก่อนหน้า',
+    volume: 'ระดับเสียง',
+    seek: 'ตำแหน่งในเพลง',
+    credit: 'เพลงโดย {artist}, {license}',
+  },
   settings: {
     label: 'การตั้งค่า',
     theme: 'ธีม',
@@ -563,6 +573,28 @@ const th: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'อีกสามวิธีในการเล่น',
     discover: 'ดูเพิ่มเติม',
+    soon: 'เร็ว ๆ นี้',
+    lottery: { short: 'ลอตเตอรี่' },
+    poker: {
+      name: 'โป๊กเกอร์',
+      short: 'โป๊กเกอร์',
+      description: 'โป๊กเกอร์กำลังจะมาที่ S☉Lucky ตอนนี้ยังไม่เปิดให้เล่น',
+    },
+    blackjack: {
+      name: 'แบล็กแจ็ก',
+      short: '21',
+      description: 'แบล็กแจ็ก เกม 21 แต้ม กำลังจะมาที่ S☉Lucky ตอนนี้ยังไม่เปิดให้เล่น',
+    },
+    baccarat: {
+      name: 'บาคาร่า',
+      short: 'บาคาร่า',
+      description: 'บาคาร่ากำลังจะมาที่ S☉Lucky ตอนนี้ยังไม่เปิดให้เล่น',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens กำลังจะมาที่ S☉Lucky ตอนนี้ยังไม่เปิดให้เล่น',
+    },
     roulette: {
       name: 'รูเล็ต',
       short: 'รูเล็ต',
@@ -827,6 +859,27 @@ const th: Dict = {
 
   country: {
     private: 'โจรสลัด',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'ข้อผิดพลาด {code}',
+    title: 'ไม่มีโชคที่นี่',
+    body: 'แมวกวักนำโชคของเรากวักแล้วกวักอีก แต่หน้านี้ก็ไม่เคยโผล่มา',
+    brokenTitle: 'มีบางอย่างพัง',
+    brokenBody: 'แมวนำโชคทำของตกจากโต๊ะ ลองใหม่อีกครั้งในอีกสักครู่',
+    home: 'พาฉันกลับหน้าแรก',
+    retry: 'ลองอีกครั้ง',
+    pet: 'ลูบแมวนำโชค',
+    quips: {
+      look: 'เมี้ยว? ฉันดูใต้เหรียญทุกเหรียญแล้ว ไม่มีอะไรเลย',
+      wheel: '{code} ไม่ได้อยู่บนวงล้อด้วยซ้ำ วงล้อมีถึงแค่ 99',
+      wave: 'ฉันกวักเรียกโชค ไม่ได้กวักเรียกหน้าที่หายไป',
+      fetch: 'ฉันจะคาบมาให้ก็ได้ แต่ฉันคาบมาแต่เหรียญ',
+      bag: 'ในถุงนำโชคของฉันก็ไม่มี',
+      again: 'ลูบฉันอีกสิ หน้าเว็บไม่กลับมาหรอก แต่ก็รู้สึกดีนะ',
+      jackpot: 'แจ็กพอต! แต่เป็นแจ็กพอตการลูบน่ะ หน้านี้ก็ยังหายอยู่ดี',
+    },
   },
 
   errors: {

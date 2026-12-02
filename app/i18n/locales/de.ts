@@ -18,6 +18,16 @@ const de: Dict = {
     label: 'Sprache',
   },
 
+  music: {
+    label: 'Musikplayer',
+    play: 'Abspielen',
+    pause: 'Pause',
+    next: 'Nächster Titel',
+    previous: 'Vorheriger Titel',
+    volume: 'Lautstärke',
+    seek: 'Position im Titel',
+    credit: 'Musik von {artist}, {license}',
+  },
   settings: {
     label: 'Einstellungen',
     theme: 'Design',
@@ -573,6 +583,28 @@ const de: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Drei weitere Arten zu spielen',
     discover: 'Entdecken',
+    soon: 'Bald',
+    lottery: { short: 'Lotterie' },
+    poker: {
+      name: 'Poker',
+      short: 'Poker',
+      description: 'Poker kommt zu S☉Lucky. Es ist noch nicht geöffnet.',
+    },
+    blackjack: {
+      name: 'Blackjack',
+      short: '21',
+      description: 'Blackjack, das Spiel um die 21, kommt zu S☉Lucky. Es ist noch nicht geöffnet.',
+    },
+    baccarat: {
+      name: 'Baccarat',
+      short: 'Baccarat',
+      description: 'Baccarat kommt zu S☉Lucky. Es ist noch nicht geöffnet.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens kommt zu S☉Lucky. Es ist noch nicht geöffnet.',
+    },
     roulette: {
       name: 'Roulette',
       short: 'Roulette',
@@ -845,6 +877,27 @@ const de: Dict = {
 
   country: {
     private: 'Pirat',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'Fehler {code}',
+    title: 'Hier kein Glück',
+    body: 'Unsere Glückskatze hat gewinkt und gewinkt, aber diese Seite ist nie aufgetaucht.',
+    brokenTitle: 'Etwas ist kaputtgegangen',
+    brokenBody: 'Die Glückskatze hat etwas vom Tisch geworfen. Versuch es gleich noch einmal.',
+    home: 'Bring mich zur Startseite',
+    retry: 'Erneut versuchen',
+    pet: 'Die Glückskatze streicheln',
+    quips: {
+      look: 'Miau? Ich habe unter jeder Münze nachgesehen. Nichts.',
+      wheel: 'Die {code} ist nicht mal auf dem Rad. Es geht nur bis 99.',
+      wave: 'Ich winke für Glück, nicht für verlorene Seiten.',
+      fetch: 'Ich würde sie dir holen, aber ich hole nur Münzen.',
+      bag: 'In meinem Glückssack ist sie auch nicht.',
+      again: 'Streichel mich noch mal. Die Seite kommt davon nicht zurück, aber es ist schön.',
+      jackpot: 'Jackpot! Leider nur an Streicheleinheiten. Die Seite bleibt verschwunden.',
+    },
   },
 
   errors: {

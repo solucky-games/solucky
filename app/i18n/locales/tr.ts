@@ -18,6 +18,16 @@ const tr: Dict = {
     label: 'Dil',
   },
 
+  music: {
+    label: 'Müzik çalar',
+    play: 'Oynat',
+    pause: 'Duraklat',
+    next: 'Sonraki parça',
+    previous: 'Önceki parça',
+    volume: 'Ses düzeyi',
+    seek: 'Parçadaki konum',
+    credit: 'Müzik: {artist}, {license}',
+  },
   settings: {
     label: 'Ayarlar',
     theme: 'Tema',
@@ -566,6 +576,28 @@ const tr: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Oynamanın üç yolu daha',
     discover: 'Keşfedin',
+    soon: 'Yakında',
+    lottery: { short: 'Piyango' },
+    poker: {
+      name: 'Poker',
+      short: 'Poker',
+      description: 'Poker S☉Lucky’ye geliyor. Henüz açık değil.',
+    },
+    blackjack: {
+      name: 'Blackjack',
+      short: '21',
+      description: 'Blackjack, yani 21 oyunu, S☉Lucky’ye geliyor. Henüz açık değil.',
+    },
+    baccarat: {
+      name: 'Bakara',
+      short: 'Bakara',
+      description: 'Bakara S☉Lucky’ye geliyor. Henüz açık değil.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens S☉Lucky’ye geliyor. Henüz açık değil.',
+    },
     roulette: {
       name: 'Rulet',
       short: 'Rulet',
@@ -833,6 +865,27 @@ const tr: Dict = {
 
   country: {
     private: 'Korsan',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'Hata {code}',
+    title: 'Burada şans yok',
+    body: 'Şans kedimiz el salladı da el salladı, ama bu sayfa hiç gelmedi.',
+    brokenTitle: 'Bir şey bozuldu',
+    brokenBody: 'Şans kedisi masadan bir şey düşürdü. Birazdan tekrar deneyin.',
+    home: 'Ana sayfaya dön',
+    retry: 'Tekrar deneyin',
+    pet: 'Şans kedisini sevin',
+    quips: {
+      look: 'Miyav? Her paranın altına baktım. Hiçbir şey yok.',
+      wheel: '{code} çarkta bile yok. Çark 99’da bitiyor.',
+      wave: 'Şans için el sallarım, kayıp sayfalar için değil.',
+      fetch: 'Size getirirdim ama ben sadece para getiririm.',
+      bag: 'Şans kesemde de yok.',
+      again: 'Beni yine sevin. Sayfa geri gelmez ama hoş oluyor.',
+      jackpot: 'Büyük ikramiye! Ne yazık ki sevgiden. Sayfa hâlâ kayıp.',
+    },
   },
 
   errors: {

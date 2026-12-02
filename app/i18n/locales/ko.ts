@@ -18,6 +18,16 @@ const ko: Dict = {
     label: '언어',
   },
 
+  music: {
+    label: '음악 플레이어',
+    play: '재생',
+    pause: '일시정지',
+    next: '다음 곡',
+    previous: '이전 곡',
+    volume: '음량',
+    seek: '재생 위치',
+    credit: '음악: {artist}, {license}',
+  },
   settings: {
     label: '설정',
     theme: '테마',
@@ -565,6 +575,28 @@ const ko: Dict = {
       '복권과 숫자 맞히기의 번호는 0부터 {max}까지, 룰렛 휠의 번호는 0부터 99까지예요. 당첨자는 상금의 80%를 가져가고, 운영 수수료는 나머지에서 빠지며, 남은 금액은 다음 라운드로 이월돼요.',
     others: '다른 플레이 방법 세 가지',
     discover: '자세히 보기',
+    soon: '곧 출시',
+    lottery: { short: '복권' },
+    poker: {
+      name: '포커',
+      short: '포커',
+      description: '포커가 S☉Lucky에 찾아옵니다. 아직 열리지 않았습니다.',
+    },
+    blackjack: {
+      name: '블랙잭',
+      short: '21',
+      description: '블랙잭(21)이 S☉Lucky에 찾아옵니다. 아직 열리지 않았습니다.',
+    },
+    baccarat: {
+      name: '바카라',
+      short: '바카라',
+      description: '바카라가 S☉Lucky에 찾아옵니다. 아직 열리지 않았습니다.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens가 S☉Lucky에 찾아옵니다. 아직 열리지 않았습니다.',
+    },
     roulette: {
       name: '룰렛',
       short: '룰렛',
@@ -830,6 +862,27 @@ const ko: Dict = {
 
   country: {
     private: '해적',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: '오류 {code}',
+    title: '여기엔 행운이 없어요',
+    body: '행운의 고양이가 손짓하고 또 손짓했지만, 이 페이지는 끝내 나타나지 않았어요.',
+    brokenTitle: '뭔가 고장 났어요',
+    brokenBody: '행운의 고양이가 탁자에서 뭔가를 떨어뜨렸어요. 잠시 후 다시 시도해 주세요.',
+    home: '홈으로 가기',
+    retry: '다시 시도',
+    pet: '행운의 고양이 쓰다듬기',
+    quips: {
+      look: '야옹? 동전 밑을 전부 찾아봤어요. 아무것도 없어요.',
+      wheel: '{code}번은 룰렛에 있지도 않아요. 99번까지만 있거든요.',
+      wave: '저는 행운을 부르려고 손짓하지, 잃어버린 페이지를 부르는 게 아니에요.',
+      fetch: '가져다 드리고 싶지만, 저는 동전만 물어 와요.',
+      bag: '제 행운 주머니에도 없어요.',
+      again: '한 번 더 쓰다듬어 주세요. 페이지는 돌아오지 않지만 기분은 좋아요.',
+      jackpot: '잭팟! 아쉽게도 쓰다듬기 잭팟이에요. 페이지는 여전히 없어요.',
+    },
   },
 
   errors: {

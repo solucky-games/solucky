@@ -18,6 +18,16 @@ const id: Dict = {
     label: 'Bahasa',
   },
 
+  music: {
+    label: 'Pemutar musik',
+    play: 'Putar',
+    pause: 'Jeda',
+    next: 'Lagu berikutnya',
+    previous: 'Lagu sebelumnya',
+    volume: 'Volume',
+    seek: 'Posisi dalam lagu',
+    credit: 'Musik oleh {artist}, {license}',
+  },
   settings: {
     label: 'Pengaturan',
     theme: 'Tema',
@@ -568,6 +578,28 @@ const id: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Tiga cara bermain lainnya',
     discover: 'Jelajahi',
+    soon: 'Segera',
+    lottery: { short: 'Lotre' },
+    poker: {
+      name: 'Poker',
+      short: 'Poker',
+      description: 'Poker akan hadir di S☉Lucky. Saat ini belum dibuka.',
+    },
+    blackjack: {
+      name: 'Blackjack',
+      short: '21',
+      description: 'Blackjack, permainan 21, akan hadir di S☉Lucky. Saat ini belum dibuka.',
+    },
+    baccarat: {
+      name: 'Baccarat',
+      short: 'Baccarat',
+      description: 'Baccarat akan hadir di S☉Lucky. Saat ini belum dibuka.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens akan hadir di S☉Lucky. Saat ini belum dibuka.',
+    },
     roulette: {
       name: 'Rolet',
       short: 'Rolet',
@@ -837,6 +869,27 @@ const id: Dict = {
 
   country: {
     private: 'Bajak Laut',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'Galat {code}',
+    title: 'Tak ada keberuntungan di sini',
+    body: 'Kucing keberuntungan kami melambai dan terus melambai, tetapi halaman ini tak pernah muncul.',
+    brokenTitle: 'Ada yang rusak',
+    brokenBody: 'Kucing keberuntungan menjatuhkan sesuatu dari meja. Coba lagi sebentar lagi.',
+    home: 'Bawa saya ke beranda',
+    retry: 'Coba lagi',
+    pet: 'Elus kucing keberuntungan',
+    quips: {
+      look: 'Meong? Aku sudah cek di bawah setiap koin. Tidak ada.',
+      wheel: '{code} bahkan tidak ada di roda. Rodanya hanya sampai 99.',
+      wave: 'Aku melambai untuk keberuntungan, bukan untuk halaman yang hilang.',
+      fetch: 'Aku mau mengambilkannya untukmu, tapi aku cuma mengambil koin.',
+      bag: 'Di kantong keberuntunganku juga tidak ada.',
+      again: 'Elus aku lagi. Halamannya tidak akan kembali, tapi rasanya enak.',
+      jackpot: 'Jackpot! Sayangnya cuma jackpot elusan. Halamannya masih hilang.',
+    },
   },
 
   errors: {

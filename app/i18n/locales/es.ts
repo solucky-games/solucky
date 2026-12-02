@@ -18,6 +18,16 @@ const es: Dict = {
     label: 'Idioma',
   },
 
+  music: {
+    label: 'Reproductor de música',
+    play: 'Reproducir',
+    pause: 'Pausar',
+    next: 'Pista siguiente',
+    previous: 'Pista anterior',
+    volume: 'Volumen',
+    seek: 'Posición en la pista',
+    credit: 'Música de {artist}, {license}',
+  },
   settings: {
     label: 'Ajustes',
     theme: 'Tema',
@@ -572,6 +582,28 @@ const es: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Tres formas más de jugar',
     discover: 'Descubrir',
+    soon: 'Pronto',
+    lottery: { short: 'Lotería' },
+    poker: {
+      name: 'Póker',
+      short: 'Póker',
+      description: 'El póker llega a S☉Lucky. Todavía no está abierto.',
+    },
+    blackjack: {
+      name: 'Blackjack',
+      short: '21',
+      description: 'El blackjack, el juego del 21, llega a S☉Lucky. Todavía no está abierto.',
+    },
+    baccarat: {
+      name: 'Bacará',
+      short: 'Bacará',
+      description: 'El bacará llega a S☉Lucky. Todavía no está abierto.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens llega a S☉Lucky. Todavía no está abierto.',
+    },
     roulette: {
       name: 'Ruleta',
       short: 'Ruleta',
@@ -841,6 +873,27 @@ const es: Dict = {
 
   country: {
     private: 'Pirata',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'Error {code}',
+    title: 'Aquí no hay suerte',
+    body: 'Nuestro gato de la suerte saludó y saludó, pero esta página nunca apareció.',
+    brokenTitle: 'Algo se rompió',
+    brokenBody: 'El gato de la suerte tiró algo de la mesa. Vuelve a intentarlo en un momento.',
+    home: 'Llévame al inicio',
+    retry: 'Reintentar',
+    pet: 'Acaricia al gato de la suerte',
+    quips: {
+      look: '¿Miau? He mirado debajo de cada moneda. Nada.',
+      wheel: 'El {code} ni siquiera está en la ruleta. Llega hasta el 99.',
+      wave: 'Saludo para dar suerte, no para encontrar páginas perdidas.',
+      fetch: 'Te la traería, pero solo traigo monedas.',
+      bag: 'Tampoco está en mi saco de la suerte.',
+      again: 'Acaríciame otra vez. No traerá la página, pero es agradable.',
+      jackpot: '¡Premio gordo! De caricias, por desgracia. La página sigue sin aparecer.',
+    },
   },
 
   errors: {

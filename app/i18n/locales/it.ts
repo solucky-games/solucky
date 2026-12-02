@@ -18,6 +18,16 @@ const it: Dict = {
     label: 'Lingua',
   },
 
+  music: {
+    label: 'Lettore musicale',
+    play: 'Riproduci',
+    pause: 'Pausa',
+    next: 'Brano successivo',
+    previous: 'Brano precedente',
+    volume: 'Volume',
+    seek: 'Posizione nel brano',
+    credit: 'Musica di {artist}, {license}',
+  },
   settings: {
     label: 'Impostazioni',
     theme: 'Tema',
@@ -571,6 +581,28 @@ const it: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Altri tre modi di giocare',
     discover: 'Scopri',
+    soon: 'Presto',
+    lottery: { short: 'Lotteria' },
+    poker: {
+      name: 'Poker',
+      short: 'Poker',
+      description: 'Il poker sta arrivando su S☉Lucky. Non è ancora aperto.',
+    },
+    blackjack: {
+      name: 'Blackjack',
+      short: '21',
+      description: 'Il blackjack, il gioco del 21, sta arrivando su S☉Lucky. Non è ancora aperto.',
+    },
+    baccarat: {
+      name: 'Baccarat',
+      short: 'Baccarat',
+      description: 'Il baccarat sta arrivando su S☉Lucky. Non è ancora aperto.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens sta arrivando su S☉Lucky. Non è ancora aperto.',
+    },
     roulette: {
       name: 'Roulette',
       short: 'Roulette',
@@ -841,6 +873,27 @@ const it: Dict = {
 
   country: {
     private: 'Pirata',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'Errore {code}',
+    title: 'Niente fortuna qui',
+    body: 'Il nostro gatto portafortuna ha salutato e salutato, ma questa pagina non si è mai vista.',
+    brokenTitle: 'Qualcosa si è rotto',
+    brokenBody: 'Il gatto portafortuna ha buttato qualcosa giù dal tavolo. Riprova tra un momento.',
+    home: 'Portami alla home',
+    retry: 'Riprova',
+    pet: 'Accarezza il gatto portafortuna',
+    quips: {
+      look: 'Miao? Ho guardato sotto ogni moneta. Niente.',
+      wheel: 'Il {code} non è nemmeno sulla ruota. Si ferma a 99.',
+      wave: 'Saluto per portare fortuna, non per ritrovare pagine perse.',
+      fetch: 'Te la riporterei, ma riporto solo monete.',
+      bag: 'Nemmeno nel mio sacchetto portafortuna.',
+      again: 'Accarezzami ancora. La pagina non tornerà, ma è piacevole.',
+      jackpot: 'Jackpot! Di carezze, purtroppo. La pagina è ancora sparita.',
+    },
   },
 
   errors: {

@@ -18,6 +18,16 @@ const he: Dict = {
     label: 'שפה',
   },
 
+  music: {
+    label: 'נגן מוזיקה',
+    play: 'נגן',
+    pause: 'השהה',
+    next: 'הרצועה הבאה',
+    previous: 'הרצועה הקודמת',
+    volume: 'עוצמת קול',
+    seek: 'מיקום ברצועה',
+    credit: 'מוזיקה מאת {artist}, {license}',
+  },
   settings: {
     label: 'הגדרות',
     theme: 'ערכת נושא',
@@ -556,6 +566,28 @@ const he: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'עוד שלוש דרכים לשחק',
     discover: 'לגלות',
+    soon: 'בקרוב',
+    lottery: { short: 'הגרלות' },
+    poker: {
+      name: 'פוקר',
+      short: 'פוקר',
+      description: 'פוקר מגיע אל S☉Lucky. הוא עדיין לא פתוח.',
+    },
+    blackjack: {
+      name: 'בלאק ג׳ק',
+      short: '21',
+      description: 'בלאק ג׳ק, משחק ה־21, מגיע אל S☉Lucky. הוא עדיין לא פתוח.',
+    },
+    baccarat: {
+      name: 'בקרה',
+      short: 'בקרה',
+      description: 'בקרה מגיעה אל S☉Lucky. היא עדיין לא פתוחה.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens מגיע אל S☉Lucky. הוא עדיין לא פתוח.',
+    },
     roulette: {
       name: 'הרולטה',
       short: 'רולטה',
@@ -821,6 +853,27 @@ const he: Dict = {
 
   country: {
     private: 'פיראט',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'שגיאה {code}',
+    title: 'אין כאן מזל',
+    body: 'חתול המזל שלנו נופף ונופף, אבל הדף הזה לא הגיע אף פעם.',
+    brokenTitle: 'משהו נשבר',
+    brokenBody: 'חתול המזל הפיל משהו מהשולחן. נסו שוב בעוד רגע.',
+    home: 'חזרה לדף הבית',
+    retry: 'לנסות שוב',
+    pet: 'ללטף את חתול המזל',
+    quips: {
+      look: 'מיאו? בדקתי מתחת לכל מטבע. כלום.',
+      wheel: '{code} אפילו לא נמצא על הגלגל. הוא נגמר ב־99.',
+      wave: 'אני מנופף בשביל מזל, לא בשביל דפים אבודים.',
+      fetch: 'הייתי מביא לכם אותו, אבל אני מביא רק מטבעות.',
+      bag: 'גם לא בשק המזל שלי.',
+      again: 'תלטפו אותי שוב. זה לא יחזיר את הדף, אבל זה נעים.',
+      jackpot: 'ג׳קפוט! של ליטופים, לצערי. הדף עדיין לא נמצא.',
+    },
   },
 
   errors: {
