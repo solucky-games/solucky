@@ -2063,6 +2063,39 @@ fn a_prefunded_roulette_round_still_opens_and_the_jackpot_breaks_even() {
 }
 
 #[test]
+fn a_red_bet_covers_the_wheel_twenty_numbers_a_transaction() {
+    // The table's Red places the 50 odd numbers, 20 a transaction; the first
+    // also opens the round, the jackpot fronting its rent.
+    let mut env = Env::new();
+    let alice = env.player();
+    let bob = env.player();
+    assert_ok(env.buy(&alice, ROULETTE, MINUTE, 0));
+    env.settle(ROULETTE, MINUTE);
+    let carry = env.game(ROULETTE).carry;
+    let round_rent = env.min_rent(8 + Round::INIT_SPACE);
+
+    let next = MINUTE + 1;
+    let red: Vec<u32> = (1..=ROULETTE_MAX_NUMBER).step_by(2).collect();
+    assert_eq!(red.len(), 50);
+    for run in red.chunks(20) {
+        let meta = assert_ok(env.buy_many(&bob, None, ROULETTE, next, run));
+        println!(
+            "bet {} roulette numbers: {} CU",
+            run.len(),
+            meta.compute_units_consumed
+        );
+        assert!(meta.compute_units_consumed < 400_000);
+    }
+    assert_eq!(env.game(ROULETTE).carry, carry - round_rent);
+    assert_eq!(env.numbers(ROULETTE, next), red);
+    env.assert_balanced(ROULETTE);
+
+    env.settle(ROULETTE, next);
+    assert_eq!(env.round(ROULETTE, next).winner, bob.pubkey());
+    env.assert_balanced(ROULETTE);
+}
+
+#[test]
 fn a_buy_needs_the_game_writable() {
     // Clients built before the roulette send the game read-only: they must
     // be updated before the program is.
