@@ -10,7 +10,9 @@ import { countryFromBytes, flagEmoji, type Ticket } from '@solucky/client';
  * ringed, and the numbers you are about to bet on hold a ghost chip. Each
  * number takes one bet per round. Tap a free number to add it to your bets
  * or take it back (`toggle`); the drawn number gets the ball, and the
- * winning bet a brass ring.
+ * winning bet a brass ring. Under the numbers, the outside bets (thirds,
+ * halves, even, red, black, odd): one tap adds every free number of the area
+ * to your bets, or takes them all back once they are in (`area`).
  */
 const props = defineProps<{
   ring: number;
@@ -23,7 +25,7 @@ const props = defineProps<{
   drawn: number | null;
   winning: number | null;
 }>();
-const emit = defineEmits<{ toggle: [number: number] }>();
+const emit = defineEmits<{ toggle: [number: number]; area: [numbers: number[]] }>();
 const { t } = useI18n();
 
 /** The other wallets' chip colors, all semantic: each wallet keeps one. */
@@ -62,6 +64,26 @@ function press(n: number) {
   const cell = cells.value[n];
   if (!cell || cell.ticket || !props.open) return;
   emit('toggle', n);
+}
+
+// An area is lit once all its free numbers are in your bets; with none free, it is out.
+const areas = computed(() =>
+  outsideBets(props.ring).map((row) =>
+    row.map((bet) => {
+      const free = bet.numbers.filter((n) => !held.value.has(n));
+      const range = `${formatNumber(bet.numbers[0]!)}–${formatNumber(bet.numbers.at(-1)!)}`;
+      return {
+        ...bet,
+        free,
+        on: free.length > 0 && free.every((n) => props.selected.has(n)),
+        label: bet.name ? t(`roulette.${bet.name}`) : range,
+      };
+    }),
+  ),
+);
+
+function pressArea(free: number[]) {
+  if (free.length && props.open) emit('area', free);
 }
 </script>
 
@@ -107,6 +129,34 @@ function press(n: number) {
         </Transition>
         <span v-if="cell.n === props.drawn" class="ball" aria-hidden="true" />
       </button>
+    </div>
+    <div
+      class="mt-2 space-y-[2px] rounded-xl bg-(--casino-brass-deep) p-[2px]"
+      role="group"
+      :aria-label="t('roulette.outside')"
+    >
+      <div
+        v-for="(row, r) in areas"
+        :key="r"
+        class="grid gap-[2px]"
+        :style="{ gridTemplateColumns: `repeat(${row.length}, minmax(0, 1fr))` }"
+      >
+        <button
+          v-for="bet in row"
+          :key="bet.label"
+          type="button"
+          class="area px-0.5 text-center font-mono leading-tight tracking-wider uppercase"
+          :class="{ free: bet.free.length > 0 && props.open }"
+          :aria-label="bet.label"
+          :aria-pressed="bet.on"
+          :aria-disabled="!bet.free.length || !props.open"
+          :title="bet.name ? bet.label : undefined"
+          @click="pressArea(bet.free)"
+        >
+          <span v-if="bet.name === 'red' || bet.name === 'black'" class="diamond" :class="`cell-${bet.name}`" />
+          <span v-else>{{ bet.label }}</span>
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -157,6 +207,50 @@ function press(n: number) {
 
 .cell[aria-disabled='true'] {
   cursor: default;
+}
+
+/* An outside bet: a box of felt, lit while all its free numbers are in your bets. */
+.area {
+  display: grid;
+  min-height: 2.25rem;
+  place-items: center;
+  border-radius: 0.35rem;
+  background: var(--casino-felt);
+  color: var(--casino-ivory);
+  font-size: clamp(0.5rem, 2.2cqw, 0.75rem);
+  transition: filter 0.2s;
+}
+
+.area.free {
+  cursor: pointer;
+}
+
+.area.free:hover {
+  filter: brightness(1.18);
+}
+
+.area:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--casino-ivory);
+  outline-offset: 1px;
+}
+
+.area[aria-pressed='true'] {
+  background: var(--casino-felt-deep);
+  box-shadow: inset 0 0 0 2px var(--casino-ivory);
+}
+
+.area[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* Red and black, as a casino marks them: a diamond of the color. */
+.diamond {
+  width: 0.85rem;
+  aspect-ratio: 1;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 1px var(--casino-ivory);
 }
 
 .number {
