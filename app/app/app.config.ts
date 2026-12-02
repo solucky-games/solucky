@@ -17,8 +17,10 @@ export default defineAppConfig({
   ui: {
     colors: {
       primary: 'red',
-      // Readouts and live signals.
-      secondary: 'cyan',
+      // Readouts and live signals: the gold of the lucky cat's coin.
+      secondary: 'yellow',
+      // Out of the gold's way.
+      warning: 'orange',
       neutral: 'slate',
     },
     button: {
