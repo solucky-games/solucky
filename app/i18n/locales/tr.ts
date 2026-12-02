@@ -5,7 +5,7 @@ const tr: Dict = {
   meta: {
     title: 'S☉Lucky: Solana’da piyango oyunları',
     description:
-      'Günlük ya da saatlik piyangoda bir sayı seçin veya gizli sayının peşine düşün. Kazanan, havuzun %80’ini alır. Her bilet, havuz ve çekiliş Solana’da yer alır ve herkes tarafından kontrol edilebilir.',
+      'Her dakika ruleti çevirin, günlük ya da saatlik piyangoda bir sayı seçin veya gizli sayının peşine düşün. Kazanan, havuzun %80’ini alır. Her bilet, havuz ve çekiliş Solana’da yer alır ve herkes tarafından kontrol edilebilir.',
     ogImageAlt: 'S☉Lucky, Solana’da piyango oyunları',
   },
 
@@ -88,7 +88,7 @@ const tr: Dict = {
   },
 
   home: {
-    lead: 'Her gün bir çekiliş, her saat bir çekiliş ve bulunmayı bekleyen gizli bir sayı. Kazanan, havuzun %80’ini alır; kalanı bir sonraki tura aktarılır. Her bilet, her lamport ve her çekiliş Solana’da yer alır; orada herkes kontrol edebilir.',
+    lead: 'Her dakika dönen bir rulet, her gün bir çekiliş, her saat bir çekiliş ve bulunmayı bekleyen gizli bir sayı. Kazanan, havuzun %80’ini alır; kalanı bir sonraki tura aktarılır. Her bilet, her lamport ve her çekiliş Solana’da yer alır; orada herkes kontrol edebilir.',
     playNow: 'Hemen oynayın',
     howItWorks: 'Nasıl çalışır',
 
@@ -151,7 +151,11 @@ const tr: Dict = {
       items: {
         what: {
           q: 'S☉Lucky nedir?',
-          a: 'S☉Lucky, Nexow, Inc. tarafından geliştirilen ve Solana üzerinde çalışan üç piyango oyunudur: günlük piyango, saatlik piyango ve Sayıyı Tahmin Et. Her bilet, her havuz ve her çekiliş açık kaynaklı bir Solana programının hesabıdır; bu yüzden herkes kontrol edebilir. Kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da oyunun bir sonraki turuna aktarılır.',
+          a: 'S☉Lucky, Nexow, Inc. tarafından geliştirilen ve Solana üzerinde çalışan dört piyango oyunudur: rulet, günlük piyango, saatlik piyango ve Sayıyı Tahmin Et. Her bilet, her havuz ve her çekiliş açık kaynaklı bir Solana programının hesabıdır; bu yüzden herkes kontrol edebilir. Kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da oyunun bir sonraki turuna (rulette ise jackpot’una) aktarılır.',
+        },
+        roulette: {
+          q: 'Rulet nasıl işler?',
+          a: 'Her dakika (UTC) yeni bir tur açılır; çarkta 0 ile 99 arasındaki sayılar sırayla dizilidir ve 99, 0’ın yanındadır. Her sayı, tur başına yalnızca bir bilete ait olabilir. Dakika bittikten birkaç saniye sonra rastgele bir sayı çekilir ve çark üzerinde ona en yakın bilet kazanır; eşitlik durumunda çekilen sayıdan önceki sayı kazanır. Havuz, turun biletleri ile ruletin jackpot’unun %30’undan oluşur: kazanan bunun %80’ini alır, kasa payı kalandan düşülür, geriye kalan da jackpot’a geri döner. Jackpot, yeterli bakiyesi olduğunda turun hesabının kirasını da turu açan oyuncuya geri öder; tur bittikten bir saat sonra bu hesap kapatılır ve kirası jackpot’a geri döner.',
         },
         guess: {
           q: 'Sayıyı Tahmin Et nasıl işler?',
@@ -159,15 +163,16 @@ const tr: Dict = {
         },
         real: {
           q: 'Bu gerçek para mı?',
-          a: 'Herkese açık uygulama, SOL’un faucet.solana.com’dan alınan ücretsiz test parası olduğu Solana devnet üzerinde çalışır. Program mainnet’te de aynı şekilde çalışır, ancak gerçek parayla piyango işletmek, faaliyet gösterdiğiniz yerde gerekli lisanslara sahip olmayı gerektirir.',
+          a: 'Evet. Bu site Solana Mainnet üzerinde çalışır: biletler gerçek SOL ile ödenir ve ödüller gerçek SOL olarak ödenir. Oyunları önce ücretsiz test SOL ile denemek için ayarlar menüsünden test ağını seçin. Yalnızca kaybetmeyi göze alabileceğiniz parayla ve yalnızca çevrim içi piyangoların sizin için yasal olduğu yerlerde oynayın.',
+          test: 'Hayır. Bu site Solana {cluster} üzerinde çalışır; burada SOL, faucet’ten ücretsiz alınan ve hiçbir değeri olmayan test parasıdır, böylece hiçbir şey harcamadan oyunları öğrenebilirsiniz. Aynı oyunlar Solana Mainnet üzerinde gerçek SOL ile çalışır: ayarlar menüsünden onu seçin.',
         },
         price: {
           q: 'Bir bilet ne kadar?',
-          a: 'Her oyunun fiyatı zincir üstünde belirlenir ve o oyunun Oyna sayfasında gösterilir. Bilet hesabı, fiyatın yanı sıra küçük bir kira depozitosu da tutar; tur ödendikten sonra bileti kapatarak bunu geri alırsınız. Bir turun ilk bileti ayrıca turun hesabının kirasını da öder; bu hesap, turun herkese açık kaydı olarak zincir üstünde kalır. Piyangolarda her bilet, sayısının orada kapladığı 4 baytın bedelini de öder.',
+          a: 'Her oyunun fiyatı zincir üstünde belirlenir ve o oyunun Oyna sayfasında gösterilir. Bilet hesabı, fiyatın yanı sıra küçük bir kira depozitosu da tutar; tur ödendikten sonra bileti kapatarak bunu geri alırsınız. Bir turun ilk bileti ayrıca turun hesabının kirasını da öder; bu hesap, turun herkese açık kaydı olarak zincir üstünde kalır. Rulette jackpot, yeterli bakiyesi olduğunda bu kirayı geri öder ve hesap, tur bittikten bir saat sonra kapatılır. Piyangolarda ve rulette her bilet, sayısının orada kapladığı 4 baytın bedelini de öder.',
         },
         odds: {
           q: 'Kazanma şansım nasıl hesaplanır?',
-          a: 'Piyangolarda çekilen sayıya en yakın bilet kazanır; bu yüzden şansınız, sayı aralığının sizin sayılarınıza başkalarınınkinden daha yakın olan payıdır: diğer biletlerden uzak bir sayı bu aralığın daha büyük bir kısmını kapsar. Sayıyı Tahmin Et oyununda her kontrol, sayıyı yeni tahminlerin henüz denenmemiş sayılara oranı kadar bir olasılıkla bulur.',
+          a: 'Piyangolarda ve rulette çekilen sayıya en yakın bilet kazanır; bu yüzden şansınız, sayı aralığının sizin sayılarınıza başkalarınınkinden daha yakın olan payıdır: diğer biletlerden uzak bir sayı bu aralığın daha büyük bir kısmını kapsar. Ruletin çarkında mesafe çember boyunca ölçülür, yani 99, 0’ın yanındadır. Sayıyı Tahmin Et oyununda her kontrol, sayıyı yeni tahminlerin henüz denenmemiş sayılara oranı kadar bir olasılıkla bulur.',
         },
         draw: {
           q: 'Turun çekilişini kimse yapmazsa ne olur?',
@@ -175,11 +180,11 @@ const tr: Dict = {
         },
         country: {
           q: 'Ülkemi neden gösteriyorsunuz?',
-          a: 'S☉Lucky her zaman her biletin yanında bir bayrak göstermiştir. Ülkenizi, üçüncü taraf bir sorgulama yapmadan, barındırma hizmetimize olan bağlantınızdan öneririz; satın almadan önce değiştirebilir ya da gizli tutabilirsiniz. Ülke, biletinizle birlikte zincir üstünde saklanır.',
+          a: 'S☉Lucky her zaman her biletin yanında bir bayrak göstermiştir: profilinizde ya da satın almadan önce bir ülke seçene kadar 🏴‍☠️ korsan bayrağı. Bayrak, biletinizle birlikte zincir üstünde saklanır.',
         },
         validator: {
           q: 'Bir doğrulayıcı çekilişte hile yapabilir mi?',
-          a: 'Oyuncular yapamaz: satışlar kapandığında kazanan hash henüz mevcut değildir. Sabitlenen slotu üreten doğrulayıcı ise o bloğa neyin gireceğini seçerek ya da bloğu atlayarak sonucu etkileyebilir. Test parasıyla oynanan bir oyun için bu kabul edilebilir; gerçek paralı havuzlarda çekiliş doğrulanabilir bir rastgelelik oracle’ı kullanmalıdır ve README bunun nereye bağlanacağını açıklar.',
+          a: 'Oyuncular yapamaz: satışlar kapandığında kazanan hash henüz mevcut değildir. Sabitlenen slotu üreten doğrulayıcı ise o bloğa neyin gireceğini seçerek ya da bloğu atlayarak sonucu etkileyebilir. Çekiliş henüz doğrulanabilir bir rastgelelik oracle’ı kullanmıyor; bu sınırlar GitHub’daki README’de açıklanıyor.',
         },
       },
     },
@@ -211,8 +216,8 @@ const tr: Dict = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
     title: 'Solana’da {game}',
@@ -341,6 +346,48 @@ const tr: Dict = {
         description: 'Henüz kimsenin denemediği bir sayı deneyin. Bol şans!',
       },
     },
+    roulette: {
+      kicker: 'Rulet · her dakika bir dönüş',
+      title: 'Bir sayı seçin.',
+      titleEnd: 'Her dakika kazanın.',
+      lead: 'Her dakika yeni bir tur (UTC), 0 ile 99 arasındaki sayılardan oluşan bir çarkta. Boştaki sayıları seçin: dakika bittikten birkaç saniye sonra rastgele bir sayı çekilir ve çark üzerinde ona en yakın bilet havuzun %80’ini kazanır. Her turda jackpot’un %30’u havuza katılır.',
+      how: {
+        title: 'Dört adım, dakikada bir dönüş',
+        description:
+          'Turlar UTC saatini izler: her dakikanın başında yeni bir tur açılır ve dakika bittikten birkaç saniye sonra çekilir.',
+      },
+      steps: {
+        wallet: {
+          title: 'Bir cüzdan bağlayın',
+          description:
+            'Solflare, Phantom, Backpack ya da Wallet Standard ile uyumlu herhangi bir cüzdan. Hesap yok, e-posta yok.',
+          when: 'Her zaman',
+        },
+        number: {
+          title: 'Sayılarınızı seçin',
+          description:
+            'Çarkta 0 ile 99 arasındaki boştaki herhangi bir sayı. Her sayı, tur başına yalnızca bir bilete ait olabilir; çarkın daha büyük bir kısmını kapsamak için birkaç sayı alın.',
+          when: 'Dakika bitene kadar',
+        },
+        pot: {
+          title: 'Jackpot da katılır',
+          description:
+            'Her bilet, fiyatını havuza ekler ve çekilişte ruletin jackpot’unun %30’u da havuza katılır. Jackpot, yeterli bakiyesi olduğunda turun hesabının kirasını da turu açan kişiye geri öder.',
+          when: 'Dakika boyunca',
+        },
+        win: {
+          title: 'Çark durunca kazanın',
+          description:
+            'Rastgele bir sayı çekilir ve çark üzerinde ona en yakın bilet havuzun %80’ini kazanır. Kasa payı kalandan düşülür; geriye kalan da jackpot’a geri döner.',
+          when: 'Dakika bittikten saniyeler sonra',
+        },
+      },
+      cta: {
+        kicker: 'Her dakika döner',
+        title: 'Çark birazdan yeniden dönecek',
+        description: 'Bu dakika henüz kimsenin almadığı bir sayı seçin. Bol şans!',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -349,8 +396,10 @@ const tr: Dict = {
     pot: 'Bugünkü havuz',
     potHour: 'Bu saatin havuzu',
     toDraw: 'çekilişe kalan · {day}',
+    potMinute: 'Bu dakikanın havuzu',
     tickets: 'bugün {n} bilet | bugün {n} bilet',
     ticketsHour: 'bu saat {n} bilet | bu saat {n} bilet',
+    ticketsMinute: 'bu dakika {n} bilet | bu dakika {n} bilet',
     guesses: 'bu turda {n} tahmin | bu turda {n} tahmin',
   },
 
@@ -403,7 +452,6 @@ const tr: Dict = {
     delete: 'Son rakamı silin',
     dip: 'Rastgele sayı',
     searchCountry: 'Ülke arayın',
-    country: 'Biletinizle birlikte gösterilen ülke',
     notSetUp: 'Bu oyun bu ağda henüz kurulmadı.',
     paused: 'Bilet satışları duraklatıldı.',
     buy: '◎{price} karşılığında {number} sayısını alın',
@@ -499,6 +547,7 @@ const tr: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Önceki turdan aktarılan ◎{carry} dahil',
+    jackpot: 'Çekilişte eklenen ◎{carry} dahil: ◎{jackpot} tutarındaki jackpot’un %30’u',
     split: 'Kazanana %80 · {fee} kasa payı · kalanı bir sonraki tura',
     inPlay: 'Oyundaki sayılar',
     empty: 'Henüz bilet yok',
@@ -508,15 +557,21 @@ const tr: Dict = {
     noMatch: 'Oyunda “{query}” ile eşleşen bir şey yok',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Oyunlar',
-    title: 'Oynamanın üç yolu',
+    title: 'Oynamanın dört yolu',
     description:
-      'Aynı sayılar, 0 ile {max} arası. Kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da bir sonraki tura aktarılır.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Oynamanın iki yolu daha',
+      'Piyangolarda ve Sayıyı Tahmin Et oyununda 0 ile {max} arası, ruletin çarkında ise 0 ile 99 arası sayılar. Kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da bir sonraki tura aktarılır.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Oynamanın üç yolu daha',
     discover: 'Keşfedin',
+    roulette: {
+      name: 'Rulet',
+      short: 'Rulet',
+      description:
+        'Her dakika 100 sayılık bir çarkta bir çekiliş. Çark üzerinde çekilen sayıya en yakın bilet kazanır ve jackpot’un %30’u her havuza katılır.',
+    },
     daily: {
       name: 'Günlük piyango',
       short: 'Günlük',
@@ -550,6 +605,30 @@ const tr: Dict = {
     foundByOther: 'Başka bir oyuncu sayıyı buldu',
     nextRound: 'Yeni bir sayıyla yeni bir tur satışta.',
     perGuess: 'Her tahmin: sonraki kontrolde {n} ihtimalde 1',
+  },
+
+  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  roulette: {
+    /** The croupier's calls over the wheel. */
+    placeBets: 'Bahislerinizi yapın',
+    noMoreBets: 'Bahisler kapandı',
+    spinning: 'Dönüyor…',
+    last: 'Son dönüş',
+    landed: 'Top {number} sayısında durdu',
+    closestWins: 'En yakın bahis, {number}, ◎{prize} kazanıyor',
+    /** The felt: one button per number, named for screen readers. */
+    table: 'Rulet masası, 0 ile {max} arası sayılar',
+    free: '{number}, boş',
+    taken: '{number}, {who} bahis yaptı',
+    mine: '{number}, sizin bahsiniz',
+    selected: '{number}, jetonlarınızda',
+    /** Your chips, before they are placed. */
+    slip: 'Jetonlarınız',
+    hint: 'Jetonlarınızı dizmek için masadaki boş sayılara dokunun, ardından hepsini tek seferde koyun. Her sayıya tur başına bir bahis yapılabilir ve çarkın çevresinde topa en yakın bahis kazanır.',
+    place: '◎{price} karşılığında {n} bahis yapın | ◎{price} karşılığında {n} bahis yapın',
+    clear: 'Temizle',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Her dakika',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -624,7 +703,13 @@ const tr: Dict = {
     joinedMany: 'Masaya {n} yeni oyuncu katıldı | Masaya {n} yeni oyuncu katıldı',
     hereNow: 'Şu an burada {n} kişi',
     locked: '{who}: {number} sayısı kilitlendi',
+    lockedMany: '{who}: {n} sayı kilitlendi',
     potNow: 'Havuz {n} biletle ◎{pot} oldu | Havuz {n} biletle ◎{pot} oldu',
+    /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
+    login: '{who} giriş yaptı',
+    signup: '{who} az önce S☉Lucky’ye katıldı',
+    won: '{who} ◎{amount} kazandı',
+    wonWith: '{game}, {number} sayısıyla',
   },
 
   /** Progress toasts for a transaction: {label} is one of the actions below. */
@@ -674,11 +759,44 @@ const tr: Dict = {
     disconnect: 'Bağlantıyı kesin',
   },
 
+  /** The profile form (wallet/ProfileModal.vue): sign up, sign in on a new device, or edit. */
+  profile: {
+    title: {
+      signup: 'Masaya oturun',
+      signin: 'Tekrar hoş geldiniz',
+      edit: 'Profiliniz',
+    },
+    body: 'Bir ad, bir yüz ve bir bayrak seçin. Giriş yaptığınızda, bahis oynadığınızda ve kazandığınızda S☉Lucky’deki herkes bunları görür.',
+    signinBody: 'Bu cihazda {name} olarak giriş yapmak için cüzdanınızla bir mesaj imzalayın.',
+    name: 'Kullanıcı adı',
+    namePlaceholder: 'sansli_korsan',
+    nameHint: '3 ile 15 arası harf, rakam veya _',
+    nameTaken: 'Bu adı zaten başka biri kullanıyor.',
+    reroll: 'Yeni yüz',
+    upload: 'Yükle',
+    badImage: 'Bu resim kullanılamadı. Başka bir tane deneyin.',
+    flag: 'Bayrağınız',
+    adult: '18 yaşında veya daha büyüğüm',
+    signNote:
+      'Cüzdanınız bir mesaj imzalamanızı ister: işlem yok, ücret yok. Böylece bu cihazda 30 gün boyunca oturumunuz açık kalır.',
+    join: 'İmzala ve katıl',
+    signIn: 'Giriş yap',
+    save: 'Kaydet',
+    later: 'Şimdi değil',
+    failed: 'Profiliniz kaydedilmedi',
+    /** In the wallet menu. */
+    edit: 'Profili düzenle',
+    create: 'Profil oluştur',
+  },
+
   round: {
     title: '{day} turu',
     back: 'Oyuna dönün',
     notDate:
-      'Bu, bu oyunun bir turu değil. Günlük turlar YYYY-MM-DD, saatlik turlar YYYY-MM-DDTHH biçiminde, Sayıyı Tahmin Et turları ise numaralarıyla adlandırılır.',
+      'Bu, bu oyunun bir turu değil. Günlük turlar YYYY-MM-DD, saatlik turlar YYYY-MM-DDTHH, rulet turları YYYY-MM-DDTHH:MM biçiminde, Sayıyı Tahmin Et turları ise numaralarıyla adlandırılır.',
+    pruned: 'Bu tur artık zincir üstünde değil',
+    prunedHint:
+      'Bir rulet turunun hesabı, tur bittikten bir saat sonra kapatılır ve kirası jackpot’a geri döner; kimsenin oynamadığı bir turun ise hiç hesabı olmadı. Turun çekilişi, programın işlem geçmişinde kalır.',
     kicker: 'Tur',
     nobody: 'Bu turda kimse oynamadı',
     beFirst: 'Bu turda bilet alan ilk kişi siz olun.',
@@ -714,7 +832,7 @@ const tr: Dict = {
   },
 
   country: {
-    private: 'Gizli',
+    private: 'Korsan',
   },
 
   errors: {
@@ -769,6 +887,9 @@ const tr: Dict = {
       sessionBudgetLow:
         'Hızlı alımda bu biletler için yeterli bakiye kalmadı. Bakiye ekleyin ya da cüzdanınızla satın alın.',
       invalidSessionExpiry: 'Hızlı alımın bitişi gelecekte ve en fazla 30 gün sonra olmalıdır.',
+      notPrunable: 'Yalnızca rulet turları temizlenebilir.',
+      feeNotCollected: 'Bu turun kasa payı henüz tahsil edilmedi.',
+      pruneTooEarly: 'Bir tur, bittikten sonra bir saat boyunca zincir üstünde kalır.',
     },
   },
 
@@ -797,7 +918,7 @@ const tr: Dict = {
       },
       cookies: {
         label: 'Çerezler ve depolama',
-        description: 'Çerez yok, izleyici yok: uygulamanın tarayıcınızda sakladığı beş ayar.',
+        description: 'Çerez yok, izleyici yok: uygulamanın tarayıcınızda sakladığı altı ayar.',
       },
       play: {
         label: 'Sorumlu oyun',
@@ -857,14 +978,14 @@ const tr: Dict = {
       rounds: {
         title: 'Bir tur nasıl işler',
         intro: 'Bu kuralları program uygular; site yalnızca gösterir:',
-        day: 'S☉Lucky’de üç oyun vardır. Günlük piyangoda her UTC gününde, 00:00 UTC’den bir sonraki gece yarısına kadar bir tur sürer; saatlik piyangoda ise her UTC saatinde. Sayıyı Tahmin Et oyununda bir turun bitiş zamanı yoktur: bir tahmin sayısını bulana kadar sürer.',
+        day: 'S☉Lucky’de dört oyun vardır. Rulette her UTC dakikasında bir tur sürer; günlük piyangoda her UTC gününde, 00:00 UTC’den bir sonraki gece yarısına kadar; saatlik piyangoda ise her UTC saatinde. Sayıyı Tahmin Et oyununda bir turun bitiş zamanı yoktur: bir tahmin sayısını bulana kadar sürer.',
         number:
-          'Bir bilet, 0 ile programın yapılandırmasında belirlenen en yüksek sayı arasındaki tek bir sayıdır. Her sayı, tur başına yalnızca bir bilete ait olabilir.',
+          'Bir bilet, 0 ile programın yapılandırmasında belirlenen en yüksek sayı arasındaki, rulette ise 0 ile 99 arasındaki tek bir sayıdır. Her sayı, tur başına yalnızca bir bilete ait olabilir.',
         price:
           'Her oyunun kendi bilet fiyatı ve kasa payı vardır. Bunlar, bir tur açıldığında en yüksek sayıyla birlikte kopyalanır ve o tur boyunca sabit kalır. Kasa payı hiçbir zaman havuzun %20’sinden fazla olamaz. Satın alırken, size gösterilen fiyattan asla fazlasını ödemezsiniz.',
-        pot: 'Her biletin fiyatı, turun Solana’daki kendi hesabında tutulan tur havuzuna girer. Piyangolarda 0 ile en yüksek sayı arasında rastgele bir sayı çekilir ve ona en yakın bilet kazanır; eşitlik durumunda küçük sayı kazanır. Sayıyı Tahmin Et oyununda yeni tahminler gruplar hâlinde kontrol edilir: bir grubun sayıyı içerme olasılığı, tahminlerinin henüz denenmemiş sayılara oranıdır; bu, tur açılırken gizlenmiş bir sayı için geçerli olasılığın aynısıdır.',
-        draw: 'Bir piyango turu sona erdiğinde ya da yeni tahminler kontrol beklemeye başlar başlamaz, herkes turu kapatabilir, çekilişini yapabilir ve ödemesini gerçekleştirebilir. Kazanan biletin sahibi havuzun %80’ini alır, kasa payı hazineye gider ve kalanı, oyunun çekilecek bir sonraki turu için programda kalır.',
-        rent: 'Bir bilet hesabı ayrıca küçük bir kira depozitosu tutar; bileti, turu ödendikten sonra kapatarak bunu geri alırsınız. Bir turun ilk bileti, turun hesabının kirasını da öder; bu hesap, turun herkese açık kaydı olarak Solana’da kalır. Piyangolarda her bilet, sayısının bu hesapta kapladığı 4 baytın kirasını da öder; bu kira iade edilmez.',
+        pot: 'Her biletin fiyatı, turun Solana’daki kendi hesabında tutulan tur havuzuna girer. Piyangolarda 0 ile en yüksek sayı arasında rastgele bir sayı çekilir ve ona en yakın bilet kazanır; eşitlik durumunda küçük sayı kazanır. Rulette 0 ile 99 arasında rastgele bir sayı çekilir ve 99’un 0’ın yanında olduğu çark üzerinde ona en yakın bilet kazanır; eşitlik durumunda çekilen sayıdan önceki sayı kazanır ve çekilişte ruletin jackpot’unun %30’u havuza katılır. Sayıyı Tahmin Et oyununda yeni tahminler gruplar hâlinde kontrol edilir: bir grubun sayıyı içerme olasılığı, tahminlerinin henüz denenmemiş sayılara oranıdır; bu, tur açılırken gizlenmiş bir sayı için geçerli olasılığın aynısıdır.',
+        draw: 'Bir piyango turu sona erdiğinde ya da yeni tahminler kontrol beklemeye başlar başlamaz, herkes turu kapatabilir, çekilişini yapabilir ve ödemesini gerçekleştirebilir. Kazanan biletin sahibi havuzun %80’ini alır, kasa payı hazineye gider ve kalanı, oyunun çekilecek bir sonraki turu için programda kalır (rulette ise jackpot’ta).',
+        rent: 'Bir bilet hesabı ayrıca küçük bir kira depozitosu tutar; bileti, turu ödendikten sonra kapatarak bunu geri alırsınız. Bir turun ilk bileti, turun hesabının kirasını da öder; bu hesap, turun herkese açık kaydı olarak Solana’da kalır. Rulette jackpot, yeterli bakiyesi olduğunda bu kirayı turun ilk alıcısına geri öder; tur ödendikten sonra da turun hesabı, tur bittikten bir saat sonra kapatılabilir ve kirası jackpot’a geri döner. Piyangolarda ve rulette her bilet, sayısının bu hesapta kapladığı 4 baytın kirasını da öder; bu kira alıcıya iade edilmez.',
       },
       wallet: {
         title: 'Cüzdanınız ve işlemleriniz',
@@ -880,7 +1001,7 @@ const tr: Dict = {
         price:
           'her oyunun bilet fiyatını (en az ◎0,002) ve kasa payını (en fazla %20) değiştirmek; değişiklik, o oyunun açılacak bir sonraki turundan itibaren geçerli olur;',
         pause:
-          'bilet satışlarını duraklatmak ve yeniden başlatmak. Duraklatma yalnızca yeni biletleri durdurur: zaten oynanmış turların çekilişi ve ödemesi yine yapılabilir;',
+          'yeni turları duraklatmak ve yeniden başlatmak. Duraklatma yalnızca yeni turların açılmasını engeller: satışta olan bir tur bitene kadar satmaya devam eder ve her turun çekilişi ve ödemesi yine yapılabilir;',
         other: 'hazineyi, en yüksek sayıyı ve yetkilinin kendisini değiştirmek.',
         cannot:
           'Programın kodu, yetkilinin ya da başka birinin bir turun havuzunu almasına veya onu kazanan biletin sahibi, hazinenin kasa payı ve oyunun bir sonraki turu dışında bir yere göndermesine, kasa payından fazlasını almasına ya da bir alıcıdan kendisine gösterilen fiyattan fazlasını tahsil etmesine izin vermez.',
@@ -935,7 +1056,7 @@ const tr: Dict = {
         intro: 'Bir bilet aldığınızda işlem ve biletin hesabı, şunları herkese açık olarak kaydeder:',
         address: 'cüzdan adresiniz ve imzaladığı işlemler;',
         number: 'seçtiğiniz sayı, tur ve satın alma zamanı;',
-        flag: 'bilet için seçtiğiniz ülke bayrağı ya da ülkenizi gizli tutuyorsanız hiçbiri.',
+        flag: 'bilet için seçtiğiniz ülke bayrağı ya da 🏴‍☠️ korsan bayrağında kalıyorsanız hiçbiri.',
         ledger:
           'Bir turun çekilişi yapıldığında, turun hesabı ayrıca kazananın adresini, kazanan sayıyı ve bayrağını ve ödeme tutarını kaydeder. Solana herkese açık bir defterdir: bu verileri herkes okuyabilir, birçok kişi kopyalarını saklar ve veriler orada kalıcı olarak kalır. Bir bileti kapatmak hesabını siler ve kirasını iade eder, ancak onu oluşturan ve kapatan işlemler defterde kalır. Ne biz ne de bir başkası bunları değiştirebilir veya silebilir.',
         link: 'Bir cüzdan adresi adınız değildir, ancak örneğin kullandığınız bir borsa aracılığıyla sizinle ilişkilendirilebilir. Oyununuzu diğer etkinliklerinizden ayrı tutmak istiyorsanız ayrı bir cüzdan kullanın.',
@@ -946,12 +1067,12 @@ const tr: Dict = {
         visitBody:
           'Site Cloudflare üzerinde barındırılır. Her web sitesi gibi, sayfaları sunmak ve siteyi kötüye kullanıma karşı korumak için IP adresinizi, tarayıcınızın user agent bilgisini ve istediğiniz sayfaları alır. Cloudflare operasyonel kayıtları {policy} kapsamında sınırlı bir süre saklar. Biz bunları yalnızca siteyi çalıştırmak ve sorunlarını gidermek için kullanırız.',
         policy: 'kendi gizlilik politikası',
-        country: 'Ülkeniz',
-        countryBody:
-          'Cloudflare, sunucumuza her isteğin hangi ülkeden geldiğini bildirir. Uygulama, biletlerinizin bayrağını önermek için bunu bir kez sorar; satın almadan önce değiştirebilir ya da gizli tutabilirsiniz. Sunucu yalnızca ülkeyi okur, IP adresinizi okumaz ve ülkeyi saklamaz.',
-        live: 'Oyna sayfasındaki canlı masa',
+        live: 'Canlı masa',
         liveBody:
-          'Oyna sayfası açıkken tarayıcınız, oyuncuların orada başka kimlerin olduğunu görebilmesi için sunucumuzla bir bağlantı sürdürür. Bu bağlantı, sayfadaki diğer kişilerle üç şey paylaşır: yalnızca o bağlantıya özgü rastgele bir kimlik, biletlerinizin gösterdiği bayrak (ülkenizi gizli tutuyorsanız hiçbiri) ve bir sayı girip girmediğiniz; sayının kendisi asla paylaşılmaz. Buna hiçbir cüzdan adresi ya da IP adresi dahil edilmez ve bağlantıyla ilgili hiçbir şey kaydedilmez ya da bağlantı kapandıktan sonra saklanmaz.',
+          'Site açıkken tarayıcınız, herkes orada kimlerin olduğunu ve neler olduğunu görebilsin diye sunucumuzla bir bağlantı sürdürür. Sitedeki herkes şunları görür: yalnızca o bağlantıya özgü rastgele bir kimlik, seçtiğiniz bayrak (korsan bayrağında kalıyorsanız 🏴‍☠️), bir sayı girip girmediğiniz (sayının kendisi asla görünmez) ve bir oyunda az önce bilet aldığınız. Satın aldığınızda sayfanız turu ve sayılarınızı da gönderir: sunucumuz bu biletleri Solana’dan okur ve herkese profil adınızı ve resminizi, profiliniz yoksa kısaltılmış cüzdan adresinizi, sayılarınız ve havuzla birlikte gösterir. Sunucumuzun ödediği ödüller de aynı şekilde gösterilir. Giriş yaptıysanız, geldiğinizde herkes adınızı ve resminizi de görür. Bağlantıyla ilgili hiçbir şey kaydedilmez ya da bağlantı kapandıktan sonra saklanmaz.',
+        profile: 'Profiliniz',
+        profileBody:
+          'Bir profil oluşturursanız sunucumuz onu cüzdan adresinizle birlikte saklar: kullanıcı adınız, bayrağınız, resminiz (oluşturulmuş bir resim ya da yüklediğiniz resim, 64 piksele küçültülmüş olarak) ve 18 yaşında veya daha büyük olduğunuzu onayladığınız zaman. Profil herkese açıktır: herkes onu adresinizle sorgulayabilir ve sitedeki herkes onu bahislerinizin ve kazançlarınızın yanında görür. Giriş yapmak için cüzdanınız; bu sitenin adını, adresinizi, 18+ onayınızı ve 30 gün sonra dolan bir geçerlilik süresini içeren bir mesajı imzalar. Tarayıcınız bu imzayı saklar ve ziyaret ettiğinizde gönderir; sunucumuz onu doğrular ve saklamaz. Profilinizi istediğiniz zaman değiştirebilirsiniz; silinmesini istiyorsanız {email} adresine e-posta gönderin.',
         price: 'SOL fiyatı',
         priceBody:
           'Havuzları dolar cinsinden göstermek için sunucumuz SOL fiyatını Coinbase’den, Coinbase yanıt vermezse CoinGecko’dan alır ve bir dakika boyunca önbellekte tutar. Bu istekler sunucumuzdan gelir ve sizinle ilgili hiçbir bilgi taşımaz.',
@@ -975,20 +1096,20 @@ const tr: Dict = {
       },
       browser: {
         title: 'Tarayıcınızda neler kalır',
-        body: 'Uygulama, tarayıcınızın yerel depolamasında beş ayar saklar: temanız, son cüzdanınız, ülke tercihiniz, ses ayarı ve diliniz. {cookies} sayfası bunları listeler.',
+        body: 'Uygulama, tarayıcınızın yerel depolamasında altı ayar saklar: temanız, son cüzdanınız, oturumunuz, ülke tercihiniz, ses ayarı ve diliniz. {cookies} sayfası bunları listeler.',
         cache:
           'Uygulama, bağlantı olmadan da açılabilmek için ziyaret ettiğiniz sayfaların ve kendi dosyalarının kopyalarını tarayıcınızın önbellek deposunda da saklar. Sitenin her yeni sürümü bunların yerini alır.',
       },
       purposes: {
         title: 'Neden ve asla yapmadıklarımız',
-        body: 'Yukarıdaki verileri yalnızca siteyi göstermek, oynamak istediğiniz oyunu çalıştırmak, siteyi güvende tutmak ve sorunları gidermek için işleriz. Profil oluşturmayız, reklam göstermeyiz, veri satmayız ve verileri reklamverenlerle paylaşmayız.',
+        body: 'Yukarıdaki verileri yalnızca siteyi göstermek, oynamak istediğiniz oyunu çalıştırmak, siteyi güvende tutmak ve sorunları gidermek için işleriz. Sizi izlemeyiz, reklam profili oluşturmayız, reklam göstermeyiz, veri satmayız ve verileri reklamverenlerle paylaşmayız.',
       },
       rights: {
         title: 'Seçenekleriniz ve haklarınız',
-        flag: 'Ülke bayrağı olmadan oynayabilirsiniz: satın almadan önce ülkenizi gizli tutmayı seçin.',
+        flag: 'Ülke bayrağı olmadan, 🏴‍☠️ korsan bayrağıyla ve profil olmadan oynayabilirsiniz.',
         clear:
           'Tarayıcınızdaki ayarları istediğiniz zaman silebilir, dilediğiniz zaman yeni bir cüzdan kullanabilirsiniz.',
-        law: 'Yaşadığınız yere bağlı olarak, hakkınızdaki kişisel verilere erişme, bunları düzeltme veya silme ya da nasıl kullanıldıklarına itiraz etme hakkınız olabilir. {email} adresine e-posta gönderin, size yanıt verelim. Hakkınızda neredeyse hiçbir şey tutmuyoruz ve Solana’da olanı değiştiremez ya da silemeyiz.',
+        law: 'Yaşadığınız yere bağlı olarak, hakkınızdaki kişisel verilere erişme, bunları düzeltme veya silme ya da nasıl kullanıldıklarına itiraz etme hakkınız olabilir. {email} adresine e-posta gönderin, size yanıt verelim. Oluşturmayı seçebileceğiniz profil dışında hakkınızda neredeyse hiçbir şey tutmuyoruz ve Solana’da olanı değiştiremez ya da silemeyiz.',
       },
       children: {
         title: 'Çocuklar',
@@ -1002,7 +1123,7 @@ const tr: Dict = {
 
     cookies: {
       description:
-        'Çerez yok, izleyici yok: uygulamanın tarayıcınızda sakladığı beş ayar ve bunları nasıl kaldıracağınız.',
+        'Çerez yok, izleyici yok: uygulamanın tarayıcınızda sakladığı altı ayar ve bunları nasıl kaldıracağınız.',
       none: {
         title: 'Çerez yok',
         p1: 'S☉Lucky hiçbir çerez yerleştirmez ve hiçbir analiz, reklam ya da izleme betiği yüklemez. Sitenin güvenlik politikası yalnızca kendi alan adından gelen betiklere izin verir.',
@@ -1012,7 +1133,7 @@ const tr: Dict = {
       storage: {
         title: 'Uygulamanın tarayıcınızda sakladıkları',
         intro:
-          'Uygulama, bir sonraki ziyaretinizde de yerinde olmaları için birkaç ayarı tarayıcınızın yerel depolamasına kaydeder. Bunlar cihazınızda kalır, tek bir istisna dışında: seçtiğiniz bayrak, satın aldığınız biletlere eklenir ve siz oradayken Oyna sayfasındaki canlı masada gösterilir.',
+          'Uygulama, bir sonraki ziyaretinizde de yerinde olmaları için birkaç ayarı tarayıcınızın yerel depolamasına kaydeder. Bunlar cihazınızda kalır, iki istisna dışında: seçtiğiniz bayrak, satın aldığınız biletlere eklenir ve siz sitedeyken sitedeki herkese gösterilir; oturumunuz ise ziyaret ettiğinizde sunucumuza gider ve sunucumuz onun size ait olduğunu doğrular.',
         key: 'Anahtar',
         holds: 'Ne içerir',
         saved: 'Kayıt zamanı',
@@ -1029,8 +1150,13 @@ const tr: Dict = {
           holds: 'Uygulamanın yeniden bağlanabilmesi için en son bağladığınız cüzdanın adı ve adresi.',
           when: 'Bir cüzdan bağladığınızda; bağlantısını kestiğinizde silinir.',
         },
+        session: {
+          holds:
+            'Oturumunuz: 30 gün boyunca oturumunuz açık kalsın diye cüzdanınızın imzaladığı mesaj, adresiniz ve geçerlilik süresiyle birlikte.',
+          when: 'Giriş yaptığınızda ya da profilinizi oluşturduğunuzda; cüzdanınızın bağlantısını kestiğinizde silinir.',
+        },
         country: {
-          holds: 'Biletleriniz için seçtiğiniz ülke bayrağı ya da ülkenizi gizli tuttuğunuz bilgisi.',
+          holds: 'Biletleriniz için seçtiğiniz ülke bayrağı ya da 🏴‍☠️ korsan bayrağı.',
           when: 'Bir bayrak seçtiğinizde.',
         },
         sound: {
@@ -1044,7 +1170,7 @@ const tr: Dict = {
       },
       clear: {
         title: 'Kaldırma',
-        disconnect: '{key} anahtarını kaldırmak için uygulamada cüzdanınızın bağlantısını kesin.',
+        disconnect: '{key} ve {session} anahtarlarını kaldırmak için uygulamada cüzdanınızın bağlantısını kesin.',
         site: 'Hepsini kaldırmak için tarayıcınızın ayarlarından bu sitenin verilerini temizleyin.',
         private: 'Gizli bir pencerede, pencereyi kapattığınızda silinirler.',
         reset: 'Bunları kaldırmak yalnızca bu ayarları sıfırlar; biletleriniz Solana’dadır ve sizin olmaya devam eder.',

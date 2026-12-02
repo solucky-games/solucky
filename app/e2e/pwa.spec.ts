@@ -9,7 +9,7 @@ test('installs and opens offline', async ({ page, context }) => {
     const link = document.querySelector<HTMLLinkElement>('link[rel=manifest]');
     return (await fetch(link!.href)).json();
   });
-  expect(manifest).toMatchObject({ name: 'S☉Lucky', start_url: '/play', display: 'standalone' });
+  expect(manifest).toMatchObject({ name: 'S☉Lucky', start_url: '/', display: 'standalone' });
 
   // The worker caches under this build's id (nuxt.config.ts) from the next load on.
   const build = await page.evaluate(async () => (await (await fetch('/_nuxt/builds/latest.json')).json()).id);

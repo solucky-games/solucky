@@ -37,7 +37,13 @@ const PUSH_HOSTS = [
   /\.notify\.windows\.com$/,
 ];
 
-const GAMES: readonly number[] = Object.values(GameKind);
+/** The games a browser can follow: not the roulette, which draws every minute. */
+const GAMES: readonly number[] = Object.values(GameKind).filter((kind) => kind !== GameKind.Roulette);
+
+/** Whether players can follow a game's draws. */
+export function isFollowable(kind: number): boolean {
+  return GAMES.includes(kind);
+}
 const isBase64Url = (value: unknown, bytes: number): value is string =>
   typeof value === 'string' && /^[\w-]+$/.test(value) && Buffer.from(value, 'base64url').length === bytes;
 const isWhole = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;

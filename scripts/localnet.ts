@@ -6,7 +6,7 @@
  *   bun run localnet --fund <your wallet address>
  *   NUXT_PUBLIC_CLUSTER=localnet bun run dev
  *
- * Loads `target/deploy/solucky.so`, creates the config and the three games if
+ * Loads `target/deploy/solucky.so`, creates the config and the four games if
  * needed, and funds the given wallets with 10 SOL each.
  */
 import { parseArgs } from 'node:util';

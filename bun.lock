@@ -31,6 +31,7 @@
         "@nuxtjs/i18n": "10.6.0",
         "@solana/kit": "8.6.0",
         "@solana/kit-plugin-rpc": "0.23.0",
+        "@solana/kit-plugin-signer": "0.19.0",
         "@solana/kit-plugin-wallet": "0.23.0",
         "@solana/sysvars": "8.6.0",
         "@solucky/client": "workspace:*",
@@ -2335,6 +2336,8 @@
     "@solana/errors/commander": ["commander@15.0.0", "", {}, "sha512-z67u4ZhzCL/Tydu1lJARtEZYWbWaN7oYLHbsuzocr6y4N6WZAagG3RQ4FW61V1/0+jImpj293XfrcYnd1qxtPg=="],
 
     "@solana/rpc-subscriptions-channel-websocket/ws": ["ws@8.22.2", "", { "peerDependencies": { "bufferutil": "^4.0.1", "utf-8-validate": ">=5.0.2" }, "optionalPeers": ["bufferutil", "utf-8-validate"] }, "sha512-/rEZ2ejown2N5gxVTHUu9bVVC7ttu0/Tgzf5hbTOixR3Fs7mbbXgn2DbdbcKgJOmpQMtrIUWivtYuVMnp/W/yA=="],
+
+    "@solucky/app/@solana/kit-plugin-signer": ["@solana/kit-plugin-signer@0.19.0", "", { "peerDependencies": { "@solana/kit": "^8.2.0" } }, "sha512-yEwVODA9LfAYUDLDKHDPyHFsnTJFtmxDbZbVZJXXt0bJrejkuHoOopw5lH4yP+eTZEh1fo5XYNAHO6XopO33NQ=="],
 
     "@stylistic/eslint-plugin/eslint-visitor-keys": ["eslint-visitor-keys@4.2.1", "", {}, "sha512-Uhdk5sfqcee/9H/rCOJikYz67o0a2Tw2hGRPOG2Y1R2dg7brRe1uG0yaNQDHu+TO/uQPF/5eCapvYSmHUjt7JQ=="],
 

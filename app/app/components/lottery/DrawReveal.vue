@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Account } from '@solana/kit';
-import { countryFromBytes, flagEmoji, GAME_SLUGS, type GameKind, type Round } from '@solucky/client';
+import { countryFromBytes, flagEmoji, GAME_SLUGS, GameKind, type Round } from '@solucky/client';
 
 /**
  * The draw, as it happens: when the round just before the one on sale is
@@ -80,10 +80,11 @@ function onKey(event: KeyboardEvent) {
 }
 
 // The rounds known when the page opens are history; a new one settled after it, for the round just before the one on sale, is news.
+// The roulette shows its draw on its own wheel instead: a dialog every minute would be too much.
 watch(
   [settled, loading, error, kind],
-  ([rounds, isLoading, failed]) => {
-    if (isLoading || failed) return;
+  ([rounds, isLoading, failed, game]) => {
+    if (isLoading || failed || game === GameKind.Roulette) return;
     const fresh = rounds.filter((r) => !seen.has(r.address));
     rounds.forEach((r) => seen.add(r.address));
     if (!armed) {

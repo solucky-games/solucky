@@ -3,14 +3,16 @@ import { GameKind } from '@solucky/client';
 
 /**
  * Each game's mark, drawn in thin lines with one point of accent: the daily
- * lottery's sun, the hourly lottery's clock, Guess the number's radar. They
- * turn slowly, and a little faster while their card is hovered. Decorative.
+ * lottery's sun, the hourly lottery's clock, Guess the number's radar, the
+ * roulette's wheel. They turn slowly, and a little faster while their card
+ * is hovered. Decorative.
  */
-// The kind as a number (0 daily, 1 hourly, 2 guess), as `GAME_SLUGS` indexes it; `size` is a sizing class.
+// The kind as a number (0 daily, 1 hourly, 2 guess, 3 roulette), as `GAME_SLUGS` indexes it; `size` is a sizing class.
 const props = withDefaults(defineProps<{ kind: number; size?: string }>(), { size: 'size-14' });
 
 const rays = Array.from({ length: 12 }, (_, i) => i * 30);
 const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
+const spokes = Array.from({ length: 10 }, (_, i) => i * 36);
 </script>
 
 <template>
@@ -50,6 +52,28 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
       <circle r="2.4" class="fill-(--ui-primary)" />
     </g>
 
+    <!-- Roulette: a wheel turning, its ball going round the other way. -->
+    <g v-else-if="props.kind === GameKind.Roulette">
+      <circle r="23" class="fill-none stroke-(--ui-text-muted)" stroke-width="2" />
+      <g class="spin">
+        <circle r="16" class="fill-none stroke-(--ui-text-dimmed)" stroke-width="1" />
+        <line
+          v-for="angle in spokes"
+          :key="angle"
+          y1="-6"
+          y2="-16"
+          :transform="`rotate(${angle})`"
+          class="stroke-(--ui-text-dimmed)"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+      </g>
+      <circle r="4" class="fill-none stroke-(--ui-text-highlighted)" stroke-width="2" />
+      <g class="ball">
+        <circle cy="-19.5" r="2.6" class="fill-(--ui-primary)" />
+      </g>
+    </g>
+
     <!-- Guess: a radar sweeping until it finds the number. -->
     <g v-else>
       <circle r="23" class="fill-none stroke-(--ui-text-muted)" stroke-width="2" />
@@ -83,6 +107,10 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
 
 .radar {
   animation: turn 4s linear infinite;
+}
+
+.ball {
+  animation: turn 3s linear infinite reverse;
 }
 
 .group:hover .spin {

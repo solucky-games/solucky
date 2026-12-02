@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { GameKind, isLottery, msUntilClose, periodOf } from '@solucky/client';
+import { isLottery, msUntilClose, periodOf } from '@solucky/client';
 
 /**
  * A game card's readout: the pot of its round on sale and the time to its
- * draw. The daily lottery's pot is live (the hero's dial loads it anyway);
- * the others refresh once a minute, in one light call for all. Browser only.
+ * draw. The home game's pot is live (the hero's dial loads it anyway); the
+ * others refresh once a minute, in one light call for all. Browser only.
  */
 const props = defineProps<{ kind: number }>();
 
@@ -13,10 +13,10 @@ const intl = useIntlLocale();
 const price = useSolPrice();
 const now = useNow();
 const pots = useGamePots();
-const daily = useLottery(GameKind.Daily);
+const home = useLottery(HOME_KIND);
 
 const pot = computed(() =>
-  props.kind === GameKind.Daily && !daily.loading.value ? daily.pot.value : (pots.value[props.kind] ?? null),
+  props.kind === HOME_KIND && !home.loading.value ? home.pot.value : (pots.value[props.kind] ?? null),
 );
 const clock = computed(() => {
   if (!isLottery(props.kind)) return null;

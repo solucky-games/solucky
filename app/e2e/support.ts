@@ -105,6 +105,8 @@ export interface TestWalletOptions {
    * `-32603 Unexpected error`; signing alone still works.
    */
   failSignAndSend?: boolean;
+  /** Sign plain messages too (`solana:signMessage`), as signing in to a profile asks. */
+  signMessage?: boolean;
 }
 
 /**
@@ -124,6 +126,7 @@ export async function installTestWallet(
     hangConnect = false,
     hangSign = false,
     failSignAndSend = false,
+    signMessage = false,
   }: TestWalletOptions = {},
 ): Promise<void> {
   if (signAndSend)
@@ -138,6 +141,7 @@ export async function installTestWallet(
     hangConnect,
     hangSign,
     failSignAndSend,
+    signMessage,
   };
   await page.addInitScript(
     ({
@@ -151,6 +155,7 @@ export async function installTestWallet(
       hangConnect,
       hangSign,
       failSignAndSend,
+      signMessage,
     }) => {
       const never = () => new Promise<never>(() => {});
       const sessionKey = `__testWalletSession:${name}`;
@@ -161,9 +166,11 @@ export async function installTestWallet(
         address,
         publicKey: base64url(jwk.x!),
         chains: ['solana:mainnet', 'solana:devnet', 'solana:testnet', 'solana:localnet'],
-        features: signAndSend
-          ? ['solana:signTransaction', 'solana:signAndSendTransaction']
-          : ['solana:signTransaction'],
+        features: [
+          'solana:signTransaction',
+          ...(signAndSend ? ['solana:signAndSendTransaction'] : []),
+          ...(signMessage ? ['solana:signMessage'] : []),
+        ],
         label: 'Test',
       };
       const listeners = new Set<(event: { accounts: (typeof account)[] }) => void>();
@@ -231,6 +238,18 @@ export async function installTestWallet(
                     }),
                   ),
           },
+          ...(signMessage && {
+            'solana:signMessage': {
+              version: '1.0.0',
+              signMessage: (...inputs: { message: Uint8Array }[]) =>
+                Promise.all(
+                  inputs.map(async ({ message }) => ({
+                    signedMessage: message,
+                    signature: new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, await key, message)),
+                  })),
+                ),
+            },
+          }),
           ...(signAndSend && {
             'solana:signAndSendTransaction': {
               version: '1.0.0',

@@ -60,8 +60,8 @@ export type Round = {
   discriminator: ReadonlyUint8Array;
   kind: number;
   /**
-   * Days (`DAILY`) or hours (`HOURLY`) since the Unix epoch, or the round
-   * number (`GUESS`).
+   * Days (`DAILY`), hours (`HOURLY`) or minutes (`ROULETTE`) since the
+   * Unix epoch, or the round number (`GUESS`).
    */
   period: number;
   status: RoundStatus;
@@ -111,8 +111,8 @@ export type Round = {
 export type RoundArgs = {
   kind: number;
   /**
-   * Days (`DAILY`) or hours (`HOURLY`) since the Unix epoch, or the round
-   * number (`GUESS`).
+   * Days (`DAILY`), hours (`HOURLY`) or minutes (`ROULETTE`) since the
+   * Unix epoch, or the round number (`GUESS`).
    */
   period: number;
   status: RoundStatusArgs;

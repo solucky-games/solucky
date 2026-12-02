@@ -10,7 +10,7 @@ use crate::{
     constants::{CONFIG_SEED, GAME_SEED, MAX_LOTTERY_TICKETS, ROUND_SEED, TICKET_SEED},
     error::SoluckyError,
     events::TicketPurchased,
-    instructions::buy_ticket::prepare_round,
+    instructions::buy_ticket::{front_round_rent, fronted_rent, prepare_round},
     state::{Config, Game, Round, RoundStatus, Session, Ticket},
     utils::{insert_many_sorted, is_valid_country},
 };
@@ -33,7 +33,8 @@ pub struct BuyTickets<'info> {
     pub session: Option<Account<'info, Session>>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Account<'info, Config>,
-    #[account(seeds = [GAME_SEED, &kind.to_le_bytes()], bump = game.bump)]
+    /// See `BuyTicket::game`.
+    #[account(mut, seeds = [GAME_SEED, &kind.to_le_bytes()], bump = game.bump)]
     pub game: Account<'info, Game>,
     /// See `BuyTicket::round`.
     #[account(
@@ -228,6 +229,7 @@ pub fn handle_buy_tickets<'info>(
         );
     }
 
+    let fronted = fronted_rent(opened, &accounts.game)?;
     match session {
         None => transfer(
             CpiContext::new(
@@ -241,8 +243,9 @@ pub fn handle_buy_tickets<'info>(
         )?,
         Some(session) => {
             // The key paid the new round's rent; the session pays it back,
-            // so the key only ever spends network fees.
-            let refund = if opened {
+            // so the key only ever spends network fees. When the jackpot
+            // pays it back, the session doesn't as well.
+            let refund = if opened && fronted.is_none() {
                 rent.minimum_balance(8 + Round::INIT_SPACE)
             } else {
                 0
@@ -261,6 +264,10 @@ pub fn handle_buy_tickets<'info>(
             }
             buyer_info.add_lamports(refund)?;
         }
+    }
+    if let Some(rent) = fronted {
+        let buyer_info = accounts.buyer.to_account_info();
+        front_round_rent(&mut accounts.game, &buyer_info, rent)?;
     }
     Ok(())
 }

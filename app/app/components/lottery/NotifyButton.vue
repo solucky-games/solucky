@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GAME_SLUGS } from '@solucky/client';
+import { GAME_SLUGS, GameKind } from '@solucky/client';
 
 /**
  * Draw notifications for the page's game, on or off. The browser subscribes
@@ -65,7 +65,8 @@ async function toggle() {
 </script>
 
 <template>
-  <UTooltip v-if="supported" :text="on ? t('push.off') : t('push.on')">
+  <!-- The roulette draws every minute: too often to notify. -->
+  <UTooltip v-if="supported && game !== GameKind.Roulette" :text="on ? t('push.off') : t('push.on')">
     <UButton
       :icon="on ? 'i-lucide-bell-ring' : 'i-lucide-bell'"
       :aria-label="on ? t('push.off') : t('push.on')"
