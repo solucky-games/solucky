@@ -729,6 +729,16 @@ const th: Dict = {
     leave: 'ออก',
   },
 
+  player: {
+    page: 'ผู้เล่น',
+    yourPage: 'หน้าของคุณ',
+    noProfile: 'วอลเล็ตนี้ยังไม่มีโปรไฟล์',
+    wins: 'รอบที่ชนะ',
+    noWins: 'ยังไม่มีการชนะ',
+    bets: 'เดิมพันล่าสุด',
+    noBets: 'ไม่มีเดิมพันให้แสดง',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'รอบ {round}',

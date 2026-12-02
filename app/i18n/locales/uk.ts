@@ -737,6 +737,16 @@ const uk: Dict = {
     leave: 'Піти',
   },
 
+  player: {
+    page: 'Гравець',
+    yourPage: 'Ваша сторінка',
+    noProfile: 'У цього гаманця ще немає профілю.',
+    wins: 'Виграні раунди',
+    noWins: 'Поки що немає виграшів.',
+    bets: 'Останні ставки',
+    noBets: 'Немає ставок для показу.',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Раунд {round}',

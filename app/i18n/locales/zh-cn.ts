@@ -710,6 +710,16 @@ const zhcn: Dict = {
     leave: '离开',
   },
 
+  player: {
+    page: '玩家',
+    yourPage: '我的主页',
+    noProfile: '这个钱包还没有个人资料。',
+    wins: '赢得的轮次',
+    noWins: '还没有赢过。',
+    bets: '最近的下注',
+    noBets: '没有可显示的下注。',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: '第 {round} 期',

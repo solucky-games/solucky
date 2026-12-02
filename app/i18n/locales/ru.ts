@@ -739,6 +739,16 @@ const ru: Dict = {
     leave: 'Уйти',
   },
 
+  player: {
+    page: 'Игрок',
+    yourPage: 'Ваша страница',
+    noProfile: 'У этого кошелька пока нет профиля.',
+    wins: 'Выигранные раунды',
+    noWins: 'Пока нет выигрышей.',
+    bets: 'Последние ставки',
+    noBets: 'Нет ставок для показа.',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Раунд {round}',

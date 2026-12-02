@@ -18,6 +18,7 @@ import {
 import { COUNTRY_CODES } from '../../app/utils/countries';
 import {
   type Avatar,
+  isReservedName,
   MAX_IMAGE_BYTES,
   NAME_PATTERN,
   SESSION_DAYS,
@@ -105,6 +106,17 @@ export function getProfile(address: string): Promise<Profile | null> {
   return profiles().getItem<Profile>(`a:${address}`);
 }
 
+/** A profile by its wallet address or its username (any case), with the address that holds it. */
+export async function findProfile(id: string): Promise<{ address: string; profile: Profile } | null> {
+  const address = isAddress(id)
+    ? id
+    : NAME_PATTERN.test(id)
+      ? await profiles().getItem<string>(`n:${id.toLowerCase()}`)
+      : null;
+  const profile = address ? await getProfile(address) : null;
+  return address && profile ? { address, profile } : null;
+}
+
 /** How a player shows up: their profile if they have one, else their address and `cc`. */
 export async function whoOf(address: string, cc: string | null = null): Promise<Who> {
   const profile = await getProfile(address);
@@ -127,6 +139,8 @@ export async function saveProfile(
 ): Promise<{ profile: Profile; created: boolean } | 'taken' | 'invalid'> {
   const storage = profiles();
   const key = input.name.toLowerCase();
+  // A player's page is `/<name>`: the site's own pages keep theirs.
+  if (isReservedName(key)) return 'taken';
   const version = input.image
     ? Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input.image)))
         .subarray(0, 8)

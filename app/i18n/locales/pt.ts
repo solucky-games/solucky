@@ -739,6 +739,16 @@ const pt: Dict = {
     leave: 'Sair',
   },
 
+  player: {
+    page: 'Jogador',
+    yourPage: 'Sua página',
+    noProfile: 'Esta carteira ainda não tem perfil.',
+    wins: 'Rodadas vencidas',
+    noWins: 'Nenhuma vitória ainda.',
+    bets: 'Últimas apostas',
+    noBets: 'Nenhuma aposta para mostrar.',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Rodada {round}',

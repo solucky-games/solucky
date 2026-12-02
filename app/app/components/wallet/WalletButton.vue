@@ -216,6 +216,17 @@ function editProfile() {
         </div>
 
         <UButton
+          :label="t('player.yourPage')"
+          icon="i-lucide-user"
+          color="neutral"
+          variant="soft"
+          size="sm"
+          block
+          :to="localePath(`/${me?.name ?? address}`)"
+          @click="dashOpen = false"
+        />
+
+        <UButton
           v-if="canSignMessage"
           :label="me ? t('profile.edit') : t('profile.create')"
           :icon="me ? 'i-lucide-user-pen' : 'i-lucide-user-round-plus'"

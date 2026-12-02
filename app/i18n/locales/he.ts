@@ -722,6 +722,16 @@ const he: Dict = {
     leave: 'יציאה',
   },
 
+  player: {
+    page: 'שחקן',
+    yourPage: 'הדף שלכם',
+    noProfile: 'לארנק הזה עדיין אין פרופיל.',
+    wins: 'סבבים שזכו בהם',
+    noWins: 'עדיין אין זכיות.',
+    bets: 'הימורים אחרונים',
+    noBets: 'אין הימורים להצגה.',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'סבב {round}',

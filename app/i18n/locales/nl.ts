@@ -739,6 +739,16 @@ const nl: Dict = {
     leave: 'Verlaten',
   },
 
+  player: {
+    page: 'Speler',
+    yourPage: 'Jouw pagina',
+    noProfile: 'Deze wallet heeft nog geen profiel.',
+    wins: 'Gewonnen rondes',
+    noWins: 'Nog geen winsten.',
+    bets: 'Laatste inzetten',
+    noBets: 'Geen inzetten om te tonen.',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Ronde {round}',

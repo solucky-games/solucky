@@ -735,6 +735,16 @@ const ar: Dict = {
     leave: 'غادر',
   },
 
+  player: {
+    page: 'لاعب',
+    yourPage: 'صفحتك',
+    noProfile: 'لا تملك هذه المحفظة ملفًا شخصيًا بعد.',
+    wins: 'الجولات الرابحة',
+    noWins: 'لا أرباح بعد.',
+    bets: 'آخر الرهانات',
+    noBets: 'لا رهانات لعرضها.',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'جولة {round}',

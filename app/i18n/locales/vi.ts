@@ -733,6 +733,16 @@ const vi: Dict = {
     leave: 'Rời bàn',
   },
 
+  player: {
+    page: 'Người chơi',
+    yourPage: 'Trang của bạn',
+    noProfile: 'Ví này chưa có hồ sơ.',
+    wins: 'Các vòng đã thắng',
+    noWins: 'Chưa có lần thắng nào.',
+    bets: 'Cược gần đây',
+    noBets: 'Không có cược nào để hiển thị.',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Vòng {round}',

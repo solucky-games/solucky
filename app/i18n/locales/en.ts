@@ -758,6 +758,17 @@ const en = {
     leave: 'Leave',
   },
 
+  /** A player’s page, `/<username>` (pages/[player].vue), and the wallet menu’s link to yours. */
+  player: {
+    page: 'Player',
+    yourPage: 'Your page',
+    noProfile: 'This wallet has no profile yet.',
+    wins: 'Rounds won',
+    noWins: 'No wins yet.',
+    bets: 'Latest bets',
+    noBets: 'No bets to show.',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Round {round}',

@@ -740,6 +740,16 @@ const it: Dict = {
     leave: 'Esci',
   },
 
+  player: {
+    page: 'Giocatore',
+    yourPage: 'La tua pagina',
+    noProfile: 'Questo wallet non ha ancora un profilo.',
+    wins: 'Round vinti',
+    noWins: 'Ancora nessuna vincita.',
+    bets: 'Ultime puntate',
+    noBets: 'Nessuna puntata da mostrare.',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Round {round}',

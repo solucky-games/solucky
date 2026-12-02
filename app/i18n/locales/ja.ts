@@ -732,6 +732,16 @@ const ja: Dict = {
     leave: '退席',
   },
 
+  player: {
+    page: 'プレイヤー',
+    yourPage: 'あなたのページ',
+    noProfile: 'このウォレットにはまだプロフィールがありません。',
+    wins: '勝ったラウンド',
+    noWins: 'まだ勝ちはありません。',
+    bets: '最近のベット',
+    noBets: '表示するベットはありません。',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'ラウンド {round}',

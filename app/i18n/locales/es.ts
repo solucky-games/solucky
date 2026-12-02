@@ -739,6 +739,16 @@ const es: Dict = {
     leave: 'Salir',
   },
 
+  player: {
+    page: 'Jugador',
+    yourPage: 'Tu página',
+    noProfile: 'Esta billetera aún no tiene perfil.',
+    wins: 'Rondas ganadas',
+    noWins: 'Aún no hay victorias.',
+    bets: 'Últimas apuestas',
+    noBets: 'No hay apuestas que mostrar.',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Ronda {round}',

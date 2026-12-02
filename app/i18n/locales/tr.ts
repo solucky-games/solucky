@@ -733,6 +733,16 @@ const tr: Dict = {
     leave: 'Ayrıl',
   },
 
+  player: {
+    page: 'Oyuncu',
+    yourPage: 'Sayfanız',
+    noProfile: 'Bu cüzdanın henüz profili yok.',
+    wins: 'Kazanılan turlar',
+    noWins: 'Henüz kazanç yok.',
+    bets: 'Son bahisler',
+    noBets: 'Gösterilecek bahis yok.',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: '{round} turu',

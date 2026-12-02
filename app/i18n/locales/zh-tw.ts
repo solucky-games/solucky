@@ -710,6 +710,16 @@ const zhtw: Dict = {
     leave: '離開',
   },
 
+  player: {
+    page: '玩家',
+    yourPage: '我的頁面',
+    noProfile: '這個錢包還沒有個人資料。',
+    wins: '贏得的回合',
+    noWins: '還沒有贏過。',
+    bets: '最近的下注',
+    noBets: '沒有可顯示的下注。',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: '第 {round} 期',

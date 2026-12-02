@@ -737,6 +737,16 @@ const id: Dict = {
     leave: 'Keluar',
   },
 
+  player: {
+    page: 'Pemain',
+    yourPage: 'Halaman Anda',
+    noProfile: 'Dompet ini belum punya profil.',
+    wins: 'Ronde yang dimenangkan',
+    noWins: 'Belum ada kemenangan.',
+    bets: 'Taruhan terbaru',
+    noBets: 'Tidak ada taruhan untuk ditampilkan.',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Ronde {round}',

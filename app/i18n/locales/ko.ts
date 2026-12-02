@@ -731,6 +731,16 @@ const ko: Dict = {
     leave: '나가기',
   },
 
+  player: {
+    page: '플레이어',
+    yourPage: '내 페이지',
+    noProfile: '이 지갑에는 아직 프로필이 없습니다.',
+    wins: '이긴 라운드',
+    noWins: '아직 당첨이 없습니다.',
+    bets: '최근 베팅',
+    noBets: '표시할 베팅이 없습니다.',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: '{round} 라운드',

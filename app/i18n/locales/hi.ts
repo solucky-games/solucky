@@ -737,6 +737,16 @@ const hi: Dict = {
     leave: 'छोड़ें',
   },
 
+  player: {
+    page: 'खिलाड़ी',
+    yourPage: 'आपका पेज',
+    noProfile: 'इस वॉलेट की अभी कोई प्रोफ़ाइल नहीं है।',
+    wins: 'जीते गए राउंड',
+    noWins: 'अभी कोई जीत नहीं।',
+    bets: 'हाल के दांव',
+    noBets: 'दिखाने के लिए कोई दांव नहीं।',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'राउंड {round}',
