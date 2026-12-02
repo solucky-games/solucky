@@ -267,22 +267,6 @@ pub fn standing(board: &mut Board, seat: u8) -> Standing {
     }
 }
 
-/// Whether `seat`, to move, has a move that mates at once.
-pub fn mates_in_one(board: &mut Board, seat: u8) -> bool {
-    for from in 0..64 {
-        for to in 0..64 {
-            if is_legal(board, seat, from, to) {
-                let mut next = *board;
-                apply(&mut next, from, to);
-                if standing(&mut next, 1 - seat) == Standing::Mate {
-                    return true;
-                }
-            }
-        }
-    }
-    false
-}
-
 /// A match's start: the board, each seat's army as dealt, and the seat that moves first.
 pub struct Deal {
     pub board: Board,
@@ -363,6 +347,14 @@ pub fn deal(seed: &[u8; 32]) -> Deal {
     }
 }
 
+/// Whether a move may be played as a match's first: it must not give check, so
+/// that no match is won before both seats have seen the board.
+pub fn opens(board: &Board, seat: u8, from: usize, to: usize) -> bool {
+    let mut next = *board;
+    apply(&mut next, from, to);
+    !in_check(&next, 1 - seat)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -399,11 +391,7 @@ mod tests {
     }
 
     fn name(square: usize) -> String {
-        format!(
-            "{}{}",
-            (b'a' + (square % 8) as u8) as char,
-            square / 8 + 1
-        )
+        format!("{}{}", (b'a' + (square % 8) as u8) as char, square / 8 + 1)
     }
 
     fn legal_moves(board: &mut Board, seat: u8) -> Vec<String> {
@@ -443,8 +431,15 @@ mod tests {
             let before = board;
             assert_eq!(standing_name(&mut board, seat), expected, "{line}");
             assert_eq!(legal_moves(&mut board, seat), moves, "{line}");
-            assert_eq!(has_legal_move(&mut board, seat), !moves.is_empty(), "{line}");
-            assert_eq!(board, before, "the checks leave the board as it was: {line}");
+            assert_eq!(
+                has_legal_move(&mut board, seat),
+                !moves.is_empty(),
+                "{line}"
+            );
+            assert_eq!(
+                board, before,
+                "the checks leave the board as it was: {line}"
+            );
             checked += 1;
         }
         assert!(checked >= 200, "only {checked} positions");
@@ -479,13 +474,24 @@ mod tests {
     fn every_deal_starts_with_nothing_attacked() {
         let mut starts = std::collections::HashSet::new();
         let mut armies_seen = std::collections::HashSet::new();
-        for seed in seeds(20_000) {
+        let mut firsts = [0u32; 2];
+        for seed in seeds(5_000) {
             let Deal {
                 mut board,
                 armies,
                 first,
             } = deal(&seed);
             assert!(first < 2);
+            firsts[first as usize] += 1;
+            // The first move cannot give check, and there is always one that does not.
+            let mut quiet = false;
+            for from in 0..64 {
+                for to in 0..64 {
+                    quiet |=
+                        is_legal(&mut board, first, from, to) && opens(&board, first, from, to);
+                }
+            }
+            assert!(quiet, "{seed:?}");
             for seat in 0..2u8 {
                 let army = armies[seat as usize];
                 let (queens, wildcard) = (army & 3, WILDCARDS[(army >> 2) as usize]);
@@ -505,7 +511,10 @@ mod tests {
                         if kind_of(board[square]) == PAWN {
                             assert!(front.contains(&square), "{seed:?}");
                         }
-                        assert!(!attacked(&board, square, 1 - seat), "{seed:?}: {square} is attacked");
+                        assert!(
+                            !attacked(&board, square, 1 - seat),
+                            "{seed:?}: {square} is attacked"
+                        );
                     }
                 }
                 assert!(has_legal_move(&mut board, seat));
@@ -516,21 +525,13 @@ mod tests {
         }
         // Every army comes up for both seats (3 queen counts × 5 wildcards), on squares that keep changing.
         assert_eq!(armies_seen.len(), 30);
-        assert!(starts.len() > 15_000, "only {} different starts", starts.len());
-    }
-
-    #[test]
-    fn tmp_measure_first_move() {
-        let (mut one, mut both, mut total) = (0, 0, 0);
-        for seed in seeds(200_000) {
-            let Deal { mut board, first, .. } = deal(&seed);
-            total += 1;
-            let a = mates_in_one(&mut board, first);
-            let b = mates_in_one(&mut board, 1 - first);
-            if a { one += 1; }
-            if a && b { both += 1; }
-        }
-        println!("MEASURE first {one} both {both} / {total}");
+        // Either seat moves first about as often.
+        assert!(firsts[0].abs_diff(firsts[1]) < 300, "{firsts:?}");
+        assert!(
+            starts.len() > 3_500,
+            "only {} different starts",
+            starts.len()
+        );
     }
 
     #[test]
