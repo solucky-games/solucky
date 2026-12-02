@@ -50,6 +50,14 @@ const face = computed(() => {
   inset: 0;
   transform-style: preserve-3d;
   transition: transform 0.5s var(--ease-spring);
+  /* A hand's cards turn one after another: `--flip-delay` on the card. */
+  transition-delay: var(--flip-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn {
+    transition-delay: 0s;
+  }
 }
 
 .turn.down {
