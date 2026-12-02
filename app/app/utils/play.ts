@@ -1,8 +1,15 @@
-import { gameFromSlug, type GameKind, type GameSlug } from '@solucky/client';
+import { gameFromSlug, GameKind, type GameSlug } from '@solucky/client';
 
 /** The site's headline game: its table is the home (`/`), its page `/info`, its card the site's own. */
 export const HOME_GAME: GameSlug = 'roulette';
 export const HOME_KIND = gameFromSlug(HOME_GAME) as GameKind;
+
+/** The number games the header groups under its Lottery tab, in the order of their subtabs. */
+export const LOTTERY_KINDS: readonly GameKind[] = [GameKind.Daily, GameKind.Hourly, GameKind.Guess];
+
+/** The games announced in the header that are not open yet: each has a page at `/<slug>`. */
+export const SOON_GAMES = ['poker', 'blackjack', 'baccarat', 'queens'] as const;
+export type SoonGame = (typeof SOON_GAMES)[number];
 
 /** A game's table: the home game's is the site's home (`/`), the others are at `/<slug>`. */
 export function playPath(slug: string): string {

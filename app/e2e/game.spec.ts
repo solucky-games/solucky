@@ -140,3 +140,26 @@ test('the home is the roulette: a bet one wallet places lands on every table', a
   expect(errors).toEqual([]);
   expect(watcherErrors).toEqual([]);
 });
+
+// The header lists the games: the roulette, the ones to come, and the Lottery,
+// which groups the number games under a row of subtabs over their pages.
+test('the header groups the lotteries under subtabs', async ({ page }) => {
+  const errors = watchForPageErrors(page);
+  await page.goto('/daily');
+  const games = page.getByRole('banner').getByRole('navigation', { name: 'Games' });
+  await expect(games.getByRole('link')).toHaveText([/Roulette/, /Poker/, /21/, /Baccarat/, /Queens/, /Lottery/]);
+  await expect(games.getByRole('link', { name: /Lottery/ })).toHaveAttribute('aria-current', 'page');
+
+  const lottery = page.getByRole('navigation', { name: 'Lottery', exact: true });
+  await expect(lottery.getByRole('link')).toHaveText([/Daily/, /Hourly/, /Guess/]);
+  await lottery.getByRole('link', { name: /Hourly/ }).click();
+  await expect(page).toHaveURL(/\/hourly$/);
+  await expect(games.getByRole('link', { name: /Lottery/ })).toHaveAttribute('aria-current', 'page');
+
+  // A game to come has a page and no subtabs.
+  await games.getByRole('link', { name: /Poker/ }).click();
+  await expect(page.getByRole('heading', { name: 'Poker' })).toBeVisible();
+  await expect(page.getByRole('main').getByText('Soon')).toBeVisible();
+  await expect(lottery).toBeHidden();
+  expect(errors).toEqual([]);
+});
