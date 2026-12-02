@@ -602,8 +602,9 @@ const en = {
     },
     blackjack: {
       name: 'Blackjack',
-      short: '21',
-      description: 'Blackjack, the game of 21, is coming to S☉Lucky. It is not open yet.',
+      short: 'Blackjack',
+      description:
+        'Blackjack head to head: play another player live, taking turns to get closest to 21. Free play, with no SOL at stake.',
     },
     baccarat: {
       name: 'Baccarat',
@@ -675,8 +676,86 @@ const en = {
     hint: 'Tap free numbers on the table to stack your chips, then place them all at once. Each number takes one bet per round, and the bet closest to the ball, around the wheel, wins.',
     place: 'Place {n} bet for ◎{price} | Place {n} bets for ◎{price}',
     clear: 'Clear',
+    /** The outside bets under the numbers: each chips every free number of its area. */
+    outside: 'Outside bets',
+    red: 'Red',
+    black: 'Black',
+    even: 'Even',
+    odd: 'Odd',
     /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Every minute',
+  },
+
+  /** The card games’ playing cards (poker, blackjack, baccarat), named for screen readers. */
+  cards: {
+    /** One card face up: its rank (Ace, King…) and its suit (spades, hearts…). */
+    card: '{rank} of {suit}',
+    down: 'Face-down card',
+    ranks: {
+      A: 'Ace',
+      K: 'King',
+      Q: 'Queen',
+      J: 'Jack',
+      T: 'Ten',
+      '9': 'Nine',
+      '8': 'Eight',
+      '7': 'Seven',
+      '6': 'Six',
+      '5': 'Five',
+      '4': 'Four',
+      '3': 'Three',
+      '2': 'Two',
+    },
+    suits: { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' },
+  },
+
+  /** Poker’s table, a mock-up before the game opens: six seats, the board, the pot and the moves. */
+  poker: {
+    table: 'Poker table, Texas Hold’em',
+    you: 'You',
+    seat: 'Seat {n}',
+    dealer: 'Dealer',
+    board: 'Board',
+    pot: 'Pot',
+    fold: 'Fold',
+    check: 'Check',
+    raise: 'Raise',
+  },
+
+  /** Blackjack head to head: two players at a table, live, free play (useBlackjack). */
+  blackjack: {
+    table: 'Blackjack table, head to head',
+    /** The page’s tag: nothing is staked. */
+    free: 'Free play',
+    rules:
+      'Two players, a fresh deck each hand. Take turns to hit or stand: the closest to 21 wins, going over loses at once, and a blackjack beats any other 21. {s} seconds a move, then you stand.',
+    you: 'You',
+    opponent: 'Opponent',
+    yourHand: 'Your hand',
+    theirHand: 'Their hand',
+    idle: 'Play a hand against another player',
+    connecting: 'Connecting to the table…',
+    waiting: 'Waiting for an opponent…',
+    yourTurn: 'Your move',
+    theirTurn: 'Their move',
+    /** The move’s clock. */
+    seconds: '{n} s',
+    win: 'You win',
+    lose: 'You lose',
+    push: 'Push',
+    /** Beside a total over 21. */
+    bust: 'Bust',
+    gone: 'Your opponent left',
+    againWait: 'Waiting for your opponent…',
+    againThem: 'Your opponent wants another hand',
+    /** Hands won at this table: yours, then the opponent’s. */
+    score: 'Score {you}–{them}',
+    find: 'Find an opponent',
+    cancel: 'Cancel',
+    hit: 'Hit',
+    stand: 'Stand',
+    again: 'Play again',
+    leave: 'Leave',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
