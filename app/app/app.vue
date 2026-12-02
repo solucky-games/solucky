@@ -101,6 +101,7 @@ useSeoMeta({
       <!-- The live table on every page: its toasts, and the profile form a connected wallet opens. -->
       <AppLive />
       <WalletProfileModal />
+      <AppMusic />
     </ClientOnly>
   </UApp>
 </template>
