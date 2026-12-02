@@ -118,15 +118,15 @@ html {
   color: var(--ui-text-highlighted);
 }
 
-/* The S☉Lucky gradient, from the original 2022 design, cooled to violet and magenta. */
+/* The S☉Lucky gradient: the lucky cat's red, warming to the gold of its coin. */
 @utility text-lucky {
-  background-image: linear-gradient(90deg, var(--color-violet-400), var(--color-fuchsia-500));
+  background-image: linear-gradient(90deg, var(--color-red-500), var(--color-amber-500));
   background-clip: text;
   color: transparent;
 }
 
 @utility bg-lucky {
-  background-image: linear-gradient(120deg, var(--color-violet-500), var(--color-fuchsia-500));
+  background-image: linear-gradient(120deg, var(--color-red-600), var(--color-orange-600));
 }
 
 /* Small uppercase labels, set like an instrument's readout. */

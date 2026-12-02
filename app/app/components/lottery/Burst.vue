@@ -12,7 +12,7 @@ interface Particle {
   style: Record<string, string>;
 }
 
-const CONFETTI = ['var(--ui-primary)', 'var(--ui-secondary)', 'var(--color-pink-500)', 'var(--ui-warning)'];
+const CONFETTI = ['var(--ui-primary)', 'var(--ui-secondary)', 'var(--color-amber-400)', 'var(--ui-warning)'];
 
 const root = useTemplateRef<HTMLElement>('root');
 const particles = ref<Particle[]>([]);
@@ -78,7 +78,7 @@ function flyTicket() {
     borderRadius: '0.4rem',
     font: '800 1rem var(--font-mono)',
     color: 'white',
-    background: 'linear-gradient(120deg, var(--color-purple-500), var(--color-pink-600))',
+    background: 'linear-gradient(120deg, var(--color-red-600), var(--color-orange-600))',
     boxShadow: 'inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 26px -2px var(--ui-primary)',
     // Notches on both sides, like a torn-off ticket.
     mask: 'radial-gradient(circle at 0 50%, transparent 0.32rem, #000 0.34rem) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 0.32rem, #000 0.34rem) right / 51% 100% no-repeat',

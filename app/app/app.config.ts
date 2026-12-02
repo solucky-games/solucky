@@ -16,7 +16,7 @@ const floating = 'bg-default ring-0 shadow-(--neu-lg) rounded-2xl';
 export default defineAppConfig({
   ui: {
     colors: {
-      primary: 'violet',
+      primary: 'red',
       // Readouts and live signals.
       secondary: 'cyan',
       neutral: 'slate',
