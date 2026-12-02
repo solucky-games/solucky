@@ -117,6 +117,11 @@ export default defineWebSocketHandler({
       return;
     }
 
+    if (message.t === 'qm') {
+      publish(peer, message);
+      return;
+    }
+
     if (message.t === 'bj') {
       const { online, tell } = tables(peer);
       if (message.a === 'join') {

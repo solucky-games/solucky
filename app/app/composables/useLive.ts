@@ -28,7 +28,7 @@ export type LiveEvent =
   | { t: 'bet'; g: number }
   /** A player with a profile signed in. */
   | { t: 'login'; who: Who; online: number }
-  | Extract<ServerMessage, { t: 'signup' | 'play' | 'win' | 'bj' }>;
+  | Extract<ServerMessage, { t: 'signup' | 'play' | 'win' | 'bj' | 'qm' }>;
 
 type ServerMessage =
   | { t: 'hello'; id: string; online: number; peers: LivePeer[] }
@@ -44,7 +44,9 @@ type ServerMessage =
   /** A prize just paid (lamports). */
   | { t: 'win'; who: Who; g: number; number: number; payout: string }
   /** Your blackjack table as you see it, or null for none (useBlackjack). */
-  | { t: 'bj'; v: BlackjackView | null };
+  | { t: 'bj'; v: BlackjackView | null }
+  /** The Queens match at address `m` changed on-chain (useQueens reads it). */
+  | { t: 'qm'; m: string };
 
 const HEARTBEAT_MS = 20_000;
 /** The keypad counts as "in use" this long after the last key. */
@@ -164,6 +166,7 @@ export function useLive() {
       case 'play':
       case 'win':
       case 'bj':
+      case 'qm':
         emit(message);
         break;
     }

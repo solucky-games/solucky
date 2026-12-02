@@ -52,7 +52,9 @@ export type ClientMessage =
   | { t: 'bj'; a: 'join'; proof?: Proof }
   /** A hit names the cards `n` the player held when they pressed it. */
   | { t: 'bj'; a: 'hit'; n: number }
-  | { t: 'bj'; a: 'leave' | Exclude<BlackjackMove, 'hit'> };
+  | { t: 'bj'; a: 'leave' | Exclude<BlackjackMove, 'hit'> }
+  /** Queens: the match at address `m` just changed on-chain (a seat taken, a move, its end). */
+  | { t: 'qm'; m: string };
 
 const BLACKJACK_ACTIONS: readonly unknown[] = ['join', 'leave', 'hit', 'stand', 'again', 'late'];
 
@@ -82,7 +84,13 @@ export type ServerMessage =
   /** A prize was just paid (lamports). */
   | { t: 'win'; who: Who; g: number; number: number; payout: string }
   /** Your blackjack table as you see it, or null for none. */
-  | { t: 'bj'; v: BlackjackView | null };
+  | { t: 'bj'; v: BlackjackView | null }
+  /**
+   * A Queens match changed: whoever has it open reads it from the chain now.
+   * A nudge like `bet`, with no move in it, so a fake one costs a read.
+   */
+  // ponytail: every match's nudges go to the whole site; give matches their own topics when there are many at once.
+  | { t: 'qm'; m: string };
 
 /** An ISO 3166 alpha-2 code, as the flag picker uses. Cloudflare's XX (unknown) and T1 (Tor) are not countries. */
 export function validCountry(value: unknown): string | null {
@@ -131,6 +139,9 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     const proof = parseProof(message.proof) ?? undefined;
     return { t: 'bj', a: 'join', ...(proof && { proof }) };
   }
+  // A base58 address.
+  if (message.t === 'qm' && typeof message.m === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(message.m))
+    return { t: 'qm', m: message.m };
   return null;
 }
 
