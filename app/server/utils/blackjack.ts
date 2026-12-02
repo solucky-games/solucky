@@ -111,10 +111,20 @@ export function dealHand(table: BlackjackTable, now: number, deck = newDeck()) {
   pass(table, first, now);
 }
 
-/** A hit or a stand by `seat`, on its turn only. */
-export function playMove(table: BlackjackTable, seat: Seat, move: 'hit' | 'stand', now: number) {
+/**
+ * A hit or a stand by `seat`, on its turn only. A hit names how many cards
+ * the player held when they pressed it, so a double click deals one card.
+ */
+export function playMove(
+  table: BlackjackTable,
+  seat: Seat,
+  move: 'hit' | 'stand',
+  now: number,
+  cards = table.hands[seat].length,
+) {
   if (table.turn !== seat) return;
   if (move === 'hit') {
+    if (cards !== table.hands[seat].length) return;
     table.hands[seat].push(table.deck.pop()!);
     const { total } = handValue(table.hands[seat]);
     if (total > 21) return end(table, other(seat));
@@ -234,14 +244,17 @@ export function leaveBlackjack(peer: string, tell: Tell, now = Date.now()) {
   });
 }
 
-/** A move at the player's table: hit, stand, another hand, or `late` to check the clock. */
-export function playBlackjack(peer: string, move: BlackjackMove, tell: Tell, now = Date.now()) {
+/**
+ * A move at the player's table: a hit (on the `cards` they held), a stand,
+ * another hand, or `late` to check the clock.
+ */
+export function playBlackjack(peer: string, move: BlackjackMove, tell: Tell, cards?: number, now = Date.now()) {
   return inTurn(async () => {
     const seated = await tableOf(peer);
     if (!seated) return tell(peer, null);
     const { table, seat } = seated;
     expireMove(table, now);
-    if (move === 'hit' || move === 'stand') playMove(table, seat, move, now);
+    if (move === 'hit' || move === 'stand') playMove(table, seat, move, now, cards);
     if (move === 'again' && table.result !== null) {
       table.again[seat] = true;
       if (table.again[0] && table.again[1]) dealHand(table, now);

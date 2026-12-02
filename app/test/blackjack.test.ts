@@ -69,6 +69,17 @@ describe('blackjack', () => {
     expect(t.turn).toBeNull();
   });
 
+  it('deals one card for a double click on hit', () => {
+    const t = dealt('9s', '7h', 'Td', '6c', '2s', '3s');
+    playMove(t, 1, 'stand', NOW); // Not their move yet.
+    playMove(t, 0, 'stand', NOW);
+    playMove(t, 1, 'hit', NOW, 2);
+    playMove(t, 1, 'hit', NOW, 2); // The same press again: the hand already holds 3.
+    expect(t.hands[1]).toEqual(['Td', '6c', '2s']);
+    playMove(t, 1, 'hit', NOW, 3);
+    expect(t.hands[1]).toHaveLength(4);
+  });
+
   it('loses a hand that goes over 21 at once', () => {
     const t = dealt('9s', '7h', 'Td', '6c', 'Ks');
     playMove(t, 0, 'hit', NOW);
@@ -130,7 +141,9 @@ describe('blackjack', () => {
     const proof = { address: '11111111111111111111111111111111', expires: 1_900_000_000, signature: 'c2ln' };
     expect(parseClientMessage(JSON.stringify({ t: 'bj', a: 'join', proof }))).toEqual({ t: 'bj', a: 'join', proof });
     expect(parseClientMessage('{"t":"bj","a":"join"}')).toEqual({ t: 'bj', a: 'join' });
-    expect(parseClientMessage('{"t":"bj","a":"hit","proof":1}')).toEqual({ t: 'bj', a: 'hit' });
+    expect(parseClientMessage('{"t":"bj","a":"stand","proof":1}')).toEqual({ t: 'bj', a: 'stand' });
+    expect(parseClientMessage('{"t":"bj","a":"hit","n":2}')).toEqual({ t: 'bj', a: 'hit', n: 2 });
+    expect(parseClientMessage('{"t":"bj","a":"hit"}')).toBeNull();
     expect(parseClientMessage('{"t":"bj","a":"double"}')).toBeNull();
     expect(parseClientMessage('{"t":"bj"}')).toBeNull();
   });

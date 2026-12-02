@@ -123,7 +123,7 @@ export default defineWebSocketHandler({
         const who = message.proof ? await signedIn(peer, message.proof) : null;
         await joinBlackjack({ peer: peer.id, who, cc: state.cc }, online, tell);
       } else if (message.a === 'leave') await leaveBlackjack(peer.id, tell);
-      else await playBlackjack(peer.id, message.a, tell);
+      else await playBlackjack(peer.id, message.a, tell, message.a === 'hit' ? message.n : undefined);
     }
   },
 

@@ -54,7 +54,7 @@ export function useBlackjack() {
       const proof = currentProof();
       sendLive({ t: 'bj', a: 'join', ...(proof && { proof }) });
     },
-    hit: () => send('hit'),
+    hit: () => sendLive({ t: 'bj', a: 'hit', n: hand.value?.you.length }),
     stand: () => send('stand'),
     again: () => send('again'),
     leave: () => {

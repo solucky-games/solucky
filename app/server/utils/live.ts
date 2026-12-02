@@ -50,7 +50,9 @@ export type ClientMessage =
   | { t: 'bet'; g: number; p?: number; n?: number[] }
   /** Blackjack: sit down (with the sign-in `proof`, to show up by name), leave, or a move at the table. */
   | { t: 'bj'; a: 'join'; proof?: Proof }
-  | { t: 'bj'; a: 'leave' | BlackjackMove };
+  /** A hit names the cards `n` the player held when they pressed it. */
+  | { t: 'bj'; a: 'hit'; n: number }
+  | { t: 'bj'; a: 'leave' | Exclude<BlackjackMove, 'hit'> };
 
 const BLACKJACK_ACTIONS: readonly unknown[] = ['join', 'leave', 'hit', 'stand', 'again', 'late'];
 
@@ -124,7 +126,8 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     return { t: 'bet', g: message.g as number, ...(numbers && { p: message.p as number, n: numbers }) };
   }
   if (message.t === 'bj' && BLACKJACK_ACTIONS.includes(message.a)) {
-    if (message.a !== 'join') return { t: 'bj', a: message.a as 'leave' | BlackjackMove };
+    if (message.a === 'hit') return isWhole(message.n) ? { t: 'bj', a: 'hit', n: message.n } : null;
+    if (message.a !== 'join') return { t: 'bj', a: message.a as 'leave' | Exclude<BlackjackMove, 'hit'> };
     const proof = parseProof(message.proof) ?? undefined;
     return { t: 'bj', a: 'join', ...(proof && { proof }) };
   }
