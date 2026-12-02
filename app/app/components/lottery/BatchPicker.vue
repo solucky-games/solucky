@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {
-  flagEmoji,
   getRoundSize,
   getTicketSize,
   type LotteryKind,
@@ -20,7 +19,6 @@ import { freeIn, MAX_BATCH, type Pattern, pickNumbers } from '../../utils/batch'
  * approval, or none with quick buy.
  */
 const { t } = useI18n();
-const intl = useIntlLocale();
 const lottery = useLottery();
 const {
   kind,
@@ -31,6 +29,7 @@ const {
   ticketPrice,
   takenNumbers,
   maxNumber,
+  ring,
   numbersLeft,
   config,
   configMissing,
@@ -39,7 +38,7 @@ const {
   error,
 } = lottery;
 const { connected, balance } = useWallet();
-const { country, set: setCountry } = useCountry();
+const { country } = useCountry();
 const { rentPerByte } = useRent();
 const quick = useQuickBuy();
 const sound = useSound();
@@ -111,7 +110,7 @@ const chance = computed(() => {
   const n = fresh.value.length;
   if (!n) return null;
   if (!isLottery.value) return n / numbersLeft.value;
-  return winShare([...sorted.value, ...fresh.value], new Set(fresh.value), maxNumber.value);
+  return winShare([...sorted.value, ...fresh.value], new Set(fresh.value), maxNumber.value, ring.value);
 });
 const chanceShown = useTween(() => chance.value ?? 0, 500);
 
@@ -122,7 +121,8 @@ const roundOpen = computed(() => {
   const status = round.value?.data.status;
   return status === undefined || status === RoundStatus.Open || (!isLottery.value && status === RoundStatus.Closed);
 });
-const paused = computed(() => config.value?.data.paused ?? false);
+// A pause only stops a new round from opening: a round on sale keeps selling.
+const paused = computed(() => (config.value?.data.paused ?? false) && !round.value);
 
 const block = computed(() => {
   if (!fresh.value.length && ticketPrice.value !== null) return 'empty' as const;
@@ -170,12 +170,6 @@ const patterns = computed(() => [
   { label: t('batch.random'), value: 'random', icon: 'i-lucide-shuffle' },
   { label: t('batch.spread'), value: 'spread', icon: 'i-lucide-ruler' },
 ]);
-
-const countries = computed(() => countryOptions(intl.value, t('country.private')));
-const selectedCountry = computed({
-  get: () => countries.value.find((c) => c.value === country.value) ?? countries.value[0],
-  set: (option) => setCountry(option?.value ?? null),
-});
 
 // The strip: the whole line, the range, and the picks on it.
 const at = (n: number) => `${(n / Math.max(1, maxNumber.value)) * 100}%`;
@@ -295,22 +289,6 @@ async function buy() {
           {{ isLottery ? t('batch.shareHint') : t('guess.perGuess', { n: formatNumber(numbersLeft) }) }}
         </p>
       </div>
-
-      <USelectMenu
-        v-model="selectedCountry"
-        :items="countries"
-        label-key="label"
-        :search-input="{ placeholder: t('pick.searchCountry') }"
-        class="w-full"
-        :aria-label="t('pick.country')"
-      >
-        <template #leading>
-          <span>{{ selectedCountry?.flag ?? flagEmoji(null) }}</span>
-        </template>
-        <template #item-leading="{ item }">
-          <span>{{ item.flag }}</span>
-        </template>
-      </USelectMenu>
     </div>
 
     <ClientOnly>

@@ -5,12 +5,13 @@ import { GameKind } from '@solucky/client';
  * The dial on each game's page, in soft relief: a disc standing out of the
  * page, a track pressed into it, and a raised core in the middle that holds
  * the readout. Its rim is the game's round: the 24 hours of the UTC day
- * (daily), the 60 minutes of the hour (hourly), both from the top; or the
- * range of numbers a guess can take, 0 at the top (Guess, read like a
- * radar). The live layer (`HeroDialLive`) fills the track and the core; on
- * its own, the dial shows its empty face.
+ * (daily), the 60 minutes of the hour (hourly), both from the top; the
+ * roulette's wheel of 100 numbers, 0 at the top; or the range of numbers a
+ * guess can take, 0 at the top (Guess, read like a radar). The live layer
+ * (`HeroDialLive`) fills the track and the core; on its own, the dial shows
+ * its empty face.
  */
-// The kind as a number (0 daily, 1 hourly, 2 guess), as `GAME_SLUGS` indexes it.
+// The kind as a number (0 daily, 1 hourly, 2 guess, 3 roulette), as `GAME_SLUGS` indexes it.
 const props = defineProps<{ kind: number }>();
 
 // How many marks go around the rim, and every how many of them a long one stands.
@@ -18,6 +19,7 @@ const FACES: Record<number, { marks: number; every: number }> = {
   [GameKind.Daily]: { marks: 24, every: 6 },
   [GameKind.Hourly]: { marks: 60, every: 5 },
   [GameKind.Guess]: { marks: 40, every: 10 },
+  [GameKind.Roulette]: { marks: 100, every: 10 },
 };
 
 const marks = computed(() => {
@@ -28,8 +30,8 @@ const marks = computed(() => {
     return { key: i, major, from: dialPoint(angle, 90), to: dialPoint(angle, major ? 95 : 93) };
   });
 });
-// Hourly's sixty marks stand closer together, so they are finer.
-const fine = computed(() => props.kind === GameKind.Hourly);
+// Hourly's sixty marks and the roulette's hundred stand closer together, so they are finer.
+const fine = computed(() => props.kind === GameKind.Hourly || props.kind === GameKind.Roulette);
 </script>
 
 <template>

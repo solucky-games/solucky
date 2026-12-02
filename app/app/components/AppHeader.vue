@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { GAME_SLUGS } from '@solucky/client';
+
 const { t } = useI18n();
 const localePath = useLocalePath();
 const faucet = useFaucet();
+const game = useGame();
+const section = usePageSection();
 
 // The bar is the same on every page: logo, the game tabs, the settings
 // (network, theme, sound and language) and wallet, with no menu behind a
@@ -23,7 +27,7 @@ const faucet = useFaucet();
       root: 'h-auto [@media(max-height:30rem)]:static',
       container: 'h-(--ui-header-height)',
       // Nuxt UI shows the middle from lg; the game tabs need it from xl only.
-      center: 'hidden lg:hidden xl:flex',
+      center: 'hidden min-w-0 lg:hidden xl:flex',
       // Button labels never wrap: a tight bar hides them first (below).
       right: 'whitespace-nowrap',
     }"
@@ -50,6 +54,17 @@ const faucet = useFaucet();
     </template>
 
     <template #right>
+      <!-- On a game's own page, the way back to its table. -->
+      <UButton
+        v-if="section === 'info'"
+        :label="t('home.playNow')"
+        :aria-label="t('home.playNow')"
+        :to="localePath(playPath(GAME_SLUGS[game]))"
+        icon="i-lucide-ticket"
+        size="sm"
+        :ui="{ label: 'hidden sm:inline' }"
+        class="bg-lucky-gold rounded-xl font-semibold text-white shadow-(--neu-accent) hover:opacity-95 active:shadow-(--neu-in-sm)"
+      />
       <!-- Only for a connected wallet under ◎0.1; its balance lives in the browser, so the button does too. -->
       <ClientOnly>
         <UTooltip

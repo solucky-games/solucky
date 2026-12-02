@@ -1,7 +1,7 @@
 const SOUNDS = {
   click: '/sounds/click.mp3',
-  commit: '/sounds/commit.wav',
-  committed: '/sounds/committed.wav',
+  commit: '/sounds/commit.mp3',
+  committed: '/sounds/committed.mp3',
   wrong: '/sounds/wrong.mp3',
   pot: '/sounds/pot.mp3',
 } as const;
@@ -13,6 +13,12 @@ const enabled = ref(true);
 const players = new Map<SoundName, HTMLAudioElement>();
 let loaded = false;
 
+function player(name: SoundName) {
+  let audio = players.get(name);
+  if (!audio) players.set(name, (audio = new Audio(SOUNDS[name])));
+  return audio;
+}
+
 /** The game's sound effects, with an on/off switch remembered per browser. */
 export function useSound() {
   if (import.meta.client && !loaded) {
@@ -22,6 +28,8 @@ export function useSound() {
     } catch {
       // Storage can be blocked; sound stays on.
     }
+    // Load them all now (about 110 KB), so the first buy doesn't wait for its sound.
+    if (enabled.value) (Object.keys(SOUNDS) as SoundName[]).forEach(player);
   }
 
   function toggle() {
@@ -35,11 +43,7 @@ export function useSound() {
 
   function play(name: SoundName) {
     if (!import.meta.client || !enabled.value) return;
-    let audio = players.get(name);
-    if (!audio) {
-      audio = new Audio(SOUNDS[name]);
-      players.set(name, audio);
-    }
+    const audio = player(name);
     audio.currentTime = 0;
     // Browsers block audio before the first interaction; that is fine.
     audio.play().catch(() => {});

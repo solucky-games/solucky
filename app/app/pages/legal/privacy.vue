@@ -58,10 +58,14 @@ const sections = computed(() =>
         }}</a>
       </template>
     </i18n-t>
-    <h3>{{ t('legal.privacy.servers.country') }}</h3>
-    <p>{{ t('legal.privacy.servers.countryBody') }}</p>
     <h3>{{ t('legal.privacy.servers.live') }}</h3>
     <p>{{ t('legal.privacy.servers.liveBody') }}</p>
+    <h3>{{ t('legal.privacy.servers.profile') }}</h3>
+    <i18n-t keypath="legal.privacy.servers.profileBody" tag="p" scope="global">
+      <template #email>
+        <a :href="`mailto:${OPERATOR.email}`">{{ OPERATOR.email }}</a>
+      </template>
+    </i18n-t>
     <h3>{{ t('legal.privacy.servers.price') }}</h3>
     <p>{{ t('legal.privacy.servers.priceBody') }}</p>
     <h3>{{ t('legal.privacy.servers.push') }}</h3>

@@ -5,12 +5,13 @@ import { countryFromBytes, flagEmoji, GameKind, isLottery, msUntilClose } from '
  * The live layer of a game's dial (`HeroDial`). A lottery's: the round so far
  * as an arc in the track, with a bead at the cluster's time; its tickets as
  * points, placed by the time they were bought (around) and their number
- * (outwards); and in the core, the pot and the time left to the draw.
+ * (outwards); and in the core, the pot and the time left to the draw. The
+ * roulette's tickets sit around its wheel instead, by their number.
  * Guess the number's: a sweep going round, the round's guesses placed by
  * their number (the checked ones dimmed, those waiting for a check lit), and
  * in the core, the pot and the numbers not tried yet. Browser only.
  */
-// The kind as a number (0 daily, 1 hourly, 2 guess), as `GAME_SLUGS` indexes it.
+// The kind as a number (0 daily, 1 hourly, 2 guess, 3 roulette), as `GAME_SLUGS` indexes it.
 const props = defineProps<{ kind: number }>();
 
 const { t } = useI18n();
@@ -35,6 +36,16 @@ const dots = computed(() =>
     const { number, createdAt, owner, country, index } = ticket.data;
     const mine = owner === address.value;
     const title = `${formatNumber(number)} ${flagEmoji(countryFromBytes(country))} · ${formatUtcTime(createdAt)} UTC`;
+    // The roulette's ticket sits at its pocket on the wheel.
+    if (kind.value === GameKind.Roulette) {
+      return {
+        key: ticket.address,
+        mine,
+        waiting: true,
+        title,
+        ...dialPoint(dialAngle(number / (maxNumber.value + 1)), 64),
+      };
+    }
     if (lottery.value) {
       const angle = dialAngle(roundShare(kind.value, Number(createdAt) * 1000));
       const radius = 56 + 12 * Math.min(1, number / Math.max(1, maxNumber.value));
@@ -47,34 +58,31 @@ const dots = computed(() =>
   }),
 );
 
-// The hourly lottery's clock has no hours to show.
+// The hourly lottery's and the roulette's clocks have no hours to show.
+const short = computed(() => kind.value === GameKind.Hourly || kind.value === GameKind.Roulette);
 const countdown = computed(() => {
   if (!isLottery(kind.value)) return '';
   const total = Math.max(0, Math.floor(msUntilClose(kind.value, period.value ?? 0, now.value) / 1000));
   const parts = [Math.floor(total / 3600), Math.floor((total % 3600) / 60), total % 60];
-  return (kind.value === GameKind.Hourly ? parts.slice(1) : parts).map((n) => String(n).padStart(2, '0')).join(':');
+  return (short.value ? parts.slice(1) : parts).map((n) => String(n).padStart(2, '0')).join(':');
 });
 
-// The round under the clock: its day, or for the hourly lottery just its hour (`23:00 UTC`), so it fits the core.
+// The round under the clock: its day, or just its time (`23:00 UTC`, `23:05 UTC`), so it fits the core.
 const round = computed(() => {
   const title = roundTitle(kind.value, period.value ?? 0);
-  return kind.value === GameKind.Hourly ? title.slice(11) : title;
+  return short.value ? title.slice(11) : title;
 });
 
-const label = computed(() =>
-  kind.value === GameKind.Daily
-    ? t('dial.pot')
-    : kind.value === GameKind.Hourly
-      ? t('dial.potHour')
-      : t('stat.todaysPot'),
-);
+const LABELS: Record<GameKind, { pot: string; tickets: string }> = {
+  [GameKind.Daily]: { pot: 'dial.pot', tickets: 'dial.tickets' },
+  [GameKind.Hourly]: { pot: 'dial.potHour', tickets: 'dial.ticketsHour' },
+  [GameKind.Guess]: { pot: 'stat.todaysPot', tickets: 'dial.guesses' },
+  [GameKind.Roulette]: { pot: 'dial.potMinute', tickets: 'dial.ticketsMinute' },
+};
+const label = computed(() => t(LABELS[kind.value].pot));
 const summary = computed(() => {
   const n = dots.value.length;
-  return kind.value === GameKind.Daily
-    ? t('dial.tickets', { n }, n)
-    : kind.value === GameKind.Hourly
-      ? t('dial.ticketsHour', { n }, n)
-      : t('dial.guesses', { n }, n);
+  return t(LABELS[kind.value].tickets, { n }, n);
 });
 </script>
 
@@ -83,8 +91,8 @@ const summary = computed(() => {
     <svg viewBox="-100 -100 200 200" class="absolute inset-0 size-full" role="img" :aria-label="summary">
       <defs>
         <linearGradient id="hero-dial-arc" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" style="stop-color: var(--color-violet-400)" />
-          <stop offset="1" style="stop-color: var(--color-fuchsia-500)" />
+          <stop offset="0" style="stop-color: var(--color-red-500)" />
+          <stop offset="1" style="stop-color: var(--color-amber-500)" />
         </linearGradient>
         <linearGradient id="hero-dial-sweep" gradientUnits="userSpaceOnUse" x1="0" y1="-66" x2="-48" y2="-46">
           <stop offset="0" style="stop-color: var(--ui-primary); stop-opacity: 0.22" />

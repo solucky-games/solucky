@@ -117,11 +117,12 @@ export function formatDate(isoDay: string, locale = 'en-US'): string {
   );
 }
 
-/** A round's name on screen: `2026-10-21`, `2026-10-21 14:00 UTC` or `#3`. */
+/** A round's name on screen: `2026-10-21`, `2026-10-21 14:00 UTC`, `2026-10-21 14:05 UTC` or `#3`. */
 export function roundTitle(kind: number, period: number): string {
   const label = formatPeriod(kind, period);
   if (kind === GameKind.Daily) return label;
-  return kind === GameKind.Hourly ? `${label.replace('T', ' ')}:00 UTC` : `#${label}`;
+  if (kind === GameKind.Hourly) return `${label.replace('T', ' ')}:00 UTC`;
+  return kind === GameKind.Roulette ? `${label.replace('T', ' ')} UTC` : `#${label}`;
 }
 
 /** Path of a round's page: `/rounds/daily/2026-10-21`, `/rounds/guess/3`. */

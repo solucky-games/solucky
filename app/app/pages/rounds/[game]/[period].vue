@@ -11,10 +11,14 @@ import {
   flagEmoji,
   GAME_SLUGS,
   gameFromSlug,
+  GameKind,
   guessOutcome,
   isLottery,
   parsePeriod,
+  periodEnd,
   periodOf,
+  PRUNE_DELAY_SECONDS,
+  ringOf,
   type Round,
   roundNumbers,
   RoundStatus,
@@ -76,6 +80,13 @@ const now = useNow();
 const isCurrent = computed(() =>
   isLottery(kind.value) ? period.value === periodOf(kind.value, now.value) : period.value === onSale.value,
 );
+/** A roulette round an hour past its end: settled, its account may have been pruned (or nobody played it). */
+const prunable = computed(
+  () =>
+    kind.value === GameKind.Roulette &&
+    period.value !== null &&
+    now.value >= periodEnd(GameKind.Roulette, period.value).getTime() + Number(PRUNE_DELAY_SECONDS) * 1000,
+);
 const drawn = computed(() => !!round.value && round.value.data.status >= RoundStatus.Drawn);
 const isWinner = (ticket: Account<Ticket>) =>
   lottery.value
@@ -98,7 +109,7 @@ async function verify() {
   const same = hex(randomness) === hex(r.randomness);
   if (isLottery(r.kind)) {
     const drawnAgain = drawnNumber(randomness, r.maxNumber);
-    const number = closestNumber(numbers.value, drawnAgain);
+    const number = closestNumber(numbers.value, drawnAgain, ringOf(r.kind, r.maxNumber));
     check.value = {
       randomness: hex(randomness),
       number,
@@ -134,7 +145,7 @@ const facts = computed(() => {
 <template>
   <UContainer class="max-w-4xl space-y-6 py-8">
     <UButton
-      :to="localePath(`/play/${GAME_SLUGS[kind]}`)"
+      :to="localePath(playPath(GAME_SLUGS[kind]))"
       :label="t('round.back')"
       icon="i-lucide-arrow-left"
       color="neutral"
@@ -171,11 +182,18 @@ const facts = computed(() => {
       />
 
       <UEmpty
+        v-else-if="!round && prunable"
+        icon="i-lucide-archive-x"
+        :title="t('round.pruned')"
+        :description="t('round.prunedHint')"
+      />
+
+      <UEmpty
         v-else-if="!round"
         icon="i-lucide-ticket-x"
         :title="t('round.nobody')"
         :description="isCurrent ? t('round.beFirst') : t('round.onlyExists')"
-        :actions="isCurrent ? [{ label: t('home.playNow'), to: localePath(`/play/${GAME_SLUGS[kind]}`) }] : []"
+        :actions="isCurrent ? [{ label: t('home.playNow'), to: localePath(playPath(GAME_SLUGS[kind])) }] : []"
       />
 
       <template v-else>

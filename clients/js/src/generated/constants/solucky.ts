@@ -26,6 +26,8 @@ export const H_O_U_R_L_Y: number = 1;
 
 export const HOUR_SECONDS: bigint = 3600n;
 
+export const JACKPOT_SHARE_BPS: number = 3000;
+
 export const MAX_FEE_BPS: number = 2000;
 
 export const MAX_LOTTERY_TICKETS: number = 1000000;
@@ -33,6 +35,14 @@ export const MAX_LOTTERY_TICKETS: number = 1000000;
 export const MAX_SESSION_SECONDS: bigint = 2592000n;
 
 export const MIN_TICKET_PRICE: bigint = 2000000n;
+
+export const MINUTE_SECONDS: bigint = 60n;
+
+export const PRUNE_DELAY_SECONDS: bigint = 3600n;
+
+export const R_O_U_L_E_T_T_E: number = 3;
+
+export const ROULETTE_MAX_NUMBER: number = 99;
 
 export const ROUND_SEED: ReadonlyUint8Array = new Uint8Array([114, 111, 117, 110, 100]);
 

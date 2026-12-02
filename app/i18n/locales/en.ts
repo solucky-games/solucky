@@ -16,7 +16,7 @@ const en = {
   meta: {
     title: 'S☉Lucky: lottery games on Solana',
     description:
-      'Pick a number in the daily or hourly lottery, or hunt down the hidden number. The winner takes 80% of the pot. Every ticket, pot and draw lives on Solana and can be checked by anyone.',
+      'Spin the roulette every minute, pick a number in the daily or hourly lottery, or hunt down the hidden number. The winner takes 80% of the pot. Every ticket, pot and draw lives on Solana and can be checked by anyone.',
     ogImageAlt: 'S☉Lucky, lottery games on Solana',
   },
 
@@ -30,6 +30,16 @@ const en = {
     label: 'Language',
   },
 
+  music: {
+    label: 'Music player',
+    play: 'Play',
+    pause: 'Pause',
+    next: 'Next track',
+    previous: 'Previous track',
+    volume: 'Volume',
+    seek: 'Position in the track',
+    credit: 'Music by {artist}, {license}',
+  },
   settings: {
     label: 'Settings',
     theme: 'Theme',
@@ -100,7 +110,7 @@ const en = {
   },
 
   home: {
-    lead: 'A draw every day, a draw every hour, and a hidden number to hunt down. The winner takes 80% of the pot, and the rest carries over to the next round. Every ticket, every lamport and every draw lives on Solana, where anyone can check it.',
+    lead: 'A roulette that spins every minute, a draw every day, a draw every hour, and a hidden number to hunt down. The winner takes 80% of the pot, and the rest carries over to the next round. Every ticket, every lamport and every draw lives on Solana, where anyone can check it.',
     playNow: 'Play now',
     howItWorks: 'How it works',
 
@@ -164,7 +174,11 @@ const en = {
       items: {
         what: {
           q: 'What is S☉Lucky?',
-          a: 'S☉Lucky is a set of three lottery games on Solana, made by Nexow, Inc.: a daily lottery, an hourly lottery and Guess the number. Every ticket, pot and draw is an account of an open-source Solana program, so anyone can check it. The winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the game’s next round.',
+          a: 'S☉Lucky is a set of four lottery games on Solana, made by Nexow, Inc.: a roulette, a daily lottery, an hourly lottery and Guess the number. Every ticket, pot and draw is an account of an open-source Solana program, so anyone can check it. The winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the game’s next round (on the roulette, to its jackpot).',
+        },
+        roulette: {
+          q: 'How does the roulette work?',
+          a: 'A new round opens every minute (UTC), on a wheel of the numbers 0 to 99 in order, where 99 sits next to 0. Each number can be held by one ticket per round. Seconds after the minute ends, a number is drawn at random, and the ticket closest to it around the wheel wins; a tie goes to the number before the drawn one. The pot is the round’s tickets plus 30% of the roulette’s jackpot: the winner takes 80% of it, the house fee comes out of the rest, and what is left goes back to the jackpot. When the jackpot holds enough, it also pays back the rent of the round’s account to the player who opens the round; an hour after the round ends, that account is closed and its rent returns to the jackpot.',
         },
         guess: {
           q: 'How does Guess the number work?',
@@ -172,15 +186,16 @@ const en = {
         },
         real: {
           q: 'Is this real money?',
-          a: 'The public app runs on Solana devnet, where SOL is free test money from faucet.solana.com. The program works the same on mainnet, but running a real-money lottery needs the right licences where you operate.',
+          a: 'Yes. This site runs on Solana Mainnet: tickets cost real SOL, and prizes are paid in real SOL. To try the games first with free test SOL, choose the test network in the settings menu. Play only with money you can afford to lose, and only where online lotteries are legal for you.',
+          test: 'No. This site runs on Solana {cluster}, where SOL is free test money from the faucet and has no value, so you can learn the games without spending anything. The same games run with real SOL on Solana Mainnet: choose it in the settings menu.',
         },
         price: {
           q: 'How much does a ticket cost?',
-          a: 'Each game’s price is set on-chain and shown on its Play page. Besides the price, a ticket account holds a small rent deposit that you get back by closing the ticket once the round is paid. The first ticket of a round also pays the rent of the round’s account, which stays on-chain as its public record; in the lotteries, each ticket also pays for the 4 bytes its number takes there.',
+          a: 'Each game’s price is set on-chain and shown on its Play page. Besides the price, a ticket account holds a small rent deposit that you get back by closing the ticket once the round is paid. The first ticket of a round also pays the rent of the round’s account, which stays on-chain as its public record; on the roulette, the jackpot pays that rent back when it holds enough, and the account is closed an hour after the round ends. In the lotteries and the roulette, each ticket also pays for the 4 bytes its number takes there.',
         },
         odds: {
           q: 'How are my odds calculated?',
-          a: 'In the lotteries, the ticket closest to the drawn number wins, so your chance is the share of the number range that lies closer to your numbers than to anyone else’s: a number far from the other tickets covers more of it. In Guess the number, each check finds the number with odds of the new guesses over the numbers not tried yet.',
+          a: 'In the lotteries and the roulette, the ticket closest to the drawn number wins, so your chance is the share of the number range that lies closer to your numbers than to anyone else’s: a number far from the other tickets covers more of it. Around the roulette’s wheel the distance wraps, so 99 is next to 0. In Guess the number, each check finds the number with odds of the new guesses over the numbers not tried yet.',
         },
         draw: {
           q: 'What if nobody draws the round?',
@@ -188,11 +203,11 @@ const en = {
         },
         country: {
           q: 'Why do you show my country?',
-          a: 'S☉Lucky has always shown a flag next to each ticket. We suggest your country from your host connection, without any third-party lookup, and you can change it or keep it private before buying. It is stored on-chain with your ticket.',
+          a: 'S☉Lucky has always shown a flag next to each ticket: the 🏴‍☠️ Pirate flag until you pick a country, in your profile or before buying. It is stored on-chain with your ticket.',
         },
         validator: {
           q: 'Can a validator cheat the draw?',
-          a: 'Players cannot: the winning hash does not exist when sales close. The validator that produces the pinned slot could bias it, by choosing what goes in that block or by skipping it. That is acceptable for a test-money game; for real-money pots, the draw should use a verifiable randomness oracle, and the README explains where to plug one in.',
+          a: 'Players cannot: the winning hash does not exist when sales close. The validator that produces the pinned slot could bias it, by choosing what goes in that block or by skipping it. The draw does not use a verifiable randomness oracle yet; the README on GitHub explains these limits.',
         },
       },
     },
@@ -224,11 +239,11 @@ const en = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
-    /** The hourly and Guess pages' title; the daily lottery's page is the site's home and keeps meta.title. */
+    /** Each game's own page's title. */
     title: '{game} on Solana',
     daily: {
       kicker: 'Daily lottery · one draw a day',
@@ -354,6 +369,48 @@ const en = {
         description: 'Try a number nobody has tried yet. Good luck!',
       },
     },
+    roulette: {
+      kicker: 'Roulette · a spin every minute',
+      title: 'Pick a number.',
+      titleEnd: 'Win every minute.',
+      lead: 'A new round every minute (UTC), on a wheel of the numbers 0 to 99. Pick free numbers: seconds after the minute ends, a number is drawn at random, and the ticket closest to it around the wheel wins 80% of the pot. Every round, 30% of the jackpot joins the pot.',
+      how: {
+        title: 'Four steps, one spin a minute',
+        description:
+          'Rounds follow the UTC clock: a new one opens at the start of every minute and is drawn seconds after it ends.',
+      },
+      steps: {
+        wallet: {
+          title: 'Connect a wallet',
+          description:
+            'Solflare, Phantom, Backpack or any wallet that speaks the Wallet Standard. No account, no email.',
+          when: 'Any time',
+        },
+        number: {
+          title: 'Pick your numbers',
+          description:
+            'Any free number from 0 to 99 on the wheel. Each number can be held by one ticket per round; hold several to cover more of the wheel.',
+          when: 'Until the minute ends',
+        },
+        pot: {
+          title: 'The jackpot joins in',
+          description:
+            'Every ticket adds its price to the pot, and at the draw 30% of the roulette’s jackpot joins it. When the jackpot holds enough, it also pays back the rent of the round’s account to whoever opens the round.',
+          when: 'All minute',
+        },
+        win: {
+          title: 'Win when the wheel stops',
+          description:
+            'A random number is drawn, and the ticket closest to it around the wheel wins 80% of the pot. The house fee comes out of the rest, and what is left goes back to the jackpot.',
+          when: 'Seconds after the minute',
+        },
+      },
+      cta: {
+        kicker: 'Spun every minute',
+        title: 'The wheel spins again soon',
+        description: 'Pick a number nobody has taken this minute. Good luck!',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -362,8 +419,10 @@ const en = {
     pot: "Today's pot",
     potHour: 'This hour’s pot',
     toDraw: 'to the draw · {day}',
+    potMinute: 'This minute’s pot',
     tickets: '{n} ticket today | {n} tickets today',
     ticketsHour: '{n} ticket this hour | {n} tickets this hour',
+    ticketsMinute: '{n} ticket this minute | {n} tickets this minute',
     guesses: '{n} guess in this round | {n} guesses in this round',
   },
 
@@ -416,7 +475,6 @@ const en = {
     delete: 'Delete last digit',
     dip: 'Lucky dip',
     searchCountry: 'Search a country',
-    country: 'Country shown with your ticket',
     notSetUp: 'This game is not set up on this cluster yet.',
     paused: 'Ticket sales are paused.',
     buy: 'Buy {number} for ◎{price}',
@@ -513,6 +571,7 @@ const en = {
   pot: {
     title: 'SOLPOT',
     carried: 'Includes ◎{carry} carried over from the last round',
+    jackpot: 'Includes ◎{carry} at the draw: 30% of the ◎{jackpot} jackpot',
     split: '80% to the winner · {fee} house fee · the rest to the next round',
     inPlay: 'Numbers in play',
     empty: 'No tickets yet',
@@ -522,15 +581,46 @@ const en = {
     noMatch: 'Nothing in play matches “{query}”',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Games',
-    title: 'Three ways to play',
+    title: 'Four ways to play',
     description:
-      'Same numbers, from 0 to {max}. The winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the next round.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Two more ways to play',
+      'Numbers from 0 to {max} in the lotteries and Guess the number, and from 0 to 99 on the roulette’s wheel. The winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the next round.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Three more ways to play',
     discover: 'Discover',
+    /** In the header and on its page, a game that is not open yet. */
+    soon: 'Soon',
+    /** The header's tab over the daily and hourly lotteries and Guess the number. */
+    lottery: { short: 'Lottery' },
+    /** Games to come: a tab and a page each, nothing to play yet. */
+    poker: {
+      name: 'Poker',
+      short: 'Poker',
+      description: 'Poker is coming to S☉Lucky. It is not open yet.',
+    },
+    blackjack: {
+      name: 'Blackjack',
+      short: '21',
+      description: 'Blackjack, the game of 21, is coming to S☉Lucky. It is not open yet.',
+    },
+    baccarat: {
+      name: 'Baccarat',
+      short: 'Baccarat',
+      description: 'Baccarat is coming to S☉Lucky. It is not open yet.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens is coming to S☉Lucky. It is not open yet.',
+    },
+    roulette: {
+      name: 'Roulette',
+      short: 'Roulette',
+      description:
+        'A draw every minute on a wheel of 100 numbers. The ticket closest to the drawn number around the wheel wins, and 30% of the jackpot joins every pot.',
+    },
     daily: {
       name: 'Daily lottery',
       short: 'Daily',
@@ -563,6 +653,30 @@ const en = {
     foundByOther: 'Another player found the number',
     nextRound: 'A new round with a new number is on sale.',
     perGuess: 'Each guess: 1 in {n} at the next check',
+  },
+
+  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  roulette: {
+    /** The croupier's calls over the wheel. */
+    placeBets: 'Place your bets',
+    noMoreBets: 'No more bets',
+    spinning: 'Spinning…',
+    last: 'Last spin',
+    landed: 'The ball stopped on {number}',
+    closestWins: 'The closest bet, {number}, takes ◎{prize}',
+    /** The felt: one button per number, named for screen readers. */
+    table: 'Roulette table, numbers 0 to {max}',
+    free: '{number}, free',
+    taken: '{number}, bet by {who}',
+    mine: '{number}, your bet',
+    selected: '{number}, in your chips',
+    /** Your chips, before they are placed. */
+    slip: 'Your chips',
+    hint: 'Tap free numbers on the table to stack your chips, then place them all at once. Each number takes one bet per round, and the bet closest to the ball, around the wheel, wins.',
+    place: 'Place {n} bet for ◎{price} | Place {n} bets for ◎{price}',
+    clear: 'Clear',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Every minute',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -637,7 +751,13 @@ const en = {
     joinedMany: '{n} new player joined the table | {n} new players joined the table',
     hereNow: '{n} here now',
     locked: '{who} locked in {number}',
+    lockedMany: '{who} locked in {n} numbers',
     potNow: 'The pot is now ◎{pot} with {n} ticket | The pot is now ◎{pot} with {n} tickets',
+    /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
+    login: '{who} logged in',
+    signup: '{who} just joined S☉Lucky',
+    won: '{who} won ◎{amount}',
+    wonWith: '{game}, with number {number}',
   },
 
   /** Progress toasts for a transaction: {label} is one of the actions below. */
@@ -688,11 +808,44 @@ const en = {
     disconnect: 'Disconnect',
   },
 
+  /** The profile form (wallet/ProfileModal.vue): sign up, sign in on a new device, or edit. */
+  profile: {
+    title: {
+      signup: 'Take a seat',
+      signin: 'Welcome back',
+      edit: 'Your profile',
+    },
+    body: 'Pick a name, a face and a flag. Everyone on S☉Lucky sees them when you sign in, bet and win.',
+    signinBody: 'Sign a message with your wallet to sign in as {name} on this device.',
+    name: 'Username',
+    namePlaceholder: 'lucky_pirate',
+    nameHint: '3 to 15 letters, digits or _',
+    nameTaken: 'Someone already has that name.',
+    reroll: 'New face',
+    upload: 'Upload',
+    badImage: 'That picture could not be used. Try another one.',
+    flag: 'Your flag',
+    adult: 'I am 18 or older',
+    signNote:
+      'Your wallet asks you to sign a message: no transaction, no fee. It keeps you signed in on this device for 30 days.',
+    join: 'Sign & join',
+    signIn: 'Sign in',
+    save: 'Save',
+    later: 'Not now',
+    failed: 'Your profile was not saved',
+    /** In the wallet menu. */
+    edit: 'Edit profile',
+    create: 'Make a profile',
+  },
+
   round: {
     title: 'Round {day}',
     back: 'Back to the game',
     notDate:
-      'This is not a round of this game. Daily rounds are named YYYY-MM-DD, hourly rounds YYYY-MM-DDTHH, and Guess rounds by their number.',
+      'This is not a round of this game. Daily rounds are named YYYY-MM-DD, hourly rounds YYYY-MM-DDTHH, roulette rounds YYYY-MM-DDTHH:MM, and Guess rounds by their number.',
+    pruned: 'This round is no longer on-chain',
+    prunedHint:
+      'A roulette round’s account is closed an hour after the round ends, and its rent goes back to the jackpot; a round nobody played never had one. Its draw stays in the program’s transaction history.',
     kicker: 'Round',
     nobody: 'Nobody played this round',
     beFirst: 'Be the first to buy a ticket in this round.',
@@ -728,7 +881,28 @@ const en = {
   },
 
   country: {
-    private: 'Private',
+    private: 'Pirate',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'Error {code}',
+    title: 'No luck here',
+    body: 'Our lucky cat waved and waved, but this page never showed up.',
+    brokenTitle: 'Something broke',
+    brokenBody: 'The lucky cat knocked something off the table. Try again in a moment.',
+    home: 'Take me home',
+    retry: 'Try again',
+    pet: 'Pet the lucky cat',
+    quips: {
+      look: 'Meow? I checked under every coin. Nothing.',
+      wheel: '{code} isn’t even on the wheel. It stops at 99.',
+      wave: 'I wave for luck, not for lost pages.',
+      fetch: 'I’d fetch it for you, but I only fetch coins.',
+      bag: 'Not in my lucky bag either.',
+      again: 'Pet me again. It won’t bring the page back, but it’s nice.',
+      jackpot: 'Jackpot! Of pets, sadly. The page is still gone.',
+    },
   },
 
   errors: {
@@ -782,6 +956,9 @@ const en = {
       sessionExpired: 'Quick buy has ended. Renew it or turn it off.',
       sessionBudgetLow: 'Quick buy has too little left for these tickets. Add funds, or buy with your wallet.',
       invalidSessionExpiry: 'Quick buy must end in the future, within 30 days.',
+      notPrunable: 'Only roulette rounds can be pruned.',
+      feeNotCollected: 'The fee of this round has not been collected yet.',
+      pruneTooEarly: 'A round stays on-chain for an hour after it ends.',
     },
   },
 
@@ -809,7 +986,7 @@ const en = {
       },
       cookies: {
         label: 'Cookies & storage',
-        description: 'No cookies, no trackers: the five settings the app keeps in your browser.',
+        description: 'No cookies, no trackers: the six settings the app keeps in your browser.',
       },
       play: {
         label: 'Responsible play',
@@ -868,14 +1045,14 @@ const en = {
       rounds: {
         title: 'How a round works',
         intro: 'The program enforces these rules; the site only shows them:',
-        day: 'S☉Lucky has three games. In the daily lottery, a round runs per UTC day, from 00:00 UTC to the next midnight; in the hourly lottery, per UTC hour. In Guess the number, a round has no end time: it runs until a guess finds its number.',
+        day: 'S☉Lucky has four games. On the roulette, a round runs per UTC minute; in the daily lottery, per UTC day, from 00:00 UTC to the next midnight; in the hourly lottery, per UTC hour. In Guess the number, a round has no end time: it runs until a guess finds its number.',
         number:
-          'A ticket is one number, from 0 to the highest number set in the program’s configuration. Each number can be held by one ticket per round.',
+          'A ticket is one number, from 0 to the highest number set in the program’s configuration, or from 0 to 99 on the roulette. Each number can be held by one ticket per round.',
         price:
           'Each game has its own ticket price and house fee. They are copied, with the highest number, when a round opens, and stay fixed for that round. The fee can never be more than 20% of the pot. When you buy, you never pay more than the price you were shown.',
-        pot: 'Every ticket’s price goes into the round’s pot, held by the round’s own account on Solana. In the lotteries, a random number from 0 to the highest number is drawn and the ticket closest to it wins; a tie goes to the lower number. In Guess the number, new guesses are checked in batches: a batch holds the number with odds of its guesses over the numbers not tried yet, the same odds as for a number hidden when the round opened.',
-        draw: 'Once a lottery round has ended, or as soon as new guesses wait for a check, anyone can close the round, draw it and pay it. The winning ticket’s owner receives 80% of the pot, the house fee goes to the treasury, and the rest stays in the program for the game’s next round to be drawn.',
-        rent: 'A ticket account also holds a small rent deposit, which you get back by closing the ticket once its round is paid. The first ticket of a round also pays the rent of the round’s account, which stays on Solana as the round’s public record. In the lotteries, each ticket also pays the rent of the 4 bytes its number takes in that account, which is not returned.',
+        pot: 'Every ticket’s price goes into the round’s pot, held by the round’s own account on Solana. In the lotteries, a random number from 0 to the highest number is drawn and the ticket closest to it wins; a tie goes to the lower number. On the roulette, a random number from 0 to 99 is drawn and the ticket closest to it around the wheel wins, where 99 is next to 0; a tie goes to the number before the drawn one, and 30% of the roulette’s jackpot joins the pot at the draw. In Guess the number, new guesses are checked in batches: a batch holds the number with odds of its guesses over the numbers not tried yet, the same odds as for a number hidden when the round opened.',
+        draw: 'Once a lottery round has ended, or as soon as new guesses wait for a check, anyone can close the round, draw it and pay it. The winning ticket’s owner receives 80% of the pot, the house fee goes to the treasury, and the rest stays in the program for the game’s next round to be drawn (on the roulette, in its jackpot).',
+        rent: 'A ticket account also holds a small rent deposit, which you get back by closing the ticket once its round is paid. The first ticket of a round also pays the rent of the round’s account, which stays on Solana as the round’s public record. On the roulette, the jackpot pays that rent back to the round’s first buyer when it holds enough, and once the round is paid, its account can be closed an hour after it ends, its rent going back to the jackpot. In the lotteries and on the roulette, each ticket also pays the rent of the 4 bytes its number takes in that account, which is not returned to the buyer.',
       },
       wallet: {
         title: 'Your wallet and transactions',
@@ -891,7 +1068,7 @@ const en = {
         price:
           'change each game’s ticket price (at least ◎0.002) and house fee (at most 20%), effective from that game’s next round to open;',
         pause:
-          'pause and resume ticket sales. A pause stops new tickets only: rounds already played can still be drawn and paid;',
+          'pause and resume new rounds. A pause stops new rounds from opening: a round already on sale keeps selling until it ends, and every round can still be drawn and paid;',
         other: 'change the treasury, the highest number, and the authority itself.',
         cannot:
           'The program’s code does not let the authority, or anyone else, take a round’s pot or send it anywhere but to the winning ticket’s owner, the treasury’s fee and the game’s next round, take more than the fee, or charge a buyer more than the price they were shown.',
@@ -945,7 +1122,7 @@ const en = {
         intro: 'When you buy a ticket, the transaction and the ticket’s account record, publicly:',
         address: 'your wallet address, and the transactions it signs;',
         number: 'the number you picked, the round and the time of purchase;',
-        flag: 'the country flag you chose for the ticket, or none if you keep it private.',
+        flag: 'the country flag you chose for the ticket, or none if you keep the 🏴‍☠️ Pirate flag.',
         ledger:
           'When a round is drawn, its account also records the winner’s address, the winning number and its flag, and the payout. Solana is a public ledger: anyone can read this data, many people keep copies of it, and it stays there for good. Closing a ticket deletes its account and returns its rent, but the transactions that created and closed it remain in the ledger. Neither we nor anyone else can change or delete it.',
         link: 'A wallet address is not your name, but it can be linked to you, for example through an exchange you used. Use a separate wallet if you want to keep your play apart from the rest of your activity.',
@@ -956,12 +1133,12 @@ const en = {
         visitBody:
           'The site is hosted on Cloudflare. Like any website, it receives your IP address, your browser’s user agent and the pages you request, to deliver them and protect the site from abuse. Cloudflare keeps operational logs for a limited time under its {policy}. We use them only to run and fix the site.',
         policy: 'own privacy policy',
-        country: 'Your country',
-        countryBody:
-          'Cloudflare tells our server which country each request comes from. The app asks for it once, to suggest the flag for your tickets; you can change it or keep it private before buying. The server reads only the country, not your IP address, and does not keep it.',
-        live: 'The live table on the Play page',
+        live: 'The live table',
         liveBody:
-          'While the Play page is open, your browser keeps a connection to our server so players can see who else is there. It shares three things with the other people on the page: a random id for that connection only, the flag your tickets show (none if you keep your country private), and whether you are entering a number, never the number itself. No wallet address or IP address goes into it, and nothing about the connection is stored or kept after it closes.',
+          'While the site is open, your browser keeps a connection to our server so everyone can see who is there and what happens. Everyone on the site sees a random id for that connection only, the flag you picked (🏴‍☠️ if you keep the Pirate flag), whether you are entering a number, never the number itself, and that you just bought tickets in a game. When you buy, your page also sends the round and your numbers: our server reads those tickets on Solana and shows everyone your profile name and picture, or your shortened wallet address without a profile, with your numbers and the pot. Prizes our server pays out are shown the same way. If you signed in, everyone also sees your name and picture when you arrive. Nothing about the connection is stored or kept after it closes.',
+        profile: 'Your profile',
+        profileBody:
+          'If you make a profile, our server stores it under your wallet address: your username, your flag, your picture (a generated one, or the one you upload, shrunk to 64 pixels), and when you confirmed you are 18 or older. It is public: anyone can look it up by your address, and everyone on the site sees it next to your bets and wins. To sign in, your wallet signs a message that names this site, your address, your 18+ confirmation and an expiry 30 days later. Your browser keeps that signature and sends it when you visit; our server checks it and does not store it. You can change your profile at any time; to have it deleted, email {email}.',
         price: 'The SOL price',
         priceBody:
           'To show pots in dollars, our server fetches the SOL price from Coinbase, or from CoinGecko if Coinbase does not answer, and caches it for a minute. These requests come from our server and carry nothing about you.',
@@ -985,19 +1162,19 @@ const en = {
       },
       browser: {
         title: 'What stays in your browser',
-        body: 'The app keeps five settings in your browser’s local storage: your theme, your last wallet, your country choice, the sound setting and your language. The {cookies} page lists them.',
+        body: 'The app keeps six settings in your browser’s local storage: your theme, your last wallet, your sign-in, your country choice, the sound setting and your language. The {cookies} page lists them.',
         cache:
           'So that it opens without a connection, the app also keeps copies of the pages you visit and of its own files in your browser’s cache storage. Each new version of the site replaces them.',
       },
       purposes: {
         title: 'Why, and what we never do',
-        body: 'We handle the data above only to show the site, run the game you ask to play, keep the site secure and fix problems. We do not build profiles, show ads, sell data or share it with advertisers.',
+        body: 'We handle the data above only to show the site, run the game you ask to play, keep the site secure and fix problems. We do not track you, build advertising profiles, show ads, sell data or share it with advertisers.',
       },
       rights: {
         title: 'Your choices and rights',
-        flag: 'You can play without a country flag: choose to keep it private before buying.',
+        flag: 'You can play without a country flag, under the 🏴‍☠️ Pirate flag, and without a profile.',
         clear: 'You can clear the settings in your browser at any time, and use a new wallet whenever you like.',
-        law: 'Depending on where you live, you may have the right to access, correct or delete personal data about you, or to object to how it is used. Email {email} and we will answer. We hold almost nothing about you, and we cannot change or delete what is on Solana.',
+        law: 'Depending on where you live, you may have the right to access, correct or delete personal data about you, or to object to how it is used. Email {email} and we will answer. Apart from the profile you may choose to make, we hold almost nothing about you, and we cannot change or delete what is on Solana.',
       },
       children: {
         title: 'Children',
@@ -1010,7 +1187,7 @@ const en = {
     },
 
     cookies: {
-      description: 'No cookies, no trackers: the five settings the app keeps in your browser, and how to remove them.',
+      description: 'No cookies, no trackers: the six settings the app keeps in your browser, and how to remove them.',
       none: {
         title: 'No cookies',
         p1: 'S☉Lucky sets no cookies, and it loads no analytics, advertising or tracking scripts. The site’s security policy only allows scripts from its own domain.',
@@ -1020,7 +1197,7 @@ const en = {
       storage: {
         title: 'What the app keeps in your browser',
         intro:
-          'The app saves a few settings in your browser’s local storage, so they are still there next time. They stay on your device, with one exception: the flag you pick goes on the tickets you buy, and is shown on the Play page’s live table while you are there.',
+          'The app saves a few settings in your browser’s local storage, so they are still there next time. They stay on your device, with two exceptions: the flag you pick goes on the tickets you buy and is shown to everyone on the site while you are there, and your sign-in goes to our server when you visit, which checks that it is yours.',
         key: 'Key',
         holds: 'What it holds',
         saved: 'Saved',
@@ -1037,8 +1214,13 @@ const en = {
           holds: 'The name of the wallet you last connected and its address, so the app can reconnect it.',
           when: 'When you connect a wallet; removed when you disconnect it.',
         },
+        session: {
+          holds:
+            'Your sign-in: the message your wallet signed, with your address and its expiry, so you stay signed in for 30 days.',
+          when: 'When you sign in or make your profile; removed when you disconnect your wallet.',
+        },
         country: {
-          holds: 'The country flag you picked for your tickets, or that you keep it private.',
+          holds: 'The country flag you picked for your tickets, or the 🏴‍☠️ Pirate flag.',
           when: 'When you pick a flag.',
         },
         sound: {
@@ -1052,7 +1234,7 @@ const en = {
       },
       clear: {
         title: 'Removing it',
-        disconnect: 'Disconnect your wallet in the app to remove {key}.',
+        disconnect: 'Disconnect your wallet in the app to remove {key} and {session}.',
         site: 'Clear this site’s data in your browser’s settings to remove all of them.',
         private: 'In a private window, they are deleted when you close it.',
         reset: 'Removing them only resets these settings; your tickets are on Solana and stay yours.',

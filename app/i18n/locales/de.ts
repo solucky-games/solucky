@@ -5,7 +5,7 @@ const de: Dict = {
   meta: {
     title: 'S☉Lucky: Lotteriespiele auf Solana',
     description:
-      'Wähle eine Zahl in der täglichen oder stündlichen Lotterie, oder spür die versteckte Zahl auf. Der Gewinner erhält 80 % des Pots. Jedes Ticket, jeder Pot und jede Ziehung liegt auf Solana und kann von allen überprüft werden.',
+      'Dreh jede Minute das Roulette, wähle eine Zahl in der täglichen oder stündlichen Lotterie, oder spür die versteckte Zahl auf. Der Gewinner erhält 80 % des Pots. Jedes Ticket, jeder Pot und jede Ziehung liegt auf Solana und kann von allen überprüft werden.',
     ogImageAlt: 'S☉Lucky, Lotteriespiele auf Solana',
   },
 
@@ -18,6 +18,16 @@ const de: Dict = {
     label: 'Sprache',
   },
 
+  music: {
+    label: 'Musikplayer',
+    play: 'Abspielen',
+    pause: 'Pause',
+    next: 'Nächster Titel',
+    previous: 'Vorheriger Titel',
+    volume: 'Lautstärke',
+    seek: 'Position im Titel',
+    credit: 'Musik von {artist}, {license}',
+  },
   settings: {
     label: 'Einstellungen',
     theme: 'Design',
@@ -90,7 +100,7 @@ const de: Dict = {
   },
 
   home: {
-    lead: 'Eine Ziehung jeden Tag, eine Ziehung jede Stunde und eine versteckte Zahl zum Aufspüren. Der Gewinner erhält 80 % des Pots, und der Rest geht in die nächste Runde über. Jedes Ticket, jeder Lamport und jede Ziehung liegt auf Solana, wo alle es überprüfen können.',
+    lead: 'Ein Roulette, das sich jede Minute dreht, eine Ziehung jeden Tag, eine Ziehung jede Stunde und eine versteckte Zahl zum Aufspüren. Der Gewinner erhält 80 % des Pots, und der Rest geht in die nächste Runde über. Jedes Ticket, jeder Lamport und jede Ziehung liegt auf Solana, wo alle es überprüfen können.',
     playNow: 'Jetzt spielen',
     howItWorks: 'So funktioniert’s',
 
@@ -154,7 +164,11 @@ const de: Dict = {
       items: {
         what: {
           q: 'Was ist S☉Lucky?',
-          a: 'S☉Lucky sind drei Lotteriespiele auf Solana, entwickelt von Nexow, Inc.: eine tägliche Lotterie, eine stündliche Lotterie und Errate die Zahl. Jedes Ticket, jeder Pot und jede Ziehung ist ein Konto eines quelloffenen Solana-Programms, sodass alle sie überprüfen können. Der Gewinner erhält 80 % des Pots; die Hausgebühr geht vom Rest ab, und was übrig bleibt, geht in die nächste Runde des Spiels über.',
+          a: 'S☉Lucky sind vier Lotteriespiele auf Solana, entwickelt von Nexow, Inc.: ein Roulette, eine tägliche Lotterie, eine stündliche Lotterie und Errate die Zahl. Jedes Ticket, jeder Pot und jede Ziehung ist ein Konto eines quelloffenen Solana-Programms, sodass alle sie überprüfen können. Der Gewinner erhält 80 % des Pots; die Hausgebühr geht vom Rest ab, und was übrig bleibt, geht in die nächste Runde des Spiels über (beim Roulette in seinen Jackpot).',
+        },
+        roulette: {
+          q: 'Wie funktioniert das Roulette?',
+          a: 'Jede Minute (UTC) öffnet eine neue Runde, auf einem Rad mit den Zahlen 0 bis 99 der Reihe nach, auf dem die 99 neben der 0 liegt. Jede Zahl kann pro Runde nur von einem Ticket belegt werden. Sekunden nach dem Ende der Minute wird eine Zufallszahl gezogen, und das Ticket, das ihr auf dem Rad am nächsten liegt, gewinnt; bei Gleichstand gewinnt die Zahl vor der gezogenen. Der Pot besteht aus den Tickets der Runde plus 30 % des Roulette-Jackpots: Der Gewinner erhält 80 % davon, die Hausgebühr geht vom Rest ab, und was übrig bleibt, fließt zurück in den Jackpot. Wenn der Jackpot genug enthält, erstattet er außerdem dem Spieler, der die Runde eröffnet, die Rent für das Konto der Runde; eine Stunde nach dem Ende der Runde wird dieses Konto geschlossen, und seine Rent geht zurück in den Jackpot.',
         },
         guess: {
           q: 'Wie funktioniert Errate die Zahl?',
@@ -162,15 +176,16 @@ const de: Dict = {
         },
         real: {
           q: 'Ist das echtes Geld?',
-          a: 'Die öffentliche App läuft im Devnet von Solana, wo SOL kostenloses Testgeld von faucet.solana.com ist. Das Programm funktioniert im Mainnet genauso, aber wer eine Lotterie mit echtem Geld betreibt, braucht dort, wo er tätig ist, die passenden Lizenzen.',
+          a: 'Ja. Diese Website läuft auf Solana Mainnet: Tickets kosten echte SOL, und Gewinne werden in echten SOL ausgezahlt. Um die Spiele erst mit kostenlosen Test-SOL auszuprobieren, wähle im Einstellungsmenü das Testnetz. Spiele nur mit Geld, dessen Verlust du dir leisten kannst, und nur dort, wo Online-Lotterien für dich legal sind.',
+          test: 'Nein. Diese Website läuft auf Solana {cluster}, wo SOL kostenloses Testgeld aus dem Faucet ist und keinen Wert hat. So lernst du die Spiele kennen, ohne etwas auszugeben. Dieselben Spiele laufen mit echten SOL auf Solana Mainnet: Wähle es im Einstellungsmenü.',
         },
         price: {
           q: 'Was kostet ein Ticket?',
-          a: 'Der Preis jedes Spiels wird on-chain festgelegt und auf seiner Seite „Spielen“ angezeigt. Neben dem Preis hält ein Ticketkonto eine kleine Rent-Kaution, die du zurückbekommst, wenn du das Ticket schließt, sobald die Runde ausgezahlt ist. Das erste Ticket einer Runde zahlt außerdem die Rent für das Konto der Runde, das als ihr öffentlicher Nachweis on-chain bleibt; in den Lotterien zahlt jedes Ticket zudem für die 4 Bytes, die seine Zahl dort belegt.',
+          a: 'Der Preis jedes Spiels wird on-chain festgelegt und auf seiner Seite „Spielen“ angezeigt. Neben dem Preis hält ein Ticketkonto eine kleine Rent-Kaution, die du zurückbekommst, wenn du das Ticket schließt, sobald die Runde ausgezahlt ist. Das erste Ticket einer Runde zahlt außerdem die Rent für das Konto der Runde, das als ihr öffentlicher Nachweis on-chain bleibt; beim Roulette erstattet der Jackpot diese Rent, wenn er genug enthält, und das Konto wird eine Stunde nach dem Ende der Runde geschlossen. In den Lotterien und beim Roulette zahlt jedes Ticket zudem für die 4 Bytes, die seine Zahl dort belegt.',
         },
         odds: {
           q: 'Wie werden meine Chancen berechnet?',
-          a: 'In den Lotterien gewinnt das Ticket, das der gezogenen Zahl am nächsten liegt. Deine Chance ist also der Anteil des Zahlenbereichs, der näher an deinen Zahlen liegt als an denen aller anderen: Eine Zahl weit weg von den anderen Tickets deckt mehr davon ab. Bei „Errate die Zahl“ findet jede Prüfung die Zahl mit einer Chance von neuen Tipps geteilt durch die noch nicht probierten Zahlen.',
+          a: 'In den Lotterien und beim Roulette gewinnt das Ticket, das der gezogenen Zahl am nächsten liegt. Deine Chance ist also der Anteil des Zahlenbereichs, der näher an deinen Zahlen liegt als an denen aller anderen: Eine Zahl weit weg von den anderen Tickets deckt mehr davon ab. Auf dem Rad des Roulettes wird der Abstand im Kreis gemessen, die 99 liegt also neben der 0. Bei „Errate die Zahl“ findet jede Prüfung die Zahl mit einer Chance von neuen Tipps geteilt durch die noch nicht probierten Zahlen.',
         },
         draw: {
           q: 'Was, wenn niemand die Runde zieht?',
@@ -178,11 +193,11 @@ const de: Dict = {
         },
         country: {
           q: 'Warum zeigt ihr mein Land an?',
-          a: 'S☉Lucky hat schon immer neben jedem Ticket eine Flagge angezeigt. Wir schlagen dein Land anhand deiner Verbindung zu unserem Hoster vor, ohne Abfrage bei Dritten, und du kannst es vor dem Kauf ändern oder privat halten. Es wird mit deinem Ticket on-chain gespeichert.',
+          a: 'S☉Lucky hat schon immer neben jedem Ticket eine Flagge angezeigt: die 🏴‍☠️ Piratenflagge, bis du ein Land wählst, in deinem Profil oder vor dem Kauf. Sie wird mit deinem Ticket on-chain gespeichert.',
         },
         validator: {
           q: 'Kann ein Validator bei der Ziehung betrügen?',
-          a: 'Spieler können es nicht: Der Gewinner-Hash existiert noch nicht, wenn der Verkauf schließt. Der Validator, der den festgelegten Slot produziert, könnte ihn beeinflussen, indem er wählt, was in diesen Block kommt, oder ihn auslässt. Für ein Spiel mit Testgeld ist das akzeptabel; bei Pots mit echtem Geld sollte die Ziehung ein verifizierbares Zufallsorakel nutzen, und das README erklärt, wo man eines einbindet.',
+          a: 'Spieler können es nicht: Der Gewinner-Hash existiert noch nicht, wenn der Verkauf schließt. Der Validator, der den festgelegten Slot produziert, könnte ihn beeinflussen, indem er wählt, was in diesen Block kommt, oder ihn auslässt. Die Ziehung nutzt noch kein verifizierbares Zufallsorakel; das README auf GitHub erklärt diese Grenzen.',
         },
       },
     },
@@ -214,11 +229,11 @@ const de: Dict = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
-    /** The hourly and Guess pages' title; the daily lottery's page is the site's home and keeps meta.title. */
+    /** Each game's own page's title. */
     title: '{game} auf Solana',
     daily: {
       kicker: 'Tägliche Lotterie · eine Ziehung am Tag',
@@ -346,6 +361,48 @@ const de: Dict = {
         description: 'Versuch eine Zahl, die noch niemand versucht hat. Viel Glück!',
       },
     },
+    roulette: {
+      kicker: 'Roulette · jede Minute ein Dreh',
+      title: 'Wähle eine Zahl.',
+      titleEnd: 'Gewinne jede Minute.',
+      lead: 'Jede Minute eine neue Runde (UTC), auf einem Rad mit den Zahlen 0 bis 99. Wähle freie Zahlen: Sekunden nach dem Ende der Minute wird eine Zufallszahl gezogen, und das Ticket, das ihr auf dem Rad am nächsten liegt, gewinnt 80 % des Pots. In jeder Runde kommen 30 % des Jackpots in den Pot.',
+      how: {
+        title: 'Vier Schritte, ein Dreh pro Minute',
+        description:
+          'Die Runden folgen der UTC-Uhr: Eine neue öffnet zu Beginn jeder Minute und wird Sekunden nach deren Ende gezogen.',
+      },
+      steps: {
+        wallet: {
+          title: 'Verbinde eine Wallet',
+          description:
+            'Solflare, Phantom, Backpack oder jede Wallet, die den Wallet Standard unterstützt. Kein Konto, keine E-Mail.',
+          when: 'Jederzeit',
+        },
+        number: {
+          title: 'Wähle deine Zahlen',
+          description:
+            'Eine beliebige freie Zahl von 0 bis 99 auf dem Rad. Jede Zahl kann pro Runde nur von einem Ticket belegt werden; belege mehrere, um mehr vom Rad abzudecken.',
+          when: 'Bis zum Ende der Minute',
+        },
+        pot: {
+          title: 'Der Jackpot spielt mit',
+          description:
+            'Jedes Ticket legt seinen Preis in den Pot, und bei der Ziehung kommen 30 % des Roulette-Jackpots hinzu. Wenn der Jackpot genug enthält, erstattet er außerdem demjenigen, der die Runde eröffnet, die Rent für das Konto der Runde.',
+          when: 'Die ganze Minute',
+        },
+        win: {
+          title: 'Gewinne, wenn das Rad stehen bleibt',
+          description:
+            'Eine Zufallszahl wird gezogen, und das Ticket, das ihr auf dem Rad am nächsten liegt, gewinnt 80 % des Pots. Die Hausgebühr geht vom Rest ab, und was übrig bleibt, fließt zurück in den Jackpot.',
+          when: 'Sekunden nach Ende der Minute',
+        },
+      },
+      cta: {
+        kicker: 'Jede Minute gedreht',
+        title: 'Das Rad dreht sich bald wieder',
+        description: 'Wähle eine Zahl, die in dieser Minute noch niemand genommen hat. Viel Glück!',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -354,8 +411,10 @@ const de: Dict = {
     pot: 'Heutiger Pot',
     potHour: 'Pot dieser Stunde',
     toDraw: 'bis zur Ziehung · {day}',
+    potMinute: 'Pot dieser Minute',
     tickets: 'heute {n} Ticket | heute {n} Tickets',
     ticketsHour: '{n} Ticket in dieser Stunde | {n} Tickets in dieser Stunde',
+    ticketsMinute: '{n} Ticket in dieser Minute | {n} Tickets in dieser Minute',
     guesses: '{n} Tipp in dieser Runde | {n} Tipps in dieser Runde',
   },
 
@@ -408,7 +467,6 @@ const de: Dict = {
     delete: 'Letzte Ziffer löschen',
     dip: 'Quicktipp',
     searchCountry: 'Land suchen',
-    country: 'Land, das mit deinem Ticket angezeigt wird',
     notSetUp: 'Dieses Spiel ist auf diesem Cluster noch nicht eingerichtet.',
     paused: 'Der Ticketverkauf ist pausiert.',
     buy: '{number} für ◎{price} kaufen',
@@ -506,6 +564,7 @@ const de: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Enthält ◎{carry}, übertragen aus der letzten Runde',
+    jackpot: 'Enthält bei der Ziehung ◎{carry}: 30 % des Jackpots von ◎{jackpot}',
     split: '80 % an den Gewinner · {fee} Hausgebühr · der Rest an die nächste Runde',
     inPlay: 'Zahlen im Spiel',
     empty: 'Noch keine Tickets',
@@ -515,15 +574,43 @@ const de: Dict = {
     noMatch: 'Nichts im Spiel passt zu „{query}“',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Spiele',
-    title: 'Drei Arten zu spielen',
+    title: 'Vier Arten zu spielen',
     description:
-      'Dieselben Zahlen, von 0 bis {max}. Der Gewinner erhält 80 % des Pots; die Hausgebühr geht vom Rest ab, und was übrig bleibt, geht in die nächste Runde über.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Zwei weitere Arten zu spielen',
+      'Zahlen von 0 bis {max} in den Lotterien und bei „Errate die Zahl“, und von 0 bis 99 auf dem Rad des Roulettes. Der Gewinner erhält 80 % des Pots; die Hausgebühr geht vom Rest ab, und was übrig bleibt, geht in die nächste Runde über.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Drei weitere Arten zu spielen',
     discover: 'Entdecken',
+    soon: 'Bald',
+    lottery: { short: 'Lotterie' },
+    poker: {
+      name: 'Poker',
+      short: 'Poker',
+      description: 'Poker kommt zu S☉Lucky. Es ist noch nicht geöffnet.',
+    },
+    blackjack: {
+      name: 'Blackjack',
+      short: '21',
+      description: 'Blackjack, das Spiel um die 21, kommt zu S☉Lucky. Es ist noch nicht geöffnet.',
+    },
+    baccarat: {
+      name: 'Baccarat',
+      short: 'Baccarat',
+      description: 'Baccarat kommt zu S☉Lucky. Es ist noch nicht geöffnet.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens kommt zu S☉Lucky. Es ist noch nicht geöffnet.',
+    },
+    roulette: {
+      name: 'Roulette',
+      short: 'Roulette',
+      description:
+        'Eine Ziehung jede Minute auf einem Rad mit 100 Zahlen. Das Ticket, das der gezogenen Zahl auf dem Rad am nächsten liegt, gewinnt, und 30 % des Jackpots kommen in jeden Pot.',
+    },
     daily: {
       name: 'Tägliche Lotterie',
       short: 'Täglich',
@@ -559,6 +646,30 @@ const de: Dict = {
     foundByOther: 'Ein anderer Spieler hat die Zahl gefunden',
     nextRound: 'Eine neue Runde mit einer neuen Zahl ist im Verkauf.',
     perGuess: 'Jeder Tipp: 1 zu {n} bei der nächsten Prüfung',
+  },
+
+  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  roulette: {
+    /** The croupier's calls over the wheel. */
+    placeBets: 'Machen Sie Ihr Spiel',
+    noMoreBets: 'Nichts geht mehr',
+    spinning: 'Das Rad dreht sich…',
+    last: 'Letzter Dreh',
+    landed: 'Die Kugel ist auf {number} liegen geblieben',
+    closestWins: 'Der nächstgelegene Einsatz, {number}, erhält ◎{prize}',
+    /** The felt: one button per number, named for screen readers. */
+    table: 'Roulettetisch, Zahlen 0 bis {max}',
+    free: '{number}, frei',
+    taken: '{number}, gesetzt von {who}',
+    mine: '{number}, dein Einsatz',
+    selected: '{number}, unter deinen Chips',
+    /** Your chips, before they are placed. */
+    slip: 'Deine Chips',
+    hint: 'Tippe auf freie Zahlen auf dem Tisch, um deine Chips zu stapeln, und setze sie dann alle auf einmal. Jede Zahl nimmt pro Runde einen Einsatz an, und der Einsatz, der der Kugel rund um das Rad am nächsten liegt, gewinnt.',
+    place: '{n} Einsatz für ◎{price} setzen | {n} Einsätze für ◎{price} setzen',
+    clear: 'Leeren',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Jede Minute',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -633,7 +744,13 @@ const de: Dict = {
     joinedMany: '{n} neuer Spieler hat am Tisch Platz genommen | {n} neue Spieler haben am Tisch Platz genommen',
     hereNow: '{n} gerade hier',
     locked: '{who} sichert sich {number}',
+    lockedMany: '{who} sichert sich {n} Zahlen',
     potNow: 'Der Pot liegt jetzt bei ◎{pot} mit {n} Ticket | Der Pot liegt jetzt bei ◎{pot} mit {n} Tickets',
+    /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
+    login: '{who} hat sich angemeldet',
+    signup: '{who} ist neu bei S☉Lucky',
+    won: '{who} hat ◎{amount} gewonnen',
+    wonWith: '{game}, mit der Zahl {number}',
   },
 
   /** Progress toasts for a transaction: {label} is one of the actions below. */
@@ -685,11 +802,44 @@ const de: Dict = {
     disconnect: 'Trennen',
   },
 
+  /** The profile form (wallet/ProfileModal.vue): sign up, sign in on a new device, or edit. */
+  profile: {
+    title: {
+      signup: 'Nimm Platz',
+      signin: 'Willkommen zurück',
+      edit: 'Dein Profil',
+    },
+    body: 'Wähle einen Namen, ein Gesicht und eine Flagge. Alle auf S☉Lucky sehen sie, wenn du dich anmeldest, setzt und gewinnst.',
+    signinBody: 'Signiere eine Nachricht mit deiner Wallet, um dich auf diesem Gerät als {name} anzumelden.',
+    name: 'Benutzername',
+    namePlaceholder: 'gluecks_pirat',
+    nameHint: '3 bis 15 Buchstaben, Ziffern oder _',
+    nameTaken: 'Diesen Namen hat schon jemand.',
+    reroll: 'Neues Gesicht',
+    upload: 'Hochladen',
+    badImage: 'Dieses Bild ließ sich nicht verwenden. Versuch es mit einem anderen.',
+    flag: 'Deine Flagge',
+    adult: 'Ich bin 18 oder älter',
+    signNote:
+      'Deine Wallet bittet dich, eine Nachricht zu signieren: keine Transaktion, keine Gebühr. So bleibst du auf diesem Gerät 30 Tage lang angemeldet.',
+    join: 'Signieren & beitreten',
+    signIn: 'Anmelden',
+    save: 'Speichern',
+    later: 'Jetzt nicht',
+    failed: 'Dein Profil wurde nicht gespeichert',
+    /** In the wallet menu. */
+    edit: 'Profil bearbeiten',
+    create: 'Profil erstellen',
+  },
+
   round: {
     title: 'Runde {day}',
     back: 'Zurück zum Spiel',
     notDate:
-      'Das ist keine Runde dieses Spiels. Tägliche Runden heißen YYYY-MM-DD, stündliche YYYY-MM-DDTHH und Runden von „Errate die Zahl“ nach ihrer Nummer.',
+      'Das ist keine Runde dieses Spiels. Tägliche Runden heißen YYYY-MM-DD, stündliche YYYY-MM-DDTHH, Roulette-Runden YYYY-MM-DDTHH:MM und Runden von „Errate die Zahl“ nach ihrer Nummer.',
+    pruned: 'Diese Runde ist nicht mehr on-chain',
+    prunedHint:
+      'Das Konto einer Roulette-Runde wird eine Stunde nach dem Ende der Runde geschlossen, und seine Rent geht zurück in den Jackpot; eine Runde, in der niemand gespielt hat, hatte nie eines. Ihre Ziehung bleibt im Transaktionsverlauf des Programms.',
     kicker: 'Runde',
     nobody: 'In dieser Runde hat niemand gespielt',
     beFirst: 'Sei der Erste, der in dieser Runde ein Ticket kauft.',
@@ -726,7 +876,28 @@ const de: Dict = {
   },
 
   country: {
-    private: 'Privat',
+    private: 'Pirat',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'Fehler {code}',
+    title: 'Hier kein Glück',
+    body: 'Unsere Glückskatze hat gewinkt und gewinkt, aber diese Seite ist nie aufgetaucht.',
+    brokenTitle: 'Etwas ist kaputtgegangen',
+    brokenBody: 'Die Glückskatze hat etwas vom Tisch geworfen. Versuch es gleich noch einmal.',
+    home: 'Bring mich zur Startseite',
+    retry: 'Erneut versuchen',
+    pet: 'Die Glückskatze streicheln',
+    quips: {
+      look: 'Miau? Ich habe unter jeder Münze nachgesehen. Nichts.',
+      wheel: 'Die {code} ist nicht mal auf dem Rad. Es geht nur bis 99.',
+      wave: 'Ich winke für Glück, nicht für verlorene Seiten.',
+      fetch: 'Ich würde sie dir holen, aber ich hole nur Münzen.',
+      bag: 'In meinem Glückssack ist sie auch nicht.',
+      again: 'Streichel mich noch mal. Die Seite kommt davon nicht zurück, aber es ist schön.',
+      jackpot: 'Jackpot! Leider nur an Streicheleinheiten. Die Seite bleibt verschwunden.',
+    },
   },
 
   errors: {
@@ -783,6 +954,9 @@ const de: Dict = {
       sessionBudgetLow:
         'Im Schnellkauf ist für diese Tickets zu wenig übrig. Lade Guthaben auf oder kaufe mit deiner Wallet.',
       invalidSessionExpiry: 'Der Schnellkauf muss in der Zukunft enden, innerhalb von 30 Tagen.',
+      notPrunable: 'Nur Roulette-Runden können entfernt werden.',
+      feeNotCollected: 'Die Gebühr dieser Runde wurde noch nicht eingezogen.',
+      pruneTooEarly: 'Eine Runde bleibt nach ihrem Ende eine Stunde lang on-chain.',
     },
   },
 
@@ -812,7 +986,7 @@ const de: Dict = {
       },
       cookies: {
         label: 'Cookies & Speicher',
-        description: 'Keine Cookies, keine Tracker: die fünf Einstellungen, die die App in deinem Browser speichert.',
+        description: 'Keine Cookies, keine Tracker: die sechs Einstellungen, die die App in deinem Browser speichert.',
       },
       play: {
         label: 'Verantwortungsvolles Spielen',
@@ -871,14 +1045,14 @@ const de: Dict = {
       rounds: {
         title: 'Wie eine Runde abläuft',
         intro: 'Das Programm setzt diese Regeln durch; die Website zeigt sie nur an:',
-        day: 'S☉Lucky hat drei Spiele. In der täglichen Lotterie läuft pro UTC-Tag eine Runde, von 00:00 UTC bis zur nächsten Mitternacht; in der stündlichen Lotterie pro UTC-Stunde. Bei „Errate die Zahl“ hat eine Runde kein Ende: Sie läuft, bis ein Tipp ihre Zahl findet.',
+        day: 'S☉Lucky hat vier Spiele. Beim Roulette läuft pro UTC-Minute eine Runde; in der täglichen Lotterie pro UTC-Tag, von 00:00 UTC bis zur nächsten Mitternacht; in der stündlichen Lotterie pro UTC-Stunde. Bei „Errate die Zahl“ hat eine Runde kein Ende: Sie läuft, bis ein Tipp ihre Zahl findet.',
         number:
-          'Ein Ticket ist eine Zahl, von 0 bis zur höchsten Zahl, die in der Konfiguration des Programms festgelegt ist. Jede Zahl kann pro Runde nur von einem Ticket belegt werden.',
+          'Ein Ticket ist eine Zahl, von 0 bis zur höchsten Zahl, die in der Konfiguration des Programms festgelegt ist, oder beim Roulette von 0 bis 99. Jede Zahl kann pro Runde nur von einem Ticket belegt werden.',
         price:
           'Jedes Spiel hat seinen eigenen Ticketpreis und seine eigene Hausgebühr. Sie werden beim Öffnen einer Runde zusammen mit der höchsten Zahl übernommen und bleiben für diese Runde fest. Die Gebühr kann nie mehr als 20 % des Pots betragen. Beim Kauf zahlst du nie mehr als den Preis, der dir angezeigt wurde.',
-        pot: 'Der Preis jedes Tickets fließt in den Pot der Runde, den das eigene Konto der Runde auf Solana verwahrt. In den Lotterien wird eine Zufallszahl von 0 bis zur höchsten Zahl gezogen, und das Ticket, das ihr am nächsten liegt, gewinnt; bei Gleichstand gewinnt die niedrigere Zahl. Bei „Errate die Zahl“ werden neue Tipps in Stapeln geprüft: Ein Stapel enthält die Zahl mit einer Chance von seinen Tipps geteilt durch die noch nicht probierten Zahlen, dieselbe Chance wie für eine Zahl, die beim Öffnen der Runde versteckt wurde.',
-        draw: 'Sobald eine Lotterierunde beendet ist oder neue Tipps auf eine Prüfung warten, können alle die Runde schließen, ziehen und auszahlen. Der Besitzer des Gewinnertickets erhält 80 % des Pots, die Hausgebühr geht an die Treasury, und der Rest bleibt im Programm für die nächste gezogene Runde des Spiels.',
-        rent: 'Ein Ticketkonto hält außerdem eine kleine Rent-Kaution, die du zurückbekommst, wenn du das Ticket schließt, sobald seine Runde ausgezahlt ist. Das erste Ticket einer Runde zahlt außerdem die Rent für das Konto der Runde, das als öffentlicher Nachweis der Runde auf Solana bleibt. In den Lotterien zahlt jedes Ticket außerdem die Rent für die 4 Bytes, die seine Zahl in diesem Konto belegt; sie wird nicht erstattet.',
+        pot: 'Der Preis jedes Tickets fließt in den Pot der Runde, den das eigene Konto der Runde auf Solana verwahrt. In den Lotterien wird eine Zufallszahl von 0 bis zur höchsten Zahl gezogen, und das Ticket, das ihr am nächsten liegt, gewinnt; bei Gleichstand gewinnt die niedrigere Zahl. Beim Roulette wird eine Zufallszahl von 0 bis 99 gezogen, und das Ticket, das ihr auf dem Rad am nächsten liegt, gewinnt, wobei die 99 neben der 0 liegt; bei Gleichstand gewinnt die Zahl vor der gezogenen, und bei der Ziehung kommen 30 % des Roulette-Jackpots in den Pot. Bei „Errate die Zahl“ werden neue Tipps in Stapeln geprüft: Ein Stapel enthält die Zahl mit einer Chance von seinen Tipps geteilt durch die noch nicht probierten Zahlen, dieselbe Chance wie für eine Zahl, die beim Öffnen der Runde versteckt wurde.',
+        draw: 'Sobald eine Lotterierunde beendet ist oder neue Tipps auf eine Prüfung warten, können alle die Runde schließen, ziehen und auszahlen. Der Besitzer des Gewinnertickets erhält 80 % des Pots, die Hausgebühr geht an die Treasury, und der Rest bleibt im Programm für die nächste gezogene Runde des Spiels (beim Roulette in seinem Jackpot).',
+        rent: 'Ein Ticketkonto hält außerdem eine kleine Rent-Kaution, die du zurückbekommst, wenn du das Ticket schließt, sobald seine Runde ausgezahlt ist. Das erste Ticket einer Runde zahlt außerdem die Rent für das Konto der Runde, das als öffentlicher Nachweis der Runde auf Solana bleibt. Beim Roulette erstattet der Jackpot diese Rent dem ersten Käufer der Runde, wenn er genug enthält, und sobald die Runde ausgezahlt ist, kann ihr Konto eine Stunde nach ihrem Ende geschlossen werden; seine Rent geht dann zurück in den Jackpot. In den Lotterien und beim Roulette zahlt jedes Ticket außerdem die Rent für die 4 Bytes, die seine Zahl in diesem Konto belegt; sie wird dem Käufer nicht erstattet.',
       },
       wallet: {
         title: 'Deine Wallet und Transaktionen',
@@ -894,7 +1068,7 @@ const de: Dict = {
         price:
           'den Ticketpreis (mindestens ◎0,002) und die Hausgebühr (höchstens 20 %) jedes Spiels ändern kann, wirksam ab der nächsten Runde dieses Spiels, die öffnet;',
         pause:
-          'den Ticketverkauf pausieren und fortsetzen kann. Eine Pause stoppt nur neue Tickets: Bereits gespielte Runden können weiterhin gezogen und ausgezahlt werden;',
+          'neue Runden pausieren und fortsetzen kann. Eine Pause verhindert nur, dass neue Runden beginnen: Eine Runde, die bereits läuft, verkauft weiter bis zu ihrem Ende, und jede Runde kann weiterhin gezogen und ausgezahlt werden;',
         other: 'die Treasury, die höchste Zahl und die Authority selbst ändern kann.',
         cannot:
           'Der Code des Programms erlaubt es weder der Authority noch sonst jemandem, den Pot einer Runde zu nehmen oder ihn anderswohin zu senden als an den Besitzer des Gewinnertickets, als Gebühr an die Treasury und an die nächste Runde des Spiels, mehr als die Gebühr zu nehmen oder einem Käufer mehr als den ihm angezeigten Preis zu berechnen.',
@@ -949,7 +1123,7 @@ const de: Dict = {
         intro: 'Wenn du ein Ticket kaufst, halten die Transaktion und das Konto des Tickets öffentlich fest:',
         address: 'deine Wallet-Adresse und die Transaktionen, die sie signiert;',
         number: 'die Zahl, die du gewählt hast, die Runde und den Zeitpunkt des Kaufs;',
-        flag: 'die Länderflagge, die du für das Ticket gewählt hast, oder keine, wenn du sie privat hältst.',
+        flag: 'die Länderflagge, die du für das Ticket gewählt hast, oder keine, wenn du bei der 🏴‍☠️ Piratenflagge bleibst.',
         ledger:
           'Wenn eine Runde gezogen wird, hält ihr Konto außerdem die Adresse des Gewinners, die Gewinnzahl und ihre Flagge sowie die Auszahlung fest. Solana ist ein öffentliches Hauptbuch: Alle können diese Daten lesen, viele bewahren Kopien davon auf, und sie bleiben dauerhaft dort. Das Schließen eines Tickets löscht sein Konto und erstattet seine Rent, aber die Transaktionen, die es erstellt und geschlossen haben, bleiben im Hauptbuch. Weder wir noch sonst jemand kann sie ändern oder löschen.',
         link: 'Eine Wallet-Adresse ist nicht dein Name, kann aber mit dir in Verbindung gebracht werden, zum Beispiel über eine Börse, die du genutzt hast. Nutze eine separate Wallet, wenn du dein Spielen vom Rest deiner Aktivität getrennt halten willst.',
@@ -960,12 +1134,12 @@ const de: Dict = {
         visitBody:
           'Die Website wird bei Cloudflare gehostet. Wie jede Website empfängt sie deine IP-Adresse, den User-Agent deines Browsers und die Seiten, die du aufrufst, um sie auszuliefern und die Website vor Missbrauch zu schützen. Cloudflare speichert Betriebslogs für begrenzte Zeit gemäß seiner {policy}. Wir nutzen sie nur, um die Website zu betreiben und zu reparieren.',
         policy: 'eigenen Datenschutzrichtlinie',
-        country: 'Dein Land',
-        countryBody:
-          'Cloudflare teilt unserem Server mit, aus welchem Land jede Anfrage kommt. Die App fragt es einmal ab, um die Flagge für deine Tickets vorzuschlagen; du kannst sie vor dem Kauf ändern oder privat halten. Der Server liest nur das Land, nicht deine IP-Adresse, und speichert es nicht.',
-        live: 'Der Live-Tisch auf der Seite „Spielen“',
+        live: 'Der Live-Tisch',
         liveBody:
-          'Solange die Seite „Spielen“ geöffnet ist, hält dein Browser eine Verbindung zu unserem Server, damit Spieler sehen können, wer sonst noch da ist. Sie teilt drei Dinge mit den anderen Personen auf der Seite: eine zufällige ID nur für diese Verbindung, die Flagge, die deine Tickets zeigen (keine, wenn du dein Land privat hältst), und ob du gerade eine Zahl eingibst, nie die Zahl selbst. Keine Wallet-Adresse und keine IP-Adresse fließen ein, und nichts über die Verbindung wird gespeichert oder nach ihrem Ende aufbewahrt.',
+          'Solange die Website geöffnet ist, hält dein Browser eine Verbindung zu unserem Server, damit alle sehen können, wer da ist und was passiert. Alle auf der Website sehen eine zufällige ID nur für diese Verbindung, die Flagge, die du gewählt hast (🏴‍☠️, wenn du bei der Piratenflagge bleibst), ob du gerade eine Zahl eingibst, nie die Zahl selbst, und dass du gerade Tickets in einem Spiel gekauft hast. Wenn du kaufst, sendet deine Seite außerdem die Runde und deine Zahlen: Unser Server liest diese Tickets auf Solana und zeigt allen deinen Profilnamen und dein Profilbild, oder ohne Profil deine gekürzte Wallet-Adresse, zusammen mit deinen Zahlen und dem Pot. Gewinne, die unser Server auszahlt, werden genauso angezeigt. Wenn du angemeldet bist, sehen alle außerdem deinen Namen und dein Bild, sobald du ankommst. Nichts über die Verbindung wird gespeichert oder nach ihrem Ende aufbewahrt.',
+        profile: 'Dein Profil',
+        profileBody:
+          'Wenn du ein Profil erstellst, speichert unser Server es unter deiner Wallet-Adresse: deinen Benutzernamen, deine Flagge, dein Bild (ein generiertes oder eines, das du hochlädst, verkleinert auf 64 Pixel) und wann du bestätigt hast, dass du 18 oder älter bist. Es ist öffentlich: Alle können es über deine Adresse abrufen, und alle auf der Website sehen es neben deinen Einsätzen und Gewinnen. Zum Anmelden signiert deine Wallet eine Nachricht, die diese Website, deine Adresse, deine 18+-Bestätigung und ein Ablaufdatum 30 Tage später nennt. Dein Browser behält diese Signatur und sendet sie mit, wenn du die Website besuchst; unser Server prüft sie und speichert sie nicht. Du kannst dein Profil jederzeit ändern; um es löschen zu lassen, schreib an {email}.',
         price: 'Der SOL-Kurs',
         priceBody:
           'Um Pots in Dollar anzuzeigen, ruft unser Server den SOL-Kurs bei Coinbase ab, oder bei CoinGecko, falls Coinbase nicht antwortet, und speichert ihn eine Minute lang zwischen. Diese Anfragen kommen von unserem Server und enthalten nichts über dich.',
@@ -989,20 +1163,20 @@ const de: Dict = {
       },
       browser: {
         title: 'Was in deinem Browser bleibt',
-        body: 'Die App speichert fünf Einstellungen im lokalen Speicher deines Browsers: dein Farbschema, deine zuletzt genutzte Wallet, deine Länderwahl, die Sound-Einstellung und deine Sprache. Die Seite {cookies} listet sie auf.',
+        body: 'Die App speichert sechs Einstellungen im lokalen Speicher deines Browsers: dein Farbschema, deine zuletzt genutzte Wallet, deine Anmeldung, deine Länderwahl, die Sound-Einstellung und deine Sprache. Die Seite {cookies} listet sie auf.',
         cache:
           'Damit sie auch ohne Verbindung startet, speichert die App außerdem Kopien der besuchten Seiten und ihrer eigenen Dateien im Cache-Speicher deines Browsers. Jede neue Version der Website ersetzt sie.',
       },
       purposes: {
         title: 'Wozu, und was wir nie tun',
-        body: 'Wir verarbeiten die oben genannten Daten nur, um die Website anzuzeigen, das Spiel auszuführen, das du spielen möchtest, die Website sicher zu halten und Probleme zu beheben. Wir erstellen keine Profile, zeigen keine Werbung, verkaufen keine Daten und teilen sie nicht mit Werbetreibenden.',
+        body: 'Wir verarbeiten die oben genannten Daten nur, um die Website anzuzeigen, das Spiel auszuführen, das du spielen möchtest, die Website sicher zu halten und Probleme zu beheben. Wir verfolgen dich nicht, erstellen keine Werbeprofile, zeigen keine Werbung, verkaufen keine Daten und teilen sie nicht mit Werbetreibenden.',
       },
       rights: {
         title: 'Deine Wahlmöglichkeiten und Rechte',
-        flag: 'Du kannst ohne Länderflagge spielen: Entscheide dich vor dem Kauf, sie privat zu halten.',
+        flag: 'Du kannst ohne Länderflagge spielen, unter der 🏴‍☠️ Piratenflagge, und ohne Profil.',
         clear:
           'Du kannst die Einstellungen in deinem Browser jederzeit löschen und eine neue Wallet nutzen, wann immer du willst.',
-        law: 'Je nachdem, wo du lebst, hast du möglicherweise das Recht, auf personenbezogene Daten über dich zuzugreifen, sie berichtigen oder löschen zu lassen oder ihrer Verwendung zu widersprechen. Schreib an {email}, und wir antworten. Wir haben fast nichts über dich gespeichert, und was auf Solana steht, können wir nicht ändern oder löschen.',
+        law: 'Je nachdem, wo du lebst, hast du möglicherweise das Recht, auf personenbezogene Daten über dich zuzugreifen, sie berichtigen oder löschen zu lassen oder ihrer Verwendung zu widersprechen. Schreib an {email}, und wir antworten. Abgesehen von dem Profil, das du anlegen kannst, haben wir fast nichts über dich gespeichert, und was auf Solana steht, können wir nicht ändern oder löschen.',
       },
       children: {
         title: 'Kinder',
@@ -1016,7 +1190,7 @@ const de: Dict = {
 
     cookies: {
       description:
-        'Keine Cookies, keine Tracker: die fünf Einstellungen, die die App in deinem Browser speichert, und wie du sie entfernst.',
+        'Keine Cookies, keine Tracker: die sechs Einstellungen, die die App in deinem Browser speichert, und wie du sie entfernst.',
       none: {
         title: 'Keine Cookies',
         p1: 'S☉Lucky setzt keine Cookies und lädt keine Analyse-, Werbe- oder Tracking-Skripte. Die Sicherheitsrichtlinie der Website erlaubt nur Skripte von ihrer eigenen Domain.',
@@ -1026,7 +1200,7 @@ const de: Dict = {
       storage: {
         title: 'Was die App in deinem Browser speichert',
         intro:
-          'Die App speichert einige Einstellungen im lokalen Speicher deines Browsers, damit sie beim nächsten Mal noch da sind. Sie bleiben auf deinem Gerät, mit einer Ausnahme: Die Flagge, die du wählst, kommt auf die Tickets, die du kaufst, und wird am Live-Tisch der Seite „Spielen“ angezeigt, solange du dort bist.',
+          'Die App speichert einige Einstellungen im lokalen Speicher deines Browsers, damit sie beim nächsten Mal noch da sind. Sie bleiben auf deinem Gerät, mit zwei Ausnahmen: Die Flagge, die du wählst, kommt auf die Tickets, die du kaufst, und wird allen auf der Website angezeigt, solange du dort bist, und deine Anmeldung geht bei jedem Besuch an unseren Server, der prüft, dass sie dir gehört.',
         key: 'Schlüssel',
         holds: 'Inhalt',
         saved: 'Gespeichert',
@@ -1043,8 +1217,13 @@ const de: Dict = {
           holds: 'Der Name der zuletzt verbundenen Wallet und ihre Adresse, damit die App sie wieder verbinden kann.',
           when: 'Wenn du eine Wallet verbindest; entfernt, wenn du sie trennst.',
         },
+        session: {
+          holds:
+            'Deine Anmeldung: die Nachricht, die deine Wallet signiert hat, mit deiner Adresse und ihrem Ablaufdatum, damit du 30 Tage lang angemeldet bleibst.',
+          when: 'Wenn du dich anmeldest oder dein Profil erstellst; entfernt, wenn du deine Wallet trennst.',
+        },
         country: {
-          holds: 'Die Länderflagge, die du für deine Tickets gewählt hast, oder dass du sie privat hältst.',
+          holds: 'Die Länderflagge, die du für deine Tickets gewählt hast, oder die 🏴‍☠️ Piratenflagge.',
           when: 'Wenn du eine Flagge wählst.',
         },
         sound: {
@@ -1058,7 +1237,7 @@ const de: Dict = {
       },
       clear: {
         title: 'Entfernen',
-        disconnect: 'Trenne deine Wallet in der App, um {key} zu entfernen.',
+        disconnect: 'Trenne deine Wallet in der App, um {key} und {session} zu entfernen.',
         site: 'Lösche die Daten dieser Website in den Einstellungen deines Browsers, um alle zu entfernen.',
         private: 'In einem privaten Fenster werden sie gelöscht, wenn du es schließt.',
         reset: 'Das Entfernen setzt nur diese Einstellungen zurück; deine Tickets sind auf Solana und bleiben deine.',

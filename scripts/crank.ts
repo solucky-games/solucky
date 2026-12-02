@@ -1,6 +1,7 @@
 /**
  * Settles finished lottery rounds (close → draw → pay the winner → collect the
- * fee) and checks new Guess guesses (seal → draw → pay a winner).
+ * fee), checks new Guess guesses (seal → draw → pay a winner), and prunes the
+ * roulette rounds settled over an hour ago.
  *
  *   bun run crank            settle everything due, then exit (for cron)
  *   bun run crank --watch    keep running, checking every --interval seconds
@@ -8,7 +9,7 @@
 import { parseArgs } from 'node:util';
 
 import { createSoluckyClient, log, PROGRAM_ADDRESS, RPC_URL } from './lib';
-import { settleRounds } from './settle';
+import { pruneRounds, settleRounds } from './settle';
 
 const { values: args } = parseArgs({
   options: {
@@ -24,12 +25,18 @@ const deadline = Date.now() + Number(args.timeout) * 1000;
 log(`crank on ${RPC_URL} for ${PROGRAM_ADDRESS} as ${client.payer.address}`);
 
 for (;;) {
-  const pending = await settleRounds(client);
+  await pruneRounds(client).catch((error: unknown) => log(`pruning failed: ${String(error)}`));
+  // A pass the RPC refuses (a rate limit, a timeout) is tried again after the
+  // interval, like the site's crank does, rather than hammering the endpoint.
+  const pending = await settleRounds(client).catch((error: unknown) => {
+    log(`pass failed: ${error instanceof Error ? error.message : String(error)}`);
+    return null;
+  });
   if (!args.watch && (pending === 0 || Date.now() > deadline)) {
-    log(pending === 0 ? 'every finished round is settled' : `${pending} round(s) still pending, giving up`);
+    log(pending === 0 ? 'every finished round is settled' : 'rounds still pending, giving up');
     process.exit(pending === 0 ? 0 : 1);
   }
   // Each pass moves a round one step; the draw needs ~8 slots after the close,
   // so a guess is checked a few seconds after it is bought.
-  await Bun.sleep(args.watch && pending === 0 ? interval : 3_000);
+  await Bun.sleep(pending === null || (args.watch && pending === 0) ? interval : 3_000);
 }

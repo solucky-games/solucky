@@ -12,6 +12,10 @@ const { myTickets, myChance: chance, ticketPrice, pot, prize } = useLottery();
 const solUsd = useSolPrice();
 const faucet = useFaucet();
 const toast = useToast();
+const profile = useProfile();
+const { me, canSignMessage } = profile;
+/** The player's picture: their profile's, or one drawn from their address. */
+const picture = computed(() => (address.value ? avatarSrc({ a: address.value, av: me.value?.av ?? null }) : ''));
 const open = ref(false);
 const dashOpen = ref(false);
 const connecting = ref<string | null>(null);
@@ -74,7 +78,13 @@ async function copyAddress() {
 
 async function signOut() {
   dashOpen.value = false;
+  profile.signOut();
   await disconnect();
+}
+
+function editProfile() {
+  dashOpen.value = false;
+  profile.open.value = true;
 }
 </script>
 
@@ -87,8 +97,9 @@ async function signOut() {
   >
     <UButton color="neutral" variant="outline" :block="block" trailing-icon="i-lucide-chevron-down">
       <!-- No max-width: a percentage one lets the button size itself without the icon, and the chevron spills out. -->
-      <img v-if="connected.wallet.icon" :src="connected.wallet.icon" alt="" class="size-5 max-w-none rounded" />
-      <span class="font-mono" dir="ltr">{{ shortAddress(address) }}</span>
+      <img :src="picture" alt="" class="size-5 max-w-none rounded [image-rendering:pixelated]" />
+      <span v-if="me" class="font-medium" dir="ltr">@{{ me.name }}</span>
+      <span v-else class="font-mono" dir="ltr">{{ shortAddress(address) }}</span>
       <!-- On phones the bar is tight: the balance waits in the popover. -->
       <span v-if="balance !== null" class="hidden text-muted sm:inline">◎{{ formatSol(balance, 2) }}</span>
     </UButton>
@@ -96,10 +107,16 @@ async function signOut() {
     <template #content>
       <div class="space-y-4 p-4">
         <div class="flex items-start gap-3">
-          <img v-if="connected.wallet.icon" :src="connected.wallet.icon" alt="" class="size-10 shrink-0 rounded-lg" />
+          <img
+            :src="picture"
+            alt=""
+            class="size-10 shrink-0 rounded-lg shadow-(--neu-xs) [image-rendering:pixelated]"
+          />
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
-              <p class="truncate font-semibold text-highlighted">{{ connected.wallet.name }}</p>
+              <p class="truncate font-semibold text-highlighted" dir="ltr">
+                {{ me ? `@${me.name}` : connected.wallet.name }}
+              </p>
               <UBadge :label="clusterLabel" color="warning" variant="subtle" size="sm" />
             </div>
             <button
@@ -193,10 +210,21 @@ async function signOut() {
             size="sm"
             block
             :class="isMainnet ? 'col-span-2' : undefined"
-            :to="localePath('/play')"
+            :to="localePath('/')"
             @click="dashOpen = false"
           />
         </div>
+
+        <UButton
+          v-if="canSignMessage"
+          :label="me ? t('profile.edit') : t('profile.create')"
+          :icon="me ? 'i-lucide-user-pen' : 'i-lucide-user-round-plus'"
+          color="neutral"
+          variant="soft"
+          size="sm"
+          block
+          @click="editProfile()"
+        />
 
         <UButton
           :label="t('wallet.disconnect')"

@@ -94,6 +94,10 @@ export type CloseTicketInput<
   TAccountTicket extends InstructionAccountInput = InstructionAccountInput,
 > = {
   owner: TAccountOwner;
+  /**
+   * ticket's seeds: a settled round, or no data once it was pruned (only
+   * settled rounds are, and only this program can give the address data).
+   */
   round: TAccountRound;
   ticket: TAccountTicket;
 };
@@ -150,6 +154,10 @@ export type ParsedCloseTicketInstruction<
   programAddress: Address<TProgram>;
   accounts: {
     owner: TAccountMetas[0];
+    /**
+     * ticket's seeds: a settled round, or no data once it was pruned (only
+     * settled rounds are, and only this program can give the address data).
+     */
     round: TAccountMetas[1];
     ticket: TAccountMetas[2];
   };

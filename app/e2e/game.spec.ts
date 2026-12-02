@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import {
   airdrop,
+  clusterNow,
   createTestWallet,
   installTestWallet,
   jumpToNextDay,
@@ -30,9 +31,9 @@ test.describe.serial('a day of S☉Lucky', () => {
     day = await jumpToNextDay();
   });
 
-  test('the landing page shows the live pot', async ({ page }) => {
+  test('the info page shows the live pot', async ({ page }) => {
     const errors = watchForPageErrors(page);
-    await page.goto('/');
+    await page.goto('/info/daily');
     await expect(page.getByRole('heading', { name: /Pick a number/ })).toBeVisible();
     await expect(page.getByText(/Today's pot/i)).toBeVisible();
     await expect(page.getByText('Localnet').first()).toBeVisible();
@@ -44,7 +45,7 @@ test.describe.serial('a day of S☉Lucky', () => {
   test('a player connects a wallet and buys a number', async ({ page }) => {
     const errors = watchForPageErrors(page);
     await installTestWallet(page, wallet, { signAndSend: true });
-    await page.goto('/play');
+    await page.goto('/daily');
     await connect(page, wallet);
 
     await page.keyboard.type(String(number));
@@ -62,7 +63,7 @@ test.describe.serial('a day of S☉Lucky', () => {
     const errors = watchForPageErrors(page);
     await jumpToNextDay(2_000);
     await installTestWallet(page, wallet);
-    await page.goto('/play');
+    await page.goto('/daily');
     await connect(page, wallet);
     const label = new Date(day * 86_400_000).toISOString().slice(0, 10);
     await page.getByRole('button', { name: `Settle ${label}` }).click();
@@ -93,7 +94,7 @@ test('a player buys a guess and checks it', async ({ page }) => {
   await airdrop(wallet.address, 2_000_000_000);
   const guess = 100_000 + Math.floor(Math.random() * 20_000_000);
   await installTestWallet(page, wallet);
-  await page.goto('/play/guess');
+  await page.goto('/guess');
   await connect(page, wallet);
 
   await page.keyboard.type(String(guess));
@@ -102,5 +103,63 @@ test('a player buys a guess and checks it', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Check now' }).click();
   await expect(page.getByText(`Not the number: ${spaced(guess)}`, { exact: true })).toBeVisible({ timeout: 60_000 });
+  expect(errors).toEqual([]);
+});
+
+// The home is the roulette's casino table. One player stacks a chip on the
+// felt and places it from their wallet; another player at the table sees
+// the chip land on their own felt, live. Early in a minute by the cluster's
+// clock, so bets stay open throughout, without moving the other tests' day.
+test('the home is the roulette: a bet one wallet places lands on every table', async ({ browser }) => {
+  const player = createTestWallet();
+  await airdrop(player.address, 2_000_000_000);
+  const felt = (page: Page) => page.getByRole('group', { name: 'Roulette table, numbers 0 to 99' });
+
+  const watcher = await (await browser.newContext()).newPage();
+  const watcherErrors = watchForPageErrors(watcher);
+  await watcher.goto('/');
+  await expect(felt(watcher)).toBeVisible();
+
+  const page = await (await browser.newContext()).newPage();
+  const errors = watchForPageErrors(page);
+  await installTestWallet(page, player);
+  await page.goto('/');
+  await connect(page, player);
+
+  const left = 60_000 - ((await clusterNow()) % 60_000);
+  if (left < 25_000) await page.waitForTimeout(left + 1_500);
+  const number = 10 + Math.floor(Math.random() * 80);
+  await felt(page)
+    .getByRole('button', { name: `${number}, free` })
+    .click();
+  await expect(felt(page).getByRole('button', { name: `${number}, in your chips` })).toBeVisible();
+  await page.getByRole('button', { name: 'Place 1 bet for ◎0.1' }).click();
+
+  await expect(felt(page).getByRole('button', { name: `${number}, your bet` })).toBeVisible();
+  await expect(felt(watcher).getByRole('button', { name: new RegExp(`^${number}, bet by `) })).toBeVisible();
+  expect(errors).toEqual([]);
+  expect(watcherErrors).toEqual([]);
+});
+
+// The header lists the games: the roulette, the ones to come, and the Lottery,
+// which groups the number games under a row of subtabs over their pages.
+test('the header groups the lotteries under subtabs', async ({ page }) => {
+  const errors = watchForPageErrors(page);
+  await page.goto('/daily');
+  const games = page.getByRole('banner').getByRole('navigation', { name: 'Games' });
+  await expect(games.getByRole('link')).toHaveText([/Roulette/, /Poker/, /21/, /Baccarat/, /Queens/, /Lottery/]);
+  await expect(games.getByRole('link', { name: /Lottery/ })).toHaveAttribute('aria-current', 'page');
+
+  const lottery = page.getByRole('navigation', { name: 'Lottery', exact: true });
+  await expect(lottery.getByRole('link')).toHaveText([/Daily/, /Hourly/, /Guess/]);
+  await lottery.getByRole('link', { name: /Hourly/ }).click();
+  await expect(page).toHaveURL(/\/hourly$/);
+  await expect(games.getByRole('link', { name: /Lottery/ })).toHaveAttribute('aria-current', 'page');
+
+  // A game to come has a page and no subtabs.
+  await games.getByRole('link', { name: /Poker/ }).click();
+  await expect(page.getByRole('heading', { name: 'Poker' })).toBeVisible();
+  await expect(page.getByRole('main').getByText('Soon')).toBeVisible();
+  await expect(lottery).toBeHidden();
   expect(errors).toEqual([]);
 });

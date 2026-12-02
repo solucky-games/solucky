@@ -76,6 +76,25 @@
   --neu-rim: oklch(100% 0 0 / 0.045);
 }
 
+/*
+ * The roulette's casino, set into the soft page like a table under its lamp,
+ * the same in both themes: the wheel's red, black and green pockets, the
+ * brass of its frets and turret, the wood of its rim, the felt of the table
+ * and the ivory of its ball and numbers.
+ */
+:root {
+  --casino-red: oklch(50% 0.19 25);
+  --casino-black: oklch(23% 0.012 265);
+  --casino-green: oklch(52% 0.13 155);
+  --casino-felt: oklch(40% 0.09 160);
+  --casino-felt-deep: oklch(31% 0.08 160);
+  --casino-brass: oklch(80% 0.12 85);
+  --casino-brass-deep: oklch(58% 0.1 75);
+  --casino-wood: oklch(40% 0.08 50);
+  --casino-wood-deep: oklch(26% 0.05 45);
+  --casino-ivory: oklch(96% 0.02 90);
+}
+
 :root {
   --neu-xs: -2px -2px 5px var(--neu-hi), 2px 2px 6px var(--neu-lo);
   --neu-sm: -4px -4px 10px var(--neu-hi), 4px 4px 10px var(--neu-lo), inset 1px 1px 0 var(--neu-rim);
@@ -99,15 +118,21 @@ html {
   color: var(--ui-text-highlighted);
 }
 
-/* The S☉Lucky gradient, from the original 2022 design, cooled to violet and magenta. */
+/* The S☉Lucky gradient: the lucky cat's red, warming to the gold of its coin. */
 @utility text-lucky {
-  background-image: linear-gradient(90deg, var(--color-violet-400), var(--color-fuchsia-500));
+  background-image: linear-gradient(90deg, var(--color-red-500), var(--color-amber-500));
   background-clip: text;
   color: transparent;
 }
 
 @utility bg-lucky {
-  background-image: linear-gradient(120deg, var(--color-violet-500), var(--color-fuchsia-500));
+  background-image: linear-gradient(120deg, var(--color-red-600), var(--color-orange-600));
+}
+
+/* All the way to the coin's gold, for the header's way back to the games; the shadow keeps white words legible on the gold. */
+@utility bg-lucky-gold {
+  background-image: linear-gradient(120deg, var(--color-red-600), var(--color-amber-400));
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
 }
 
 /* Small uppercase labels, set like an instrument's readout. */
@@ -367,7 +392,8 @@ body {
   ::view-transition-new(root) {
     animation: vt-in 0.36s var(--ease-out-expo) both;
   }
-  ::view-transition-group(game-pill) {
+  ::view-transition-group(game-pill),
+  ::view-transition-group(sub-pill) {
     animation-duration: 0.45s;
     animation-timing-function: var(--ease-spring);
   }

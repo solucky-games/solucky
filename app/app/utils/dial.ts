@@ -1,14 +1,16 @@
-import { DAY_MS, GameKind, HOUR_MS } from '@solucky/client';
+import { isLottery, periodMs } from '@solucky/client';
 
 /**
  * The dial on each game's page (`HeroDial`). A lottery's dial is its round:
- * the UTC day for the daily lottery, the hour for the hourly one, starting at
- * the top. Guess the number's dial is its range of numbers, 0 at the top.
+ * the UTC day for the daily lottery, the hour for the hourly one, the minute
+ * for the roulette, starting at the top. Guess the number's dial is its
+ * range of numbers, 0 at the top.
  */
 
 /** Share of its round a moment has reached in a lottery, from 0 (the round opens) to 1 (it closes). */
 export function roundShare(kind: number, ms: number): number {
-  const length = kind === GameKind.Hourly ? HOUR_MS : DAY_MS;
+  if (!isLottery(kind)) return 0;
+  const length = periodMs(kind);
   return (((ms % length) + length) % length) / length;
 }
 

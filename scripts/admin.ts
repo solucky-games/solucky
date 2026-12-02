@@ -1,15 +1,16 @@
 /**
- * Operator commands for the program's config and its three games.
+ * Operator commands for the program's config and its four games.
  *
  *   bun run admin status
  *   bun run admin init --treasury <address> [--price 0.1] [--fee-bps 500] [--max-number <n>]
  *   bun run admin set [--max-number <n>] [--treasury <address>] [--authority <address>] [--pause | --resume]
- *   bun run admin game <daily|hourly|guess> [--price <SOL>] [--fee-bps <n>]
+ *   bun run admin game <daily|hourly|guess|roulette> [--price <SOL>] [--fee-bps <n>]
  *
  * `init` must be signed by the program's upgrade authority; it opens the
- * three games at the same price and fee, with numbers from 0 to --max-number
- * (default: SOLUCKY_MAX_NUMBER). `game` changes one game's price or fee for
- * the rounds it opens next.
+ * four games at the same price and fee, with numbers from 0 to --max-number
+ * (default: SOLUCKY_MAX_NUMBER; the roulette's wheel is always 0 to 99).
+ * `game` opens a game, or changes its price or fee for the rounds it opens
+ * next. The roulette's jackpot only grows with a fee below 20% (2000 bps).
  */
 import { parseArgs } from 'node:util';
 

@@ -17,7 +17,7 @@
   },
   "engines": {
     "node": ">=22.22.3",
-    "bun": ">=1.2.0"
+    "bun": ">=1.4.0"
   },
   "workspaces": [
     "app",
@@ -28,6 +28,7 @@
     "build": "bun run --cwd app build",
     "build:cloudflare": "bun run --cwd app build:cloudflare",
     "deploy": "bun run --cwd app deploy",
+    "deploy:devnet": "bun run --cwd app deploy:devnet",
     "preview": "bun run --cwd app preview",
     "program:build": "anchor build && cp target/idl/solucky.json idl/solucky.json && bun run codegen",
     "program:build:verifiable": "anchor build --verifiable",
@@ -52,14 +53,14 @@
   },
   "dependencies": {
     "@solana/kit": "8.6.0",
-    "@solana/kit-plugin-rpc": "0.22.0",
-    "@solana/kit-plugin-signer": "0.19.0",
+    "@solana/kit-plugin-rpc": "0.23.0",
+    "@solana/kit-plugin-signer": "0.23.0",
     "@solana/sysvars": "8.6.0",
     "@solucky/client": "workspace:*"
   },
   "devDependencies": {
     "@codama/nodes-from-anchor": "1.5.6",
-    "@codama/renderers-js": "2.8.0",
+    "@codama/renderers-js": "2.9.0",
     "@types/bun": "1.4.4",
     "codama": "1.11.0",
     "prettier": "3.9.10",

@@ -34,6 +34,9 @@ import {
   SOLUCKY_ERROR__SESSION_EXPIRED,
   SOLUCKY_ERROR__SESSION_BUDGET_LOW,
   SOLUCKY_ERROR__INVALID_SESSION_EXPIRY,
+  SOLUCKY_ERROR__NOT_PRUNABLE,
+  SOLUCKY_ERROR__FEE_NOT_COLLECTED,
+  SOLUCKY_ERROR__PRUNE_TOO_EARLY,
 } from '@solucky/client';
 
 /** The program's errors, by code, to their key under `errors.program` in the dictionaries. */
@@ -70,6 +73,9 @@ const PROGRAM_ERRORS: Record<number, string> = {
   [SOLUCKY_ERROR__SESSION_EXPIRED]: 'sessionExpired',
   [SOLUCKY_ERROR__SESSION_BUDGET_LOW]: 'sessionBudgetLow',
   [SOLUCKY_ERROR__INVALID_SESSION_EXPIRY]: 'invalidSessionExpiry',
+  [SOLUCKY_ERROR__NOT_PRUNABLE]: 'notPrunable',
+  [SOLUCKY_ERROR__FEE_NOT_COLLECTED]: 'feeNotCollected',
+  [SOLUCKY_ERROR__PRUNE_TOO_EARLY]: 'pruneTooEarly',
 };
 
 /** vue-i18n's `t`, or anything that turns a dictionary key into text. */

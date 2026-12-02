@@ -1,0 +1,48 @@
+import {
+  ar,
+  de,
+  en,
+  es,
+  fr,
+  he,
+  hi,
+  id,
+  it,
+  ja,
+  ko,
+  nl,
+  pt_br,
+  ru,
+  th,
+  tr,
+  uk,
+  vi,
+  zh_cn,
+  zh_tw,
+} from '@nuxt/ui/locale';
+
+import type { Locale } from '~~/i18n/languages';
+
+/** Nuxt UI's own words (close, search, theme…) and direction, for each of the site's languages (app.vue, error.vue). */
+export const UI_LOCALES: Record<Locale, typeof en> = {
+  en,
+  es,
+  fr,
+  de,
+  it,
+  pt: pt_br,
+  nl,
+  tr,
+  ru,
+  uk,
+  ar,
+  he,
+  hi,
+  th,
+  vi,
+  id,
+  'zh-cn': zh_cn,
+  'zh-tw': zh_tw,
+  ja,
+  ko,
+};

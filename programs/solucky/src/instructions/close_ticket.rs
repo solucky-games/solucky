@@ -1,22 +1,22 @@
 use anchor_lang::prelude::*;
 
 use crate::{
-    constants::{ROUND_SEED, TICKET_SEED},
+    constants::TICKET_SEED,
     error::SoluckyError,
     state::{Round, RoundStatus, Ticket},
 };
 
 /// Once a round is settled, a player can close their ticket to get its rent
-/// back. The round keeps the totals and the winner.
+/// back. The round keeps the totals and the winner, until a roulette round
+/// is pruned; its tickets can still be closed then.
 #[derive(Accounts)]
 pub struct CloseTicket<'info> {
     #[account(mut)]
     pub owner: Signer<'info>,
-    #[account(
-        seeds = [ROUND_SEED, &round.kind.to_le_bytes(), &round.period.to_le_bytes()],
-        bump = round.bump
-    )]
-    pub round: Account<'info, Round>,
+    /// CHECK: the ticket's round, pinned by `has_one = round` and the
+    /// ticket's seeds: a settled round, or no data once it was pruned (only
+    /// settled rounds are, and only this program can give the address data).
+    pub round: UncheckedAccount<'info>,
     #[account(
         mut,
         close = owner,
@@ -29,8 +29,16 @@ pub struct CloseTicket<'info> {
 }
 
 pub fn handle_close_ticket(ctx: Context<CloseTicket>) -> Result<()> {
+    let round = &ctx.accounts.round;
+    // Lamports anyone sends to a pruned round's address don't bring it back:
+    // it is pruned as long as it holds no data.
+    if round.data_is_empty() {
+        return Ok(());
+    }
+    require_keys_eq!(*round.owner, crate::ID, SoluckyError::RoundNotSettled);
+    let round = Round::try_deserialize(&mut &round.try_borrow_data()?[..])?;
     require!(
-        ctx.accounts.round.status == RoundStatus::Settled,
+        round.status == RoundStatus::Settled,
         SoluckyError::RoundNotSettled
     );
     Ok(())

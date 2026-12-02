@@ -5,7 +5,7 @@ const vi: Dict = {
   meta: {
     title: 'S☉Lucky: các trò chơi xổ số trên Solana',
     description:
-      'Chọn một con số trong xổ số hằng ngày hoặc hằng giờ, hoặc truy tìm con số ẩn. Người thắng nhận 80% quỹ thưởng. Mọi vé, quỹ thưởng và lượt quay số đều nằm trên Solana và ai cũng có thể kiểm tra.',
+      'Quay roulette mỗi phút, chọn một con số trong xổ số hằng ngày hoặc hằng giờ, hoặc truy tìm con số ẩn. Người thắng nhận 80% quỹ thưởng. Mọi vé, quỹ thưởng và lượt quay số đều nằm trên Solana và ai cũng có thể kiểm tra.',
     ogImageAlt: 'S☉Lucky, các trò chơi xổ số trên Solana',
   },
 
@@ -18,6 +18,16 @@ const vi: Dict = {
     label: 'Ngôn ngữ',
   },
 
+  music: {
+    label: 'Trình phát nhạc',
+    play: 'Phát',
+    pause: 'Tạm dừng',
+    next: 'Bài tiếp theo',
+    previous: 'Bài trước',
+    volume: 'Âm lượng',
+    seek: 'Vị trí trong bài',
+    credit: 'Nhạc của {artist}, {license}',
+  },
   settings: {
     label: 'Cài đặt',
     theme: 'Giao diện',
@@ -88,7 +98,7 @@ const vi: Dict = {
   },
 
   home: {
-    lead: 'Mỗi ngày một lượt quay số, mỗi giờ một lượt quay số, và một con số ẩn để truy tìm. Người thắng nhận 80% quỹ thưởng, phần còn lại được chuyển sang vòng tiếp theo. Mọi vé, mọi lamport và mọi lượt quay số đều nằm trên Solana, nơi ai cũng có thể kiểm tra.',
+    lead: 'Roulette quay mỗi phút, mỗi ngày một lượt quay số, mỗi giờ một lượt quay số, và một con số ẩn để truy tìm. Người thắng nhận 80% quỹ thưởng, phần còn lại được chuyển sang vòng tiếp theo. Mọi vé, mọi lamport và mọi lượt quay số đều nằm trên Solana, nơi ai cũng có thể kiểm tra.',
     playNow: 'Chơi ngay',
     howItWorks: 'Cách hoạt động',
 
@@ -152,7 +162,11 @@ const vi: Dict = {
       items: {
         what: {
           q: 'S☉Lucky là gì?',
-          a: 'S☉Lucky là bộ ba trò chơi xổ số trên Solana do Nexow, Inc. tạo ra: xổ số hằng ngày, xổ số hằng giờ và Đoán số. Mọi vé, mọi quỹ thưởng và mọi lượt quay số đều là một tài khoản của một chương trình Solana mã nguồn mở, nên ai cũng có thể kiểm tra. Người thắng nhận 80% quỹ thưởng; phí nhà cái được trừ từ phần còn lại, và phần dư được chuyển sang vòng tiếp theo của trò chơi.',
+          a: 'S☉Lucky là bộ bốn trò chơi xổ số trên Solana do Nexow, Inc. tạo ra: roulette, xổ số hằng ngày, xổ số hằng giờ và Đoán số. Mọi vé, mọi quỹ thưởng và mọi lượt quay số đều là một tài khoản của một chương trình Solana mã nguồn mở, nên ai cũng có thể kiểm tra. Người thắng nhận 80% quỹ thưởng; phí nhà cái được trừ từ phần còn lại, và phần dư được chuyển sang vòng tiếp theo của trò chơi (với roulette, vào giải độc đắc của nó).',
+        },
+        roulette: {
+          q: 'Roulette hoạt động thế nào?',
+          a: 'Mỗi phút (UTC) một vòng mới mở ra, trên một bánh xe có các số từ 0 đến 99 theo thứ tự, trong đó 99 nằm cạnh 0. Mỗi số chỉ thuộc về một vé trong mỗi vòng. Vài giây sau khi phút đó kết thúc, một số ngẫu nhiên được quay ra, và vé gần nó nhất tính quanh bánh xe sẽ thắng; nếu hòa, số nằm trước số được quay ra thắng. Quỹ thưởng gồm tiền vé của vòng cộng 30% giải độc đắc của roulette: người thắng nhận 80% trong đó, phí nhà cái được trừ từ phần còn lại, và phần dư quay về giải độc đắc. Khi giải độc đắc có đủ tiền, nó còn hoàn lại tiền thuê tài khoản của vòng cho người chơi mở vòng; một giờ sau khi vòng kết thúc, tài khoản đó được đóng và tiền thuê của nó quay về giải độc đắc.',
         },
         guess: {
           q: 'Đoán số hoạt động thế nào?',
@@ -160,15 +174,16 @@ const vi: Dict = {
         },
         real: {
           q: 'Đây có phải tiền thật không?',
-          a: 'Ứng dụng công khai chạy trên Solana devnet, nơi SOL là tiền thử nghiệm miễn phí từ faucet.solana.com. Chương trình hoạt động y hệt trên mainnet, nhưng vận hành một xổ số bằng tiền thật cần có giấy phép phù hợp ở nơi bạn hoạt động.',
+          a: 'Có. Trang này chạy trên Solana Mainnet: vé có giá bằng SOL thật, và giải thưởng được trả bằng SOL thật. Để chơi thử trước với SOL thử nghiệm miễn phí, hãy chọn mạng thử nghiệm trong menu cài đặt. Chỉ chơi bằng số tiền bạn có thể chấp nhận mất, và chỉ ở nơi xổ số trực tuyến là hợp pháp với bạn.',
+          test: 'Không. Trang này chạy trên Solana {cluster}, nơi SOL là tiền thử nghiệm miễn phí từ faucet và không có giá trị, nên bạn có thể tìm hiểu các trò chơi mà không tốn gì. Các trò chơi tương tự chạy bằng SOL thật trên Solana Mainnet: hãy chọn mạng đó trong menu cài đặt.',
         },
         price: {
           q: 'Một vé giá bao nhiêu?',
-          a: 'Giá vé của mỗi trò chơi được đặt trên chuỗi và hiển thị trên trang Chơi của trò chơi đó. Ngoài giá vé, tài khoản vé còn giữ một khoản đặt cọc tiền thuê nhỏ, bạn sẽ nhận lại khi đóng vé sau khi vòng đã được trả thưởng. Vé đầu tiên của một vòng còn trả tiền thuê cho tài khoản của vòng, tài khoản này ở lại trên chuỗi làm hồ sơ công khai của vòng; trong các trò xổ số, mỗi vé còn trả cho 4 byte mà con số của nó chiếm trong đó.',
+          a: 'Giá vé của mỗi trò chơi được đặt trên chuỗi và hiển thị trên trang Chơi của trò chơi đó. Ngoài giá vé, tài khoản vé còn giữ một khoản đặt cọc tiền thuê nhỏ, bạn sẽ nhận lại khi đóng vé sau khi vòng đã được trả thưởng. Vé đầu tiên của một vòng còn trả tiền thuê cho tài khoản của vòng, tài khoản này ở lại trên chuỗi làm hồ sơ công khai của vòng; với roulette, giải độc đắc hoàn lại khoản tiền thuê đó khi có đủ tiền, và tài khoản được đóng một giờ sau khi vòng kết thúc. Trong các trò xổ số và roulette, mỗi vé còn trả cho 4 byte mà con số của nó chiếm trong đó.',
         },
         odds: {
           q: 'Tỉ lệ thắng của tôi được tính thế nào?',
-          a: 'Trong các trò xổ số, vé gần số được quay ra nhất sẽ thắng, nên cơ hội của bạn là phần của dải số nằm gần các số của bạn hơn số của bất kỳ ai khác: một số nằm xa các vé khác sẽ chiếm phần lớn hơn. Trong Đoán số, mỗi lần kiểm tra tìm ra con số với tỉ lệ bằng số lượt đoán mới chia cho số con số chưa được thử.',
+          a: 'Trong các trò xổ số và roulette, vé gần số được quay ra nhất sẽ thắng, nên cơ hội của bạn là phần của dải số nằm gần các số của bạn hơn số của bất kỳ ai khác: một số nằm xa các vé khác sẽ chiếm phần lớn hơn. Quanh bánh xe roulette, khoảng cách được tính vòng quanh, nên 99 nằm cạnh 0. Trong Đoán số, mỗi lần kiểm tra tìm ra con số với tỉ lệ bằng số lượt đoán mới chia cho số con số chưa được thử.',
         },
         draw: {
           q: 'Nếu không ai quay số cho vòng thì sao?',
@@ -176,11 +191,11 @@ const vi: Dict = {
         },
         country: {
           q: 'Vì sao lại hiển thị quốc gia của tôi?',
-          a: 'S☉Lucky luôn hiển thị một lá cờ bên cạnh mỗi vé. Chúng tôi gợi ý quốc gia của bạn dựa trên kết nối tới máy chủ lưu trữ của chúng tôi, không dùng bất kỳ dịch vụ tra cứu bên thứ ba nào, và bạn có thể thay đổi hoặc giữ kín trước khi mua. Thông tin này được lưu trên chuỗi cùng với vé của bạn.',
+          a: 'S☉Lucky luôn hiển thị một lá cờ bên cạnh mỗi vé: cờ Cướp biển 🏴‍☠️ cho đến khi bạn chọn một quốc gia, trong hồ sơ hoặc trước khi mua. Lá cờ được lưu trên chuỗi cùng với vé của bạn.',
         },
         validator: {
           q: 'Validator có thể gian lận khi quay số không?',
-          a: 'Người chơi thì không: hash thắng chưa tồn tại khi việc bán vé kết thúc. Validator tạo ra slot đã ghim có thể làm lệch kết quả, bằng cách chọn những gì đưa vào khối đó hoặc bỏ qua khối đó. Điều này chấp nhận được với một trò chơi dùng tiền thử nghiệm; với quỹ thưởng bằng tiền thật, việc quay số nên dùng một oracle ngẫu nhiên có thể kiểm chứng, và README giải thích chỗ để tích hợp nó.',
+          a: 'Người chơi thì không: hash thắng chưa tồn tại khi việc bán vé kết thúc. Validator tạo ra slot đã ghim có thể làm lệch kết quả, bằng cách chọn những gì đưa vào khối đó hoặc bỏ qua khối đó. Việc quay số chưa dùng oracle ngẫu nhiên có thể kiểm chứng; README trên GitHub giải thích các giới hạn này.',
         },
       },
     },
@@ -212,11 +227,11 @@ const vi: Dict = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
-    /** The hourly and Guess pages' title; the daily lottery's page is the site's home and keeps meta.title. */
+    /** Each game's own page's title. */
     title: '{game} trên Solana',
     daily: {
       kicker: 'Xổ số hằng ngày · mỗi ngày một lượt quay số',
@@ -341,6 +356,48 @@ const vi: Dict = {
         description: 'Hãy thử một con số chưa ai thử. Chúc may mắn!',
       },
     },
+    roulette: {
+      kicker: 'Roulette · mỗi phút một lượt quay',
+      title: 'Chọn một con số.',
+      titleEnd: 'Thắng mỗi phút.',
+      lead: 'Mỗi phút một vòng mới (UTC), trên một bánh xe có các số từ 0 đến 99. Chọn các số còn trống: vài giây sau khi phút đó kết thúc, một số ngẫu nhiên được quay ra, và vé gần nó nhất quanh bánh xe giành 80% quỹ thưởng. Mỗi vòng, 30% giải độc đắc được cộng vào quỹ thưởng.',
+      how: {
+        title: 'Bốn bước, mỗi phút một lượt quay',
+        description:
+          'Các vòng theo đồng hồ UTC: vòng mới mở vào đầu mỗi phút và được quay số vài giây sau khi phút đó kết thúc.',
+      },
+      steps: {
+        wallet: {
+          title: 'Kết nối ví',
+          description:
+            'Solflare, Phantom, Backpack hoặc bất kỳ ví nào hỗ trợ Wallet Standard. Không cần tài khoản, không cần email.',
+          when: 'Bất cứ lúc nào',
+        },
+        number: {
+          title: 'Chọn các con số của bạn',
+          description:
+            'Bất kỳ số nào còn trống từ 0 đến 99 trên bánh xe. Mỗi số chỉ thuộc về một vé trong mỗi vòng; giữ nhiều số để phủ được nhiều phần bánh xe hơn.',
+          when: 'Đến hết phút',
+        },
+        pot: {
+          title: 'Giải độc đắc góp thêm',
+          description:
+            'Mỗi vé cộng giá của nó vào quỹ thưởng, và khi quay số, 30% giải độc đắc của roulette được cộng thêm vào. Khi giải độc đắc có đủ tiền, nó còn hoàn lại tiền thuê tài khoản của vòng cho người mở vòng.',
+          when: 'Suốt cả phút',
+        },
+        win: {
+          title: 'Thắng khi bánh xe dừng',
+          description:
+            'Một số ngẫu nhiên được quay ra, và vé gần nó nhất quanh bánh xe giành 80% quỹ thưởng. Phí nhà cái được trừ từ phần còn lại, và phần dư quay về giải độc đắc.',
+          when: 'Vài giây sau khi hết phút',
+        },
+      },
+      cta: {
+        kicker: 'Quay mỗi phút',
+        title: 'Bánh xe sắp quay lần nữa',
+        description: 'Chọn một con số chưa ai lấy trong phút này. Chúc may mắn!',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -349,8 +406,10 @@ const vi: Dict = {
     pot: 'Quỹ thưởng hôm nay',
     potHour: 'Quỹ thưởng giờ này',
     toDraw: 'đến giờ quay số · {day}',
+    potMinute: 'Quỹ thưởng phút này',
     tickets: '{n} vé hôm nay',
     ticketsHour: '{n} vé trong giờ này',
+    ticketsMinute: '{n} vé trong phút này',
     guesses: '{n} lượt đoán trong vòng này',
   },
 
@@ -403,7 +462,6 @@ const vi: Dict = {
     delete: 'Xóa chữ số cuối',
     dip: 'Chọn ngẫu nhiên',
     searchCountry: 'Tìm quốc gia',
-    country: 'Quốc gia hiển thị cùng vé của bạn',
     notSetUp: 'Trò chơi này chưa được thiết lập trên cụm này.',
     paused: 'Việc bán vé đang tạm dừng.',
     buy: 'Mua số {number} với giá ◎{price}',
@@ -499,6 +557,7 @@ const vi: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Bao gồm ◎{carry} chuyển sang từ vòng trước',
+    jackpot: 'Bao gồm ◎{carry} khi quay số: 30% của giải độc đắc ◎{jackpot}',
     split: '80% cho người thắng · {fee} phí nhà cái · phần còn lại cho vòng tiếp theo',
     inPlay: 'Các số đang chơi',
     empty: 'Chưa có vé nào',
@@ -508,15 +567,43 @@ const vi: Dict = {
     noMatch: 'Không có gì khớp với “{query}”',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Trò chơi',
-    title: 'Ba cách để chơi',
+    title: 'Bốn cách để chơi',
     description:
-      'Cùng các số, từ 0 đến {max}. Người thắng nhận 80% quỹ thưởng; phí nhà cái được trừ từ phần còn lại, và phần dư được chuyển sang vòng tiếp theo.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Thêm hai cách để chơi',
+      'Các số từ 0 đến {max} trong các trò xổ số và Đoán số, và từ 0 đến 99 trên bánh xe roulette. Người thắng nhận 80% quỹ thưởng; phí nhà cái được trừ từ phần còn lại, và phần dư được chuyển sang vòng tiếp theo.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Thêm ba cách để chơi',
     discover: 'Khám phá',
+    soon: 'Sắp có',
+    lottery: { short: 'Xổ số' },
+    poker: {
+      name: 'Poker',
+      short: 'Poker',
+      description: 'Poker sắp có trên S☉Lucky. Hiện chưa mở.',
+    },
+    blackjack: {
+      name: 'Blackjack',
+      short: '21',
+      description: 'Blackjack, trò chơi 21 điểm, sắp có trên S☉Lucky. Hiện chưa mở.',
+    },
+    baccarat: {
+      name: 'Baccarat',
+      short: 'Baccarat',
+      description: 'Baccarat sắp có trên S☉Lucky. Hiện chưa mở.',
+    },
+    queens: {
+      name: 'Queens',
+      short: 'Queens',
+      description: 'Queens sắp có trên S☉Lucky. Hiện chưa mở.',
+    },
+    roulette: {
+      name: 'Roulette',
+      short: 'Roulette',
+      description:
+        'Mỗi phút một lượt quay số trên bánh xe 100 số. Vé gần số được quay ra nhất quanh bánh xe sẽ thắng, và 30% giải độc đắc được cộng vào mọi quỹ thưởng.',
+    },
     daily: {
       name: 'Xổ số hằng ngày',
       short: 'Hằng ngày',
@@ -550,6 +637,30 @@ const vi: Dict = {
     foundByOther: 'Một người chơi khác đã tìm ra con số',
     nextRound: 'Một vòng mới với con số mới đang mở bán.',
     perGuess: 'Mỗi lượt đoán: 1 trên {n} ở lần kiểm tra tới',
+  },
+
+  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  roulette: {
+    /** The croupier's calls over the wheel. */
+    placeBets: 'Mời đặt cược',
+    noMoreBets: 'Ngừng đặt cược',
+    spinning: 'Đang quay…',
+    last: 'Lượt quay gần nhất',
+    landed: 'Viên bi dừng ở số {number}',
+    closestWins: 'Cược gần nhất, số {number}, nhận ◎{prize}',
+    /** The felt: one button per number, named for screen readers. */
+    table: 'Bàn roulette, các số từ 0 đến {max}',
+    free: 'Số {number}, còn trống',
+    taken: 'Số {number}, do {who} đặt cược',
+    mine: 'Số {number}, cược của bạn',
+    selected: 'Số {number}, trong chip của bạn',
+    /** Your chips, before they are placed. */
+    slip: 'Chip của bạn',
+    hint: 'Chạm vào các số còn trống trên bàn để xếp chip của bạn, rồi đặt tất cả cùng một lúc. Mỗi số chỉ nhận một cược mỗi vòng, và cược gần viên bi nhất, tính quanh bánh xe, sẽ thắng.',
+    place: 'Đặt {n} cược với giá ◎{price}',
+    clear: 'Xóa',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Mỗi phút',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -623,7 +734,13 @@ const vi: Dict = {
     joinedMany: '{n} người chơi mới đã vào bàn',
     hereNow: '{n} người đang ở đây',
     locked: '{who} đã chốt số {number}',
+    lockedMany: '{who} đã chốt {n} số',
     potNow: 'Quỹ thưởng hiện là ◎{pot} với {n} vé',
+    /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
+    login: '{who} đã đăng nhập',
+    signup: '{who} vừa tham gia S☉Lucky',
+    won: '{who} đã thắng ◎{amount}',
+    wonWith: '{game}, với số {number}',
   },
 
   /** Progress toasts for a transaction: {label} is one of the actions below. */
@@ -673,11 +790,44 @@ const vi: Dict = {
     disconnect: 'Ngắt kết nối',
   },
 
+  /** The profile form (wallet/ProfileModal.vue): sign up, sign in on a new device, or edit. */
+  profile: {
+    title: {
+      signup: 'Mời vào bàn',
+      signin: 'Chào mừng bạn trở lại',
+      edit: 'Hồ sơ của bạn',
+    },
+    body: 'Chọn một cái tên, một khuôn mặt và một lá cờ. Mọi người trên S☉Lucky sẽ thấy chúng khi bạn đăng nhập, đặt cược và thắng.',
+    signinBody: 'Ký một tin nhắn bằng ví của bạn để đăng nhập với tên {name} trên thiết bị này.',
+    name: 'Tên người dùng',
+    namePlaceholder: 'lucky_pirate',
+    nameHint: '3 đến 15 chữ cái, chữ số hoặc _',
+    nameTaken: 'Đã có người dùng tên này.',
+    reroll: 'Khuôn mặt mới',
+    upload: 'Tải lên',
+    badImage: 'Không dùng được ảnh này. Hãy thử ảnh khác.',
+    flag: 'Lá cờ của bạn',
+    adult: 'Tôi từ 18 tuổi trở lên',
+    signNote:
+      'Ví của bạn sẽ yêu cầu ký một tin nhắn: không có giao dịch, không mất phí. Nó giữ bạn đăng nhập trên thiết bị này trong 30 ngày.',
+    join: 'Ký và tham gia',
+    signIn: 'Đăng nhập',
+    save: 'Lưu',
+    later: 'Để sau',
+    failed: 'Chưa lưu được hồ sơ của bạn',
+    /** In the wallet menu. */
+    edit: 'Sửa hồ sơ',
+    create: 'Tạo hồ sơ',
+  },
+
   round: {
     title: 'Vòng {day}',
     back: 'Quay lại trò chơi',
     notDate:
-      'Đây không phải là một vòng của trò chơi này. Vòng hằng ngày được đặt tên theo dạng YYYY-MM-DD, vòng hằng giờ theo dạng YYYY-MM-DDTHH, và vòng Đoán số theo số thứ tự của chúng.',
+      'Đây không phải là một vòng của trò chơi này. Vòng hằng ngày được đặt tên theo dạng YYYY-MM-DD, vòng hằng giờ theo dạng YYYY-MM-DDTHH, vòng roulette theo dạng YYYY-MM-DDTHH:MM, và vòng Đoán số theo số thứ tự của chúng.',
+    pruned: 'Vòng này không còn trên chuỗi',
+    prunedHint:
+      'Tài khoản của một vòng roulette được đóng một giờ sau khi vòng kết thúc, và tiền thuê của nó quay về giải độc đắc; một vòng không ai chơi thì chưa từng có tài khoản. Kết quả quay số của vòng vẫn còn trong lịch sử giao dịch của chương trình.',
     kicker: 'Vòng',
     nobody: 'Không ai chơi trong vòng này',
     beFirst: 'Hãy là người đầu tiên mua vé trong vòng này.',
@@ -713,7 +863,28 @@ const vi: Dict = {
   },
 
   country: {
-    private: 'Riêng tư',
+    private: 'Cướp biển',
+  },
+
+  /** The error page (error.vue): a page that is not there (404), or one that broke. The lucky cat says the quips, the next one at each pet. */
+  lost: {
+    code: 'Lỗi {code}',
+    title: 'Ở đây không có may mắn',
+    body: 'Mèo thần tài của chúng tôi vẫy mãi vẫy mãi, nhưng trang này chẳng bao giờ xuất hiện.',
+    brokenTitle: 'Có gì đó bị hỏng',
+    brokenBody: 'Mèo thần tài vừa làm rơi thứ gì đó khỏi bàn. Hãy thử lại sau giây lát.',
+    home: 'Đưa tôi về trang chủ',
+    retry: 'Thử lại',
+    pet: 'Vuốt ve mèo thần tài',
+    quips: {
+      look: 'Meo? Tôi đã tìm dưới từng đồng xu. Chẳng có gì.',
+      wheel: 'Số {code} còn chẳng có trên vòng quay. Nó chỉ đến 99.',
+      wave: 'Tôi vẫy để gọi may mắn, không phải để tìm trang thất lạc.',
+      fetch: 'Tôi sẽ tha nó về cho bạn, nhưng tôi chỉ tha xu thôi.',
+      bag: 'Trong túi may mắn của tôi cũng không có.',
+      again: 'Vuốt ve tôi lần nữa đi. Trang sẽ không quay lại, nhưng dễ chịu lắm.',
+      jackpot: 'Trúng độc đắc! Tiếc là độc đắc vuốt ve. Trang vẫn biến mất.',
+    },
   },
 
   errors: {
@@ -767,6 +938,9 @@ const vi: Dict = {
       sessionExpired: 'Mua nhanh đã kết thúc. Hãy gia hạn hoặc tắt nó.',
       sessionBudgetLow: 'Mua nhanh không còn đủ tiền cho các vé này. Hãy nạp thêm, hoặc mua bằng ví của bạn.',
       invalidSessionExpiry: 'Mua nhanh phải kết thúc trong tương lai, trong vòng 30 ngày.',
+      notPrunable: 'Chỉ có thể xóa các vòng roulette.',
+      feeNotCollected: 'Phí của vòng này chưa được thu.',
+      pruneTooEarly: 'Một vòng ở lại trên chuỗi trong một giờ sau khi kết thúc.',
     },
   },
 
@@ -795,7 +969,7 @@ const vi: Dict = {
       },
       cookies: {
         label: 'Cookie và lưu trữ',
-        description: 'Không cookie, không trình theo dõi: năm thiết lập mà ứng dụng lưu trong trình duyệt của bạn.',
+        description: 'Không cookie, không trình theo dõi: sáu thiết lập mà ứng dụng lưu trong trình duyệt của bạn.',
       },
       play: {
         label: 'Chơi có trách nhiệm',
@@ -854,14 +1028,14 @@ const vi: Dict = {
       rounds: {
         title: 'Một vòng diễn ra thế nào',
         intro: 'Chương trình thực thi các quy tắc này; trang web chỉ hiển thị chúng:',
-        day: 'S☉Lucky có ba trò chơi. Trong xổ số hằng ngày, mỗi ngày UTC có một vòng, từ 00:00 UTC đến nửa đêm tiếp theo; trong xổ số hằng giờ, mỗi giờ UTC có một vòng. Trong Đoán số, một vòng không có thời điểm kết thúc: nó kéo dài cho đến khi một lượt đoán tìm ra con số của vòng.',
+        day: 'S☉Lucky có bốn trò chơi. Trong roulette, mỗi phút UTC có một vòng; trong xổ số hằng ngày, mỗi ngày UTC có một vòng, từ 00:00 UTC đến nửa đêm tiếp theo; trong xổ số hằng giờ, mỗi giờ UTC có một vòng. Trong Đoán số, một vòng không có thời điểm kết thúc: nó kéo dài cho đến khi một lượt đoán tìm ra con số của vòng.',
         number:
-          'Một vé là một con số, từ 0 đến số lớn nhất được đặt trong cấu hình của chương trình. Mỗi số chỉ thuộc về một vé trong mỗi vòng.',
+          'Một vé là một con số, từ 0 đến số lớn nhất được đặt trong cấu hình của chương trình, hoặc từ 0 đến 99 trong roulette. Mỗi số chỉ thuộc về một vé trong mỗi vòng.',
         price:
           'Mỗi trò chơi có giá vé và phí nhà cái riêng. Chúng được sao chép, cùng với số lớn nhất, khi một vòng mở, và giữ nguyên trong suốt vòng đó. Phí không bao giờ được vượt quá 20% quỹ thưởng. Khi mua, bạn không bao giờ trả nhiều hơn mức giá đã được hiển thị cho bạn.',
-        pot: 'Giá của mỗi vé được đưa vào quỹ thưởng của vòng, do chính tài khoản của vòng trên Solana nắm giữ. Trong các trò xổ số, một số ngẫu nhiên từ 0 đến số lớn nhất được quay ra và vé gần nó nhất sẽ thắng; nếu hòa, số nhỏ hơn thắng. Trong Đoán số, các lượt đoán mới được kiểm tra theo từng lô: một lô chứa con số với tỉ lệ bằng số lượt đoán trong lô chia cho số con số chưa được thử, đúng bằng tỉ lệ đối với một con số được giấu từ khi vòng mở.',
-        draw: 'Khi một vòng xổ số đã kết thúc, hoặc ngay khi có lượt đoán mới đang chờ kiểm tra, bất kỳ ai cũng có thể đóng vòng, quay số và trả thưởng. Chủ sở hữu vé thắng nhận 80% quỹ thưởng, phí nhà cái được chuyển vào kho bạc, và phần còn lại ở lại trong chương trình cho vòng tiếp theo của trò chơi được quay số.',
-        rent: 'Tài khoản vé còn giữ một khoản đặt cọc tiền thuê nhỏ, bạn sẽ nhận lại khi đóng vé sau khi vòng của nó đã được trả thưởng. Vé đầu tiên của một vòng còn trả tiền thuê cho tài khoản của vòng, tài khoản này ở lại trên Solana làm hồ sơ công khai của vòng. Trong các trò xổ số, mỗi vé còn trả tiền thuê cho 4 byte mà con số của nó chiếm trong tài khoản đó, khoản này không được hoàn lại.',
+        pot: 'Giá của mỗi vé được đưa vào quỹ thưởng của vòng, do chính tài khoản của vòng trên Solana nắm giữ. Trong các trò xổ số, một số ngẫu nhiên từ 0 đến số lớn nhất được quay ra và vé gần nó nhất sẽ thắng; nếu hòa, số nhỏ hơn thắng. Trong roulette, một số ngẫu nhiên từ 0 đến 99 được quay ra và vé gần nó nhất quanh bánh xe sẽ thắng, trên bánh xe đó 99 nằm cạnh 0; nếu hòa, số nằm trước số được quay ra thắng, và 30% giải độc đắc của roulette được cộng vào quỹ thưởng khi quay số. Trong Đoán số, các lượt đoán mới được kiểm tra theo từng lô: một lô chứa con số với tỉ lệ bằng số lượt đoán trong lô chia cho số con số chưa được thử, đúng bằng tỉ lệ đối với một con số được giấu từ khi vòng mở.',
+        draw: 'Khi một vòng xổ số đã kết thúc, hoặc ngay khi có lượt đoán mới đang chờ kiểm tra, bất kỳ ai cũng có thể đóng vòng, quay số và trả thưởng. Chủ sở hữu vé thắng nhận 80% quỹ thưởng, phí nhà cái được chuyển vào kho bạc, và phần còn lại ở lại trong chương trình cho vòng tiếp theo của trò chơi được quay số (với roulette, trong giải độc đắc của nó).',
+        rent: 'Tài khoản vé còn giữ một khoản đặt cọc tiền thuê nhỏ, bạn sẽ nhận lại khi đóng vé sau khi vòng của nó đã được trả thưởng. Vé đầu tiên của một vòng còn trả tiền thuê cho tài khoản của vòng, tài khoản này ở lại trên Solana làm hồ sơ công khai của vòng. Với roulette, giải độc đắc hoàn lại khoản tiền thuê đó cho người mua đầu tiên của vòng khi có đủ tiền, và khi vòng đã được trả thưởng, tài khoản của nó có thể được đóng một giờ sau khi vòng kết thúc, với tiền thuê quay về giải độc đắc. Trong các trò xổ số và roulette, mỗi vé còn trả tiền thuê cho 4 byte mà con số của nó chiếm trong tài khoản đó, khoản này không được hoàn lại cho người mua.',
       },
       wallet: {
         title: 'Ví và giao dịch của bạn',
@@ -877,7 +1051,7 @@ const vi: Dict = {
         price:
           'thay đổi giá vé (ít nhất ◎0.002) và phí nhà cái (tối đa 20%) của từng trò chơi, có hiệu lực từ vòng tiếp theo được mở của trò chơi đó;',
         pause:
-          'tạm dừng và tiếp tục bán vé. Việc tạm dừng chỉ ngăn vé mới: các vòng đã chơi vẫn có thể được quay số và trả thưởng;',
+          'tạm dừng và tiếp tục mở vòng mới. Việc tạm dừng chỉ ngăn mở vòng mới: một vòng đang bán vẫn tiếp tục bán đến khi kết thúc, và mọi vòng vẫn có thể được quay số và trả thưởng;',
         other: 'thay đổi kho bạc, số lớn nhất, và chính quản trị viên.',
         cannot:
           'Mã của chương trình không cho phép quản trị viên, hay bất kỳ ai khác, lấy quỹ thưởng của một vòng hoặc gửi nó đến bất kỳ đâu ngoài chủ sở hữu vé thắng, khoản phí của kho bạc và vòng tiếp theo của trò chơi, lấy nhiều hơn khoản phí, hoặc thu của người mua nhiều hơn mức giá đã được hiển thị cho họ.',
@@ -932,7 +1106,7 @@ const vi: Dict = {
         intro: 'Khi bạn mua vé, giao dịch và tài khoản của vé ghi lại công khai:',
         address: 'địa chỉ ví của bạn, và các giao dịch mà ví đó ký;',
         number: 'con số bạn chọn, vòng và thời điểm mua;',
-        flag: 'lá cờ quốc gia bạn chọn cho vé, hoặc không có cờ nếu bạn giữ kín.',
+        flag: 'lá cờ quốc gia bạn chọn cho vé, hoặc không có cờ nếu bạn giữ cờ Cướp biển 🏴‍☠️.',
         ledger:
           'Khi một vòng được quay số, tài khoản của vòng còn ghi lại địa chỉ người thắng, con số thắng và lá cờ của nó, cùng số tiền thưởng. Solana là một sổ cái công khai: ai cũng có thể đọc dữ liệu này, nhiều người lưu bản sao của nó, và nó ở đó vĩnh viễn. Đóng một vé sẽ xóa tài khoản của vé và hoàn lại tiền thuê, nhưng các giao dịch đã tạo và đóng vé vẫn còn trong sổ cái. Cả chúng tôi lẫn bất kỳ ai khác đều không thể thay đổi hay xóa nó.',
         link: 'Địa chỉ ví không phải là tên của bạn, nhưng có thể được liên kết với bạn, chẳng hạn qua một sàn giao dịch bạn đã dùng. Hãy dùng một ví riêng nếu bạn muốn tách việc chơi khỏi các hoạt động khác của mình.',
@@ -943,12 +1117,12 @@ const vi: Dict = {
         visitBody:
           'Trang web được lưu trữ trên Cloudflare. Như mọi trang web, nó nhận địa chỉ IP, user agent của trình duyệt và các trang bạn yêu cầu, để phân phối các trang đó và bảo vệ trang web khỏi bị lạm dụng. Cloudflare lưu nhật ký vận hành trong một thời gian giới hạn theo {policy}. Chúng tôi chỉ dùng chúng để vận hành và sửa lỗi trang web.',
         policy: 'chính sách quyền riêng tư của chính họ',
-        country: 'Quốc gia của bạn',
-        countryBody:
-          'Cloudflare cho máy chủ của chúng tôi biết mỗi yêu cầu đến từ quốc gia nào. Ứng dụng hỏi thông tin này một lần, để gợi ý lá cờ cho vé của bạn; bạn có thể thay đổi hoặc giữ kín trước khi mua. Máy chủ chỉ đọc quốc gia, không đọc địa chỉ IP của bạn, và không lưu lại.',
-        live: 'Bàn trực tiếp trên trang Chơi',
+        live: 'Bàn trực tiếp',
         liveBody:
-          'Khi trang Chơi đang mở, trình duyệt của bạn giữ một kết nối tới máy chủ của chúng tôi để người chơi thấy còn ai khác đang ở đó. Kết nối này chia sẻ ba thứ với những người khác trên trang: một id ngẫu nhiên chỉ dành cho kết nối đó, lá cờ mà vé của bạn hiển thị (không có nếu bạn giữ kín quốc gia), và việc bạn có đang nhập một con số hay không, không bao giờ là chính con số đó. Không có địa chỉ ví hay địa chỉ IP nào trong đó, và không có gì về kết nối được lưu trữ hay giữ lại sau khi nó đóng.',
+          'Khi trang web đang mở, trình duyệt của bạn giữ một kết nối tới máy chủ của chúng tôi để mọi người thấy ai đang ở đó và chuyện gì đang diễn ra. Mọi người trên trang thấy một id ngẫu nhiên chỉ dành cho kết nối đó, lá cờ bạn chọn (🏴‍☠️ nếu bạn giữ cờ Cướp biển), việc bạn có đang nhập một con số hay không, không bao giờ là chính con số đó, và việc bạn vừa mua vé trong một trò chơi. Khi bạn mua, trang của bạn cũng gửi vòng và các số của bạn: máy chủ của chúng tôi đọc những vé đó trên Solana và cho mọi người thấy tên và ảnh hồ sơ của bạn, hoặc địa chỉ ví rút gọn nếu bạn không có hồ sơ, cùng các số của bạn và quỹ thưởng. Các giải thưởng do máy chủ của chúng tôi trả cũng được hiển thị theo cách đó. Nếu bạn đã đăng nhập, mọi người cũng thấy tên và ảnh của bạn khi bạn vào. Không có gì về kết nối được lưu trữ hay giữ lại sau khi nó đóng.',
+        profile: 'Hồ sơ của bạn',
+        profileBody:
+          'Nếu bạn tạo hồ sơ, máy chủ của chúng tôi lưu nó theo địa chỉ ví của bạn: tên người dùng, lá cờ, ảnh của bạn (ảnh được tạo tự động, hoặc ảnh bạn tải lên, thu nhỏ còn 64 pixel), và thời điểm bạn xác nhận mình từ 18 tuổi trở lên. Hồ sơ là công khai: ai cũng có thể tra cứu nó theo địa chỉ của bạn, và mọi người trên trang đều thấy nó bên cạnh các lượt cược và chiến thắng của bạn. Để đăng nhập, ví của bạn ký một tin nhắn ghi tên trang web này, địa chỉ của bạn, xác nhận 18+ của bạn và thời hạn hết hiệu lực sau 30 ngày. Trình duyệt của bạn giữ chữ ký đó và gửi nó khi bạn truy cập; máy chủ của chúng tôi kiểm tra nó và không lưu lại. Bạn có thể thay đổi hồ sơ bất cứ lúc nào; để yêu cầu xóa, hãy gửi email đến {email}.',
         price: 'Giá SOL',
         priceBody:
           'Để hiển thị quỹ thưởng bằng đô la, máy chủ của chúng tôi lấy giá SOL từ Coinbase, hoặc từ CoinGecko nếu Coinbase không phản hồi, và lưu vào bộ nhớ đệm trong một phút. Các yêu cầu này xuất phát từ máy chủ của chúng tôi và không mang thông tin gì về bạn.',
@@ -972,19 +1146,19 @@ const vi: Dict = {
       },
       browser: {
         title: 'Những gì lưu lại trong trình duyệt của bạn',
-        body: 'Ứng dụng lưu năm thiết lập trong bộ nhớ cục bộ của trình duyệt: giao diện, ví dùng gần nhất, lựa chọn quốc gia, thiết lập âm thanh và ngôn ngữ của bạn. Trang {cookies} liệt kê chúng.',
+        body: 'Ứng dụng lưu sáu thiết lập trong bộ nhớ cục bộ của trình duyệt: giao diện, ví dùng gần nhất, phiên đăng nhập, lựa chọn quốc gia, thiết lập âm thanh và ngôn ngữ của bạn. Trang {cookies} liệt kê chúng.',
         cache:
           'Để mở được khi không có kết nối, ứng dụng còn lưu bản sao của các trang bạn truy cập và các tệp của chính nó trong bộ nhớ đệm của trình duyệt. Mỗi phiên bản mới của trang sẽ thay thế chúng.',
       },
       purposes: {
         title: 'Vì sao, và những gì chúng tôi không bao giờ làm',
-        body: 'Chúng tôi chỉ xử lý dữ liệu nêu trên để hiển thị trang web, vận hành trò chơi mà bạn yêu cầu chơi, giữ an toàn cho trang web và khắc phục sự cố. Chúng tôi không lập hồ sơ người dùng, không hiển thị quảng cáo, không bán dữ liệu hay chia sẻ dữ liệu với nhà quảng cáo.',
+        body: 'Chúng tôi chỉ xử lý dữ liệu nêu trên để hiển thị trang web, vận hành trò chơi mà bạn yêu cầu chơi, giữ an toàn cho trang web và khắc phục sự cố. Chúng tôi không theo dõi bạn, không lập hồ sơ quảng cáo, không hiển thị quảng cáo, không bán dữ liệu hay chia sẻ dữ liệu với nhà quảng cáo.',
       },
       rights: {
         title: 'Lựa chọn và quyền của bạn',
-        flag: 'Bạn có thể chơi mà không có cờ quốc gia: hãy chọn giữ kín trước khi mua.',
+        flag: 'Bạn có thể chơi mà không có cờ quốc gia, dưới cờ Cướp biển 🏴‍☠️, và không cần hồ sơ.',
         clear: 'Bạn có thể xóa các thiết lập trong trình duyệt bất cứ lúc nào, và dùng ví mới bất cứ khi nào bạn muốn.',
-        law: 'Tùy theo nơi bạn sống, bạn có thể có quyền truy cập, chỉnh sửa hoặc xóa dữ liệu cá nhân về bạn, hoặc phản đối cách dữ liệu đó được sử dụng. Hãy gửi email đến {email} và chúng tôi sẽ trả lời. Chúng tôi gần như không nắm giữ gì về bạn, và chúng tôi không thể thay đổi hay xóa những gì nằm trên Solana.',
+        law: 'Tùy theo nơi bạn sống, bạn có thể có quyền truy cập, chỉnh sửa hoặc xóa dữ liệu cá nhân về bạn, hoặc phản đối cách dữ liệu đó được sử dụng. Hãy gửi email đến {email} và chúng tôi sẽ trả lời. Ngoài hồ sơ mà bạn có thể chọn tạo, chúng tôi gần như không nắm giữ gì về bạn, và chúng tôi không thể thay đổi hay xóa những gì nằm trên Solana.',
       },
       children: {
         title: 'Trẻ em',
@@ -998,7 +1172,7 @@ const vi: Dict = {
 
     cookies: {
       description:
-        'Không cookie, không trình theo dõi: năm thiết lập mà ứng dụng lưu trong trình duyệt của bạn, và cách xóa chúng.',
+        'Không cookie, không trình theo dõi: sáu thiết lập mà ứng dụng lưu trong trình duyệt của bạn, và cách xóa chúng.',
       none: {
         title: 'Không cookie',
         p1: 'S☉Lucky không đặt cookie, và không tải bất kỳ script phân tích, quảng cáo hay theo dõi nào. Chính sách bảo mật của trang web chỉ cho phép script từ chính tên miền của nó.',
@@ -1008,7 +1182,7 @@ const vi: Dict = {
       storage: {
         title: 'Những gì ứng dụng lưu trong trình duyệt của bạn',
         intro:
-          'Ứng dụng lưu một vài thiết lập trong bộ nhớ cục bộ của trình duyệt, để lần sau chúng vẫn còn đó. Chúng ở lại trên thiết bị của bạn, với một ngoại lệ: lá cờ bạn chọn sẽ xuất hiện trên vé bạn mua, và được hiển thị trên bàn trực tiếp của trang Chơi khi bạn ở đó.',
+          'Ứng dụng lưu một vài thiết lập trong bộ nhớ cục bộ của trình duyệt, để lần sau chúng vẫn còn đó. Chúng ở lại trên thiết bị của bạn, với hai ngoại lệ: lá cờ bạn chọn sẽ xuất hiện trên vé bạn mua và được hiển thị cho mọi người trên trang khi bạn ở đó, và phiên đăng nhập của bạn được gửi đến máy chủ của chúng tôi khi bạn truy cập, để máy chủ kiểm tra rằng nó là của bạn.',
         key: 'Khóa',
         holds: 'Nội dung lưu',
         saved: 'Thời điểm lưu',
@@ -1025,8 +1199,13 @@ const vi: Dict = {
           holds: 'Tên của ví bạn kết nối gần nhất và địa chỉ của nó, để ứng dụng có thể kết nối lại.',
           when: 'Khi bạn kết nối ví; bị xóa khi bạn ngắt kết nối.',
         },
+        session: {
+          holds:
+            'Phiên đăng nhập của bạn: tin nhắn mà ví của bạn đã ký, cùng địa chỉ của bạn và thời hạn của nó, để bạn được giữ đăng nhập trong 30 ngày.',
+          when: 'Khi bạn đăng nhập hoặc tạo hồ sơ; bị xóa khi bạn ngắt kết nối ví.',
+        },
         country: {
-          holds: 'Lá cờ quốc gia bạn chọn cho vé, hoặc việc bạn giữ kín nó.',
+          holds: 'Lá cờ quốc gia bạn chọn cho vé, hoặc cờ Cướp biển 🏴‍☠️.',
           when: 'Khi bạn chọn một lá cờ.',
         },
         sound: {
@@ -1040,7 +1219,7 @@ const vi: Dict = {
       },
       clear: {
         title: 'Cách xóa',
-        disconnect: 'Ngắt kết nối ví trong ứng dụng để xóa {key}.',
+        disconnect: 'Ngắt kết nối ví trong ứng dụng để xóa {key} và {session}.',
         site: 'Xóa dữ liệu của trang web này trong phần cài đặt trình duyệt để xóa tất cả.',
         private: 'Trong cửa sổ ẩn danh, chúng bị xóa khi bạn đóng cửa sổ.',
         reset: 'Xóa chúng chỉ đặt lại các thiết lập này; vé của bạn nằm trên Solana và vẫn là của bạn.',
