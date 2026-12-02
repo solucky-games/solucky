@@ -76,6 +76,9 @@ export default defineNuxtConfig({
   modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxtjs/i18n'],
   css: ['~/assets/css/main.css'],
   devtools: { enabled: true },
+  // NUXT_BUILD_DIR builds somewhere else (`.nuxt` and `.output` inside it), so a build for the browser tests
+  // does not rewrite the files of a `nuxt dev` that is running.
+  ...(process.env.NUXT_BUILD_DIR && { buildDir: `${process.env.NUXT_BUILD_DIR}/.nuxt` }),
 
   app: {
     head: {
@@ -215,6 +218,7 @@ export default defineNuxtConfig({
   // Durable Object on Cloudflare, and in .data/profiles on Node.
   nitro: {
     compressPublicAssets: true,
+    ...(process.env.NUXT_BUILD_DIR && { output: { dir: `${process.env.NUXT_BUILD_DIR}/.output` } }),
     experimental: { websocket: true, tasks: true },
     // The site's crank, every minute. On Cloudflare, the Cron Trigger in
     // wrangler.jsonc must use the same pattern.
