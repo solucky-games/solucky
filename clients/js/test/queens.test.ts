@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 
+import { MatchStatus } from '../src/generated';
 import {
   applyMove,
+  flagFell,
+  slotsLeft,
   formatBoard,
   isLegalMove,
   legalMoves,
@@ -76,5 +79,23 @@ describe('queens rules', () => {
     expect(() => parseBoard('8/8/8')).toThrow();
     expect(() => parseBoard('9/8/8/8/8/8/8/8')).toThrow();
     expect(() => parseBoard('7x/8/8/8/8/8/8/8')).toThrow();
+  });
+});
+
+describe('clocks', () => {
+  // Seat 0 to move since slot 100 with 150 slots left; the first 2 slots of a move are free.
+  const match = { status: MatchStatus.Playing, turn: 0, clocks: [150n, 150n], turnSlot: 100n } as unknown as Parameters<
+    typeof slotsLeft
+  >[0];
+
+  test('charges the seat to move, after the grace', () => {
+    expect(slotsLeft(match, 0, 102n)).toBe(150n);
+    expect(slotsLeft(match, 0, 112n)).toBe(140n);
+    expect(slotsLeft(match, 1, 112n)).toBe(150n);
+  });
+
+  test('drops the flag when nothing is left', () => {
+    expect(flagFell(match, 252n)).toBe(false);
+    expect(flagFell(match, 253n)).toBe(true);
   });
 });

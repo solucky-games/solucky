@@ -12,28 +12,37 @@ import type {
   GetMultipleAccountsApi,
   GetProgramAccountsApi,
   Rpc,
+  TransactionSigner,
 } from '@solana/kit';
 import { fetchSysvarClock } from '@solana/sysvars';
 
+import { isClosable, isDealable } from './baccarat';
 import { isPinnedSlotExpired } from './draw';
 import { describeError } from './errors';
 import {
   findConfigPda,
   findGamePda,
   findTicketPda,
+  MatchResult,
+  MatchStatus,
   PRUNE_DELAY_SECONDS,
+  Outcome,
   type Round,
   RoundStatus,
   SOLUCKY_PROGRAM_ADDRESS,
+  TableStatus,
   type SoluckyPlugin,
 } from './generated';
-import { fetchPendingRounds, fetchRounds, fetchTicketByIndex } from './queries';
+import { flagFell, isMatchClosable } from './queens';
+import { fetchMatches, fetchPendingRounds, fetchRounds, fetchTables, fetchTicketByIndex } from './queries';
 import { formatPeriod, GAME_SLUGS, GameKind, isLottery, periodEnd, periodOf } from './time';
 
 /** What settling needs from a client: an RPC and the program plugin, with a funded payer behind it. */
 export type SettleClient = {
   rpc: Rpc<GetAccountInfoApi & GetMultipleAccountsApi & GetProgramAccountsApi>;
   solucky: SoluckyPlugin;
+  /** Signs for the steps that take a signer (sending an expired Queens match back). */
+  payer?: TransactionSigner;
 };
 
 export type SettleOptions = {
@@ -184,4 +193,88 @@ export async function pruneRounds(client: SettleClient, options: SettleOptions =
   }
   if (pruned) log(`roulette: pruned ${pruned} round(s), their rent back in the jackpot`);
   return pruned;
+}
+
+/**
+ * The crank's part at the baccarat tables: deals the joined tables whose
+ * slot passed (the players' pages deal them too; a deal past the slot's
+ * window pins a new one), and closes the tables dealt an hour ago, the
+ * house's take to the treasury. Returns how many tables it moved.
+ */
+export async function settleTables(client: SettleClient, options: SettleOptions = {}): Promise<number> {
+  const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log } = options;
+  const [tables, clock, config] = await Promise.all([
+    fetchTables(client.rpc, {}, programAddress),
+    fetchSysvarClock(client.rpc, { commitment: 'confirmed' }),
+    findConfigPda({ programAddress }).then(([address]) => client.solucky.accounts.config.fetch(address)),
+  ]);
+  const now = Number(clock.unixTimestamp) * 1000;
+  const ix = client.solucky.instructions;
+  let moved = 0;
+  for (const { address, data } of tables.reverse()) {
+    const label = `baccarat ${address}`;
+    try {
+      if (isDealable(data, clock.slot)) {
+        await ix.dealTable({ table: address, opener: data.opener, joiner: data.joiner }).sendTransaction();
+        const dealt = await client.solucky.accounts.table.fetch(address);
+        log(
+          dealt.data.status === TableStatus.Dealt
+            ? `${label}: dealt, ${Outcome[dealt.data.outcome]}`
+            : `${label}: slot ${data.targetSlot} expired, pinned a new one`,
+        );
+      } else if (isClosable(data, now)) {
+        await ix.closeTable({ table: address, opener: data.opener, treasury: config.data.treasury }).sendTransaction();
+        log(`${label}: closed, the ◎${Number(data.fee) / 1e9} take to the treasury`);
+      } else continue;
+      moved++;
+    } catch (error) {
+      log(`${label}: ${describeError(error)}`);
+    }
+  }
+  return moved;
+}
+
+/**
+ * The crank's part in Queens, behind the players' own pages, which do all
+ * of it first: sends back the waiting matches nobody kept, deals the joined
+ * ones whose slot passed, ends the ones whose clock ran out, pays the
+ * finished ones and closes them an hour later, the fee to the treasury.
+ * Returns how many matches it moved.
+ */
+export async function settleMatches(client: SettleClient, options: SettleOptions = {}): Promise<number> {
+  const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log } = options;
+  const [matches, clock, config] = await Promise.all([
+    fetchMatches(client.rpc, {}, programAddress),
+    fetchSysvarClock(client.rpc, { commitment: 'confirmed' }),
+    findConfigPda({ programAddress }).then(([address]) => client.solucky.accounts.config.fetch(address)),
+  ]);
+  const now = Number(clock.unixTimestamp) * 1000;
+  const ix = client.solucky.instructions;
+  let moved = 0;
+  for (const { address: queensMatch, data } of matches) {
+    const label = `queens ${queensMatch}`;
+    const [opener, joiner] = data.players as [Address, Address];
+    try {
+      if (data.status === MatchStatus.Waiting && clock.slot > data.expiresSlot && client.payer) {
+        await ix.cancelMatch({ signer: client.payer, queensMatch, opener }).sendTransaction();
+        log(`${label}: nobody kept it waiting, sent back`);
+      } else if (data.status === MatchStatus.Dealing && clock.slot > data.targetSlot) {
+        await ix.dealMatch({ queensMatch }).sendTransaction();
+        log(`${label}: dealt`);
+      } else if (flagFell(data, clock.slot)) {
+        await ix.claimTimeout({ queensMatch }).sendTransaction();
+        log(`${label}: out of time`);
+      } else if (data.status === MatchStatus.Over) {
+        await ix.settleMatch({ queensMatch, opener, joiner }).sendTransaction();
+        log(`${label}: paid, ${MatchResult[data.result]}`);
+      } else if (isMatchClosable(data, now)) {
+        await ix.closeMatch({ queensMatch, opener, treasury: config.data.treasury }).sendTransaction();
+        log(`${label}: closed, the ◎${Number(data.fee) / 1e9} fee to the treasury`);
+      } else continue;
+      moved++;
+    } catch (error) {
+      log(`${label}: ${describeError(error)}`);
+    }
+  }
+  return moved;
 }

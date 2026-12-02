@@ -14,15 +14,23 @@ import {
 } from '@solana/kit';
 
 import {
+  decodeMatch,
   decodeRound,
+  decodeTable,
   decodeTicket,
+  getMatchDiscriminatorBytes,
   getRoundDiscriminatorBytes,
   getRoundSize,
+  getTableDiscriminatorBytes,
   getTicketDiscriminatorBytes,
   getTicketSize,
   type Round,
   SOLUCKY_PROGRAM_ADDRESS,
+  type Table,
+  type TableStatus,
   type Ticket,
+  type Match,
+  type MatchStatus,
 } from './generated';
 import type { GameKind } from './time';
 
@@ -31,6 +39,9 @@ export const TICKET_OFFSETS = { round: 8, owner: 40, number: 72, index: 76 } as 
 
 /** Byte offsets of `Round` fields: `fee_collected` is the last one before the bump. */
 export const ROUND_OFFSETS = { kind: 8, winner: 172, feeCollected: 222 } as const;
+
+/** Byte offsets of `Table` fields, after the 8-byte discriminator. */
+export const TABLE_OFFSETS = { opener: 8, joiner: 40, status: 72 } as const;
 
 type ProgramAccountsRpc = Rpc<GetProgramAccountsApi>;
 type Filter = { dataSize: bigint } | { memcmp: { offset: bigint; bytes: Base58EncodedBytes; encoding: 'base58' } };
@@ -172,4 +183,39 @@ export function roundNumbers(data: ReadonlyUint8Array): number[] {
   const numbers: number[] = [];
   for (let at = getRoundSize(); at + 4 <= data.byteLength; at += 4) numbers.push(view.getUint32(at, true));
   return numbers;
+}
+
+/** Baccarat tables, newest first: all of them, or those with this status, opener or joiner. */
+export async function fetchTables(
+  rpc: ProgramAccountsRpc,
+  { status, opener, joiner }: { status?: TableStatus; opener?: Address; joiner?: Address } = {},
+  programAddress: Address = SOLUCKY_PROGRAM_ADDRESS,
+): Promise<Account<Table>[]> {
+  const filters = [memcmp(0, getTableDiscriminatorBytes())];
+  if (status !== undefined) filters.push(memcmp(TABLE_OFFSETS.status, Uint8Array.of(status)));
+  if (opener) filters.push(memcmp(TABLE_OFFSETS.opener, opener));
+  if (joiner) filters.push(memcmp(TABLE_OFFSETS.joiner, joiner));
+  const tables = await programAccounts(rpc, filters, decodeTable, programAddress);
+  return tables.sort((a, b) => Number(b.data.openedAt - a.data.openedAt));
+}
+
+/** Byte offsets of `Match` fields, after the 8-byte discriminator. */
+export const MATCH_OFFSETS = { status: 8, stakeTier: 9, timeTier: 10, opener: 11, joiner: 43 } as const;
+
+/**
+ * Queens matches, the latest to end first, then the ones not over: all of
+ * them, or those with this status, opener or joiner (while a match waits,
+ * its joiner is the wallet it is kept for, or the default key).
+ */
+export async function fetchMatches(
+  rpc: ProgramAccountsRpc,
+  { status, opener, joiner }: { status?: MatchStatus; opener?: Address; joiner?: Address } = {},
+  programAddress: Address = SOLUCKY_PROGRAM_ADDRESS,
+): Promise<Account<Match>[]> {
+  const filters = [memcmp(0, getMatchDiscriminatorBytes())];
+  if (status !== undefined) filters.push(memcmp(MATCH_OFFSETS.status, Uint8Array.of(status)));
+  if (opener) filters.push(memcmp(MATCH_OFFSETS.opener, opener));
+  if (joiner) filters.push(memcmp(MATCH_OFFSETS.joiner, joiner));
+  const matches = await programAccounts(rpc, filters, decodeMatch, programAddress);
+  return matches.sort((a, b) => Number(b.data.endedAt - a.data.endedAt));
 }

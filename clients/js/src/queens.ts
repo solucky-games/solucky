@@ -10,6 +10,55 @@
  * or the pawn's double step; a pawn that reaches the far rank becomes a queen.
  */
 
+import { type Match, MatchStatus, PRUNE_DELAY_SECONDS, Q_U_E_E_N_S, QUEENS_GRACE_SLOTS } from './generated';
+
+/** Queens' game kind: its `Game` holds the entry and the fee. It has matches, never rounds. */
+export const QUEENS = Q_U_E_E_N_S;
+
+/** A match's stake, by tier, as a multiple of the game's entry (`QUEENS_STAKES` in the program). */
+export const QUEENS_STAKES = [1n, 5n, 20n] as const;
+
+/** Each seat's time for the whole match, by tier, in slots (`QUEENS_CLOCKS` in the program): 1, 3 and 5 minutes. */
+export const QUEENS_CLOCKS = [150n, 450n, 750n] as const;
+
+/** How long a slot lasts, about: what turns a clock in slots into time on screen. */
+export const SLOT_MS = 400;
+
+/** The seat a wallet or a browser key plays for in a match, or null. */
+export function seatIn(match: Match, key: string): Seat | null {
+  for (const seat of [0, 1] as const) if (match.players[seat] === key || match.delegates[seat] === key) return seat;
+  return null;
+}
+
+/** Slots a seat has left at `slot`: its clock, less what the seat to move has used (the grace not counted). */
+export function slotsLeft(match: Match, seat: number, slot: bigint): bigint {
+  const left = match.clocks[seat]!;
+  if (match.status !== MatchStatus.Playing || match.turn !== seat) return left;
+  const used = slot - match.turnSlot - QUEENS_GRACE_SLOTS;
+  return used > 0n ? left - used : left;
+}
+
+/** Whether anyone can end the match on time now: the seat to move has less than nothing left. */
+export function flagFell(match: Match, slot: bigint): boolean {
+  return match.status === MatchStatus.Playing && slotsLeft(match, match.turn, slot) < 0n;
+}
+
+/** Whether a waiting match can still be joined at `slot`. */
+export function isJoinable(match: Match, slot: bigint): boolean {
+  return match.status === MatchStatus.Waiting && slot <= match.expiresSlot;
+}
+
+/** Whether anyone can close a match now (`now` in ms, the cluster's clock): paid, and over for an hour. */
+export function isMatchClosable(match: Match, now: number): boolean {
+  return match.status === MatchStatus.Settled && now >= Number(match.endedAt + PRUNE_DELAY_SECONDS) * 1000;
+}
+
+/** A seat's army as dealt: how many queens, and its wildcard (`Piece.Empty` for none). */
+export function armyOf(match: Match, seat: number): { queens: number; wildcard: number } {
+  const army = match.armies[seat]!;
+  return { queens: army & 3, wildcard: WILDCARDS[army >> 2] ?? Piece.Empty };
+}
+
 export const Piece = { Empty: 0, King: 1, Queen: 2, Rook: 3, Bishop: 4, Knight: 5, Pawn: 6 } as const;
 export type PieceKind = (typeof Piece)[keyof typeof Piece];
 export type Seat = 0 | 1;
