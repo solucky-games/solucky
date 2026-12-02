@@ -59,6 +59,7 @@ const sections = computed(() =>
       <li>{{ t('legal.terms.rounds.pot') }}</li>
       <li>{{ t('legal.terms.rounds.draw') }}</li>
       <li>{{ t('legal.terms.rounds.rent') }}</li>
+      <li>{{ t('legal.terms.rounds.queens') }}</li>
     </ul>
 
     <h2 id="wallet">{{ t('legal.terms.wallet.title') }}</h2>

@@ -22,7 +22,10 @@ const props = withDefaults(
   <component
     :is="props.as"
     class="relative bg-default"
-    :class="[props.rounded, props.sunken ? 'shadow-(--neu-in)' : props.hero ? 'shadow-(--neu-lg)' : 'shadow-(--neu)']"
+    :class="[
+      props.rounded,
+      props.sunken ? 'shadow-(--neu-in)' : props.hero ? 'rim-lucky shadow-(--neu-hero)' : 'shadow-(--neu)',
+    ]"
   >
     <slot />
   </component>

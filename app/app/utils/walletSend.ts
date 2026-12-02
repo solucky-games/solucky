@@ -27,6 +27,7 @@ import {
   isTransactionSendingSigner,
   type MicroLamports,
   pipe,
+  setTransactionMessageComputeUnitLimit,
   setTransactionMessageComputeUnitPrice,
   setTransactionMessageLifetimeUsingBlockhash,
   signature,
@@ -34,7 +35,10 @@ import {
   SOLANA_ERROR__BLOCK_HEIGHT_EXCEEDED,
   SolanaError,
   setTransactionMessageFeePayerSigner,
+  type GetLatestBlockhashApi,
   type Instruction,
+  type Rpc,
+  type SendTransactionApi,
   type Signature,
   type Transaction,
   type TransactionSigner,
@@ -325,4 +329,46 @@ function resourceLimitsSetter(rpc: unknown) {
         : message,
       config,
     );
+}
+
+type QuickRpc = Rpc<GetLatestBlockhashApi & SendTransactionApi>;
+let recent: {
+  rpc: unknown;
+  at: number;
+  value: Awaited<ReturnType<ReturnType<QuickRpc['getLatestBlockhash']>['send']>>['value'];
+} | null = null;
+
+/**
+ * Sends one transaction signed by a key the browser keeps, as fast as it
+ * goes: a blockhash kept for 20 seconds, a fixed compute limit and no
+ * simulation, so nothing is asked of the RPC before the send. It does not
+ * wait: the caller watches the chain for what the transaction changes, and
+ * calls `again` to send the same bytes once more if it is slow to land (the
+ * same signature, so it can only land once). Queens' moves go this way.
+ */
+export async function sendQuick(
+  rpc: QuickRpc,
+  signer: TransactionSigner,
+  instructions: readonly Instruction[],
+  computeUnits: number,
+): Promise<{ signature: Signature; again: () => Promise<void> }> {
+  if (!recent || recent.rpc !== rpc || Date.now() - recent.at > 20_000) {
+    recent = { rpc, at: Date.now(), value: (await rpc.getLatestBlockhash().send()).value };
+  }
+  const blockhash = recent.value;
+  const message = pipe(
+    createTransactionMessage({ version: 0 }),
+    (tx) => setTransactionMessageFeePayerSigner(signer, tx),
+    (tx) => setTransactionMessageLifetimeUsingBlockhash(blockhash, tx),
+    (tx) => setTransactionMessageComputeUnitLimit(computeUnits, tx),
+    (tx) => (priorityFee > 0n ? setTransactionMessageComputeUnitPrice(priorityFee as MicroLamports, tx) : tx),
+    (tx) => appendTransactionMessageInstructions(instructions, tx),
+  );
+  const transaction = await signTransactionMessageWithSigners(message);
+  const wire = getBase64EncodedWireTransaction(transaction);
+  const again = async () => {
+    await rpc.sendTransaction(wire, { encoding: 'base64', skipPreflight: true }).send();
+  };
+  await again();
+  return { signature: getSignatureFromTransaction(transaction), again };
 }

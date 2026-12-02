@@ -195,6 +195,8 @@ pub(crate) fn prepare_round(
     bump: u8,
     clock: &Clock,
 ) -> Result<bool> {
+    // The lotteries only: baccarat's game has tables, never rounds.
+    require!(kind <= ROULETTE, SoluckyError::InvalidGame);
     let on_sale = match period_seconds(kind) {
         Some(seconds) => period_of(clock.unix_timestamp, seconds)?,
         None => game.current_round,

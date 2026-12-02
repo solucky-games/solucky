@@ -63,6 +63,14 @@ describe('live table protocol', () => {
     expect(parseClientMessage(JSON.stringify({ t: 'bet', g: 0, p: 1, n: many }))).toEqual({ t: 'bet', g: 0 });
   });
 
+  it('accepts a Queens nudge for a match address only', () => {
+    const m = 'JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF';
+    expect(parseClientMessage(JSON.stringify({ t: 'qm', m, f: 1, to: 2 }))).toEqual({ t: 'qm', m });
+    expect(parseClientMessage('{"t":"qm","m":"not an address"}')).toBeNull();
+    expect(parseClientMessage('{"t":"qm","m":"0OIl"}')).toBeNull();
+    expect(parseClientMessage('{"t":"qm"}')).toBeNull();
+  });
+
   it('rate-limits each connection', () => {
     const bucket = { tokens: 6, at: 0 };
     const sent = Array.from({ length: 10 }, () => allow(bucket, 0));

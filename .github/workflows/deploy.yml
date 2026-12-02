@@ -49,6 +49,29 @@ jobs:
           # The commit CI passed on; empty (the chosen branch) when run by hand.
           ref: ${{ github.event.workflow_run.head_sha }}
 
+      # solucky.me plays with real SOL, so it only goes out once the program
+      # it plays on (the IDL's address) is deployed on Mainnet. After CI the
+      # Devnet site still goes out; by hand, asking for Mainnet fails.
+      - name: The program is on Mainnet
+        id: mainnet
+        if: env.SITES != 'devnet'
+        shell: bash
+        run: |
+          program=$(jq -r .address idl/solucky.json)
+          body="{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getAccountInfo\",\"params\":[\"$program\",{\"encoding\":\"base64\",\"dataSlice\":{\"offset\":0,\"length\":0}}]}"
+          # An RPC that cannot answer fails the run rather than pass for a missing program.
+          response=$(curl -sf --retry 5 https://api.mainnet-beta.solana.com -H 'content-type: application/json' -d "$body")
+          if ! jq -e 'has("result")' <<<"$response" >/dev/null; then
+            echo "::error::Mainnet RPC: $response"; exit 1
+          elif jq -e '.result.value.executable == true' <<<"$response" >/dev/null; then
+            echo "live=true" >> "$GITHUB_OUTPUT"
+          elif [ "$SITES" = mainnet ]; then
+            echo "::error::The program $program is not deployed on Mainnet"; exit 1
+          else
+            echo "::warning::The program $program is not deployed on Mainnet: only the Devnet site goes out"
+            echo "live=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -74,7 +97,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Deploy to Mainnet
-        if: env.SITES != 'devnet'
+        if: env.SITES != 'devnet' && steps.mainnet.outputs.live == 'true'
         working-directory: app
         run: bun x wrangler deploy
         env:
@@ -82,10 +105,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: The deployed sites serve the new build
+        env:
+          MAINNET_LIVE: ${{ steps.mainnet.outputs.live }}
         run: |
           build=$(jq -r .id app/.output/public/_nuxt/builds/latest.json)
           sites=""
-          [ "$SITES" != "devnet" ] && sites="$sites https://solucky.me"
+          [ "$SITES" != "devnet" ] && [ "$MAINNET_LIVE" = true ] && sites="$sites https://solucky.me"
           [ "$SITES" != "mainnet" ] && sites="$sites https://devnet.solucky.me"
           for site in $sites; do
             for i in $(seq 1 30); do

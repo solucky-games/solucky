@@ -9,6 +9,8 @@ import {
   pruneRounds,
   type Round,
   settleRounds,
+  settleMatches,
+  settleTables,
   SOLUCKY_PROGRAM_ADDRESS,
   soluckyProgram,
 } from '@solucky/client';
@@ -29,7 +31,8 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * something is due and otherwise every 10, or right after the minute turns
  * if that comes sooner, so a roulette round is drawn seconds after it ends.
  * It notifies the players who follow a drawn game, and once a run prunes the
- * roulette rounds settled over an hour ago. It signs with
+ * roulette rounds settled over an hour ago; deals and closes the baccarat
+ * tables. It signs with
  * `NUXT_CRANK_KEYPAIR` (a secret: the byte array of a lightly funded key
  * that only pays network fees), and does nothing without it.
  */
@@ -74,6 +77,10 @@ export default defineTask({
       await announceWin({ kind, period, owner, number, payout: String(payout) }).catch(failed('win toast'));
     };
     await pruneRounds(client, { programAddress, log }).catch(failed('pruning'));
+    // Baccarat, once a run: a backup for the players' pages, which deal their own tables.
+    await settleTables(client, { programAddress, log }).catch(failed('baccarat'));
+    // Queens too: its players' pages deal, claim and pay their own matches.
+    await settleMatches(client, { programAddress, log }).catch(failed('queens'));
 
     const deadline = Date.now() + RUN_MS;
     let passes = 0;

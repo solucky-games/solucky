@@ -54,8 +54,7 @@ const help = [
     <p>{{ t('legal.play.help.intro') }}</p>
     <ul>
       <li v-for="org in help" :key="org.url">
-        <a :href="org.url" target="_blank" rel="noopener">{{ org.name }}</a
-        >: {{ t(`legal.play.help.${org.where}`) }}
+        <a :href="org.url" target="_blank" rel="noopener">{{ org.name }}</a>: {{ t(`legal.play.help.${org.where}`) }}
       </li>
     </ul>
     <p>{{ t('legal.play.help.emergency') }}</p>

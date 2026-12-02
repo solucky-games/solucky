@@ -10,11 +10,13 @@ import { JACKPOT_SHARE_BPS, ROULETTE_MAX_NUMBER } from './generated';
 import { GameKind } from './time';
 
 export * from './generated';
+export * from './baccarat';
 export * from './batch';
 export * from './country';
 export * from './draw';
 export * from './endpoint';
 export * from './errors';
+export * from './queens';
 export * from './queries';
 export * from './session';
 export * from './settle';

@@ -75,6 +75,13 @@ test('a player signs up and the whole site hears it, by name', async ({ browser 
 
   await page.reload();
   await expect(watcher.getByText(`@${name} logged in`).first()).toBeVisible();
+
+  // The name is a page: the player, their address and their bet. The address leads there too.
+  await page.goto(`/${player.address}`);
+  await expect(page).toHaveURL(new RegExp(`/${name}$`));
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(`@${name}`);
+  await expect(page.getByText(player.address, { exact: true })).toBeVisible();
+  await expect(page.getByText(`#${spaced(number)}`)).toBeVisible();
   expect(errors).toEqual([]);
   expect(watcherErrors).toEqual([]);
 });

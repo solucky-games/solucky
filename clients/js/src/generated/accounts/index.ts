@@ -8,6 +8,8 @@
 
 export * from './config';
 export * from './game';
+export * from './match';
 export * from './round';
 export * from './session';
+export * from './table';
 export * from './ticket';

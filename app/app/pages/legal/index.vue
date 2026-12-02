@@ -51,8 +51,8 @@ const documents = LEGAL_PAGES.filter((page) => page.key !== 'notice');
     <p>{{ t('legal.notice.documents.intro') }}</p>
     <ul>
       <li v-for="page in documents" :key="page.to">
-        <NuxtLink :to="localePath(page.to)">{{ t(`legal.pages.${page.key}.label`) }}</NuxtLink
-        >: {{ t(`legal.pages.${page.key}.description`) }}
+        <NuxtLink :to="localePath(page.to)">{{ t(`legal.pages.${page.key}.label`) }}</NuxtLink>:
+        {{ t(`legal.pages.${page.key}.description`) }}
       </li>
     </ul>
 

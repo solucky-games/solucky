@@ -1,5 +1,7 @@
 use anchor_lang::prelude::*;
 
+use crate::state::{Outcome, Side};
+
 #[event]
 pub struct ConfigUpdated {
     pub authority: Pubkey,
@@ -76,6 +78,85 @@ pub struct PrizeClaimed {
     pub period: u32,
     pub winner: Pubkey,
     pub number: u32,
+    pub payout: u64,
+    pub fee: u64,
+}
+
+/// A baccarat table opened: `side` is the opener's.
+#[event]
+pub struct TableOpened {
+    pub table: Pubkey,
+    pub opener: Pubkey,
+    pub side: Side,
+    pub stake: u64,
+    pub fee_bps: u16,
+}
+
+/// A second player joined, or an expired slot was pinned again.
+#[event]
+pub struct TableJoined {
+    pub table: Pubkey,
+    pub joiner: Pubkey,
+    pub target_slot: u64,
+}
+
+#[event]
+pub struct TableCancelled {
+    pub table: Pubkey,
+}
+
+#[event]
+pub struct TableDealt {
+    pub table: Pubkey,
+    pub slot: u64,
+    pub slot_hash: [u8; 32],
+    pub randomness: [u8; 32],
+    pub player_cards: [u8; 3],
+    pub banker_cards: [u8; 3],
+    pub outcome: Outcome,
+    pub payout: u64,
+    pub fee: u64,
+}
+
+#[event]
+pub struct TableClosed {
+    pub table: Pubkey,
+    pub treasury: Pubkey,
+    pub fee: u64,
+}
+
+#[event]
+pub struct MatchOpened {
+    pub queens_match: Pubkey,
+    pub opener: Pubkey,
+    pub stake: u64,
+    pub fee_bps: u16,
+    pub time_tier: u8,
+}
+
+/// A second player joined, or an expired slot was pinned again.
+#[event]
+pub struct MatchJoined {
+    pub queens_match: Pubkey,
+    pub joiner: Pubkey,
+    pub target_slot: u64,
+}
+
+#[event]
+pub struct MatchDealt {
+    pub queens_match: Pubkey,
+    pub slot: u64,
+    pub slot_hash: [u8; 32],
+    pub armies: [u8; 2],
+    pub first: u8,
+}
+
+#[event]
+pub struct MatchEnded {
+    pub queens_match: Pubkey,
+    pub result: crate::state::MatchResult,
+    pub reason: crate::state::EndReason,
+    pub plies: u16,
     pub payout: u64,
     pub fee: u64,
 }

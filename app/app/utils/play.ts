@@ -7,9 +7,11 @@ export const HOME_KIND = gameFromSlug(HOME_GAME) as GameKind;
 /** The number games the header groups under its Lottery tab, in the order of their subtabs. */
 export const LOTTERY_KINDS: readonly GameKind[] = [GameKind.Daily, GameKind.Hourly, GameKind.Guess];
 
-/** The games announced in the header that are not open yet: each has a page at `/<slug>`. */
+/** The card games in the header, after the roulette: each has a page at `/<slug>`. */
 export const SOON_GAMES = ['poker', 'blackjack', 'baccarat', 'queens'] as const;
 export type SoonGame = (typeof SOON_GAMES)[number];
+/** Those of them already open to play for SOL: their tabs drop the "Soon" mark. */
+export const OPEN_GAMES: ReadonlySet<SoonGame> = new Set(['baccarat', 'queens']);
 
 /** A game's table: the home game's is the site's home (`/`), the others are at `/<slug>`. */
 export function playPath(slug: string): string {

@@ -3,6 +3,7 @@
  * default) and a picture, either generated from a seed or uploaded. Shared by
  * the browser and the server (server/utils/profile.ts), which keeps them.
  */
+import { GAME_SLUGS } from '@solucky/client';
 
 /** A player's picture: a generated one's seed, or an uploaded image's version. */
 export type Avatar = { s: number } | { v: string };
@@ -19,6 +20,21 @@ export interface Who {
 
 /** 3 to 15 letters, digits or underscores; unique whatever the case. */
 export const NAME_PATTERN = /^[A-Za-z0-9_]{3,15}$/;
+
+/**
+ * Names no player can claim: a player's page is `/<name>`, so these would
+ * hide the site's own pages (and `_` starts the framework's paths).
+ */
+const RESERVED_NAMES = new Set<string>([
+  ...GAME_SLUGS,
+  ...['poker', 'blackjack', 'baccarat', 'queens', 'lottery', 'info', 'legal', 'rounds', 'play', 'api'],
+  ...['admin', 'solucky', 'nexow'],
+]);
+
+export function isReservedName(name: string): boolean {
+  const key = name.toLowerCase();
+  return key.startsWith('_') || RESERVED_NAMES.has(key);
+}
 
 /** How long one signature keeps a device signed in. */
 export const SESSION_DAYS = 30;

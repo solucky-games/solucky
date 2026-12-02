@@ -1,18 +1,13 @@
 <script setup lang="ts">
-import { GAME_SLUGS, gameFromSlug, GameKind } from '@solucky/client';
-
-import { HOME_GAME } from '~/utils/play';
+import { GAME_SLUGS, GameKind } from '@solucky/client';
 
 // A game's table: the roulette's is the site's home (`/`), the others are
 // `/daily`, `/hourly` and `/guess` (`/roulette` redirects home, see
 // nuxt.config.ts). Each game's own page, how it plays, is under `/info`
-// (pages/info/[[game]].vue).
-definePageMeta({
-  validate: (route) => {
-    const slug = String(route.params.game ?? '');
-    return !slug || (slug !== HOME_GAME && gameFromSlug(slug) !== null);
-  },
-});
+// (pages/info/[[game]].vue). The path names the games (`GAME_SLUGS` but the
+// home game, test/routes.test.ts checks), so every other `/<name>` is a
+// player's page (pages/[player].vue).
+definePageMeta({ path: '/:game(daily|hourly|guess)?' });
 
 const { t } = useI18n();
 const game = useGame();
