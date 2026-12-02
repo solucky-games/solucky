@@ -12,7 +12,18 @@
  * to move, where it stands (play, check, mate, stale or dead) and its legal
  * moves by square of departure then of arrival, or `-`.
  */
-import { applyMove, formatBoard, inCheck, legalMoves, parseBoard, Piece, pieceOf, squareName, standingOf, WILDCARDS } from '@solucky/client';
+import {
+  applyMove,
+  formatBoard,
+  inCheck,
+  legalMoves,
+  parseBoard,
+  Piece,
+  pieceOf,
+  squareName,
+  standingOf,
+  WILDCARDS,
+} from '@solucky/client';
 
 /** Worked out by hand: the rules have to agree with these, not the other way round. */
 const BY_HAND = [

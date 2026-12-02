@@ -110,9 +110,7 @@ function reaches(board: QueensBoard, from: number, to: number): boolean {
       return (Math.abs(df) === 1 && Math.abs(dr) === 2) || (Math.abs(df) === 2 && Math.abs(dr) === 1);
     case Piece.Pawn:
       // One square ahead onto an empty square, or one diagonally ahead onto a piece to take.
-      return (
-        dr === forward(seat) && (df === 0 ? target === Piece.Empty : Math.abs(df) === 1 && target !== Piece.Empty)
-      );
+      return dr === forward(seat) && (df === 0 ? target === Piece.Empty : Math.abs(df) === 1 && target !== Piece.Empty);
     case Piece.Queen:
     case Piece.Rook:
     case Piece.Bishop: {
@@ -186,6 +184,14 @@ export function applyMove(board: QueensBoard, from: number, to: number): Uint8Ar
   next[to] = promotes ? pieceOf(Piece.Queen, seat) : moving;
   next[from] = Piece.Empty;
   return next;
+}
+
+/**
+ * Whether a move may be played as a match's first: it must not give check, so
+ * that no match is won before both seats have seen the board.
+ */
+export function opensMatch(board: QueensBoard, seat: number, from: number, to: number): boolean {
+  return !inCheck(applyMove(board, from, to), 1 - seat);
 }
 
 /**
