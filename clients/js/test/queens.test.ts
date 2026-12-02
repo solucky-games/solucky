@@ -5,6 +5,7 @@ import {
   formatBoard,
   isLegalMove,
   legalMoves,
+  opensMatch,
   parseBoard,
   Piece,
   pieceOf,
@@ -31,15 +32,23 @@ describe('queens rules', () => {
       );
       // The one-move check says the same as the list, for every pair of squares.
       const listed = new Set(legal.map((move) => move.from * 64 + move.to));
+      let agrees = true;
       for (let pair = 0; pair < 64 * 64; pair++) {
-        expect(isLegalMove(board, Number(seat), pair >> 6, pair & 63)).toBe(listed.has(pair));
+        agrees &&= isLegalMove(board, Number(seat), pair >> 6, pair & 63) === listed.has(pair);
       }
+      expect(agrees, line).toBe(true);
     }
   });
 
   test('a pawn becomes a queen on the far rank', () => {
     const board = applyMove(applyMove(parseBoard('8/P7/8/8/8/8/1p6/K6k'), 48, 56), 9, 1);
     expect(formatBoard(board)).toBe('Q7/8/8/8/8/8/8/Kq5k');
+  });
+
+  test('a first move cannot give check', () => {
+    const board = parseBoard('7k/8/8/8/8/8/8/KQ6');
+    expect(opensMatch(board, 0, 1, 57)).toBe(false);
+    expect(opensMatch(board, 0, 1, 9)).toBe(true);
   });
 
   test('a move leaves the board it was made on as it was', () => {
