@@ -66,6 +66,7 @@ describe('sitemapXml', () => {
     expect(sitemap).toContain(`<loc>${ORIGIN}/ja/daily</loc>`);
     expect(sitemap).toContain(`<loc>${ORIGIN}/info/daily</loc>`);
     expect(sitemap).toContain(`<loc>${ORIGIN}/fr/blackjack</loc>`);
+    expect(sitemap).toContain(`<loc>${ORIGIN}/fr/queens</loc>`);
     expect(sitemap).not.toContain('/roulette<');
     expect(sitemap).toContain(`<loc>${ORIGIN}/legal/terms</loc>`);
   });
@@ -117,6 +118,11 @@ describe('llmsTxt', () => {
   it('lists blackjack, free and off-chain, with its rules', () => {
     expect(text).toContain(`- [${en.games.blackjack.name}](${ORIGIN}/blackjack): ${en.games.blackjack.description}`);
     expect(text).toContain('20 seconds a move');
+  });
+
+  it('lists Queens with how it pays', () => {
+    expect(text).toContain(`- [${en.games.queens.name}](${ORIGIN}/queens): ${en.games.queens.description}`);
+    expect(text).toContain(en.queens.how.pay);
   });
 
   it('fills every value', () => {

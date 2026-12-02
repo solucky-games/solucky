@@ -71,17 +71,20 @@ export function localizedPath(code: string, path: string): string {
 
 /** Blackjack's table: head to head and free, off-chain, so not one of the program's games. */
 const BLACKJACK = playPath('blackjack');
+/** Queens' lobby: player against player, on-chain, in matches of its own instead of rounds. */
+const QUEENS = '/queens';
 
 /**
  * The pages worth indexing, in every language: each game's table (the
  * roulette's is the home, `/`) and its own page (the roulette's is `/info`),
- * blackjack's table, then the legal pages.
+ * blackjack's table and Queens' lobby, then the legal pages.
  */
 const HOME_FIRST = [HOME_GAME, ...GAME_SLUGS.filter((slug) => slug !== HOME_GAME)];
 export const INDEXED_PATHS: readonly { path: string; lastmod?: string }[] = [
   ...HOME_FIRST.map((slug) => ({ path: playPath(slug) })),
   ...HOME_FIRST.map((slug) => ({ path: infoPath(slug) })),
   { path: BLACKJACK },
+  { path: QUEENS },
   ...LEGAL_PAGES.map((page) => ({ path: page.to, lastmod: LEGAL_UPDATED })),
 ];
 
@@ -158,6 +161,7 @@ export function llmsTxt(facts: SiteFacts, d: Dict = en): string {
         `- [${d.games[slug].name}](${url(infoPath(slug))}): ${d.games[slug].description} [${d.nav.play}](${url(playPath(slug))})`,
     ),
     `- [${d.games.blackjack.name}](${url(BLACKJACK)}): ${d.games.blackjack.description} ${fill(d.blackjack.rules, { s: TURN_SECONDS })}`,
+    `- [${d.games.queens.name}](${url(QUEENS)}): ${d.games.queens.description} ${d.queens.how.pay} ${d.queens.how.chain}`,
   ];
   // Each game's four steps, in the dictionary's order.
   const how = GAME_SLUGS.map((slug: GameSlug) => {
