@@ -1,4 +1,5 @@
 import {
+  carryInFor,
   fetchAllMaybeGame,
   fetchRoundHeader,
   findGamePda,
@@ -14,7 +15,7 @@ let timer: ReturnType<typeof setInterval> | undefined;
 
 /**
  * The pot of every game's round on sale, carry included, refreshed once a
- * minute: for the play page's game switcher. Light on the RPC: the three game
+ * minute: for the play page's game switcher. Light on the RPC: the game
  * accounts in one call, then each round's fields without its numbers. The
  * page's own game has a live pot in `useLottery`; prefer that one.
  */
@@ -37,7 +38,7 @@ export function useGamePots() {
             const period = isLottery(kind) ? periodOf(kind, now.value) : game.data.currentRound;
             const [address] = await findRoundPda({ kind, period }, { programAddress });
             const round = await fetchRoundHeader(client.rpc, address);
-            return (round.exists ? round.data.pot : 0n) + game.data.carry;
+            return (round.exists ? round.data.pot : 0n) + carryInFor(kind, game.data.carry);
           }),
         );
       } catch {

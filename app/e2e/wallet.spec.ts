@@ -30,7 +30,7 @@ test('a wallet without sign-and-send (sign only) buys a number', async ({ page }
   const wallet = createTestWallet();
   await airdrop(wallet.address, 2_000_000_000);
   await installTestWallet(page, wallet);
-  await page.goto('/play');
+  await page.goto('/daily');
   await chooseWallet(page, 'Test Wallet');
   await expect(banner(page).getByText(wallet.address.slice(0, 4))).toBeVisible();
 
@@ -47,7 +47,7 @@ test('MetaMask-like: a wallet sharing its name with a Bitcoin wallet reconnects 
   const wallet = createTestWallet();
   await airdrop(wallet.address, 2_000_000_000);
   await installTestWallet(page, wallet, { name: 'MetaMask', twin: true, restoresSession: true, signAndSend: true });
-  await page.goto('/play');
+  await page.goto('/daily');
   await chooseWallet(page, 'MetaMask');
   await expect(banner(page).getByText(wallet.address.slice(0, 4))).toBeVisible();
 
@@ -62,7 +62,7 @@ test('MetaMask-like: a wallet sharing its name with a Bitcoin wallet reconnects 
 
 test('MetaMask-like: a wallet without a Solana account says so', async ({ page }) => {
   await installTestWallet(page, createTestWallet(), { name: 'MetaMask', twin: true, noAccounts: true });
-  await page.goto('/play');
+  await page.goto('/daily');
   await chooseWallet(page, 'MetaMask');
 
   await expect(toasts(page).getByText('Could not connect MetaMask')).toBeVisible();
@@ -79,7 +79,7 @@ test('a wallet that never answers connect does not block another one', async ({ 
   const wallet = createTestWallet();
   await installTestWallet(page, createTestWallet(), { name: 'Stuck Wallet', hangConnect: true });
   await installTestWallet(page, wallet);
-  await page.goto('/play');
+  await page.goto('/daily');
 
   await chooseWallet(page, 'Stuck Wallet');
   // The connect button stays usable while the stuck request is open.
@@ -95,7 +95,7 @@ test('a purchase the wallet never answers can be cancelled', async ({ page }) =>
   const wallet = createTestWallet();
   await airdrop(wallet.address, 2_000_000_000);
   await installTestWallet(page, wallet, { signAndSend: true, hangSign: true });
-  await page.goto('/play');
+  await page.goto('/daily');
   await chooseWallet(page, 'Test Wallet');
   await expect(banner(page).getByText(wallet.address.slice(0, 4))).toBeVisible();
 
@@ -114,7 +114,7 @@ test('Phantom-like "Unexpected error": the toast explains it and buying the othe
   const wallet = createTestWallet();
   await airdrop(wallet.address, 2_000_000_000);
   await installTestWallet(page, wallet, { signAndSend: true, failSignAndSend: true });
-  await page.goto('/play');
+  await page.goto('/daily');
   await chooseWallet(page, 'Test Wallet');
   await expect(banner(page).getByText(wallet.address.slice(0, 4))).toBeVisible();
 
@@ -136,7 +136,7 @@ test('Enter on the toast’s Cancel cancels instead of buying a second ticket', 
   const wallet = createTestWallet();
   await airdrop(wallet.address, 2_000_000_000);
   await installTestWallet(page, wallet, { signAndSend: true, hangSign: true });
-  await page.goto('/play');
+  await page.goto('/daily');
   await chooseWallet(page, 'Test Wallet');
   await expect(banner(page).getByText(wallet.address.slice(0, 4))).toBeVisible();
 
@@ -156,7 +156,7 @@ test('a wallet without SOL is told so before it signs anything', async ({ page }
   const errors = watchForPageErrors(page);
   const wallet = createTestWallet();
   await installTestWallet(page, wallet, { signAndSend: true });
-  await page.goto('/play');
+  await page.goto('/daily');
   await chooseWallet(page, 'Test Wallet');
   await expect(banner(page).getByText(wallet.address.slice(0, 4))).toBeVisible();
 

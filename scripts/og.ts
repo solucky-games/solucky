@@ -1,9 +1,9 @@
 /**
  * The images that shared links show (1200×630), one per game: each game's
  * own page's hero, laid out as a card and taken from a running site. The
- * daily lottery's is the site's own card, app/public/og.png; the others are
- * og-hourly.png and og-guess.png (`shareImagePath`). Retake them when a hero
- * changes.
+ * home game's (the roulette's) is the site's own card, app/public/og.png;
+ * the others are og-daily.png, og-hourly.png and og-guess.png
+ * (`shareImagePath`). Retake them when a hero changes.
  *
  *   bun run og                       the app on http://127.0.0.1:3000
  *   bun run og https://solucky.me    the live site
@@ -23,7 +23,7 @@ import sharp from 'sharp';
 
 import { GAME_SLUGS, type GameSlug } from '@solucky/client';
 
-import { homePath, shareImagePath } from '../app/app/utils/play';
+import { HOME_GAME, infoPath, shareImagePath } from '../app/app/utils/play';
 import en from '../app/i18n/locales/en';
 
 const site = (process.argv[2] ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
@@ -33,6 +33,7 @@ const CORES: Record<GameSlug, { label: string; big: string; small: string | null
   daily: { label: en.dial.draw, big: '00:00', small: 'UTC' },
   hourly: { label: en.dial.draw, big: ':00', small: 'UTC' },
   guess: { label: en.guess.noDeadline, big: '?', small: null },
+  roulette: { label: en.dial.draw, big: '0–99', small: en.roulette.everyMinute },
 };
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
@@ -40,12 +41,13 @@ for (const slug of GAME_SLUGS) {
   const words = {
     // The live site's address, whichever site the card is taken from.
     address: 'solucky.me',
-    games: [en.games.daily.name, en.games.hourly.name, en.games.guess.name].join(' · '),
+    // The home game first.
+    games: [HOME_GAME, ...GAME_SLUGS.filter((s) => s !== HOME_GAME)].map((s) => en.games[s].name).join(' · '),
     beta: en.header.beta,
     ...CORES[slug],
   };
   const file = new URL(`../app/public${shareImagePath(slug)}`, import.meta.url).pathname;
-  await card(`${site}${homePath(slug)}`, words, file);
+  await card(`${site}${infoPath(slug)}`, words, file);
   console.log(`app/public${shareImagePath(slug)}`);
 }
 await browser.close();

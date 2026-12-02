@@ -23,7 +23,7 @@ export const SOLUCKY_ERROR__INVALID_TICKET_PRICE = 0x1771; // 6001
 export const SOLUCKY_ERROR__FEE_TOO_HIGH = 0x1772; // 6002
 /** InvalidMaxNumber: The highest number must be greater than zero */
 export const SOLUCKY_ERROR__INVALID_MAX_NUMBER = 0x1773; // 6003
-/** Paused: Ticket sales are paused */
+/** Paused: New rounds are paused */
 export const SOLUCKY_ERROR__PAUSED = 0x1774; // 6004
 /** WrongRound: Tickets can only be bought for the round on sale */
 export const SOLUCKY_ERROR__WRONG_ROUND = 0x1775; // 6005
@@ -79,12 +79,19 @@ export const SOLUCKY_ERROR__SESSION_EXPIRED = 0x178d; // 6029
 export const SOLUCKY_ERROR__SESSION_BUDGET_LOW = 0x178e; // 6030
 /** InvalidSessionExpiry: A quick-buy session must end in the future, within 30 days */
 export const SOLUCKY_ERROR__INVALID_SESSION_EXPIRY = 0x178f; // 6031
+/** NotPrunable: Only roulette rounds can be pruned */
+export const SOLUCKY_ERROR__NOT_PRUNABLE = 0x1790; // 6032
+/** FeeNotCollected: The fee of this round has not been collected yet */
+export const SOLUCKY_ERROR__FEE_NOT_COLLECTED = 0x1791; // 6033
+/** PruneTooEarly: A round stays on-chain for an hour after it ends */
+export const SOLUCKY_ERROR__PRUNE_TOO_EARLY = 0x1792; // 6034
 
 export type SoluckyError =
   | typeof SOLUCKY_ERROR__ALL_TAKEN
   | typeof SOLUCKY_ERROR__BATCH_SEALED
   | typeof SOLUCKY_ERROR__DRAW_STILL_POSSIBLE
   | typeof SOLUCKY_ERROR__FEE_ALREADY_COLLECTED
+  | typeof SOLUCKY_ERROR__FEE_NOT_COLLECTED
   | typeof SOLUCKY_ERROR__FEE_TOO_HIGH
   | typeof SOLUCKY_ERROR__INVALID_COUNTRY
   | typeof SOLUCKY_ERROR__INVALID_GAME
@@ -92,12 +99,14 @@ export type SoluckyError =
   | typeof SOLUCKY_ERROR__INVALID_SESSION_EXPIRY
   | typeof SOLUCKY_ERROR__INVALID_TICKET_PRICE
   | typeof SOLUCKY_ERROR__NOTHING_TO_CHECK
+  | typeof SOLUCKY_ERROR__NOT_PRUNABLE
   | typeof SOLUCKY_ERROR__NOT_SESSION_KEY
   | typeof SOLUCKY_ERROR__NOT_WINNING_TICKET
   | typeof SOLUCKY_ERROR__NUMBER_OUT_OF_RANGE
   | typeof SOLUCKY_ERROR__OVERFLOW
   | typeof SOLUCKY_ERROR__PAUSED
   | typeof SOLUCKY_ERROR__PRICE_CHANGED
+  | typeof SOLUCKY_ERROR__PRUNE_TOO_EARLY
   | typeof SOLUCKY_ERROR__RANDOMNESS_UNAVAILABLE
   | typeof SOLUCKY_ERROR__ROUND_ALREADY_DRAWN
   | typeof SOLUCKY_ERROR__ROUND_FULL
@@ -121,6 +130,7 @@ if (process.env['NODE_ENV'] !== 'production') {
     [SOLUCKY_ERROR__BATCH_SEALED]: `The latest guesses are being checked; try again in a few seconds`,
     [SOLUCKY_ERROR__DRAW_STILL_POSSIBLE]: `The pinned slot can still be drawn`,
     [SOLUCKY_ERROR__FEE_ALREADY_COLLECTED]: `The fee of this round was already collected`,
+    [SOLUCKY_ERROR__FEE_NOT_COLLECTED]: `The fee of this round has not been collected yet`,
     [SOLUCKY_ERROR__FEE_TOO_HIGH]: `The fee is above the 20% cap`,
     [SOLUCKY_ERROR__INVALID_COUNTRY]: `The country must be an uppercase ISO 3166-1 alpha-2 code`,
     [SOLUCKY_ERROR__INVALID_GAME]: `Unknown game`,
@@ -128,12 +138,14 @@ if (process.env['NODE_ENV'] !== 'production') {
     [SOLUCKY_ERROR__INVALID_SESSION_EXPIRY]: `A quick-buy session must end in the future, within 30 days`,
     [SOLUCKY_ERROR__INVALID_TICKET_PRICE]: `The ticket price must be at least 0.002 SOL`,
     [SOLUCKY_ERROR__NOTHING_TO_CHECK]: `There are no new guesses to check`,
+    [SOLUCKY_ERROR__NOT_PRUNABLE]: `Only roulette rounds can be pruned`,
     [SOLUCKY_ERROR__NOT_SESSION_KEY]: `This key cannot spend from this session`,
     [SOLUCKY_ERROR__NOT_WINNING_TICKET]: `This is not the winning ticket`,
     [SOLUCKY_ERROR__NUMBER_OUT_OF_RANGE]: `The number is out of range`,
     [SOLUCKY_ERROR__OVERFLOW]: `Arithmetic overflow`,
-    [SOLUCKY_ERROR__PAUSED]: `Ticket sales are paused`,
+    [SOLUCKY_ERROR__PAUSED]: `New rounds are paused`,
     [SOLUCKY_ERROR__PRICE_CHANGED]: `The ticket price is higher than the price you accepted`,
+    [SOLUCKY_ERROR__PRUNE_TOO_EARLY]: `A round stays on-chain for an hour after it ends`,
     [SOLUCKY_ERROR__RANDOMNESS_UNAVAILABLE]: `The pinned slot's hash is not readable yet; try again shortly, or close the round again once it expired`,
     [SOLUCKY_ERROR__ROUND_ALREADY_DRAWN]: `The round was already drawn`,
     [SOLUCKY_ERROR__ROUND_FULL]: `This round has sold all the tickets it can hold`,

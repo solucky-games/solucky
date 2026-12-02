@@ -10,7 +10,7 @@ pub enum SoluckyError {
     FeeTooHigh,
     #[msg("The highest number must be greater than zero")]
     InvalidMaxNumber,
-    #[msg("Ticket sales are paused")]
+    #[msg("New rounds are paused")]
     Paused,
     #[msg("Tickets can only be bought for the round on sale")]
     WrongRound,
@@ -66,4 +66,10 @@ pub enum SoluckyError {
     SessionBudgetLow,
     #[msg("A quick-buy session must end in the future, within 30 days")]
     InvalidSessionExpiry,
+    #[msg("Only roulette rounds can be pruned")]
+    NotPrunable,
+    #[msg("The fee of this round has not been collected yet")]
+    FeeNotCollected,
+    #[msg("A round stays on-chain for an hour after it ends")]
+    PruneTooEarly,
 }

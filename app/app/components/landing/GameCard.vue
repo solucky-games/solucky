@@ -17,7 +17,7 @@ const slug = computed(() => GAME_SLUGS[props.kind] ?? 'daily');
 
 <template>
   <NuxtLink
-    :to="localePath(homePath(slug))"
+    :to="localePath(infoPath(slug))"
     class="group flex h-full flex-col rounded-[2rem] bg-default p-6 shadow-(--neu) transition-shadow duration-300 hover:shadow-(--neu-sm) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary active:shadow-(--neu-in-sm) sm:p-7"
   >
     <div class="flex items-center gap-4">

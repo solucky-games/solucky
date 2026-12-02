@@ -1,12 +1,17 @@
 /**
- * The live table: who else is on the play page right now, over the app's own
- * WebSocket (server/routes/_live.ts). Presence only. Tickets, pots and draws
- * come from the chain (useLottery), where nobody can fake them.
+ * The live table: who else is on the site right now, over the app's own
+ * WebSocket (server/routes/_live.ts), and what they do, for the toasts
+ * (AppLive.vue): visitors arriving, players signing up and in, bets the
+ * server read on-chain and wins the crank paid. Tickets, pots and draws on
+ * the page still come from the chain (useLottery); a `bet` event only says
+ * a game's round just changed, so a page reads it now.
  *
  * One connection per browser tab, opened by the first component that uses it
- * and closed with the last. Reconnects with backoff; a dropped socket only
- * dims the "live" light, the game keeps working without it.
+ * (AppLive, on every page) and closed with the last. Reconnects with backoff;
+ * a dropped socket only dims the "live" light, the game keeps working without it.
  */
+import type { Who } from '~/utils/profile';
+
 export type LiveStatus = 'connecting' | 'live' | 'offline';
 
 export interface LivePeer {
@@ -15,14 +20,28 @@ export interface LivePeer {
   pick: boolean;
 }
 
-export type LiveEvent = { t: 'join'; peer: LivePeer; online: number } | { t: 'leave'; id: string; online: number };
+export type LiveEvent =
+  | { t: 'join'; peer: LivePeer; online: number }
+  | { t: 'leave'; id: string; online: number }
+  /** Someone's tickets in game `g` just confirmed. */
+  | { t: 'bet'; g: number }
+  /** A player with a profile signed in. */
+  | { t: 'login'; who: Who; online: number }
+  | Extract<ServerMessage, { t: 'signup' | 'play' | 'win' }>;
 
 type ServerMessage =
   | { t: 'hello'; id: string; online: number; peers: LivePeer[] }
   | { t: 'join'; id: string; cc: string | null; online: number }
   | { t: 'leave'; id: string; online: number }
   | { t: 'peer'; id: string; cc: string | null }
-  | { t: 'pick'; id: string; on: boolean };
+  | { t: 'pick'; id: string; on: boolean }
+  | { t: 'bet'; id: string; g: number }
+  | { t: 'login'; id: string; cc: string | null; online: number; who: Who }
+  | { t: 'signup'; who: Who }
+  /** Tickets confirmed on-chain: the numbers, the pot after them (lamports) and the round's ticket count. */
+  | { t: 'play'; who: Who; g: number; n: number[]; pot: string; count: number }
+  /** A prize just paid (lamports). */
+  | { t: 'win'; who: Who; g: number; number: number; payout: string };
 
 const HEARTBEAT_MS = 20_000;
 /** The keypad counts as "in use" this long after the last key. */
@@ -36,7 +55,8 @@ const listeners = new Set<(event: LiveEvent) => void>();
 let socket: WebSocket | null = null;
 let users = 0;
 let attempt = 0;
-let announced = false;
+/** Who the table was told this tab is: null not yet, '' a visitor, else the signed-in address. */
+let announcedAs: string | null = null;
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
 let heartbeatTimer: ReturnType<typeof setInterval> | undefined;
 let pickTimer: ReturnType<typeof setTimeout> | undefined;
@@ -53,16 +73,36 @@ function emit(event: LiveEvent) {
   for (const listener of listeners) listener(event);
 }
 
+function send(message: object) {
+  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
+}
+
+/** Hello, and the heartbeat. A fresh one tells the table who this is, with the sign-in proof (useProfile). */
+function hello(fresh: boolean) {
+  const proof = fresh ? currentProof() : null;
+  if (fresh) announcedAs = proof?.address ?? '';
+  send({ t: 'hi', cc: useCountry().country.value, fresh, ...(proof && { proof }) });
+}
+
+/** Tells the table this tab just signed in, so everyone hears it by name. */
+export function announceSignIn() {
+  const proof = currentProof();
+  if (proof && announcedAs !== null && announcedAs !== proof.address) hello(true);
+}
+
+/**
+ * Tells the table this tab's tickets in game `kind` just confirmed, so the
+ * others read that round now, and names the round and the numbers: the
+ * server reads them on-chain and tells the whole site who bet.
+ */
+export function announceBet(kind: number, period: number, numbers: readonly number[]) {
+  if (socket?.readyState !== WebSocket.OPEN) return;
+  // The server reads at most 20 at once: a batch's first chunk speaks for it.
+  socket.send(JSON.stringify({ t: 'bet', g: kind, p: period, n: numbers.slice(0, 20) }));
+}
+
 export function useLive() {
   const { country } = useCountry();
-
-  function send(message: object) {
-    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
-  }
-
-  function hello(fresh: boolean) {
-    send({ t: 'hi', cc: country.value, fresh });
-  }
 
   function onMessage(raw: MessageEvent) {
     let message: ServerMessage;
@@ -78,8 +118,7 @@ export function useLive() {
         status.value = 'live';
         attempt = 0;
         // Announce ourselves once per visit; a reconnect is not a new player.
-        hello(!announced);
-        announced = true;
+        hello(announcedAs === null);
         if (picking) send({ t: 'pick', on: true });
         break;
       case 'join': {
@@ -103,6 +142,20 @@ export function useLive() {
         setPeers((map) =>
           map.set(message.id, { ...(map.get(message.id) ?? { cc: null }), id: message.id, pick: message.on }),
         );
+        break;
+      case 'bet':
+        emit({ t: 'bet', g: message.g });
+        break;
+      case 'login':
+        // A join, by name: they are at the table too.
+        online.value = message.online;
+        setPeers((map) => map.set(message.id, { pick: false, ...map.get(message.id), id: message.id, cc: message.cc }));
+        emit({ t: 'login', who: message.who, online: message.online });
+        break;
+      case 'signup':
+      case 'play':
+      case 'win':
+        emit(message);
         break;
     }
   }
@@ -162,7 +215,7 @@ export function useLive() {
     }, PICK_IDLE_MS);
   }
 
-  /** Subscribes to joins and leaves; the returned function unsubscribes. */
+  /** Subscribes to what happens at the table; the returned function unsubscribes. */
   function onEvent(listener: (event: LiveEvent) => void) {
     listeners.add(listener);
     return () => listeners.delete(listener);

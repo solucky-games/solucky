@@ -76,7 +76,7 @@ useHead({ meta: [{ name: 'theme-color', content: () => (colorMode.value === 'lig
 // A game's pages (its own page, its table, its rounds) share its card; the other pages, the home page's.
 const game = useGame();
 const section = usePageSection();
-const shareImage = computed(() => shareImagePath(section.value === null ? 'daily' : GAME_SLUGS[game.value]));
+const shareImage = computed(() => shareImagePath(section.value === null ? HOME_GAME : GAME_SLUGS[game.value]));
 
 // Defaults; each page sets its own title and summary over them.
 useSeoMeta({
@@ -98,6 +98,9 @@ useSeoMeta({
     </NuxtLayout>
     <ClientOnly>
       <LazyAppLangSuggest />
+      <!-- The live table on every page: its toasts, and the profile form a connected wallet opens. -->
+      <AppLive />
+      <WalletProfileModal />
     </ClientOnly>
   </UApp>
 </template>

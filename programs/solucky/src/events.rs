@@ -62,6 +62,14 @@ pub struct FeeCollected {
     pub fee: u64,
 }
 
+/// A settled roulette round was closed; its rent went back to the jackpot.
+#[event]
+pub struct RoundPruned {
+    pub kind: u8,
+    pub period: u32,
+    pub rent: u64,
+}
+
 #[event]
 pub struct PrizeClaimed {
     pub kind: u8,

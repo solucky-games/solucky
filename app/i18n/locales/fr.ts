@@ -5,7 +5,7 @@ const fr: Dict = {
   meta: {
     title: 'S☉Lucky : des jeux de loterie sur Solana',
     description:
-      'Choisis un numéro à la loterie quotidienne ou horaire, ou traque le numéro caché. Le gagnant remporte 80 % de la cagnotte. Chaque ticket, chaque cagnotte et chaque tirage vivent sur Solana et peuvent être vérifiés par n’importe qui.',
+      'Fais tourner la roulette chaque minute, choisis un numéro à la loterie quotidienne ou horaire, ou traque le numéro caché. Le gagnant remporte 80 % de la cagnotte. Chaque ticket, chaque cagnotte et chaque tirage vivent sur Solana et peuvent être vérifiés par n’importe qui.',
     ogImageAlt: 'S☉Lucky, des jeux de loterie sur Solana',
   },
 
@@ -89,7 +89,7 @@ const fr: Dict = {
   },
 
   home: {
-    lead: 'Un tirage chaque jour, un tirage chaque heure, et un numéro caché à débusquer. Le gagnant remporte 80 % de la cagnotte, et le reste est reporté sur la manche suivante. Chaque ticket, chaque lamport et chaque tirage vivent sur Solana, où n’importe qui peut les vérifier.',
+    lead: 'Une roulette qui tourne chaque minute, un tirage chaque jour, un tirage chaque heure, et un numéro caché à débusquer. Le gagnant remporte 80 % de la cagnotte, et le reste est reporté sur la manche suivante. Chaque ticket, chaque lamport et chaque tirage vivent sur Solana, où n’importe qui peut les vérifier.',
     playNow: 'Jouer maintenant',
     howItWorks: 'Comment ça marche',
 
@@ -154,7 +154,11 @@ const fr: Dict = {
       items: {
         what: {
           q: 'Qu’est-ce que S☉Lucky ?',
-          a: 'S☉Lucky, ce sont trois jeux de loterie sur Solana, créés par Nexow, Inc. : une loterie quotidienne, une loterie horaire et Devine le numéro. Chaque ticket, chaque cagnotte et chaque tirage est un compte d’un programme Solana open source, que n’importe qui peut vérifier. Le gagnant remporte 80 % de la cagnotte ; la commission de la maison est prélevée sur le reste, et le solde est reporté sur la manche suivante du jeu.',
+          a: 'S☉Lucky, ce sont quatre jeux de loterie sur Solana, créés par Nexow, Inc. : une roulette, une loterie quotidienne, une loterie horaire et Devine le numéro. Chaque ticket, chaque cagnotte et chaque tirage est un compte d’un programme Solana open source, que n’importe qui peut vérifier. Le gagnant remporte 80 % de la cagnotte ; la commission de la maison est prélevée sur le reste, et le solde est reporté sur la manche suivante du jeu (pour la roulette, sur son jackpot).',
+        },
+        roulette: {
+          q: 'Comment fonctionne la roulette ?',
+          a: 'Une nouvelle manche s’ouvre chaque minute (UTC), sur une roue portant les numéros de 0 à 99 dans l’ordre, où le 99 est voisin du 0. Chaque numéro ne peut être détenu que par un seul ticket par manche. Quelques secondes après la fin de la minute, un numéro est tiré au hasard, et le ticket le plus proche sur la roue gagne ; en cas d’égalité, le numéro qui précède le numéro tiré l’emporte. La cagnotte se compose des tickets de la manche plus 30 % du jackpot de la roulette : le gagnant en remporte 80 %, la commission de la maison est prélevée sur le reste, et le solde retourne au jackpot. Quand le jackpot contient assez, il rembourse aussi le loyer du compte de la manche au joueur qui ouvre la manche ; une heure après la fin de la manche, ce compte est fermé et son loyer retourne au jackpot.',
         },
         guess: {
           q: 'Comment fonctionne Devine le numéro ?',
@@ -162,15 +166,16 @@ const fr: Dict = {
         },
         real: {
           q: 'Est-ce de l’argent réel ?',
-          a: 'L’appli publique tourne sur le devnet de Solana, où le SOL est de l’argent de test gratuit, obtenu sur faucet.solana.com. Le programme fonctionne de la même façon sur le mainnet, mais exploiter une loterie en argent réel exige les licences adéquates là où tu opères.',
+          a: 'Oui. Ce site tourne sur Solana Mainnet : les tickets coûtent du vrai SOL, et les gains sont payés en vrai SOL. Pour essayer d’abord les jeux avec du SOL de test gratuit, choisis le réseau de test dans le menu des réglages. Ne joue qu’avec de l’argent que tu peux te permettre de perdre, et seulement là où les loteries en ligne sont légales pour toi.',
+          test: 'Non. Ce site tourne sur Solana {cluster}, où le SOL est de l’argent de test gratuit, obtenu sur le faucet et sans valeur : tu peux donc découvrir les jeux sans rien dépenser. Les mêmes jeux tournent avec du vrai SOL sur Solana Mainnet : choisis-le dans le menu des réglages.',
         },
         price: {
           q: 'Combien coûte un ticket ?',
-          a: 'Le prix de chaque jeu est fixé on-chain et affiché sur sa page Jouer. En plus du prix, un compte de ticket contient un petit dépôt de loyer, que tu récupères en fermant le ticket une fois la manche payée. Le premier ticket d’une manche paie aussi le loyer du compte de la manche, qui reste on-chain comme son registre public ; dans les loteries, chaque ticket paie aussi les 4 octets que son numéro y occupe.',
+          a: 'Le prix de chaque jeu est fixé on-chain et affiché sur sa page Jouer. En plus du prix, un compte de ticket contient un petit dépôt de loyer, que tu récupères en fermant le ticket une fois la manche payée. Le premier ticket d’une manche paie aussi le loyer du compte de la manche, qui reste on-chain comme son registre public ; pour la roulette, le jackpot rembourse ce loyer quand il contient assez, et le compte est fermé une heure après la fin de la manche. Dans les loteries et à la roulette, chaque ticket paie aussi les 4 octets que son numéro y occupe.',
         },
         odds: {
           q: 'Comment mes chances sont-elles calculées ?',
-          a: 'Dans les loteries, le ticket le plus proche du numéro tiré gagne : ta chance est donc la part de la plage de numéros plus proche de tes numéros que de ceux de n’importe qui d’autre. Un numéro éloigné des autres tickets en couvre une plus grande part. Dans Devine le numéro, chaque vérification trouve le numéro avec une probabilité égale aux nouvelles propositions divisées par les numéros pas encore essayés.',
+          a: 'Dans les loteries et à la roulette, le ticket le plus proche du numéro tiré gagne : ta chance est donc la part de la plage de numéros plus proche de tes numéros que de ceux de n’importe qui d’autre. Un numéro éloigné des autres tickets en couvre une plus grande part. Sur la roue de la roulette, la distance fait le tour, donc le 99 est voisin du 0. Dans Devine le numéro, chaque vérification trouve le numéro avec une probabilité égale aux nouvelles propositions divisées par les numéros pas encore essayés.',
         },
         draw: {
           q: 'Et si personne ne tire la manche ?',
@@ -178,11 +183,11 @@ const fr: Dict = {
         },
         country: {
           q: 'Pourquoi affichez-vous mon pays ?',
-          a: 'S☉Lucky a toujours affiché un drapeau à côté de chaque ticket. Nous suggérons ton pays à partir de ta connexion à notre hébergeur, sans aucune recherche auprès d’un tiers, et tu peux le changer ou le garder privé avant d’acheter. Il est enregistré on-chain avec ton ticket.',
+          a: 'S☉Lucky a toujours affiché un drapeau à côté de chaque ticket : le drapeau 🏴‍☠️ Pirate tant que tu n’as pas choisi de pays, dans ton profil ou avant d’acheter. Il est enregistré on-chain avec ton ticket.',
         },
         validator: {
           q: 'Un validateur peut-il fausser le tirage ?',
-          a: 'Les joueurs, non : le hash gagnant n’existe pas encore à la clôture des ventes. Le validateur qui produit le slot fixé pourrait l’influencer, en choisissant ce qui entre dans ce bloc ou en le sautant. C’est acceptable pour un jeu en argent de test ; pour des cagnottes en argent réel, le tirage devrait utiliser un oracle d’aléa vérifiable, et le README explique où en brancher un.',
+          a: 'Les joueurs, non : le hash gagnant n’existe pas encore à la clôture des ventes. Le validateur qui produit le slot fixé pourrait l’influencer, en choisissant ce qui entre dans ce bloc ou en le sautant. Le tirage n’utilise pas encore d’oracle d’aléa vérifiable ; le README sur GitHub explique ces limites.',
         },
       },
     },
@@ -214,11 +219,11 @@ const fr: Dict = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
-    /** The hourly and Guess pages' title; the daily lottery's page is the site's home and keeps meta.title. */
+    /** Each game's own page's title. */
     title: '{game} sur Solana',
     daily: {
       kicker: 'Loterie quotidienne · un tirage par jour',
@@ -346,6 +351,48 @@ const fr: Dict = {
         description: 'Essaie un numéro que personne n’a encore essayé. Bonne chance !',
       },
     },
+    roulette: {
+      kicker: 'Roulette · un tour chaque minute',
+      title: 'Choisis un numéro.',
+      titleEnd: 'Gagne chaque minute.',
+      lead: 'Une nouvelle manche chaque minute (UTC), sur une roue portant les numéros de 0 à 99. Choisis des numéros libres : quelques secondes après la fin de la minute, un numéro est tiré au hasard, et le ticket le plus proche sur la roue remporte 80 % de la cagnotte. À chaque manche, 30 % du jackpot rejoint la cagnotte.',
+      how: {
+        title: 'Quatre étapes, un tour par minute',
+        description:
+          'Les manches suivent l’horloge UTC : une nouvelle manche s’ouvre au début de chaque minute et est tirée quelques secondes après sa fin.',
+      },
+      steps: {
+        wallet: {
+          title: 'Connecte un portefeuille',
+          description:
+            'Solflare, Phantom, Backpack ou n’importe quel portefeuille compatible avec le Wallet Standard. Pas de compte, pas d’e-mail.',
+          when: 'À tout moment',
+        },
+        number: {
+          title: 'Choisis tes numéros',
+          description:
+            'N’importe quel numéro libre de 0 à 99 sur la roue. Chaque numéro ne peut être détenu que par un seul ticket par manche ; prends-en plusieurs pour couvrir une plus grande part de la roue.',
+          when: 'Jusqu’à la fin de la minute',
+        },
+        pot: {
+          title: 'Le jackpot s’en mêle',
+          description:
+            'Chaque ticket ajoute son prix à la cagnotte, et au tirage, 30 % du jackpot de la roulette la rejoint. Quand le jackpot contient assez, il rembourse aussi le loyer du compte de la manche à la personne qui ouvre la manche.',
+          when: 'Toute la minute',
+        },
+        win: {
+          title: 'Gagne quand la roue s’arrête',
+          description:
+            'Un numéro est tiré au hasard, et le ticket le plus proche sur la roue remporte 80 % de la cagnotte. La commission de la maison est prélevée sur le reste, et le solde retourne au jackpot.',
+          when: 'Quelques secondes après la minute',
+        },
+      },
+      cta: {
+        kicker: 'Elle tourne chaque minute',
+        title: 'La roue va bientôt tourner à nouveau',
+        description: 'Choisis un numéro que personne n’a encore pris cette minute-ci. Bonne chance !',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -354,8 +401,10 @@ const fr: Dict = {
     pot: 'Cagnotte du jour',
     potHour: 'Cagnotte de cette heure',
     toDraw: 'avant le tirage · {day}',
+    potMinute: 'Cagnotte de cette minute',
     tickets: '{n} ticket aujourd’hui | {n} tickets aujourd’hui',
     ticketsHour: '{n} ticket cette heure-ci | {n} tickets cette heure-ci',
+    ticketsMinute: '{n} ticket cette minute-ci | {n} tickets cette minute-ci',
     guesses: '{n} proposition dans cette manche | {n} propositions dans cette manche',
   },
 
@@ -408,7 +457,6 @@ const fr: Dict = {
     delete: 'Effacer le dernier chiffre',
     dip: 'Au hasard',
     searchCountry: 'Rechercher un pays',
-    country: 'Pays affiché avec ton ticket',
     notSetUp: 'Ce jeu n’est pas encore configuré sur ce cluster.',
     paused: 'Les ventes de tickets sont en pause.',
     buy: 'Acheter le {number} pour ◎{price}',
@@ -506,6 +554,7 @@ const fr: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Dont ◎{carry} reportés de la manche précédente',
+    jackpot: 'Dont ◎{carry} au tirage : 30 % du jackpot de ◎{jackpot}',
     split: '80 % au gagnant · {fee} de commission de la maison · le reste à la manche suivante',
     inPlay: 'Numéros en jeu',
     empty: 'Aucun ticket pour l’instant',
@@ -515,15 +564,21 @@ const fr: Dict = {
     noMatch: 'Rien en jeu ne correspond à « {query} »',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Jeux',
-    title: 'Trois façons de jouer',
+    title: 'Quatre façons de jouer',
     description:
-      'Les mêmes numéros, de 0 à {max}. Le gagnant remporte 80 % de la cagnotte ; la commission de la maison est prélevée sur le reste, et le solde est reporté sur la manche suivante.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Deux autres façons de jouer',
+      'Des numéros de 0 à {max} dans les loteries et Devine le numéro, et de 0 à 99 sur la roue de la roulette. Le gagnant remporte 80 % de la cagnotte ; la commission de la maison est prélevée sur le reste, et le solde est reporté sur la manche suivante.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Trois autres façons de jouer',
     discover: 'Découvrir',
+    roulette: {
+      name: 'Roulette',
+      short: 'Roulette',
+      description:
+        'Un tirage chaque minute sur une roue de 100 numéros. Le ticket le plus proche du numéro tiré sur la roue gagne, et 30 % du jackpot rejoint chaque cagnotte.',
+    },
     daily: {
       name: 'Loterie quotidienne',
       short: 'Quotidienne',
@@ -557,6 +612,30 @@ const fr: Dict = {
     foundByOther: 'Un autre joueur a trouvé le numéro',
     nextRound: 'Une nouvelle manche avec un nouveau numéro est en vente.',
     perGuess: 'Chaque essai : 1 sur {n} à la prochaine vérification',
+  },
+
+  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  roulette: {
+    /** The croupier's calls over the wheel. */
+    placeBets: 'Faites vos jeux',
+    noMoreBets: 'Rien ne va plus',
+    spinning: 'La roue tourne…',
+    last: 'Dernier tour',
+    landed: 'La bille s’est arrêtée sur le {number}',
+    closestWins: 'La mise la plus proche, le {number}, remporte ◎{prize}',
+    /** The felt: one button per number, named for screen readers. */
+    table: 'Table de roulette, numéros de 0 à {max}',
+    free: '{number}, libre',
+    taken: '{number}, misé par {who}',
+    mine: '{number}, ta mise',
+    selected: '{number}, dans tes jetons',
+    /** Your chips, before they are placed. */
+    slip: 'Tes jetons',
+    hint: 'Touche les numéros libres sur la table pour empiler tes jetons, puis place-les tous d’un coup. Chaque numéro accepte une mise par manche, et la mise la plus proche de la bille, autour de la roue, gagne.',
+    place: 'Placer {n} mise pour ◎{price} | Placer {n} mises pour ◎{price}',
+    clear: 'Effacer',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Chaque minute',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -631,8 +710,14 @@ const fr: Dict = {
     joinedMany: '{n} nouveau joueur a rejoint la table | {n} nouveaux joueurs ont rejoint la table',
     hereNow: '{n} ici en ce moment',
     locked: '{who} a joué le {number}',
+    lockedMany: '{who} a joué {n} numéros',
     potNow:
       'La cagnotte est maintenant de ◎{pot} avec {n} ticket | La cagnotte est maintenant de ◎{pot} avec {n} tickets',
+    /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
+    login: '{who} vient de se connecter',
+    signup: '{who} vient de rejoindre S☉Lucky',
+    won: '{who} a gagné ◎{amount}',
+    wonWith: '{game}, avec le numéro {number}',
   },
 
   /** Progress toasts for a transaction: {label} is one of the actions below. */
@@ -684,11 +769,44 @@ const fr: Dict = {
     disconnect: 'Déconnecter',
   },
 
+  /** The profile form (wallet/ProfileModal.vue): sign up, sign in on a new device, or edit. */
+  profile: {
+    title: {
+      signup: 'Prends place',
+      signin: 'Te revoilà',
+      edit: 'Ton profil',
+    },
+    body: 'Choisis un nom, une tête et un drapeau. Tout le monde sur S☉Lucky les voit quand tu te connectes, quand tu mises et quand tu gagnes.',
+    signinBody: 'Signe un message avec ton portefeuille pour te connecter en tant que {name} sur cet appareil.',
+    name: 'Nom d’utilisateur',
+    namePlaceholder: 'pirate_veinard',
+    nameHint: 'De 3 à 15 lettres, chiffres ou _',
+    nameTaken: 'Quelqu’un a déjà ce nom.',
+    reroll: 'Autre tête',
+    upload: 'Importer',
+    badImage: 'Impossible d’utiliser cette image. Essaie-en une autre.',
+    flag: 'Ton drapeau',
+    adult: 'J’ai 18 ans ou plus',
+    signNote:
+      'Ton portefeuille te demande de signer un message : aucune transaction, aucuns frais. Ta session reste ainsi ouverte sur cet appareil pendant 30 jours.',
+    join: 'Signer et rejoindre',
+    signIn: 'Se connecter',
+    save: 'Enregistrer',
+    later: 'Plus tard',
+    failed: 'Ton profil n’a pas été enregistré',
+    /** In the wallet menu. */
+    edit: 'Modifier le profil',
+    create: 'Créer un profil',
+  },
+
   round: {
     title: 'Manche du {day}',
     back: 'Retour au jeu',
     notDate:
-      'Ce n’est pas une manche de ce jeu. Les manches quotidiennes sont nommées YYYY-MM-DD, les manches horaires YYYY-MM-DDTHH, et celles de Devine le numéro par leur numéro.',
+      'Ce n’est pas une manche de ce jeu. Les manches quotidiennes sont nommées YYYY-MM-DD, les manches horaires YYYY-MM-DDTHH, celles de la roulette YYYY-MM-DDTHH:MM, et celles de Devine le numéro par leur numéro.',
+    pruned: 'Cette manche n’est plus on-chain',
+    prunedHint:
+      'Le compte d’une manche de la roulette est fermé une heure après la fin de la manche, et son loyer retourne au jackpot ; une manche où personne n’a joué n’en a jamais eu. Son tirage reste dans l’historique des transactions du programme.',
     kicker: 'Manche',
     nobody: 'Personne n’a joué dans cette manche',
     beFirst: 'Sois la première personne à acheter un ticket dans cette manche.',
@@ -725,7 +843,7 @@ const fr: Dict = {
   },
 
   country: {
-    private: 'Privé',
+    private: 'Pirate',
   },
 
   errors: {
@@ -782,6 +900,9 @@ const fr: Dict = {
       sessionBudgetLow:
         'Il reste trop peu dans l’achat rapide pour ces tickets. Ajoute des fonds, ou achète avec ton portefeuille.',
       invalidSessionExpiry: 'L’achat rapide doit se terminer dans le futur, d’ici 30 jours au plus.',
+      notPrunable: 'Seules les manches de la roulette peuvent être supprimées.',
+      feeNotCollected: 'La commission de cette manche n’a pas encore été perçue.',
+      pruneTooEarly: 'Une manche reste on-chain pendant une heure après sa fin.',
     },
   },
 
@@ -810,7 +931,7 @@ const fr: Dict = {
       },
       cookies: {
         label: 'Cookies et stockage',
-        description: 'Pas de cookies, pas de traceurs : les cinq réglages que l’appli garde dans ton navigateur.',
+        description: 'Pas de cookies, pas de traceurs : les six réglages que l’appli garde dans ton navigateur.',
       },
       play: {
         label: 'Jeu responsable',
@@ -869,14 +990,14 @@ const fr: Dict = {
       rounds: {
         title: 'Comment fonctionne une manche',
         intro: 'Le programme applique ces règles ; le site ne fait que les afficher :',
-        day: 'S☉Lucky propose trois jeux. Dans la loterie quotidienne, une manche a lieu par jour UTC, de 00:00 UTC au minuit suivant ; dans la loterie horaire, par heure UTC. Dans Devine le numéro, une manche n’a pas d’heure de fin : elle dure jusqu’à ce qu’une proposition trouve son numéro.',
+        day: 'S☉Lucky propose quatre jeux. À la roulette, une manche a lieu par minute UTC ; dans la loterie quotidienne, par jour UTC, de 00:00 UTC au minuit suivant ; dans la loterie horaire, par heure UTC. Dans Devine le numéro, une manche n’a pas d’heure de fin : elle dure jusqu’à ce qu’une proposition trouve son numéro.',
         number:
-          'Un ticket correspond à un numéro, de 0 au numéro le plus élevé fixé dans la configuration du programme. Chaque numéro ne peut être détenu que par un seul ticket par manche.',
+          'Un ticket correspond à un numéro, de 0 au numéro le plus élevé fixé dans la configuration du programme, ou de 0 à 99 à la roulette. Chaque numéro ne peut être détenu que par un seul ticket par manche.',
         price:
           'Chaque jeu a son propre prix de ticket et sa propre commission de la maison. Ils sont copiés, avec le numéro le plus élevé, à l’ouverture d’une manche, et restent fixes pour cette manche. La commission ne peut jamais dépasser 20 % de la cagnotte. Quand tu achètes, tu ne paies jamais plus que le prix qui t’a été affiché.',
-        pot: 'Le prix de chaque ticket va dans la cagnotte de la manche, détenue par le compte propre de la manche sur Solana. Dans les loteries, un numéro aléatoire entre 0 et le numéro le plus élevé est tiré, et le ticket le plus proche gagne ; en cas d’égalité, le numéro le plus bas l’emporte. Dans Devine le numéro, les nouvelles propositions sont vérifiées par lots : un lot contient le numéro avec une probabilité égale à ses propositions divisées par les numéros pas encore essayés, la même que pour un numéro caché à l’ouverture de la manche.',
-        draw: 'Une fois qu’une manche de loterie est terminée, ou dès que de nouvelles propositions attendent une vérification, n’importe qui peut clôturer la manche, la tirer et la payer. Le propriétaire du ticket gagnant reçoit 80 % de la cagnotte, la commission de la maison va à la trésorerie, et le reste demeure dans le programme pour être tiré lors de la manche suivante du jeu.',
-        rent: 'Un compte de ticket contient aussi un petit dépôt de loyer, que tu récupères en fermant le ticket une fois sa manche payée. Le premier ticket d’une manche paie aussi le loyer du compte de la manche, qui reste sur Solana comme registre public de la manche. Dans les loteries, chaque ticket paie aussi le loyer des 4 octets que son numéro occupe dans ce compte, qui n’est pas restitué.',
+        pot: 'Le prix de chaque ticket va dans la cagnotte de la manche, détenue par le compte propre de la manche sur Solana. Dans les loteries, un numéro aléatoire entre 0 et le numéro le plus élevé est tiré, et le ticket le plus proche gagne ; en cas d’égalité, le numéro le plus bas l’emporte. À la roulette, un numéro aléatoire entre 0 et 99 est tiré, et le ticket le plus proche sur la roue gagne, le 99 étant voisin du 0 ; en cas d’égalité, le numéro qui précède le numéro tiré l’emporte, et 30 % du jackpot de la roulette rejoint la cagnotte au tirage. Dans Devine le numéro, les nouvelles propositions sont vérifiées par lots : un lot contient le numéro avec une probabilité égale à ses propositions divisées par les numéros pas encore essayés, la même que pour un numéro caché à l’ouverture de la manche.',
+        draw: 'Une fois qu’une manche de loterie est terminée, ou dès que de nouvelles propositions attendent une vérification, n’importe qui peut clôturer la manche, la tirer et la payer. Le propriétaire du ticket gagnant reçoit 80 % de la cagnotte, la commission de la maison va à la trésorerie, et le reste demeure dans le programme pour être tiré lors de la manche suivante du jeu (pour la roulette, dans son jackpot).',
+        rent: 'Un compte de ticket contient aussi un petit dépôt de loyer, que tu récupères en fermant le ticket une fois sa manche payée. Le premier ticket d’une manche paie aussi le loyer du compte de la manche, qui reste sur Solana comme registre public de la manche. À la roulette, le jackpot rembourse ce loyer au premier acheteur de la manche quand il contient assez, et une fois la manche payée, son compte peut être fermé une heure après sa fin, son loyer retournant au jackpot. Dans les loteries et à la roulette, chaque ticket paie aussi le loyer des 4 octets que son numéro occupe dans ce compte, qui n’est pas restitué à l’acheteur.',
       },
       wallet: {
         title: 'Ton portefeuille et tes transactions',
@@ -892,7 +1013,7 @@ const fr: Dict = {
         price:
           'modifier le prix du ticket de chaque jeu (au moins ◎0,002) et sa commission de la maison (au plus 20 %), avec effet à partir de la prochaine manche de ce jeu qui s’ouvre ;',
         pause:
-          'suspendre et reprendre la vente de tickets. Une pause n’arrête que les nouveaux tickets : les manches déjà jouées peuvent toujours être tirées et payées ;',
+          'suspendre et reprendre l’ouverture de nouvelles manches. Une pause empêche seulement l’ouverture de nouvelles manches : une manche déjà en vente continue jusqu’à sa fin, et toute manche peut toujours être tirée et payée ;',
         other: 'changer la trésorerie, le numéro le plus élevé, et l’autorité elle-même.',
         cannot:
           'Le code du programme ne permet ni à l’autorité ni à personne d’autre de prendre la cagnotte d’une manche ou de l’envoyer ailleurs qu’au propriétaire du ticket gagnant, à la trésorerie pour la commission et à la manche suivante du jeu, de prélever plus que la commission, ou de faire payer à un acheteur plus que le prix qui lui a été affiché.',
@@ -949,7 +1070,7 @@ const fr: Dict = {
         intro: 'Quand tu achètes un ticket, la transaction et le compte du ticket enregistrent publiquement :',
         address: 'l’adresse de ton portefeuille, et les transactions qu’il signe ;',
         number: 'le numéro que tu as choisi, la manche et l’heure de l’achat ;',
-        flag: 'le drapeau de pays que tu as choisi pour le ticket, ou aucun si tu le gardes privé.',
+        flag: 'le drapeau de pays que tu as choisi pour le ticket, ou aucun si tu gardes le drapeau 🏴‍☠️ Pirate.',
         ledger:
           'Quand une manche est tirée, son compte enregistre aussi l’adresse du gagnant, le numéro gagnant et son drapeau, ainsi que le gain versé. Solana est un registre public : n’importe qui peut lire ces données, beaucoup de gens en conservent des copies, et elles y restent pour de bon. Fermer un ticket supprime son compte et restitue son loyer, mais les transactions qui l’ont créé et fermé restent dans le registre. Ni nous ni personne d’autre ne pouvons le modifier ou le supprimer.',
         link: 'Une adresse de portefeuille n’est pas ton nom, mais elle peut être reliée à toi, par exemple via une plateforme d’échange que tu as utilisée. Utilise un portefeuille séparé si tu veux garder ton jeu à l’écart du reste de ton activité.',
@@ -960,12 +1081,12 @@ const fr: Dict = {
         visitBody:
           'Le site est hébergé chez Cloudflare. Comme tout site web, il reçoit ton adresse IP, l’agent utilisateur de ton navigateur et les pages que tu demandes, pour te les servir et protéger le site contre les abus. Cloudflare conserve des journaux d’exploitation pendant une durée limitée, selon sa {policy}. Nous ne les utilisons que pour faire fonctionner et réparer le site.',
         policy: 'propre politique de confidentialité',
-        country: 'Ton pays',
-        countryBody:
-          'Cloudflare indique à notre serveur de quel pays provient chaque requête. L’appli le demande une fois, pour suggérer le drapeau de tes tickets ; tu peux le changer ou le garder privé avant d’acheter. Le serveur ne lit que le pays, pas ton adresse IP, et ne le conserve pas.',
-        live: 'La table en direct de la page Jouer',
+        live: 'La table en direct',
         liveBody:
-          'Tant que la page Jouer est ouverte, ton navigateur garde une connexion avec notre serveur pour que les joueurs puissent voir qui d’autre est là. Il partage trois choses avec les autres personnes sur la page : un identifiant aléatoire propre à cette seule connexion, le drapeau qu’affichent tes tickets (aucun si tu gardes ton pays privé), et le fait que tu sois en train de saisir un numéro, jamais le numéro lui-même. Aucune adresse de portefeuille ni adresse IP n’y figure, et rien de cette connexion n’est stocké ni conservé après sa fermeture.',
+          'Tant que le site est ouvert, ton navigateur garde une connexion avec notre serveur pour que tout le monde puisse voir qui est là et ce qui se passe. Tout le monde sur le site voit un identifiant aléatoire propre à cette seule connexion, le drapeau que tu as choisi (🏴‍☠️ si tu gardes le drapeau Pirate), le fait que tu sois en train de saisir un numéro, jamais le numéro lui-même, et le fait que tu viennes d’acheter des tickets dans un jeu. Quand tu achètes, ta page envoie aussi la manche et tes numéros : notre serveur lit ces tickets sur Solana et montre à tout le monde le nom et l’image de ton profil, ou l’adresse abrégée de ton portefeuille si tu n’as pas de profil, avec tes numéros et la cagnotte. Les gains que verse notre serveur s’affichent de la même façon. Si tu es connecté, tout le monde voit aussi ton nom et ton image quand tu arrives. Rien de cette connexion n’est stocké ni conservé après sa fermeture.',
+        profile: 'Ton profil',
+        profileBody:
+          'Si tu crées un profil, notre serveur l’enregistre sous l’adresse de ton portefeuille : ton nom d’utilisateur, ton drapeau, ton image (une image générée, ou celle que tu importes, réduite à 64 pixels) et la date à laquelle tu as confirmé avoir 18 ans ou plus. Il est public : n’importe qui peut le consulter à partir de ton adresse, et tout le monde sur le site le voit à côté de tes mises et de tes gains. Pour te connecter, ton portefeuille signe un message qui mentionne ce site, ton adresse, ta confirmation 18+ et une expiration 30 jours plus tard. Ton navigateur garde cette signature et l’envoie quand tu visites le site ; notre serveur la vérifie et ne la conserve pas. Tu peux modifier ton profil à tout moment ; pour le faire supprimer, écris à {email}.',
         price: 'Le prix du SOL',
         priceBody:
           'Pour afficher les cagnottes en dollars, notre serveur récupère le prix du SOL auprès de Coinbase, ou de CoinGecko si Coinbase ne répond pas, et le met en cache pendant une minute. Ces requêtes partent de notre serveur et ne contiennent rien sur toi.',
@@ -989,20 +1110,20 @@ const fr: Dict = {
       },
       browser: {
         title: 'Ce qui reste dans ton navigateur',
-        body: 'L’appli garde cinq réglages dans le stockage local de ton navigateur : ton thème, ton dernier portefeuille, ton choix de pays, le réglage du son et ta langue. La page {cookies} les liste.',
+        body: 'L’appli garde six réglages dans le stockage local de ton navigateur : ton thème, ton dernier portefeuille, ta connexion, ton choix de pays, le réglage du son et ta langue. La page {cookies} les liste.',
         cache:
           'Pour s’ouvrir sans connexion, l’appli garde aussi des copies des pages que tu visites et de ses propres fichiers dans le stockage de cache de ton navigateur. Chaque nouvelle version du site les remplace.',
       },
       purposes: {
         title: 'Pourquoi, et ce que nous ne faisons jamais',
-        body: 'Nous ne traitons les données ci-dessus que pour afficher le site, faire tourner le jeu auquel tu demandes à jouer, sécuriser le site et corriger les problèmes. Nous ne créons pas de profils, n’affichons pas de publicités, ne vendons pas de données et ne les partageons pas avec des annonceurs.',
+        body: 'Nous ne traitons les données ci-dessus que pour afficher le site, faire tourner le jeu auquel tu demandes à jouer, sécuriser le site et corriger les problèmes. Nous ne te pistons pas, ne créons pas de profils publicitaires, n’affichons pas de publicités, ne vendons pas de données et ne les partageons pas avec des annonceurs.',
       },
       rights: {
         title: 'Tes choix et tes droits',
-        flag: 'Tu peux jouer sans drapeau de pays : choisis de garder ton pays privé avant d’acheter.',
+        flag: 'Tu peux jouer sans drapeau de pays, sous le drapeau 🏴‍☠️ Pirate, et sans profil.',
         clear:
           'Tu peux effacer les réglages enregistrés dans ton navigateur à tout moment, et utiliser un nouveau portefeuille quand tu veux.',
-        law: 'Selon l’endroit où tu vis, tu peux avoir le droit d’accéder aux données personnelles te concernant, de les corriger ou de les supprimer, ou de t’opposer à leur utilisation. Écris à {email} et nous te répondrons. Nous ne détenons presque rien sur toi, et nous ne pouvons ni modifier ni supprimer ce qui se trouve sur Solana.',
+        law: 'Selon l’endroit où tu vis, tu peux avoir le droit d’accéder aux données personnelles te concernant, de les corriger ou de les supprimer, ou de t’opposer à leur utilisation. Écris à {email} et nous te répondrons. Hormis le profil que tu peux choisir de créer, nous ne détenons presque rien sur toi, et nous ne pouvons ni modifier ni supprimer ce qui se trouve sur Solana.',
       },
       children: {
         title: 'Enfants',
@@ -1016,7 +1137,7 @@ const fr: Dict = {
 
     cookies: {
       description:
-        'Pas de cookies, pas de traceurs : les cinq réglages que l’appli garde dans ton navigateur, et comment les supprimer.',
+        'Pas de cookies, pas de traceurs : les six réglages que l’appli garde dans ton navigateur, et comment les supprimer.',
       none: {
         title: 'Pas de cookies',
         p1: 'S☉Lucky ne dépose aucun cookie et ne charge aucun script d’analyse, de publicité ou de suivi. La politique de sécurité du site n’autorise que les scripts de son propre domaine.',
@@ -1026,7 +1147,7 @@ const fr: Dict = {
       storage: {
         title: 'Ce que l’appli garde dans ton navigateur',
         intro:
-          'L’appli enregistre quelques réglages dans le stockage local de ton navigateur, pour qu’ils soient toujours là la prochaine fois. Ils restent sur ton appareil, à une exception près : le drapeau que tu choisis figure sur les tickets que tu achètes, et s’affiche sur la table en direct de la page Jouer pendant que tu y es.',
+          'L’appli enregistre quelques réglages dans le stockage local de ton navigateur, pour qu’ils soient toujours là la prochaine fois. Ils restent sur ton appareil, à deux exceptions près : le drapeau que tu choisis figure sur les tickets que tu achètes et s’affiche pour tout le monde sur le site pendant que tu y es, et ta connexion part vers notre serveur quand tu visites le site, et celui-ci vérifie qu’elle est bien la tienne.',
         key: 'Clé',
         holds: 'Contenu',
         saved: 'Enregistré',
@@ -1044,8 +1165,13 @@ const fr: Dict = {
             'Le nom du dernier portefeuille que tu as connecté et son adresse, pour que l’appli puisse le reconnecter.',
           when: 'Quand tu connectes un portefeuille ; supprimé quand tu le déconnectes.',
         },
+        session: {
+          holds:
+            'Ta connexion : le message signé par ton portefeuille, avec ton adresse et sa date d’expiration, pour que ta session reste ouverte pendant 30 jours.',
+          when: 'Quand tu te connectes ou crées ton profil ; supprimé quand tu déconnectes ton portefeuille.',
+        },
         country: {
-          holds: 'Le drapeau de pays que tu as choisi pour tes tickets, ou le fait que tu le gardes privé.',
+          holds: 'Le drapeau de pays que tu as choisi pour tes tickets, ou le drapeau 🏴‍☠️ Pirate.',
           when: 'Quand tu choisis un drapeau.',
         },
         sound: {
@@ -1059,7 +1185,7 @@ const fr: Dict = {
       },
       clear: {
         title: 'Les supprimer',
-        disconnect: 'Déconnecte ton portefeuille dans l’appli pour supprimer {key}.',
+        disconnect: 'Déconnecte ton portefeuille dans l’appli pour supprimer {key} et {session}.',
         site: 'Efface les données de ce site dans les réglages de ton navigateur pour les supprimer toutes.',
         private: 'Dans une fenêtre de navigation privée, elles sont supprimées quand tu la fermes.',
         reset: 'Les supprimer ne fait que réinitialiser ces réglages ; tes tickets sont sur Solana et restent à toi.',

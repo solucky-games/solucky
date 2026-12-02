@@ -5,7 +5,7 @@ const es: Dict = {
   meta: {
     title: 'S☉Lucky: juegos de lotería en Solana',
     description:
-      'Elige un número en la lotería diaria o en la horaria, o da con el número oculto. El ganador se lleva el 80 % del pozo. Cada boleto, cada pozo y cada sorteo vive en Solana, y cualquiera puede comprobarlo.',
+      'Gira la ruleta cada minuto, elige un número en la lotería diaria o en la horaria, o da con el número oculto. El ganador se lleva el 80 % del pozo. Cada boleto, cada pozo y cada sorteo vive en Solana, y cualquiera puede comprobarlo.',
     ogImageAlt: 'S☉Lucky, juegos de lotería en Solana',
   },
 
@@ -89,7 +89,7 @@ const es: Dict = {
   },
 
   home: {
-    lead: 'Un sorteo cada día, un sorteo cada hora y un número oculto por descubrir. El ganador se lleva el 80 % del pozo, y el resto pasa a la siguiente ronda. Cada boleto, cada lamport y cada sorteo vive en Solana, donde cualquiera puede comprobarlo.',
+    lead: 'Una ruleta que gira cada minuto, un sorteo cada día, un sorteo cada hora y un número oculto por descubrir. El ganador se lleva el 80 % del pozo, y el resto pasa a la siguiente ronda. Cada boleto, cada lamport y cada sorteo vive en Solana, donde cualquiera puede comprobarlo.',
     playNow: 'Jugar ahora',
     howItWorks: 'Cómo funciona',
 
@@ -153,7 +153,11 @@ const es: Dict = {
       items: {
         what: {
           q: '¿Qué es S☉Lucky?',
-          a: 'S☉Lucky son tres juegos de lotería en Solana, creados por Nexow, Inc.: una lotería diaria, una lotería horaria y Adivina el número. Cada boleto, cada pozo y cada sorteo es una cuenta de un programa de Solana de código abierto, así que cualquiera puede comprobarlos. El ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda del juego.',
+          a: 'S☉Lucky son cuatro juegos de lotería en Solana, creados por Nexow, Inc.: una ruleta, una lotería diaria, una lotería horaria y Adivina el número. Cada boleto, cada pozo y cada sorteo es una cuenta de un programa de Solana de código abierto, así que cualquiera puede comprobarlos. El ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda del juego (en la ruleta, a su jackpot).',
+        },
+        roulette: {
+          q: '¿Cómo funciona la ruleta?',
+          a: 'Cada minuto (UTC) abre una nueva ronda, en una rueda con los números del 0 al 99 en orden, donde el 99 está junto al 0. Cada número solo puede tenerlo un boleto por ronda. Segundos después de que termine el minuto se sortea un número al azar, y gana el boleto más cercano a él en la rueda; en caso de empate, gana el número anterior al sorteado. El pozo son los boletos de la ronda más el 30 % del jackpot de la ruleta: el ganador se lleva el 80 % de él, la comisión de la casa sale del resto, y lo que queda vuelve al jackpot. Cuando el jackpot tiene suficiente, también le devuelve la renta de la cuenta de la ronda al jugador que abre la ronda; una hora después de que termine la ronda, esa cuenta se cierra y su renta vuelve al jackpot.',
         },
         guess: {
           q: '¿Cómo funciona Adivina el número?',
@@ -161,15 +165,16 @@ const es: Dict = {
         },
         real: {
           q: '¿Es dinero real?',
-          a: 'La app pública funciona en la devnet de Solana, donde el SOL es dinero de prueba gratuito de faucet.solana.com. El programa funciona igual en mainnet, pero operar una lotería con dinero real requiere las licencias correspondientes allí donde operes.',
+          a: 'Sí. Este sitio funciona en Solana Mainnet: los boletos cuestan SOL real y los premios se pagan en SOL real. Para probar antes los juegos con SOL de prueba gratis, elige la red de prueba en el menú de ajustes. Juega solo con dinero que puedas permitirte perder, y solo donde las loterías en línea sean legales para ti.',
+          test: 'No. Este sitio funciona en Solana {cluster}, donde el SOL es dinero de prueba gratuito del faucet y no tiene valor, así que puedes aprender los juegos sin gastar nada. Los mismos juegos funcionan con SOL real en Solana Mainnet: elígela en el menú de ajustes.',
         },
         price: {
           q: '¿Cuánto cuesta un boleto?',
-          a: 'El precio de cada juego se fija on-chain y se muestra en su página Jugar. Además del precio, la cuenta de un boleto guarda un pequeño depósito de renta que recuperas al cerrar el boleto una vez pagada la ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda on-chain como su registro público; en las loterías, cada boleto paga además los 4 bytes que su número ocupa allí.',
+          a: 'El precio de cada juego se fija on-chain y se muestra en su página Jugar. Además del precio, la cuenta de un boleto guarda un pequeño depósito de renta que recuperas al cerrar el boleto una vez pagada la ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda on-chain como su registro público; en la ruleta, el jackpot devuelve esa renta cuando tiene suficiente, y la cuenta se cierra una hora después de que termine la ronda. En las loterías y en la ruleta, cada boleto paga además los 4 bytes que su número ocupa allí.',
         },
         odds: {
           q: '¿Cómo se calculan mis probabilidades?',
-          a: 'En las loterías gana el boleto más cercano al número sorteado, así que tu probabilidad es la parte del rango de números que queda más cerca de tus números que de los de cualquier otra persona: un número alejado de los demás boletos cubre una parte mayor. En Adivina el número, cada comprobación encuentra el número con una probabilidad igual a los nuevos intentos divididos entre los números que aún no se han probado.',
+          a: 'En las loterías y en la ruleta gana el boleto más cercano al número sorteado, así que tu probabilidad es la parte del rango de números que queda más cerca de tus números que de los de cualquier otra persona: un número alejado de los demás boletos cubre una parte mayor. En la rueda de la ruleta la distancia da la vuelta, así que el 99 está junto al 0. En Adivina el número, cada comprobación encuentra el número con una probabilidad igual a los nuevos intentos divididos entre los números que aún no se han probado.',
         },
         draw: {
           q: '¿Y si nadie sortea la ronda?',
@@ -177,11 +182,11 @@ const es: Dict = {
         },
         country: {
           q: '¿Por qué se muestra mi país?',
-          a: 'S☉Lucky siempre ha mostrado una bandera junto a cada boleto. Te sugerimos tu país a partir de tu conexión con el hosting, sin consultar a ningún tercero, y puedes cambiarlo o mantenerlo privado antes de comprar. Se guarda on-chain con tu boleto.',
+          a: 'S☉Lucky siempre ha mostrado una bandera junto a cada boleto: la bandera 🏴‍☠️ Pirata hasta que eliges un país, en tu perfil o antes de comprar. Se guarda on-chain con tu boleto.',
         },
         validator: {
           q: '¿Puede un validador hacer trampa en el sorteo?',
-          a: 'Los jugadores no: el hash ganador no existe cuando se cierran las ventas. El validador que produce el slot fijado podría sesgarlo, eligiendo qué entra en ese bloque o saltándoselo. Eso es aceptable para un juego con dinero de prueba; para pozos con dinero real, el sorteo debería usar un oráculo de aleatoriedad verificable, y el README explica dónde conectar uno.',
+          a: 'Los jugadores no: el hash ganador no existe cuando se cierran las ventas. El validador que produce el slot fijado podría sesgarlo, eligiendo qué entra en ese bloque o saltándoselo. El sorteo aún no usa un oráculo de aleatoriedad verificable; el README en GitHub explica estos límites.',
         },
       },
     },
@@ -213,11 +218,11 @@ const es: Dict = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
-    /** The hourly and Guess pages' title; the daily lottery's page is the site's home and keeps meta.title. */
+    /** Each game's own page's title. */
     title: '{game} en Solana',
     daily: {
       kicker: 'Lotería diaria · un sorteo al día',
@@ -345,6 +350,48 @@ const es: Dict = {
         description: 'Prueba un número que nadie haya probado aún. ¡Buena suerte!',
       },
     },
+    roulette: {
+      kicker: 'Ruleta · un giro cada minuto',
+      title: 'Elige un número.',
+      titleEnd: 'Gana cada minuto.',
+      lead: 'Una nueva ronda cada minuto (UTC), en una rueda con los números del 0 al 99. Elige números libres: segundos después de que termine el minuto se sortea un número al azar, y el boleto más cercano a él en la rueda gana el 80 % del pozo. En cada ronda, el 30 % del jackpot se suma al pozo.',
+      how: {
+        title: 'Cuatro pasos, un giro por minuto',
+        description:
+          'Las rondas siguen el reloj UTC: una nueva abre al inicio de cada minuto y se sortea segundos después de que termina.',
+      },
+      steps: {
+        wallet: {
+          title: 'Conecta una billetera',
+          description:
+            'Solflare, Phantom, Backpack o cualquier billetera compatible con el Wallet Standard. Sin cuenta y sin correo.',
+          when: 'En cualquier momento',
+        },
+        number: {
+          title: 'Elige tus números',
+          description:
+            'Cualquier número libre del 0 al 99 en la rueda. Cada número solo puede tenerlo un boleto por ronda; ten varios para cubrir más de la rueda.',
+          when: 'Hasta que termine el minuto',
+        },
+        pot: {
+          title: 'El jackpot se suma',
+          description:
+            'Cada boleto suma su precio al pozo, y en el sorteo se le suma el 30 % del jackpot de la ruleta. Cuando el jackpot tiene suficiente, también le devuelve la renta de la cuenta de la ronda a quien abre la ronda.',
+          when: 'Todo el minuto',
+        },
+        win: {
+          title: 'Gana cuando la rueda se detiene',
+          description:
+            'Se sortea un número al azar, y el boleto más cercano a él en la rueda gana el 80 % del pozo. La comisión de la casa sale del resto, y lo que queda vuelve al jackpot.',
+          when: 'Segundos después del minuto',
+        },
+      },
+      cta: {
+        kicker: 'Gira cada minuto',
+        title: 'La rueda vuelve a girar pronto',
+        description: 'Elige un número que nadie haya elegido en este minuto. ¡Buena suerte!',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -353,8 +400,10 @@ const es: Dict = {
     pot: 'Pozo de hoy',
     potHour: 'Pozo de esta hora',
     toDraw: 'para el sorteo · {day}',
+    potMinute: 'Pozo de este minuto',
     tickets: '{n} boleto hoy | {n} boletos hoy',
     ticketsHour: '{n} boleto en esta hora | {n} boletos en esta hora',
+    ticketsMinute: '{n} boleto en este minuto | {n} boletos en este minuto',
     guesses: '{n} intento en esta ronda | {n} intentos en esta ronda',
   },
 
@@ -407,7 +456,6 @@ const es: Dict = {
     delete: 'Borrar el último dígito',
     dip: 'Al azar',
     searchCountry: 'Buscar un país',
-    country: 'País que se muestra con tu boleto',
     notSetUp: 'Este juego aún no está configurado en este clúster.',
     paused: 'La venta de boletos está en pausa.',
     buy: 'Comprar el {number} por ◎{price}',
@@ -505,6 +553,7 @@ const es: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Incluye ◎{carry} que pasaron de la ronda anterior',
+    jackpot: 'Incluye ◎{carry} en el sorteo: el 30 % del jackpot de ◎{jackpot}',
     split: '80 % al ganador · {fee} de comisión de la casa · el resto a la siguiente ronda',
     inPlay: 'Números en juego',
     empty: 'Aún no hay boletos',
@@ -514,15 +563,21 @@ const es: Dict = {
     noMatch: 'Nada en juego coincide con «{query}»',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Juegos',
-    title: 'Tres formas de jugar',
+    title: 'Cuatro formas de jugar',
     description:
-      'Los mismos números, del 0 al {max}. El ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Dos formas más de jugar',
+      'Números del 0 al {max} en las loterías y en Adivina el número, y del 0 al 99 en la rueda de la ruleta. El ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Tres formas más de jugar',
     discover: 'Descubrir',
+    roulette: {
+      name: 'Ruleta',
+      short: 'Ruleta',
+      description:
+        'Un sorteo cada minuto en una rueda de 100 números. Gana el boleto más cercano al número sorteado en la rueda, y el 30 % del jackpot se suma a cada pozo.',
+    },
     daily: {
       name: 'Lotería diaria',
       short: 'Diaria',
@@ -556,6 +611,30 @@ const es: Dict = {
     foundByOther: 'Otro jugador encontró el número',
     nextRound: 'Ya está a la venta una nueva ronda con un nuevo número.',
     perGuess: 'Cada intento: 1 entre {n} en la próxima comprobación',
+  },
+
+  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  roulette: {
+    /** The croupier's calls over the wheel. */
+    placeBets: 'Hagan sus apuestas',
+    noMoreBets: 'No va más',
+    spinning: 'Girando…',
+    last: 'Último giro',
+    landed: 'La bola se detuvo en el {number}',
+    closestWins: 'La apuesta más cercana, el {number}, se lleva ◎{prize}',
+    /** The felt: one button per number, named for screen readers. */
+    table: 'Mesa de ruleta, números del 0 al {max}',
+    free: '{number}, libre',
+    taken: '{number}, apostado por {who}',
+    mine: '{number}, tu apuesta',
+    selected: '{number}, en tus fichas',
+    /** Your chips, before they are placed. */
+    slip: 'Tus fichas',
+    hint: 'Toca números libres en la mesa para apilar tus fichas y luego colócalas todas a la vez. Cada número admite una apuesta por ronda, y gana la apuesta más cercana a la bola, alrededor de la rueda.',
+    place: 'Hacer {n} apuesta por ◎{price} | Hacer {n} apuestas por ◎{price}',
+    clear: 'Borrar',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Cada minuto',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -630,7 +709,13 @@ const es: Dict = {
     joinedMany: '{n} jugador nuevo se unió a la mesa | {n} jugadores nuevos se unieron a la mesa',
     hereNow: '{n} aquí ahora',
     locked: '{who} se quedó con el {number}',
+    lockedMany: '{who} se quedó con {n} números',
     potNow: 'El pozo ya es de ◎{pot} con {n} boleto | El pozo ya es de ◎{pot} con {n} boletos',
+    /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
+    login: '{who} inició sesión',
+    signup: '{who} acaba de unirse a S☉Lucky',
+    won: '{who} ganó ◎{amount}',
+    wonWith: '{game}, con el número {number}',
   },
 
   /** Progress toasts for a transaction: {label} is one of the actions below. */
@@ -681,11 +766,44 @@ const es: Dict = {
     disconnect: 'Desconectar',
   },
 
+  /** The profile form (wallet/ProfileModal.vue): sign up, sign in on a new device, or edit. */
+  profile: {
+    title: {
+      signup: 'Toma asiento',
+      signin: 'Hola de nuevo',
+      edit: 'Tu perfil',
+    },
+    body: 'Elige un nombre, una cara y una bandera. Todo el mundo en S☉Lucky los ve cuando inicias sesión, apuestas y ganas.',
+    signinBody: 'Firma un mensaje con tu billetera para iniciar sesión como {name} en este dispositivo.',
+    name: 'Nombre de usuario',
+    namePlaceholder: 'pirata_suerte',
+    nameHint: 'De 3 a 15 letras, números o _',
+    nameTaken: 'Alguien ya tiene ese nombre.',
+    reroll: 'Otra cara',
+    upload: 'Subir',
+    badImage: 'No se pudo usar esa imagen. Prueba con otra.',
+    flag: 'Tu bandera',
+    adult: 'Tengo 18 años o más',
+    signNote:
+      'Tu billetera te pide firmar un mensaje: sin transacción ni comisión. Así mantienes la sesión iniciada en este dispositivo durante 30 días.',
+    join: 'Firmar y unirme',
+    signIn: 'Iniciar sesión',
+    save: 'Guardar',
+    later: 'Ahora no',
+    failed: 'No se guardó tu perfil',
+    /** In the wallet menu. */
+    edit: 'Editar perfil',
+    create: 'Crear un perfil',
+  },
+
   round: {
     title: 'Ronda {day}',
     back: 'Volver al juego',
     notDate:
-      'Esto no es una ronda de este juego. Las rondas diarias se nombran YYYY-MM-DD, las horarias YYYY-MM-DDTHH y las de Adivina el número por su número.',
+      'Esto no es una ronda de este juego. Las rondas diarias se nombran YYYY-MM-DD, las horarias YYYY-MM-DDTHH, las de la ruleta YYYY-MM-DDTHH:MM y las de Adivina el número por su número.',
+    pruned: 'Esta ronda ya no está on-chain',
+    prunedHint:
+      'La cuenta de una ronda de la ruleta se cierra una hora después de que termine la ronda, y su renta vuelve al jackpot; una ronda en la que nadie jugó nunca tuvo cuenta. Su sorteo queda en el historial de transacciones del programa.',
     kicker: 'Ronda',
     nobody: 'Nadie jugó en esta ronda',
     beFirst: 'Compra el primer boleto de esta ronda.',
@@ -722,7 +840,7 @@ const es: Dict = {
   },
 
   country: {
-    private: 'Privado',
+    private: 'Pirata',
   },
 
   errors: {
@@ -778,6 +896,9 @@ const es: Dict = {
       sessionBudgetLow:
         'A la compra rápida le queda muy poco para estos boletos. Añade fondos o compra con tu billetera.',
       invalidSessionExpiry: 'La compra rápida debe terminar en el futuro, dentro de 30 días como máximo.',
+      notPrunable: 'Solo se pueden eliminar las rondas de la ruleta.',
+      feeNotCollected: 'La comisión de esta ronda aún no se cobró.',
+      pruneTooEarly: 'Una ronda se queda on-chain durante una hora después de terminar.',
     },
   },
 
@@ -805,7 +926,7 @@ const es: Dict = {
       },
       cookies: {
         label: 'Cookies y almacenamiento',
-        description: 'Sin cookies ni rastreadores: los cinco ajustes que la app guarda en tu navegador.',
+        description: 'Sin cookies ni rastreadores: los seis ajustes que la app guarda en tu navegador.',
       },
       play: {
         label: 'Juego responsable',
@@ -864,14 +985,14 @@ const es: Dict = {
       rounds: {
         title: 'Cómo funciona una ronda',
         intro: 'El programa hace cumplir estas reglas; el sitio solo las muestra:',
-        day: 'S☉Lucky tiene tres juegos. En la lotería diaria hay una ronda por día UTC, de las 00:00 UTC a la medianoche siguiente; en la lotería horaria, una por hora UTC. En Adivina el número, una ronda no tiene hora de fin: dura hasta que un intento encuentra su número.',
+        day: 'S☉Lucky tiene cuatro juegos. En la ruleta hay una ronda por minuto UTC; en la lotería diaria, una por día UTC, de las 00:00 UTC a la medianoche siguiente; en la lotería horaria, una por hora UTC. En Adivina el número, una ronda no tiene hora de fin: dura hasta que un intento encuentra su número.',
         number:
-          'Un boleto es un número, del 0 al número más alto fijado en la configuración del programa. Cada número solo puede tenerlo un boleto por ronda.',
+          'Un boleto es un número, del 0 al número más alto fijado en la configuración del programa, o del 0 al 99 en la ruleta. Cada número solo puede tenerlo un boleto por ronda.',
         price:
           'Cada juego tiene su propio precio de boleto y su propia comisión de la casa. Se copian, junto con el número más alto, cuando abre una ronda, y se mantienen fijos durante esa ronda. La comisión nunca puede superar el 20 % del pozo. Al comprar, nunca pagas más que el precio que se te mostró.',
-        pot: 'El precio de cada boleto va al pozo de la ronda, que guarda la propia cuenta de la ronda en Solana. En las loterías se sortea un número al azar del 0 al número más alto y gana el boleto más cercano a él; en caso de empate, gana el número más bajo. En Adivina el número, los nuevos intentos se comprueban por lotes: un lote contiene el número con una probabilidad igual a sus intentos divididos entre los números aún no probados, la misma que tendría un número oculto al abrir la ronda.',
-        draw: 'Cuando una ronda de lotería ha terminado, o en cuanto hay nuevos intentos esperando una comprobación, cualquiera puede cerrar la ronda, sortearla y pagarla. El dueño del boleto ganador recibe el 80 % del pozo, la comisión de la casa va a la tesorería y el resto queda en el programa para sortearse en la siguiente ronda del juego.',
-        rent: 'La cuenta de un boleto también guarda un pequeño depósito de renta, que recuperas al cerrar el boleto una vez pagada su ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda en Solana como registro público de la ronda. En las loterías, cada boleto paga además la renta de los 4 bytes que su número ocupa en esa cuenta, que no se devuelve.',
+        pot: 'El precio de cada boleto va al pozo de la ronda, que guarda la propia cuenta de la ronda en Solana. En las loterías se sortea un número al azar del 0 al número más alto y gana el boleto más cercano a él; en caso de empate, gana el número más bajo. En la ruleta se sortea un número al azar del 0 al 99 y gana el boleto más cercano a él en la rueda, donde el 99 está junto al 0; en caso de empate gana el número anterior al sorteado, y el 30 % del jackpot de la ruleta se suma al pozo en el sorteo. En Adivina el número, los nuevos intentos se comprueban por lotes: un lote contiene el número con una probabilidad igual a sus intentos divididos entre los números aún no probados, la misma que tendría un número oculto al abrir la ronda.',
+        draw: 'Cuando una ronda de lotería ha terminado, o en cuanto hay nuevos intentos esperando una comprobación, cualquiera puede cerrar la ronda, sortearla y pagarla. El dueño del boleto ganador recibe el 80 % del pozo, la comisión de la casa va a la tesorería y el resto queda en el programa para sortearse en la siguiente ronda del juego (en la ruleta, en su jackpot).',
+        rent: 'La cuenta de un boleto también guarda un pequeño depósito de renta, que recuperas al cerrar el boleto una vez pagada su ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda en Solana como registro público de la ronda. En la ruleta, el jackpot le devuelve esa renta al primer comprador de la ronda cuando tiene suficiente, y una vez pagada la ronda, su cuenta puede cerrarse una hora después de que termine, y su renta vuelve al jackpot. En las loterías y en la ruleta, cada boleto paga además la renta de los 4 bytes que su número ocupa en esa cuenta, que no se le devuelve al comprador.',
       },
       wallet: {
         title: 'Tu billetera y tus transacciones',
@@ -887,7 +1008,7 @@ const es: Dict = {
         price:
           'cambiar el precio del boleto de cada juego (como mínimo ◎0,002) y su comisión de la casa (como máximo el 20 %), con efecto desde la próxima ronda de ese juego que se abra;',
         pause:
-          'pausar y reanudar la venta de boletos. Una pausa solo detiene los boletos nuevos: las rondas ya jugadas se pueden seguir sorteando y pagando;',
+          'pausar y reanudar las rondas nuevas. Una pausa impide que se abran rondas nuevas: una ronda ya a la venta sigue vendiendo hasta que termina, y toda ronda se puede seguir sorteando y pagando;',
         other: 'cambiar la tesorería, el número más alto y la propia autoridad.',
         cannot:
           'El código del programa no permite a la autoridad, ni a nadie más, tomar el pozo de una ronda ni enviarlo a otro destino que no sea el dueño del boleto ganador, la comisión de la tesorería y la siguiente ronda del juego, quedarse con más que la comisión ni cobrar a un comprador más que el precio que se le mostró.',
@@ -942,7 +1063,7 @@ const es: Dict = {
         intro: 'Cuando compras un boleto, la transacción y la cuenta del boleto registran, de forma pública:',
         address: 'la dirección de tu billetera y las transacciones que firma;',
         number: 'el número que elegiste, la ronda y la hora de compra;',
-        flag: 'la bandera de país que elegiste para el boleto, o ninguna si lo mantienes privado.',
+        flag: 'la bandera de país que elegiste para el boleto, o ninguna si mantienes la bandera 🏴‍☠️ Pirata.',
         ledger:
           'Cuando se sortea una ronda, su cuenta también registra la dirección del ganador, el número ganador y su bandera, y el premio pagado. Solana es un registro público: cualquiera puede leer estos datos, mucha gente guarda copias de ellos y permanecen ahí para siempre. Cerrar un boleto elimina su cuenta y devuelve su renta, pero las transacciones que lo crearon y lo cerraron siguen en el registro. Ni nosotros ni nadie puede cambiarlo ni borrarlo.',
         link: 'Una dirección de billetera no es tu nombre, pero se puede vincular contigo, por ejemplo a través de un exchange que hayas usado. Usa una billetera aparte si quieres mantener tu juego separado del resto de tu actividad.',
@@ -953,12 +1074,12 @@ const es: Dict = {
         visitBody:
           'El sitio está alojado en Cloudflare. Como cualquier sitio web, recibe tu dirección IP, el user agent de tu navegador y las páginas que solicitas, para servirlas y proteger el sitio contra abusos. Cloudflare conserva registros operativos durante un tiempo limitado según su {policy}. Solo los usamos para hacer funcionar el sitio y corregirlo.',
         policy: 'propia política de privacidad',
-        country: 'Tu país',
-        countryBody:
-          'Cloudflare le indica a nuestro servidor de qué país llega cada solicitud. La app lo pide una vez, para sugerir la bandera de tus boletos; puedes cambiarla o mantenerla privada antes de comprar. El servidor solo lee el país, no tu dirección IP, y no lo guarda.',
-        live: 'La mesa en vivo de la página Jugar',
+        live: 'La mesa en vivo',
         liveBody:
-          'Mientras la página Jugar está abierta, tu navegador mantiene una conexión con nuestro servidor para que los jugadores vean quién más está ahí. Comparte tres cosas con las demás personas de la página: un identificador aleatorio solo para esa conexión, la bandera que muestran tus boletos (ninguna si mantienes tu país privado) y si estás introduciendo un número, nunca el número en sí. No incluye ninguna dirección de billetera ni dirección IP, y nada sobre la conexión se almacena ni se conserva después de que se cierra.',
+          'Mientras el sitio está abierto, tu navegador mantiene una conexión con nuestro servidor para que todos vean quién está ahí y qué pasa. Todos en el sitio ven un identificador aleatorio solo para esa conexión, la bandera que elegiste (🏴‍☠️ si mantienes la bandera Pirata), si estás introduciendo un número, nunca el número en sí, y que acabas de comprar boletos en un juego. Cuando compras, tu página también envía la ronda y tus números: nuestro servidor lee esos boletos en Solana y muestra a todos el nombre y la imagen de tu perfil, o la dirección abreviada de tu billetera si no tienes perfil, con tus números y el pozo. Los premios que paga nuestro servidor se muestran de la misma forma. Si iniciaste sesión, todos ven también tu nombre y tu imagen cuando llegas. Nada sobre la conexión se almacena ni se conserva después de que se cierra.',
+        profile: 'Tu perfil',
+        profileBody:
+          'Si creas un perfil, nuestro servidor lo guarda asociado a la dirección de tu billetera: tu nombre de usuario, tu bandera, tu imagen (una generada, o la que subas, reducida a 64 píxeles) y cuándo confirmaste que tienes 18 años o más. Es público: cualquiera puede consultarlo con tu dirección, y todos en el sitio lo ven junto a tus apuestas y tus premios. Para iniciar sesión, tu billetera firma un mensaje que menciona este sitio, tu dirección, tu confirmación 18+ y una caducidad 30 días después. Tu navegador guarda esa firma y la envía cuando visitas el sitio; nuestro servidor la comprueba y no la guarda. Puedes cambiar tu perfil en cualquier momento; para que lo eliminemos, escribe a {email}.',
         price: 'El precio del SOL',
         priceBody:
           'Para mostrar los pozos en dólares, nuestro servidor obtiene el precio del SOL de Coinbase, o de CoinGecko si Coinbase no responde, y lo guarda en caché durante un minuto. Estas solicitudes salen de nuestro servidor y no llevan nada sobre ti.',
@@ -982,20 +1103,20 @@ const es: Dict = {
       },
       browser: {
         title: 'Qué se queda en tu navegador',
-        body: 'La app guarda cinco ajustes en el almacenamiento local de tu navegador: tu tema, tu última billetera, tu elección de país, el ajuste de sonido y tu idioma. La página {cookies} los enumera.',
+        body: 'La app guarda seis ajustes en el almacenamiento local de tu navegador: tu tema, tu última billetera, tu inicio de sesión, tu elección de país, el ajuste de sonido y tu idioma. La página {cookies} los enumera.',
         cache:
           'Para abrirse sin conexión, la app también guarda copias de las páginas que visitas y de sus propios archivos en el almacenamiento de caché de tu navegador. Cada nueva versión del sitio las reemplaza.',
       },
       purposes: {
         title: 'Para qué, y lo que nunca hacemos',
-        body: 'Tratamos los datos anteriores solo para mostrar el sitio, ejecutar el juego al que pides jugar, mantener el sitio seguro y corregir problemas. No creamos perfiles, no mostramos anuncios, no vendemos datos ni los compartimos con anunciantes.',
+        body: 'Tratamos los datos anteriores solo para mostrar el sitio, ejecutar el juego al que pides jugar, mantener el sitio seguro y corregir problemas. No te rastreamos, no creamos perfiles publicitarios, no mostramos anuncios, no vendemos datos ni los compartimos con anunciantes.',
       },
       rights: {
         title: 'Tus opciones y tus derechos',
-        flag: 'Puedes jugar sin bandera de país: elige mantenerla privada antes de comprar.',
+        flag: 'Puedes jugar sin bandera de país, bajo la bandera 🏴‍☠️ Pirata, y sin perfil.',
         clear:
           'Puedes borrar los ajustes de tu navegador en cualquier momento, y usar una billetera nueva cuando quieras.',
-        law: 'Según dónde vivas, puedes tener derecho a acceder a tus datos personales, corregirlos o eliminarlos, o a oponerte a cómo se usan. Escribe a {email} y te responderemos. Casi no guardamos nada sobre ti, y no podemos cambiar ni borrar lo que está en Solana.',
+        law: 'Según dónde vivas, puedes tener derecho a acceder a tus datos personales, corregirlos o eliminarlos, o a oponerte a cómo se usan. Escribe a {email} y te responderemos. Aparte del perfil que decidas crear, casi no guardamos nada sobre ti, y no podemos cambiar ni borrar lo que está en Solana.',
       },
       children: {
         title: 'Menores',
@@ -1009,7 +1130,7 @@ const es: Dict = {
 
     cookies: {
       description:
-        'Sin cookies ni rastreadores: los cinco ajustes que la app guarda en tu navegador, y cómo eliminarlos.',
+        'Sin cookies ni rastreadores: los seis ajustes que la app guarda en tu navegador, y cómo eliminarlos.',
       none: {
         title: 'Sin cookies',
         p1: 'S☉Lucky no instala cookies ni carga scripts de analítica, publicidad o seguimiento. La política de seguridad del sitio solo permite scripts de su propio dominio.',
@@ -1019,7 +1140,7 @@ const es: Dict = {
       storage: {
         title: 'Lo que la app guarda en tu navegador',
         intro:
-          'La app guarda algunos ajustes en el almacenamiento local de tu navegador, para que sigan ahí la próxima vez. Se quedan en tu dispositivo, con una excepción: la bandera que eliges va en los boletos que compras, y se muestra en la mesa en vivo de la página Jugar mientras estás ahí.',
+          'La app guarda algunos ajustes en el almacenamiento local de tu navegador, para que sigan ahí la próxima vez. Se quedan en tu dispositivo, con dos excepciones: la bandera que eliges va en los boletos que compras y todos en el sitio la ven mientras estás ahí, y tu inicio de sesión se envía a nuestro servidor cuando visitas el sitio, y este comprueba que es tuyo.',
         key: 'Clave',
         holds: 'Qué guarda',
         saved: 'Se guarda',
@@ -1037,8 +1158,13 @@ const es: Dict = {
             'El nombre de la última billetera que conectaste y su dirección, para que la app pueda volver a conectarla.',
           when: 'Cuando conectas una billetera; se elimina cuando la desconectas.',
         },
+        session: {
+          holds:
+            'Tu inicio de sesión: el mensaje que firmó tu billetera, con tu dirección y su caducidad, para que mantengas la sesión iniciada durante 30 días.',
+          when: 'Cuando inicias sesión o creas tu perfil; se elimina cuando desconectas tu billetera.',
+        },
         country: {
-          holds: 'La bandera de país que elegiste para tus boletos, o que prefieres mantenerla privada.',
+          holds: 'La bandera de país que elegiste para tus boletos, o la bandera 🏴‍☠️ Pirata.',
           when: 'Cuando eliges una bandera.',
         },
         sound: {
@@ -1052,7 +1178,7 @@ const es: Dict = {
       },
       clear: {
         title: 'Cómo eliminarlo',
-        disconnect: 'Desconecta tu billetera en la app para eliminar {key}.',
+        disconnect: 'Desconecta tu billetera en la app para eliminar {key} y {session}.',
         site: 'Borra los datos de este sitio en los ajustes de tu navegador para eliminarlos todos.',
         private: 'En una ventana privada, se borran al cerrarla.',
         reset: 'Eliminarlos solo restablece estos ajustes; tus boletos están en Solana y siguen siendo tuyos.',

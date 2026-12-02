@@ -11,7 +11,7 @@
 import { GAME_SLUGS, type GameSlug } from '@solucky/client';
 
 import { LEGAL_PAGES, LEGAL_UPDATED, OPERATOR } from '../../app/utils/legal';
-import { homePath, playPath, shareImagePath } from '../../app/utils/play';
+import { HOME_GAME, infoPath, playPath, shareImagePath } from '../../app/utils/play';
 import { DEFAULT_LOCALE, type Locale, type LocaleInfo, LOCALES } from '../../i18n/languages';
 import ar from '../../i18n/locales/ar';
 import de from '../../i18n/locales/de';
@@ -62,24 +62,21 @@ export function fill(message: string, values: Record<string, string | number> = 
   return message.replace(/\{(\w+)\}/g, (match, name: string) => (name in values ? String(values[name]) : match));
 }
 
-/** A page's address in a language: English at the root, the others under their code (`/fr/play`). */
+/** A page's address in a language: English at the root, the others under their code (`/fr/info`). */
 export function localizedPath(code: string, path: string): string {
   if (code === DEFAULT_LOCALE) return path;
   return path === '/' ? `/${code}` : `/${code}${path}`;
 }
 
 /**
- * The pages worth indexing, in every language: each game's own page (the
- * daily lottery's is the home, `/`) and its table (the daily lottery's is
- * `/play`), then the legal pages.
+ * The pages worth indexing, in every language: each game's table (the
+ * roulette's is the home, `/`) and its own page (the roulette's is `/info`),
+ * then the legal pages.
  */
+const HOME_FIRST = [HOME_GAME, ...GAME_SLUGS.filter((slug) => slug !== HOME_GAME)];
 export const INDEXED_PATHS: readonly { path: string; lastmod?: string }[] = [
-  { path: '/' },
-  { path: '/hourly' },
-  { path: '/guess' },
-  { path: '/play' },
-  { path: '/play/hourly' },
-  { path: '/play/guess' },
+  ...HOME_FIRST.map((slug) => ({ path: playPath(slug) })),
+  ...HOME_FIRST.map((slug) => ({ path: infoPath(slug) })),
   ...LEGAL_PAGES.map((page) => ({ path: page.to, lastmod: LEGAL_UPDATED })),
 ];
 
@@ -110,7 +107,15 @@ export function sitemapXml(origin: string): string {
 }
 
 /** robots.txt: every page may be crawled; the API and the live socket are not pages. */
-export function robotsTxt(origin: string): string {
+export function robotsTxt(origin: string, { indexed = true }: { indexed?: boolean } = {}): string {
+  // A test-money site answers every request with `X-Robots-Tag: noindex`
+  // (server/middleware/noindex.ts): crawlers may read it, to see that, but
+  // only the Mainnet site is listed.
+  if (!indexed) {
+    return ['# S☉Lucky with test SOL: not indexed. Every page says noindex.', 'User-agent: *', 'Allow: /', ''].join(
+      '\n',
+    );
+  }
   return [
     '# S☉Lucky: every page may be crawled, indexed and quoted.',
     '# A summary for AI assistants is at /llms.txt.',
@@ -144,7 +149,7 @@ export function llmsTxt(facts: SiteFacts, d: Dict = en): string {
   const url = (path: string) => `${facts.origin}${path}`;
   const games = GAME_SLUGS.map(
     (slug: GameSlug) =>
-      `- [${d.games[slug].name}](${url(homePath(slug))}): ${d.games[slug].description} [${d.nav.play}](${url(playPath(slug))})`,
+      `- [${d.games[slug].name}](${url(infoPath(slug))}): ${d.games[slug].description} [${d.nav.play}](${url(playPath(slug))})`,
   );
   // Each game's four steps, in the dictionary's order.
   const how = GAME_SLUGS.map((slug: GameSlug) => {
@@ -161,8 +166,14 @@ export function llmsTxt(facts: SiteFacts, d: Dict = en): string {
       return `- **${rule.title}**${game}: ${rule.description}`;
     },
   );
-  const faq = (['what', 'real', 'price', 'odds', 'guess', 'draw', 'country', 'validator'] as const).map(
-    (id) => `### ${d.home.faq.items[id].q}\n\n${fill(d.home.faq.items[id].a, { max })}`,
+  const faq = (['what', 'real', 'price', 'odds', 'roulette', 'guess', 'draw', 'country', 'validator'] as const).map(
+    (id) => {
+      const answer =
+        id === 'real' && facts.cluster !== 'mainnet'
+          ? fill(d.home.faq.items.real.test, { cluster: facts.clusterLabel })
+          : fill(d.home.faq.items[id].a, { max });
+      return `### ${d.home.faq.items[id].q}\n\n${answer}`;
+    },
   );
   const legal = LEGAL_PAGES.map((page) => `- [${d.legal.pages[page.key].label}](${url(page.to)})`);
   const languages = LOCALES.map((l: LocaleInfo) => `${l.english} (${url(localizedPath(l.code, '/'))})`).join(', ');
@@ -197,7 +208,7 @@ ${faq.join('\n\n')}
 
 ## More
 
-- [Play](${url('/play')})
+- [Play](${url('/')})
 - [Source code](${facts.githubUrl})
 ${legal.join('\n')}
 - Languages: ${languages}
@@ -212,11 +223,12 @@ export function browserOnlyPage(path: string): { locale: LocaleInfo; kind: 'play
   const prefixed = LOCALES.find((l) => l.code !== DEFAULT_LOCALE && l.code === parts[0]);
   const locale = (prefixed ?? LOCALES.find((l) => l.code === DEFAULT_LOCALE)!) as LocaleInfo;
   const rest = prefixed ? parts.slice(1) : parts;
-  const slug = (rest[1] ?? 'daily') as GameSlug;
+  // A table is `/` or `/<slug>`; a round is `/rounds/<slug>/<period>`.
+  const round = rest[0] === 'rounds' && rest.length === 3;
+  if (!round && rest.length > 1) return null;
+  const slug = ((round ? rest[1] : rest[0]) ?? HOME_GAME) as GameSlug;
   if (!GAME_SLUGS.includes(slug)) return null;
-  if (rest[0] === 'play' && rest.length <= 2) return { locale, kind: 'play', slug };
-  if (rest[0] === 'rounds' && rest.length === 3) return { locale, kind: 'round', slug };
-  return null;
+  return { locale, kind: round ? 'round' : 'play', slug };
 }
 
 /**
@@ -234,7 +246,7 @@ export function shellHead(
   const game = d.games[page.slug];
   const title = `${game.name} · S☉Lucky`;
   const description = page.kind === 'play' ? `${game.description} ${d.play.description}` : game.description;
-  // The daily lottery lives at /play; /play/daily shows the same table.
+  // The home game's table is the home, /; /roulette leads there.
   const route = page.kind === 'play' ? playPath(page.slug) : null;
   const canonical = route ? `${origin}${localizedPath(page.locale.code, route)}` : `${origin}${path.split('?')[0]}`;
   const attr = (text: string) => xml(text);
@@ -259,7 +271,7 @@ export function shellHead(
     tags.push(`<link data-shell rel="alternate" hreflang="x-default" href="${attr(`${origin}${route}`)}">`);
   }
   // The game's own page renders on the server, so it reads without scripts.
-  const home = `${origin}${localizedPath(page.locale.code, homePath(page.slug))}`;
+  const home = `${origin}${localizedPath(page.locale.code, infoPath(page.slug))}`;
   const noscript = `<noscript><h1>${xml(title)}</h1><p>${xml(description)}</p><p><a href="${attr(home)}">${xml(fill(d.landing.title, { game: game.name }))}</a></p></noscript>`;
   return { title, head: tags.join(''), noscript };
 }

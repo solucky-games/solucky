@@ -81,6 +81,9 @@ export function useWallet() {
     ready: computed(() => !!state.value && !isWalletWarmingUp(state.value.status)),
     balance: computed(() => (balance.value === null ? null : lamports(balance.value))),
     refreshBalance,
+    /** Whether the connected wallet can sign a plain message, which signing in takes. */
+    canSignMessage: computed(() => !!connected.value?.account.features.includes('solana:signMessage')),
+    signMessage: (message: Uint8Array) => client.wallet.signMessage(message),
     connect: (wallet: Wallet) => {
       restoreSettled = true;
       dropped.value = null;

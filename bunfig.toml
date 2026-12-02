@@ -1,3 +1,7 @@
 [install]
 # Pin exact versions; bun.lock records the full tree.
 exact = true
+# One flat node_modules, as Nitro's Node server bundle expects: with Bun's
+# isolated layout it resolves some packages to paths that don't exist, and
+# the server fails to render.
+linker = "hoisted"

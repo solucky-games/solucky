@@ -8,10 +8,18 @@
  * announced, so a wake-up never replays joins.
  *
  * The flag is only ever the one the player's own picker holds (useCountry),
- * the same one their tickets show: null when they keep it private. The
- * server never reads location headers here.
+ * the same one their tickets show: null (🏴‍☠️) by default. The server never
+ * reads location headers here.
+ *
+ * A player who signed in sends the signed proof with a `fresh` hello: the
+ * table hears that they logged in, by name. The numbers a page says it just
+ * bought are read on-chain (server/utils/bets.ts) before anyone hears of them.
  */
+import type { Who } from '../../app/utils/profile';
+import { readPlay } from '../utils/bets';
+import { localPeers } from '../utils/durable';
 import { allow, LIVE_TOPIC, parseClientMessage, type ServerMessage } from '../utils/live';
+import { type Proof, verifyProof, whoOf } from '../utils/profile';
 
 type Hooks = NonNullable<Parameters<typeof defineWebSocketHandler>[0]>;
 type Peer = Parameters<NonNullable<Hooks['open']>>[0];
@@ -19,14 +27,22 @@ type Peer = Parameters<NonNullable<Hooks['open']>>[0];
 interface PeerState {
   cc: string | null;
   pick: boolean;
-  announced: boolean;
+  /** Who the table was last told this is: '' an anonymous visitor, else the signed-in address. */
+  as?: string;
   bucket: { tokens: number; at: number };
 }
 
 function stateOf(peer: Peer): PeerState {
   const context = peer.context as { live?: PeerState };
-  context.live ??= { cc: null, pick: false, announced: false, bucket: { tokens: 6, at: Date.now() } };
+  context.live ??= { cc: null, pick: false, bucket: { tokens: 6, at: Date.now() } };
   return context.live;
+}
+
+/** The player behind a sign-in proof for this site, if it holds and they made a profile. */
+async function signedIn(peer: Peer, proof: Proof): Promise<Who | null> {
+  if (!(await verifyProof(proof, new URL(peer.request.url ?? 'http://localhost').host))) return null;
+  const who = await whoOf(proof.address);
+  return who.name ? who : null;
 }
 
 const others = (peer: Peer) => [...peer.peers].filter((p) => p.id !== peer.id);
@@ -35,6 +51,7 @@ const publish = (peer: Peer, message: ServerMessage) => peer.publish(LIVE_TOPIC,
 
 export default defineWebSocketHandler({
   open(peer) {
+    localPeers.add(peer);
     peer.subscribe(LIVE_TOPIC);
     send(peer, {
       t: 'hello',
@@ -44,7 +61,7 @@ export default defineWebSocketHandler({
     });
   },
 
-  message(peer, raw) {
+  async message(peer, raw) {
     const state = stateOf(peer);
     if (!allow(state.bucket, Date.now())) return;
     const message = parseClientMessage(raw.text());
@@ -54,22 +71,37 @@ export default defineWebSocketHandler({
       const cc = message.cc;
       const changed = cc !== state.cc;
       state.cc = cc;
-      if (message.fresh && !state.announced) {
-        state.announced = true;
-        publish(peer, { t: 'join', id: peer.id, cc, online: peer.peers.size });
-      } else if (changed) {
-        publish(peer, { t: 'peer', id: peer.id, cc });
+      if (message.fresh) {
+        const who = message.proof ? await signedIn(peer, message.proof) : null;
+        const as = who?.a ?? '';
+        // Each visitor once, and once more if they sign in; signing out is not news.
+        if (state.as === undefined || (as && as !== state.as)) {
+          state.as = as;
+          const online = peer.peers.size;
+          publish(peer, who ? { t: 'login', id: peer.id, cc, online, who } : { t: 'join', id: peer.id, cc, online });
+          return;
+        }
       }
+      if (changed) publish(peer, { t: 'peer', id: peer.id, cc });
       return;
     }
 
     if (message.t === 'pick' && message.on !== state.pick) {
       state.pick = message.on;
       publish(peer, { t: 'pick', id: peer.id, on: message.on });
+      return;
+    }
+
+    if (message.t === 'bet') {
+      publish(peer, { t: 'bet', id: peer.id, g: message.g });
+      if (message.p === undefined || !message.n) return;
+      const play = await readPlay(message.g, message.p, message.n).catch(() => null);
+      if (play) publish(peer, play);
     }
   },
 
   close(peer) {
+    localPeers.delete(peer);
     publish(peer, { t: 'leave', id: peer.id, online: others(peer).length });
   },
 });
