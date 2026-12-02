@@ -202,6 +202,8 @@ export default defineNuxtConfig({
   // Only generate CSS for the Nuxt UI components the app uses.
   ui: {
     experimental: { componentDetection: true },
+    // The third accent, after the red and the gold (app.config.ts names its green).
+    theme: { colors: ['primary', 'secondary', 'tertiary', 'success', 'info', 'warning', 'error'] },
   },
 
   // Serve gzip and brotli copies of static files from the Node server

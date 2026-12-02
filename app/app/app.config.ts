@@ -3,7 +3,7 @@
  * cards stand out of the page, fields and tracks are pressed into it, and a
  * pressed button sinks. Rings give way to shadows; focus rings stay.
  */
-const COLORS = ['primary', 'secondary', 'success', 'info', 'warning', 'error'] as const;
+const COLORS = ['primary', 'secondary', 'tertiary', 'success', 'info', 'warning', 'error'] as const;
 
 // A raised control that sinks when pressed, and goes flat when disabled.
 const raised =
@@ -19,6 +19,8 @@ export default defineAppConfig({
       primary: 'red',
       // Readouts and live signals: the gold of the lucky cat's coin.
       secondary: 'yellow',
+      // Lights, rims and what is open or ready: the jade of the table's felt.
+      tertiary: 'emerald',
       // Out of the gold's way.
       warning: 'orange',
       neutral: 'slate',
@@ -101,7 +103,7 @@ export default defineAppConfig({
       variants: { variant: { outline: { root: 'ring-0 shadow-(--neu-in-sm)' } } },
     },
     header: {
-      slots: { root: 'bg-default/80 backdrop-blur-xl border-b-0' },
+      slots: { root: 'line-lucky bg-default/80 backdrop-blur-xl border-b-0' },
     },
     pageSection: {
       slots: { container: 'py-16 sm:py-20 lg:py-24', title: 'tracking-tight' },

@@ -269,7 +269,7 @@ const call = computed(() => {
         <p class="kicker flex items-center gap-3 rounded-full px-5 py-2 text-sm text-highlighted shadow-(--neu-in-sm)">
           <span
             class="led-dot"
-            :class="spinning || closing ? 'animate-breathe text-warning' : 'text-success'"
+            :class="spinning || closing ? 'animate-breathe text-warning' : 'text-tertiary'"
             aria-hidden="true"
           />
           {{ call }}

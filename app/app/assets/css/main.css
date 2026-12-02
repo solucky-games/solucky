@@ -23,13 +23,15 @@
  * Soft UI. Every surface is the page itself, pushed out of it or pressed into
  * it: a light falls from the top left, so a raised surface catches it on that
  * edge and casts its shadow to the bottom right, and a sunken one the other
- * way round. One accent, used sparingly, marks what matters.
+ * way round. The accents are used sparingly: the red marks what matters,
+ * the gold what is read, and the jade what is lit (lights, rims, edges).
  *
  * The shadows are custom properties, used as `shadow-(--neu)`: Tailwind folds
  * them into the same box-shadow as rings (focus rings still show), and
  * tailwind-merge sees them as shadows (they replace a component's own).
  *   --neu-xs … --neu-lg   raised, from a chip to a hero panel
  *   --neu-in-sm … --neu-in-lg   sunken: wells, tracks, inputs, pressed keys
+ *   --neu-accent, --neu-hero   raised, with the red or the jade pooling under it
  */
 :root {
   --ui-radius: 0.5rem;
@@ -45,6 +47,7 @@
   /* Darker shades on the grey page, so colored and muted text pass WCAG AA. */
   --ui-primary: var(--ui-color-primary-600);
   --ui-secondary: var(--ui-color-secondary-700);
+  --ui-tertiary: var(--ui-color-tertiary-700);
   --ui-warning: var(--ui-color-warning-700);
   --ui-success: var(--ui-color-success-700);
   --ui-text-muted: var(--ui-color-neutral-600);
@@ -66,6 +69,7 @@
   --ui-border-accented: oklch(37% 0.016 265);
   --ui-primary: var(--ui-color-primary-400);
   --ui-secondary: var(--ui-color-secondary-400);
+  --ui-tertiary: var(--ui-color-tertiary-400);
   --ui-warning: var(--ui-color-warning-400);
   --ui-success: var(--ui-color-success-400);
   --ui-text-muted: var(--ui-color-neutral-400);
@@ -107,6 +111,8 @@
   --neu-accent:
     -4px -4px 10px var(--neu-hi), 0 10px 24px -8px color-mix(in oklab, var(--ui-primary) 70%, transparent),
     inset 1px 1px 0 color-mix(in oklab, white 30%, transparent);
+  /* The panel the eye lands on: the highest, with a jade light pooling under it. */
+  --neu-hero: var(--neu-lg), 0 30px 50px -30px color-mix(in oklab, var(--ui-tertiary) 60%, transparent);
 }
 
 html {
@@ -133,6 +139,46 @@ html {
 @utility bg-lucky-gold {
   background-image: linear-gradient(120deg, var(--color-red-600), var(--color-amber-400));
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+/*
+ * A hairline around a raised, positioned surface: gold on the edge that
+ * catches the light, jade on the one in the shade, nothing in between.
+ */
+@utility rim-lucky {
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--ui-secondary) 70%, transparent),
+      transparent 32%,
+      transparent 62%,
+      color-mix(in oklab, var(--ui-tertiary) 80%, transparent)
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+}
+
+/* A hairline under a positioned bar (the header): red, gold and jade, fading out at both ends. */
+@utility line-lucky {
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background-image: linear-gradient(90deg, var(--ui-primary), var(--ui-secondary), var(--ui-tertiary));
+    mask: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+    opacity: 0.55;
+    pointer-events: none;
+  }
 }
 
 /* Small uppercase labels, set like an instrument's readout. */

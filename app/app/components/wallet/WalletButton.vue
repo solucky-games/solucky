@@ -193,7 +193,7 @@ function editProfile() {
             v-if="faucet.available.value"
             :label="t('header.getSol')"
             icon="i-lucide-droplets"
-            color="success"
+            color="tertiary"
             variant="soft"
             size="sm"
             block
