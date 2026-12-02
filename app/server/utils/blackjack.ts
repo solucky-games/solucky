@@ -177,6 +177,19 @@ async function tableOf(peer: string): Promise<{ table: BlackjackTable; seat: Sea
   return table && { table, seat: table.players[0].peer === peer ? 0 : 1 };
 }
 
+/**
+ * Clears the tables of players who are gone without a goodbye, when the
+ * object restarted (a deploy) before their sockets' close ran.
+ */
+async function sweep(online: (peer: string) => boolean) {
+  for (const key of await store().getKeys('p:')) {
+    if (online(key.slice(2))) continue;
+    const id = await store().getItem<string>(key);
+    await store().removeItem(key);
+    if (id) await store().removeItem(`t:${id}`);
+  }
+}
+
 function show(table: BlackjackTable, tell: Tell, now: number) {
   tell(table.players[0].peer, viewOf(table, 0, now));
   tell(table.players[1].peer, viewOf(table, 1, now));
@@ -195,6 +208,7 @@ export function joinBlackjack(
   return inTurn(async () => {
     const seated = await tableOf(player.peer);
     if (seated) return show(seated.table, tell, now);
+    await sweep(online);
     const waiting = await store().getItem<BlackjackPlayer>('queue');
     if (!waiting || waiting.peer === player.peer || !online(waiting.peer)) {
       await store().setItem('queue', player);
