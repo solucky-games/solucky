@@ -10,6 +10,7 @@
  */
 import { GAME_SLUGS, type GameSlug } from '@solucky/client';
 
+import { TURN_SECONDS } from '../../app/utils/blackjack';
 import { LEGAL_PAGES, LEGAL_UPDATED, OPERATOR } from '../../app/utils/legal';
 import { HOME_GAME, infoPath, playPath, shareImagePath } from '../../app/utils/play';
 import { DEFAULT_LOCALE, type Locale, type LocaleInfo, LOCALES } from '../../i18n/languages';
@@ -68,15 +69,19 @@ export function localizedPath(code: string, path: string): string {
   return path === '/' ? `/${code}` : `/${code}${path}`;
 }
 
+/** Blackjack's table: head to head and free, off-chain, so not one of the program's games. */
+const BLACKJACK = playPath('blackjack');
+
 /**
  * The pages worth indexing, in every language: each game's table (the
  * roulette's is the home, `/`) and its own page (the roulette's is `/info`),
- * then the legal pages.
+ * blackjack's table, then the legal pages.
  */
 const HOME_FIRST = [HOME_GAME, ...GAME_SLUGS.filter((slug) => slug !== HOME_GAME)];
 export const INDEXED_PATHS: readonly { path: string; lastmod?: string }[] = [
   ...HOME_FIRST.map((slug) => ({ path: playPath(slug) })),
   ...HOME_FIRST.map((slug) => ({ path: infoPath(slug) })),
+  { path: BLACKJACK },
   ...LEGAL_PAGES.map((page) => ({ path: page.to, lastmod: LEGAL_UPDATED })),
 ];
 
@@ -147,10 +152,13 @@ export interface SiteFacts {
 export function llmsTxt(facts: SiteFacts, d: Dict = en): string {
   const max = new Intl.NumberFormat('en-US').format(facts.maxNumber);
   const url = (path: string) => `${facts.origin}${path}`;
-  const games = GAME_SLUGS.map(
-    (slug: GameSlug) =>
-      `- [${d.games[slug].name}](${url(infoPath(slug))}): ${d.games[slug].description} [${d.nav.play}](${url(playPath(slug))})`,
-  );
+  const games = [
+    ...GAME_SLUGS.map(
+      (slug: GameSlug) =>
+        `- [${d.games[slug].name}](${url(infoPath(slug))}): ${d.games[slug].description} [${d.nav.play}](${url(playPath(slug))})`,
+    ),
+    `- [${d.games.blackjack.name}](${url(BLACKJACK)}): ${d.games.blackjack.description} ${fill(d.blackjack.rules, { s: TURN_SECONDS })}`,
+  ];
   // Each game's four steps, in the dictionary's order.
   const how = GAME_SLUGS.map((slug: GameSlug) => {
     const steps = Object.values(d.landing[slug].steps).map(
