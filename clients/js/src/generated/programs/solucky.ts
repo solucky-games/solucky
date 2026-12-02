@@ -62,6 +62,7 @@ import {
   getDrawRoundInstruction,
   getInitializeInstructionAsync,
   getOpenSessionInstructionAsync,
+  getPruneRoundInstruction,
   getSetGameInstructionAsync,
   getUpdateConfigInstructionAsync,
   parseBuyTicketInstruction,
@@ -74,6 +75,7 @@ import {
   parseDrawRoundInstruction,
   parseInitializeInstruction,
   parseOpenSessionInstruction,
+  parsePruneRoundInstruction,
   parseSetGameInstruction,
   parseUpdateConfigInstruction,
   type BuyTicketAsyncInput,
@@ -96,8 +98,10 @@ import {
   type ParsedDrawRoundInstruction,
   type ParsedInitializeInstruction,
   type ParsedOpenSessionInstruction,
+  type ParsedPruneRoundInstruction,
   type ParsedSetGameInstruction,
   type ParsedUpdateConfigInstruction,
+  type PruneRoundInput,
   type SetGameAsyncInput,
   type UpdateConfigAsyncInput,
 } from '../instructions';
@@ -174,6 +178,7 @@ export enum SoluckyEvent {
   PrizeClaimed,
   RoundClosed,
   RoundDrawn,
+  RoundPruned,
   TicketPurchased,
 }
 
@@ -236,6 +241,15 @@ export function identifySoluckyEvent(event: { data: ReadonlyUint8Array } | Reado
   if (
     containsBytes(
       data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([131, 142, 173, 116, 144, 61, 252, 30])),
+      0,
+    )
+  ) {
+    return SoluckyEvent.RoundPruned;
+  }
+  if (
+    containsBytes(
+      data,
       fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([108, 59, 246, 95, 84, 145, 13, 71])),
       0,
     )
@@ -256,6 +270,7 @@ export enum SoluckyInstruction {
   DrawRound,
   Initialize,
   OpenSession,
+  PruneRound,
   SetGame,
   UpdateConfig,
 }
@@ -357,6 +372,15 @@ export function identifySoluckyInstruction(
   if (
     containsBytes(
       data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([224, 249, 204, 183, 225, 94, 52, 23])),
+      0,
+    )
+  ) {
+    return SoluckyInstruction.PruneRound;
+  }
+  if (
+    containsBytes(
+      data,
       fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([116, 255, 77, 15, 136, 149, 15, 175])),
       0,
     )
@@ -389,6 +413,7 @@ export type ParsedSoluckyInstruction<TProgram extends string = 'JCupk8SMKzCzApb7
   | ({ instructionType: SoluckyInstruction.DrawRound } & ParsedDrawRoundInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.Initialize } & ParsedInitializeInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.OpenSession } & ParsedOpenSessionInstruction<TProgram>)
+  | ({ instructionType: SoluckyInstruction.PruneRound } & ParsedPruneRoundInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.SetGame } & ParsedSetGameInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.UpdateConfig } & ParsedUpdateConfigInstruction<TProgram>);
 
@@ -436,6 +461,10 @@ export function parseSoluckyInstruction<TProgram extends string>(
     case SoluckyInstruction.OpenSession: {
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.OpenSession, ...parseOpenSessionInstruction(instruction) };
+    }
+    case SoluckyInstruction.PruneRound: {
+      assertIsInstructionWithAccounts(instruction);
+      return { instructionType: SoluckyInstruction.PruneRound, ...parsePruneRoundInstruction(instruction) };
     }
     case SoluckyInstruction.SetGame: {
       assertIsInstructionWithAccounts(instruction);
@@ -511,6 +540,10 @@ export type SoluckyPluginInstructions = {
     input: OpenSessionAsyncInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getOpenSessionInstructionAsync> & SelfPlanAndSendFunctions;
+  pruneRound: (
+    input: PruneRoundInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getPruneRoundInstruction> & SelfPlanAndSendFunctions;
   setGame: (
     input: SetGameAsyncInput,
     config?: { programAddress?: Address | HasAddress },
@@ -612,6 +645,13 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
             addSelfPlanAndSendFunctions(
               client,
               getOpenSessionInstructionAsync(input, {
+                programAddress: instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
+          pruneRound: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getPruneRoundInstruction(input, {
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),

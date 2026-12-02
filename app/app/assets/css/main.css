@@ -76,6 +76,25 @@
   --neu-rim: oklch(100% 0 0 / 0.045);
 }
 
+/*
+ * The roulette's casino, set into the soft page like a table under its lamp,
+ * the same in both themes: the wheel's red, black and green pockets, the
+ * brass of its frets and turret, the wood of its rim, the felt of the table
+ * and the ivory of its ball and numbers.
+ */
+:root {
+  --casino-red: oklch(50% 0.19 25);
+  --casino-black: oklch(23% 0.012 265);
+  --casino-green: oklch(52% 0.13 155);
+  --casino-felt: oklch(40% 0.09 160);
+  --casino-felt-deep: oklch(31% 0.08 160);
+  --casino-brass: oklch(80% 0.12 85);
+  --casino-brass-deep: oklch(58% 0.1 75);
+  --casino-wood: oklch(40% 0.08 50);
+  --casino-wood-deep: oklch(26% 0.05 45);
+  --casino-ivory: oklch(96% 0.02 90);
+}
+
 :root {
   --neu-xs: -2px -2px 5px var(--neu-hi), 2px 2px 6px var(--neu-lo);
   --neu-sm: -4px -4px 10px var(--neu-hi), 4px 4px 10px var(--neu-lo), inset 1px 1px 0 var(--neu-rim);

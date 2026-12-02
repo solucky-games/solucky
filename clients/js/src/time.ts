@@ -1,11 +1,11 @@
-/** The three games, numbered as in the program (`DAILY`, `HOURLY`, `GUESS`). */
-export const GameKind = { Daily: 0, Hourly: 1, Guess: 2 } as const;
+/** The four games, numbered as in the program (`DAILY`, `HOURLY`, `GUESS`, `ROULETTE`). */
+export const GameKind = { Daily: 0, Hourly: 1, Guess: 2, Roulette: 3 } as const;
 export type GameKind = (typeof GameKind)[keyof typeof GameKind];
 /** The games whose rounds follow the clock. */
-export type LotteryKind = typeof GameKind.Daily | typeof GameKind.Hourly;
+export type LotteryKind = typeof GameKind.Daily | typeof GameKind.Hourly | typeof GameKind.Roulette;
 
 /** URL names of the games, indexed by `GameKind`. */
-export const GAME_SLUGS = ['daily', 'hourly', 'guess'] as const;
+export const GAME_SLUGS = ['daily', 'hourly', 'guess', 'roulette'] as const;
 export type GameSlug = (typeof GAME_SLUGS)[number];
 
 /** The game a URL name points to, or `null`. */
@@ -22,12 +22,25 @@ export function isLottery(kind: number): kind is LotteryKind {
 export const DAY_MS = 86_400_000;
 /** Round `h` of the hourly lottery runs from `h * 3 600` to `(h + 1) * 3 600` seconds. */
 export const HOUR_MS = 3_600_000;
+/** Round `m` of the roulette runs from `m * 60` to `(m + 1) * 60` seconds. */
+export const MINUTE_MS = 60_000;
 
-function periodMs(kind: LotteryKind): number {
-  return kind === GameKind.Daily ? DAY_MS : HOUR_MS;
+/**
+ * Each clock game's round length, and its label in URLs: the first `length`
+ * characters of its start as an ISO date, which `rest` completes again.
+ */
+const CLOCKS: Record<LotteryKind, { ms: number; length: number; rest: string }> = {
+  [GameKind.Daily]: { ms: DAY_MS, length: 10, rest: 'T00:00:00Z' },
+  [GameKind.Hourly]: { ms: HOUR_MS, length: 13, rest: ':00:00Z' },
+  [GameKind.Roulette]: { ms: MINUTE_MS, length: 16, rest: ':00Z' },
+};
+
+/** How long a round of a clock game lasts, in milliseconds. */
+export function periodMs(kind: LotteryKind): number {
+  return CLOCKS[kind].ms;
 }
 
-/** The lottery round on sale at a date: days or hours since the Unix epoch (UTC). */
+/** The round on sale at a date: days, hours or minutes since the Unix epoch (UTC). */
 export function periodOf(kind: LotteryKind, date: Date | number = Date.now()): number {
   return Math.floor(Number(date) / periodMs(kind));
 }
@@ -47,11 +60,13 @@ export function msUntilClose(kind: LotteryKind, period: number, now: Date | numb
   return Math.max(0, periodEnd(kind, period).getTime() - Number(now));
 }
 
-/** A round's label in URLs: `YYYY-MM-DD` (daily), `YYYY-MM-DDTHH` (hourly, UTC) or the Guess round number. */
+/**
+ * A round's label in URLs: `YYYY-MM-DD` (daily), `YYYY-MM-DDTHH` (hourly),
+ * `YYYY-MM-DDTHH:MM` (roulette), all UTC, or the Guess round number.
+ */
 export function formatPeriod(kind: number, period: number): string {
   if (!isLottery(kind)) return String(period);
-  const iso = periodStart(kind, period).toISOString();
-  return kind === GameKind.Daily ? iso.slice(0, 10) : iso.slice(0, 13);
+  return periodStart(kind, period).toISOString().slice(0, CLOCKS[kind].length);
 }
 
 /** Parses a label from `formatPeriod` back to its period, or `null`. */
@@ -62,10 +77,11 @@ export function parsePeriod(kind: number, label: string): number | null {
     const round = Number(label);
     return round <= 0xffff_ffff ? round : null;
   }
-  const daily = kind === GameKind.Daily;
-  if (!(daily ? /^\d{4}-\d{2}-\d{2}$/ : /^\d{4}-\d{2}-\d{2}T\d{2}$/).test(label)) return null;
-  const ms = Date.parse(daily ? `${label}T00:00:00Z` : `${label}:00:00Z`);
-  return Number.isNaN(ms) ? null : periodOf(kind, ms);
+  const ms = Date.parse(label + CLOCKS[kind].rest);
+  if (Number.isNaN(ms)) return null;
+  // Only the label `formatPeriod` gives: no other spelling of the same date.
+  const period = periodOf(kind, ms);
+  return formatPeriod(kind, period) === label ? period : null;
 }
 
 /** `HHh MMm SSs`, as shown on the countdown. */

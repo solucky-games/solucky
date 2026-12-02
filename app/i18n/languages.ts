@@ -1,6 +1,6 @@
 /**
  * The languages S☉Lucky is published in, the same twenty as beenzer.xyz.
- * `code` is the path prefix (/fr/play, /zh-cn/play); English, the source, lives
+ * `code` is the path prefix (/fr/hourly, /zh-cn/info); English, the source, lives
  * at the root. `language` goes into <html lang>, hreflang and og:locale; `intl`
  * overrides it for numbers, currencies and country names where the language's
  * default would clash with the rest of the page (Western digits in Arabic, the

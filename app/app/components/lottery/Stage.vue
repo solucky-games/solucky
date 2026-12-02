@@ -3,6 +3,7 @@ import {
   countryFromBytes,
   flagEmoji,
   GAME_SLUGS,
+  GameKind,
   type LotteryKind,
   msUntilClose,
   periodEnd,
@@ -25,6 +26,7 @@ const {
   pot,
   prize,
   carry,
+  carryIn,
   feeBps,
   tickets,
   players,
@@ -95,6 +97,18 @@ watch(pot, (to, from) => {
             {{ t(`games.${slug}.description`) }}
           </p>
         </div>
+        <!-- The game's own page: how it plays and its rules. -->
+        <UTooltip :text="t('home.howItWorks')">
+          <UButton
+            :to="localePath(infoPath(slug))"
+            icon="i-lucide-info"
+            :aria-label="t('home.howItWorks')"
+            color="neutral"
+            variant="outline"
+            size="lg"
+            class="shrink-0 rounded-full p-3"
+          />
+        </UTooltip>
         <LotteryNotifyButton class="shrink-0" />
       </div>
 
@@ -115,7 +129,11 @@ watch(pot, (to, from) => {
           <span class="text-muted">{{ t('stage.winnerTakes', { prize: formatSol(prize, 3) }) }}</span>
         </p>
         <p v-if="carry > 0n" class="mt-1 text-xs text-muted">
-          {{ t('pot.carried', { carry: formatSol(carry, 3) }) }}
+          {{
+            kind === GameKind.Roulette
+              ? t('pot.jackpot', { carry: formatSol(carryIn, 3), jackpot: formatSol(carry, 3) })
+              : t('pot.carried', { carry: formatSol(carry, 3) })
+          }}
         </p>
       </div>
 
@@ -123,7 +141,9 @@ watch(pot, (to, from) => {
       <div class="flex flex-col items-center lg:items-end">
         <template v-if="lottery && period !== null">
           <p class="kicker">{{ t('stage.closesIn') }}</p>
-          <div class="stage-clock mt-3"><LotteryCountdown :ms="left" size="lg" /></div>
+          <div class="stage-clock mt-3">
+            <LotteryCountdown :ms="left" size="lg" :final="kind === GameKind.Roulette ? 10 : undefined" />
+          </div>
           <div
             class="gauge mt-5 w-full max-w-64"
             :style="{ '--p': elapsed, '--c': 'var(--ui-secondary)' }"

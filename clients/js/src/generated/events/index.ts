@@ -12,4 +12,5 @@ export * from './gameUpdated';
 export * from './prizeClaimed';
 export * from './roundClosed';
 export * from './roundDrawn';
+export * from './roundPruned';
 export * from './ticketPurchased';

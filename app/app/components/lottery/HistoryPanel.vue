@@ -13,10 +13,11 @@ async function loadLeftovers() {
 }
 watch([address, () => settled.value.length], loadLeftovers, { immediate: true });
 
-/** A round's name, short enough for the winners list: `26-10-21`, `10-21 14:00`, `#3`. */
+/** A round's name, short enough for the winners list: `26-10-21`, `10-21 14:00`, `#3`; the roulette's `14:05`. */
 function shortTitle(kind: number, period: number) {
   const title = roundTitle(kind, period);
   if (kind === GameKind.Daily) return title.slice(2);
+  if (kind === GameKind.Roulette) return title.slice(11, 16);
   return kind === GameKind.Hourly ? title.slice(5, 16) : title;
 }
 

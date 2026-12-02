@@ -25,7 +25,7 @@ mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 for (const { file, ...options } of SHOTS) {
   const page = await browser.newPage({ ...options, colorScheme: 'dark', locale: 'en-US' });
-  await page.goto(`${site}/play`);
+  await page.goto(`${site}/`);
   // The round, the pot and the live table come in after the page loads.
   await page.waitForTimeout(6_000);
   await page.screenshot({ path: dir + file, type: 'jpeg', quality: 85 });

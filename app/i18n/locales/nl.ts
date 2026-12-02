@@ -5,7 +5,7 @@ const nl: Dict = {
   meta: {
     title: 'S☉Lucky: loterijspellen op Solana',
     description:
-      'Kies een getal in de dagelijkse loterij of de uurloterij, of spoor het verborgen getal op. De winnaar krijgt 80% van de pot. Elk lot, elke pot en elke trekking staat op Solana en kan door iedereen worden gecontroleerd.',
+      'Speel elke minuut roulette, kies een getal in de dagelijkse loterij of de uurloterij, of spoor het verborgen getal op. De winnaar krijgt 80% van de pot. Elk lot, elke pot en elke trekking staat op Solana en kan door iedereen worden gecontroleerd.',
     ogImageAlt: 'S☉Lucky, loterijspellen op Solana',
   },
 
@@ -89,7 +89,7 @@ const nl: Dict = {
   },
 
   home: {
-    lead: 'Elke dag een trekking, elk uur een trekking, en een verborgen getal om op te sporen. De winnaar krijgt 80% van de pot, en de rest schuift door naar de volgende ronde. Elk lot, elke lamport en elke trekking staat op Solana, waar iedereen het kan controleren.',
+    lead: 'Een roulette die elke minuut draait, elke dag een trekking, elk uur een trekking, en een verborgen getal om op te sporen. De winnaar krijgt 80% van de pot, en de rest schuift door naar de volgende ronde. Elk lot, elke lamport en elke trekking staat op Solana, waar iedereen het kan controleren.',
     playNow: 'Nu spelen',
     howItWorks: 'Zo werkt het',
 
@@ -153,7 +153,11 @@ const nl: Dict = {
       items: {
         what: {
           q: 'Wat is S☉Lucky?',
-          a: 'S☉Lucky is een set van drie loterijspellen op Solana, gemaakt door Nexow, Inc.: een dagelijkse loterij, een uurloterij en Raad het getal. Elk lot, elke pot en elke trekking is een account van een opensource Solana-programma, dus iedereen kan het controleren. De winnaar krijgt 80% van de pot; de huiscommissie gaat van de rest af, en wat overblijft, schuift door naar de volgende ronde van het spel.',
+          a: 'S☉Lucky is een set van vier loterijspellen op Solana, gemaakt door Nexow, Inc.: een roulette, een dagelijkse loterij, een uurloterij en Raad het getal. Elk lot, elke pot en elke trekking is een account van een opensource Solana-programma, dus iedereen kan het controleren. De winnaar krijgt 80% van de pot; de huiscommissie gaat van de rest af, en wat overblijft, schuift door naar de volgende ronde van het spel (bij de roulette naar de jackpot ervan).',
+        },
+        roulette: {
+          q: 'Hoe werkt de roulette?',
+          a: 'Elke minuut (UTC) opent er een nieuwe ronde, op een rad met de getallen 0 tot 99 op volgorde, waarop 99 naast 0 ligt. Elk getal kan per ronde door één lot worden bezet. Enkele seconden na het einde van de minuut wordt er willekeurig een getal getrokken, en het lot dat er rond het rad het dichtst bij ligt, wint; bij een gelijkspel wint het getal vóór het getrokken getal. De pot bestaat uit de loten van de ronde plus 30% van de jackpot van de roulette: de winnaar krijgt daar 80% van, de huiscommissie gaat van de rest af, en wat overblijft, gaat terug naar de jackpot. Als de jackpot genoeg bevat, betaalt hij ook de rent van het account van de ronde terug aan de speler die de ronde opent; een uur na het einde van de ronde wordt dat account gesloten en gaat de rent ervan terug naar de jackpot.',
         },
         guess: {
           q: 'Hoe werkt Raad het getal?',
@@ -161,15 +165,16 @@ const nl: Dict = {
         },
         real: {
           q: 'Is dit echt geld?',
-          a: 'De openbare app draait op Solana devnet, waar SOL gratis testgeld is van faucet.solana.com. Het programma werkt hetzelfde op mainnet, maar voor een loterij met echt geld heb je de juiste vergunningen nodig waar je actief bent.',
+          a: 'Ja. Deze site draait op Solana Mainnet: loten kosten echte SOL, en prijzen worden in echte SOL uitbetaald. Wil je de spellen eerst proberen met gratis test-SOL, kies dan het testnetwerk in het instellingenmenu. Speel alleen met geld dat je kunt missen, en alleen waar online loterijen voor jou legaal zijn.',
+          test: 'Nee. Deze site draait op Solana {cluster}, waar SOL gratis testgeld uit de faucet is zonder waarde, dus je kunt de spellen leren kennen zonder iets uit te geven. Dezelfde spellen draaien met echte SOL op Solana Mainnet: kies het in het instellingenmenu.',
         },
         price: {
           q: 'Wat kost een lot?',
-          a: 'De prijs van elk spel wordt on-chain vastgesteld en staat op de pagina “Spelen” van dat spel. Naast de prijs houdt een lotaccount een kleine borg voor rent vast, die je terugkrijgt door het lot te sluiten zodra de ronde is uitbetaald. Het eerste lot van een ronde betaalt ook de rent van het account van de ronde, dat on-chain blijft als openbare registratie ervan; in de loterijen betaalt elk lot ook voor de 4 bytes die zijn getal daarin inneemt.',
+          a: 'De prijs van elk spel wordt on-chain vastgesteld en staat op de pagina “Spelen” van dat spel. Naast de prijs houdt een lotaccount een kleine borg voor rent vast, die je terugkrijgt door het lot te sluiten zodra de ronde is uitbetaald. Het eerste lot van een ronde betaalt ook de rent van het account van de ronde, dat on-chain blijft als openbare registratie ervan; bij de roulette betaalt de jackpot die rent terug als hij genoeg bevat, en wordt het account een uur na het einde van de ronde gesloten. In de loterijen en bij de roulette betaalt elk lot ook voor de 4 bytes die zijn getal daarin inneemt.',
         },
         odds: {
           q: 'Hoe wordt mijn kans berekend?',
-          a: 'In de loterijen wint het lot dat het dichtst bij het getrokken getal ligt. Je kans is dus het deel van het getallenbereik dat dichter bij jouw getallen ligt dan bij die van wie dan ook: een getal ver van de andere loten dekt er meer van. Bij Raad het getal vindt elke controle het getal met een kans van de nieuwe pogingen gedeeld door de getallen die nog niet geprobeerd zijn.',
+          a: 'In de loterijen en bij de roulette wint het lot dat het dichtst bij het getrokken getal ligt. Je kans is dus het deel van het getallenbereik dat dichter bij jouw getallen ligt dan bij die van wie dan ook: een getal ver van de andere loten dekt er meer van. Op het rad van de roulette loopt de afstand rond, dus 99 ligt naast 0. Bij Raad het getal vindt elke controle het getal met een kans van de nieuwe pogingen gedeeld door de getallen die nog niet geprobeerd zijn.',
         },
         draw: {
           q: 'Wat als niemand de ronde trekt?',
@@ -177,11 +182,11 @@ const nl: Dict = {
         },
         country: {
           q: 'Waarom tonen jullie mijn land?',
-          a: 'S☉Lucky toont altijd al een vlag naast elk lot. We stellen je land voor op basis van je verbinding met onze host, zonder opzoeking bij derden, en je kunt het vóór de aankoop wijzigen of privé houden. Het wordt on-chain opgeslagen bij je lot.',
+          a: 'S☉Lucky toont altijd al een vlag naast elk lot: de 🏴‍☠️ piratenvlag tot je een land kiest, in je profiel of vóór de aankoop. Die wordt on-chain opgeslagen bij je lot.',
         },
         validator: {
           q: 'Kan een validator vals spelen bij de trekking?',
-          a: 'Spelers niet: de winnende hash bestaat nog niet als de verkoop sluit. De validator die het vastgelegde slot produceert, zou het kunnen beïnvloeden door te kiezen wat er in dat blok komt of door het over te slaan. Voor een spel met testgeld is dat acceptabel; voor potten met echt geld zou de trekking een oracle voor verifieerbare willekeur moeten gebruiken, en de README legt uit waar je er een inplugt.',
+          a: 'Spelers niet: de winnende hash bestaat nog niet als de verkoop sluit. De validator die het vastgelegde slot produceert, zou het kunnen beïnvloeden door te kiezen wat er in dat blok komt of door het over te slaan. De trekking gebruikt nog geen oracle voor verifieerbare willekeur; de README op GitHub legt deze grenzen uit.',
         },
       },
     },
@@ -213,8 +218,8 @@ const nl: Dict = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
     title: '{game} op Solana',
@@ -344,6 +349,48 @@ const nl: Dict = {
         description: 'Probeer een getal dat nog niemand heeft geprobeerd. Veel geluk!',
       },
     },
+    roulette: {
+      kicker: 'Roulette · elke minuut een draai',
+      title: 'Kies een getal.',
+      titleEnd: 'Win elke minuut.',
+      lead: 'Elke minuut een nieuwe ronde (UTC), op een rad met de getallen 0 tot 99. Kies vrije getallen: enkele seconden na het einde van de minuut wordt er willekeurig een getal getrokken, en het lot dat er rond het rad het dichtst bij ligt, wint 80% van de pot. Elke ronde komt er 30% van de jackpot bij de pot.',
+      how: {
+        title: 'Vier stappen, elke minuut een draai',
+        description:
+          'Rondes volgen de UTC-klok: aan het begin van elke minuut opent een nieuwe, die enkele seconden na het einde ervan wordt getrokken.',
+      },
+      steps: {
+        wallet: {
+          title: 'Koppel een wallet',
+          description:
+            'Solflare, Phantom, Backpack of elke andere wallet die de Wallet Standard ondersteunt. Geen account, geen e-mail.',
+          when: 'Altijd',
+        },
+        number: {
+          title: 'Kies je getallen',
+          description:
+            'Elk vrij getal van 0 tot 99 op het rad. Elk getal kan per ronde door één lot worden bezet; neem er meerdere om meer van het rad te dekken.',
+          when: 'Tot het einde van de minuut',
+        },
+        pot: {
+          title: 'De jackpot doet mee',
+          description:
+            'Elk lot voegt zijn prijs toe aan de pot, en bij de trekking komt daar 30% van de jackpot van de roulette bij. Als de jackpot genoeg bevat, betaalt hij ook de rent van het account van de ronde terug aan wie de ronde opent.',
+          when: 'De hele minuut',
+        },
+        win: {
+          title: 'Win als het rad stilstaat',
+          description:
+            'Er wordt een willekeurig getal getrokken, en het lot dat er rond het rad het dichtst bij ligt, wint 80% van de pot. De huiscommissie gaat van de rest af, en wat overblijft, gaat terug naar de jackpot.',
+          when: 'Enkele seconden na de minuut',
+        },
+      },
+      cta: {
+        kicker: 'Draait elke minuut',
+        title: 'Het rad draait zo weer',
+        description: 'Kies een getal dat deze minuut nog niemand heeft genomen. Veel geluk!',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -352,8 +399,10 @@ const nl: Dict = {
     pot: 'Pot van vandaag',
     potHour: 'Pot van dit uur',
     toDraw: 'tot de trekking · {day}',
+    potMinute: 'Pot van deze minuut',
     tickets: 'vandaag {n} lot | vandaag {n} loten',
     ticketsHour: 'dit uur {n} lot | dit uur {n} loten',
+    ticketsMinute: 'deze minuut {n} lot | deze minuut {n} loten',
     guesses: '{n} poging in deze ronde | {n} pogingen in deze ronde',
   },
 
@@ -406,7 +455,6 @@ const nl: Dict = {
     delete: 'Laatste cijfer wissen',
     dip: 'Willekeurig',
     searchCountry: 'Zoek een land',
-    country: 'Land dat bij je lot wordt getoond',
     notSetUp: 'Dit spel is op dit cluster nog niet ingesteld.',
     paused: 'De verkoop van loten is gepauzeerd.',
     buy: 'Koop {number} voor ◎{price}',
@@ -503,6 +551,7 @@ const nl: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Inclusief ◎{carry} doorgeschoven uit de vorige ronde',
+    jackpot: 'Inclusief ◎{carry} bij de trekking: 30% van de jackpot van ◎{jackpot}',
     split: '80% naar de winnaar · {fee} huiscommissie · de rest naar de volgende ronde',
     inPlay: 'Getallen in het spel',
     empty: 'Nog geen loten',
@@ -512,15 +561,21 @@ const nl: Dict = {
     noMatch: 'Niets in het spel komt overeen met ‘{query}’',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Spellen',
-    title: 'Drie manieren om te spelen',
+    title: 'Vier manieren om te spelen',
     description:
-      'Dezelfde getallen, van 0 tot {max}. De winnaar krijgt 80% van de pot; de huiscommissie gaat van de rest af, en wat overblijft, schuift door naar de volgende ronde.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Nog twee manieren om te spelen',
+      'Getallen van 0 tot {max} in de loterijen en bij Raad het getal, en van 0 tot 99 op het rad van de roulette. De winnaar krijgt 80% van de pot; de huiscommissie gaat van de rest af, en wat overblijft, schuift door naar de volgende ronde.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Nog drie manieren om te spelen',
     discover: 'Ontdekken',
+    roulette: {
+      name: 'Roulette',
+      short: 'Roulette',
+      description:
+        'Elke minuut een trekking op een rad van 100 getallen. Het lot dat rond het rad het dichtst bij het getrokken getal ligt, wint, en bij elke pot komt 30% van de jackpot.',
+    },
     daily: {
       name: 'Dagelijkse loterij',
       short: 'Dagelijks',
@@ -556,6 +611,30 @@ const nl: Dict = {
     foundByOther: 'Een andere speler heeft het getal gevonden',
     nextRound: 'Er is een nieuwe ronde met een nieuw getal te koop.',
     perGuess: 'Elke gok: 1 op {n} bij de volgende controle',
+  },
+
+  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  roulette: {
+    /** The croupier's calls over the wheel. */
+    placeBets: 'Plaats je inzetten',
+    noMoreBets: 'Niets gaat meer',
+    spinning: 'Draait…',
+    last: 'Laatste draai',
+    landed: 'Het balletje stopte op {number}',
+    closestWins: 'De dichtstbijzijnde inzet, {number}, wint ◎{prize}',
+    /** The felt: one button per number, named for screen readers. */
+    table: 'Roulettetafel, getallen 0 tot {max}',
+    free: '{number}, vrij',
+    taken: '{number}, ingezet door {who}',
+    mine: '{number}, jouw inzet',
+    selected: '{number}, bij je fiches',
+    /** Your chips, before they are placed. */
+    slip: 'Je fiches',
+    hint: 'Tik op vrije getallen op de tafel om je fiches te stapelen en plaats ze daarna allemaal tegelijk. Elk getal krijgt één inzet per ronde, en de inzet die rond het rad het dichtst bij het balletje ligt, wint.',
+    place: 'Plaats {n} inzet voor ◎{price} | Plaats {n} inzetten voor ◎{price}',
+    clear: 'Wissen',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Elke minuut',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -630,7 +709,13 @@ const nl: Dict = {
     joinedMany: '{n} nieuwe speler is aan tafel aangeschoven | {n} nieuwe spelers zijn aan tafel aangeschoven',
     hereNow: '{n} nu hier',
     locked: '{who} legt {number} vast',
+    lockedMany: '{who} legt {n} getallen vast',
     potNow: 'De pot staat nu op ◎{pot} met {n} lot | De pot staat nu op ◎{pot} met {n} loten',
+    /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
+    login: '{who} is ingelogd',
+    signup: '{who} heeft zich net bij S☉Lucky aangesloten',
+    won: '{who} heeft ◎{amount} gewonnen',
+    wonWith: '{game}, met getal {number}',
   },
 
   /** Progress toasts for a transaction: {label} is one of the actions below. */
@@ -680,11 +765,44 @@ const nl: Dict = {
     disconnect: 'Ontkoppelen',
   },
 
+  /** The profile form (wallet/ProfileModal.vue): sign up, sign in on a new device, or edit. */
+  profile: {
+    title: {
+      signup: 'Schuif aan',
+      signin: 'Welkom terug',
+      edit: 'Je profiel',
+    },
+    body: 'Kies een naam, een gezicht en een vlag. Iedereen op S☉Lucky ziet ze als je inlogt, inzet en wint.',
+    signinBody: 'Onderteken een bericht met je wallet om op dit apparaat in te loggen als {name}.',
+    name: 'Gebruikersnaam',
+    namePlaceholder: 'geluks_piraat',
+    nameHint: '3 tot 15 letters, cijfers of _',
+    nameTaken: 'Iemand heeft die naam al.',
+    reroll: 'Nieuw gezicht',
+    upload: 'Uploaden',
+    badImage: 'Die afbeelding kon niet worden gebruikt. Probeer een andere.',
+    flag: 'Je vlag',
+    adult: 'Ik ben 18 jaar of ouder',
+    signNote:
+      'Je wallet vraagt je een bericht te ondertekenen: geen transactie, geen kosten. Zo blijf je 30 dagen ingelogd op dit apparaat.',
+    join: 'Ondertekenen & meedoen',
+    signIn: 'Inloggen',
+    save: 'Opslaan',
+    later: 'Niet nu',
+    failed: 'Je profiel is niet opgeslagen',
+    /** In the wallet menu. */
+    edit: 'Profiel bewerken',
+    create: 'Profiel maken',
+  },
+
   round: {
     title: 'Ronde {day}',
     back: 'Terug naar het spel',
     notDate:
-      'Dit is geen ronde van dit spel. Dagelijkse rondes heten YYYY-MM-DD, uurrondes YYYY-MM-DDTHH, en rondes van Raad het getal heten naar hun nummer.',
+      'Dit is geen ronde van dit spel. Dagelijkse rondes heten YYYY-MM-DD, uurrondes YYYY-MM-DDTHH, rouletterondes YYYY-MM-DDTHH:MM, en rondes van Raad het getal heten naar hun nummer.',
+    pruned: 'Deze ronde staat niet meer on-chain',
+    prunedHint:
+      'Het account van een rouletteronde wordt een uur na het einde van de ronde gesloten, en de rent ervan gaat terug naar de jackpot; een ronde waarin niemand speelde, heeft er nooit een gehad. De trekking ervan blijft in de transactiegeschiedenis van het programma staan.',
     kicker: 'Ronde',
     nobody: 'Niemand speelde in deze ronde',
     beFirst: 'Koop in deze ronde als eerste een lot.',
@@ -721,7 +839,7 @@ const nl: Dict = {
   },
 
   country: {
-    private: 'Privé',
+    private: 'Piraat',
   },
 
   errors: {
@@ -777,6 +895,9 @@ const nl: Dict = {
       sessionExpired: 'Snel kopen is afgelopen. Verleng het of zet het uit.',
       sessionBudgetLow: 'Snel kopen heeft te weinig over voor deze loten. Voeg geld toe, of koop met je wallet.',
       invalidSessionExpiry: 'Snel kopen moet in de toekomst eindigen, binnen 30 dagen.',
+      notPrunable: 'Alleen rouletterondes kunnen worden opgeruimd.',
+      feeNotCollected: 'De commissie van deze ronde is nog niet geïnd.',
+      pruneTooEarly: 'Een ronde blijft na het einde ervan nog een uur on-chain.',
     },
   },
 
@@ -805,7 +926,7 @@ const nl: Dict = {
       },
       cookies: {
         label: 'Cookies & opslag',
-        description: 'Geen cookies, geen trackers: de vijf instellingen die de app in je browser bewaart.',
+        description: 'Geen cookies, geen trackers: de zes instellingen die de app in je browser bewaart.',
       },
       play: {
         label: 'Verantwoord spelen',
@@ -864,14 +985,14 @@ const nl: Dict = {
       rounds: {
         title: 'Hoe een ronde werkt',
         intro: 'Het programma dwingt deze regels af; de site toont ze alleen:',
-        day: 'S☉Lucky heeft drie spellen. In de dagelijkse loterij loopt er één ronde per UTC-dag, van 00:00 UTC tot de volgende middernacht; in de uurloterij één per UTC-uur. Bij Raad het getal heeft een ronde geen eindtijd: ze loopt tot een poging het getal ervan vindt.',
+        day: 'S☉Lucky heeft vier spellen. Bij de roulette loopt er één ronde per UTC-minuut; in de dagelijkse loterij één per UTC-dag, van 00:00 UTC tot de volgende middernacht; in de uurloterij één per UTC-uur. Bij Raad het getal heeft een ronde geen eindtijd: ze loopt tot een poging het getal ervan vindt.',
         number:
-          'Een lot is één getal, van 0 tot het hoogste getal dat in de configuratie van het programma is ingesteld. Elk getal kan per ronde door één lot worden bezet.',
+          'Een lot is één getal, van 0 tot het hoogste getal dat in de configuratie van het programma is ingesteld, of van 0 tot 99 bij de roulette. Elk getal kan per ronde door één lot worden bezet.',
         price:
           'Elk spel heeft een eigen lotprijs en huiscommissie. Die worden, samen met het hoogste getal, overgenomen wanneer een ronde opent, en liggen voor die ronde vast. De commissie kan nooit meer zijn dan 20% van de pot. Als je koopt, betaal je nooit meer dan de prijs die je te zien kreeg.',
-        pot: 'De prijs van elk lot gaat naar de pot van de ronde, die wordt bewaard door het eigen account van de ronde op Solana. In de loterijen wordt een willekeurig getal van 0 tot het hoogste getal getrokken en wint het lot dat er het dichtst bij ligt; bij een gelijkspel wint het laagste getal. Bij Raad het getal worden nieuwe pogingen in groepen gecontroleerd: een groep bevat het getal met een kans van zijn pogingen gedeeld door de getallen die nog niet geprobeerd zijn, dezelfde kans als bij een getal dat bij de opening van de ronde werd verborgen.',
-        draw: 'Zodra een loterijronde is afgelopen, of zodra er nieuwe pogingen op een controle wachten, kan iedereen de ronde sluiten, trekken en uitbetalen. De eigenaar van het winnende lot ontvangt 80% van de pot, de huiscommissie gaat naar de treasury, en de rest blijft in het programma om in de volgende ronde van het spel te worden getrokken.',
-        rent: 'Een lotaccount houdt ook een kleine borg voor rent vast, die je terugkrijgt door het lot te sluiten zodra de ronde ervan is uitbetaald. Het eerste lot van een ronde betaalt ook de rent van het account van de ronde, dat op Solana blijft als openbare registratie van de ronde. In de loterijen betaalt elk lot ook de rent van de 4 bytes die zijn getal in dat account inneemt; die krijg je niet terug.',
+        pot: 'De prijs van elk lot gaat naar de pot van de ronde, die wordt bewaard door het eigen account van de ronde op Solana. In de loterijen wordt een willekeurig getal van 0 tot het hoogste getal getrokken en wint het lot dat er het dichtst bij ligt; bij een gelijkspel wint het laagste getal. Bij de roulette wordt een willekeurig getal van 0 tot 99 getrokken en wint het lot dat er rond het rad het dichtst bij ligt, waarbij 99 naast 0 ligt; bij een gelijkspel wint het getal vóór het getrokken getal, en bij de trekking komt 30% van de jackpot van de roulette bij de pot. Bij Raad het getal worden nieuwe pogingen in groepen gecontroleerd: een groep bevat het getal met een kans van zijn pogingen gedeeld door de getallen die nog niet geprobeerd zijn, dezelfde kans als bij een getal dat bij de opening van de ronde werd verborgen.',
+        draw: 'Zodra een loterijronde is afgelopen, of zodra er nieuwe pogingen op een controle wachten, kan iedereen de ronde sluiten, trekken en uitbetalen. De eigenaar van het winnende lot ontvangt 80% van de pot, de huiscommissie gaat naar de treasury, en de rest blijft in het programma om in de volgende ronde van het spel te worden getrokken (bij de roulette in de jackpot ervan).',
+        rent: 'Een lotaccount houdt ook een kleine borg voor rent vast, die je terugkrijgt door het lot te sluiten zodra de ronde ervan is uitbetaald. Het eerste lot van een ronde betaalt ook de rent van het account van de ronde, dat op Solana blijft als openbare registratie van de ronde. Bij de roulette betaalt de jackpot die rent terug aan de eerste koper van de ronde als hij genoeg bevat, en zodra de ronde is uitbetaald, kan het account ervan een uur na het einde van de ronde worden gesloten, waarbij de rent teruggaat naar de jackpot. In de loterijen en bij de roulette betaalt elk lot ook de rent van de 4 bytes die zijn getal in dat account inneemt; die krijgt de koper niet terug.',
       },
       wallet: {
         title: 'Je wallet en transacties',
@@ -887,7 +1008,7 @@ const nl: Dict = {
         price:
           'per spel de lotprijs (minstens ◎0,002) en de huiscommissie (hoogstens 20%) kan wijzigen, met ingang van de volgende ronde van dat spel die opent;',
         pause:
-          'de verkoop van loten kan pauzeren en hervatten. Een pauze stopt alleen nieuwe loten: rondes die al gespeeld zijn, kunnen nog steeds worden getrokken en uitbetaald;',
+          'nieuwe rondes kan pauzeren en hervatten. Een pauze voorkomt alleen dat nieuwe rondes openen: een ronde die al loopt, blijft verkopen tot ze afloopt, en elke ronde kan nog steeds worden getrokken en uitbetaald;',
         other: 'de treasury, het hoogste getal en de authority zelf kan wijzigen.',
         cannot:
           'De code van het programma staat de authority, of wie dan ook, niet toe de pot van een ronde te nemen of hem ergens anders heen te sturen dan naar de eigenaar van het winnende lot, de treasury (voor de commissie) en de volgende ronde van het spel, meer te nemen dan de commissie, of een koper meer te rekenen dan de prijs die hij te zien kreeg.',
@@ -941,7 +1062,7 @@ const nl: Dict = {
         intro: 'Als je een lot koopt, leggen de transactie en het account van het lot openbaar vast:',
         address: 'je walletadres, en de transacties die het ondertekent;',
         number: 'het getal dat je koos, de ronde en het tijdstip van aankoop;',
-        flag: 'de landvlag die je voor het lot koos, of geen als je die privé houdt.',
+        flag: 'de landvlag die je voor het lot koos, of geen als je de 🏴‍☠️ piratenvlag houdt.',
         ledger:
           'Wanneer een ronde wordt getrokken, legt het account ervan ook het adres van de winnaar vast, het winnende getal en de vlag daarvan, en de uitbetaling. Solana is een openbaar grootboek: iedereen kan deze gegevens lezen, veel mensen bewaren er kopieën van, en ze blijven er voorgoed staan. Een lot sluiten verwijdert het account ervan en geeft de rent terug, maar de transacties die het aanmaakten en sloten, blijven in het grootboek. Wij noch iemand anders kan dat wijzigen of verwijderen.',
         link: 'Een walletadres is niet je naam, maar het kan aan jou worden gekoppeld, bijvoorbeeld via een exchange die je hebt gebruikt. Gebruik een aparte wallet als je je spelen gescheiden wilt houden van de rest van je activiteit.',
@@ -952,12 +1073,12 @@ const nl: Dict = {
         visitBody:
           'De site wordt gehost bij Cloudflare. Zoals elke website ontvangt hij je IP-adres, de user agent van je browser en de pagina’s die je opvraagt, om ze te leveren en de site te beschermen tegen misbruik. Cloudflare bewaart operationele logs voor beperkte tijd onder zijn {policy}. Wij gebruiken ze alleen om de site te laten draaien en te repareren.',
         policy: 'eigen privacybeleid',
-        country: 'Je land',
-        countryBody:
-          'Cloudflare vertelt onze server uit welk land elk verzoek komt. De app vraagt dat één keer op, om de vlag voor je loten voor te stellen; je kunt die vóór de aankoop wijzigen of privé houden. De server leest alleen het land, niet je IP-adres, en bewaart het niet.',
-        live: 'De live tafel op de pagina “Spelen”',
+        live: 'De live tafel',
         liveBody:
-          'Zolang de pagina “Spelen” open is, houdt je browser een verbinding met onze server, zodat spelers kunnen zien wie er nog meer is. Die verbinding deelt drie dingen met de andere mensen op de pagina: een willekeurige id alleen voor die verbinding, de vlag die je loten tonen (geen als je je land privé houdt), en of je een getal aan het invoeren bent, nooit het getal zelf. Er gaat geen walletadres of IP-adres in mee, en niets over de verbinding wordt opgeslagen of bewaard nadat die is gesloten.',
+          'Zolang de site open is, houdt je browser een verbinding met onze server, zodat iedereen kan zien wie er is en wat er gebeurt. Iedereen op de site ziet een willekeurige id alleen voor die verbinding, de vlag die je koos (🏴‍☠️ als je de piratenvlag houdt), of je een getal aan het invoeren bent, nooit het getal zelf, en dat je net loten hebt gekocht in een spel. Als je koopt, stuurt je pagina ook de ronde en je getallen mee: onze server leest die loten op Solana en toont iedereen je profielnaam en -afbeelding, of zonder profiel je ingekorte walletadres, met je getallen en de pot. Prijzen die onze server uitbetaalt, worden op dezelfde manier getoond. Als je bent ingelogd, ziet iedereen ook je naam en afbeelding wanneer je binnenkomt. Niets over de verbinding wordt opgeslagen of bewaard nadat die is gesloten.',
+        profile: 'Je profiel',
+        profileBody:
+          'Als je een profiel maakt, slaat onze server het op onder je walletadres: je gebruikersnaam, je vlag, je afbeelding (een gegenereerde, of de afbeelding die je uploadt, verkleind tot 64 pixels), en wanneer je bevestigde dat je 18 jaar of ouder bent. Het is openbaar: iedereen kan het opzoeken met je adres, en iedereen op de site ziet het naast je inzetten en winsten. Om in te loggen ondertekent je wallet een bericht met de naam van deze site, je adres, je 18+-bevestiging en een vervaldatum 30 dagen later. Je browser bewaart die handtekening en stuurt die mee als je de site bezoekt; onze server controleert hem en slaat hem niet op. Je kunt je profiel op elk moment wijzigen; mail naar {email} om het te laten verwijderen.',
         price: 'De SOL-koers',
         priceBody:
           'Om potten in dollars te tonen, haalt onze server de SOL-koers op bij Coinbase, of bij CoinGecko als Coinbase niet antwoordt, en slaat die een minuut in de cache op. Deze verzoeken komen van onze server en bevatten niets over jou.',
@@ -981,20 +1102,20 @@ const nl: Dict = {
       },
       browser: {
         title: 'Wat in je browser blijft',
-        body: 'De app bewaart vijf instellingen in de lokale opslag van je browser: je thema, je laatste wallet, je landkeuze, de geluidsinstelling en je taal. De pagina {cookies} somt ze op.',
+        body: 'De app bewaart zes instellingen in de lokale opslag van je browser: je thema, je laatste wallet, je login, je landkeuze, de geluidsinstelling en je taal. De pagina {cookies} somt ze op.',
         cache:
           'Zodat ze ook zonder verbinding opent, bewaart de app kopieën van de pagina’s die je bezoekt en van haar eigen bestanden in de cacheopslag van je browser. Elke nieuwe versie van de site vervangt ze.',
       },
       purposes: {
         title: 'Waarom, en wat we nooit doen',
-        body: 'We verwerken de gegevens hierboven alleen om de site te tonen, het spel te laten draaien dat je wilt spelen, de site veilig te houden en problemen op te lossen. We maken geen profielen, tonen geen advertenties, verkopen geen gegevens en delen ze niet met adverteerders.',
+        body: 'We verwerken de gegevens hierboven alleen om de site te tonen, het spel te laten draaien dat je wilt spelen, de site veilig te houden en problemen op te lossen. We volgen je niet, maken geen advertentieprofielen, tonen geen advertenties, verkopen geen gegevens en delen ze niet met adverteerders.',
       },
       rights: {
         title: 'Je keuzes en rechten',
-        flag: 'Je kunt spelen zonder landvlag: kies ervoor die privé te houden voordat je koopt.',
+        flag: 'Je kunt spelen zonder landvlag, onder de 🏴‍☠️ piratenvlag, en zonder profiel.',
         clear:
           'Je kunt de instellingen in je browser op elk moment wissen, en een nieuwe wallet gebruiken wanneer je maar wilt.',
-        law: 'Afhankelijk van waar je woont, heb je mogelijk het recht om persoonsgegevens over jou in te zien, te laten corrigeren of te laten verwijderen, of bezwaar te maken tegen hoe ze worden gebruikt. Mail naar {email} en we antwoorden. We bewaren bijna niets over jou, en we kunnen niet wijzigen of verwijderen wat op Solana staat.',
+        law: 'Afhankelijk van waar je woont, heb je mogelijk het recht om persoonsgegevens over jou in te zien, te laten corrigeren of te laten verwijderen, of bezwaar te maken tegen hoe ze worden gebruikt. Mail naar {email} en we antwoorden. Behalve het profiel dat je eventueel maakt, bewaren we bijna niets over jou, en we kunnen niet wijzigen of verwijderen wat op Solana staat.',
       },
       children: {
         title: 'Kinderen',
@@ -1008,7 +1129,7 @@ const nl: Dict = {
 
     cookies: {
       description:
-        'Geen cookies, geen trackers: de vijf instellingen die de app in je browser bewaart, en hoe je ze verwijdert.',
+        'Geen cookies, geen trackers: de zes instellingen die de app in je browser bewaart, en hoe je ze verwijdert.',
       none: {
         title: 'Geen cookies',
         p1: 'S☉Lucky plaatst geen cookies en laadt geen analytics-, advertentie- of trackingscripts. Het beveiligingsbeleid van de site staat alleen scripts van het eigen domein toe.',
@@ -1018,7 +1139,7 @@ const nl: Dict = {
       storage: {
         title: 'Wat de app in je browser bewaart',
         intro:
-          'De app slaat een paar instellingen op in de lokale opslag van je browser, zodat ze er de volgende keer nog zijn. Ze blijven op je apparaat, met één uitzondering: de vlag die je kiest, komt op de loten die je koopt, en wordt aan de live tafel van de pagina “Spelen” getoond zolang je daar bent.',
+          'De app slaat een paar instellingen op in de lokale opslag van je browser, zodat ze er de volgende keer nog zijn. Ze blijven op je apparaat, met twee uitzonderingen: de vlag die je kiest, komt op de loten die je koopt en wordt aan iedereen op de site getoond zolang je er bent, en je login gaat naar onze server als je de site bezoekt, die controleert of hij van jou is.',
         key: 'Sleutel',
         holds: 'Wat erin staat',
         saved: 'Opgeslagen',
@@ -1036,8 +1157,13 @@ const nl: Dict = {
             'De naam van de wallet die je het laatst koppelde en het adres ervan, zodat de app hem opnieuw kan koppelen.',
           when: 'Als je een wallet koppelt; verwijderd als je hem ontkoppelt.',
         },
+        session: {
+          holds:
+            'Je login: het bericht dat je wallet ondertekende, met je adres en de vervaldatum ervan, zodat je 30 dagen ingelogd blijft.',
+          when: 'Als je inlogt of je profiel maakt; verwijderd als je je wallet ontkoppelt.',
+        },
         country: {
-          holds: 'De landvlag die je voor je loten koos, of dat je die privé houdt.',
+          holds: 'De landvlag die je voor je loten koos, of de 🏴‍☠️ piratenvlag.',
           when: 'Als je een vlag kiest.',
         },
         sound: {
@@ -1051,7 +1177,7 @@ const nl: Dict = {
       },
       clear: {
         title: 'Verwijderen',
-        disconnect: 'Ontkoppel je wallet in de app om {key} te verwijderen.',
+        disconnect: 'Ontkoppel je wallet in de app om {key} en {session} te verwijderen.',
         site: 'Wis de gegevens van deze site in de instellingen van je browser om ze allemaal te verwijderen.',
         private: 'In een privévenster worden ze verwijderd als je het sluit.',
         reset: 'Ze verwijderen zet alleen deze instellingen terug; je loten staan op Solana en blijven van jou.',

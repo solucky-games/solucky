@@ -3,26 +3,16 @@ const country = ref<string | null>(null);
 let loaded = false;
 
 /**
- * The country shown next to the player's tickets. It starts from the visitor's
- * country as seen by the host (no third-party lookup) and the player can change
- * it or keep it private.
+ * The flag shown next to the player's tickets and in the live toasts: 🏴‍☠️
+ * Pirate (`null`) until the player picks a country, here or in their profile.
  */
 export function useCountry() {
   if (import.meta.client && !loaded) {
     loaded = true;
-    let saved: string | null | undefined;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      saved = raw === null ? undefined : raw === '' ? null : raw;
+      country.value = localStorage.getItem(STORAGE_KEY) || null;
     } catch {
-      saved = undefined;
-    }
-    if (saved !== undefined) {
-      country.value = saved;
-    } else {
-      $fetch<{ country: string | null }>('/api/geo')
-        .then((data) => (country.value = data.country))
-        .catch(() => {});
+      // A Pirate, for this visit.
     }
   }
 

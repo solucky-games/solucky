@@ -1,11 +1,16 @@
 <script setup lang="ts">
 /**
  * Time until today's round closes, as three cells pressed into the panel
- * whose digits roll like an odometer as they change. It warms up in the last
- * hour and pulses in the last ten minutes. Screen readers get the time in words, once a minute,
- * rather than every second.
+ * whose digits roll like an odometer as they change. It pulses in its last
+ * `final` seconds (ten minutes by default, ten seconds on the roulette), and
+ * warms up in the six times as long before. Screen readers get the time in
+ * words, once a minute (once a second in the last minute), rather than every
+ * second.
  */
-const props = defineProps<{ ms: number; size?: 'md' | 'lg' }>();
+const props = withDefaults(defineProps<{ ms: number; size?: 'md' | 'lg'; final?: number }>(), {
+  size: 'md',
+  final: 600,
+});
 const { t } = useI18n();
 const intl = useIntlLocale();
 
@@ -18,8 +23,9 @@ const parts = computed(() => {
     { key: 's', label: t('countdown.s'), value: pad(total.value % 60) },
   ];
 });
-const mood = computed(() => (total.value < 600 ? 'final' : total.value < 3600 ? 'warm' : 'calm'));
+const mood = computed(() => (total.value < props.final ? 'final' : total.value < props.final * 6 ? 'warm' : 'calm'));
 const spoken = computed(() => {
+  if (total.value < 60) return t('countdown.left', { time: formatUnit(total.value, 'second', intl.value, 'long') });
   const h = Math.floor(total.value / 3600);
   const m = Math.floor((total.value % 3600) / 60);
   const time = `${formatUnit(h, 'hour', intl.value, 'long')} ${formatUnit(m, 'minute', intl.value, 'long')}`;

@@ -12,6 +12,7 @@ const sections = computed(() =>
 const keys = [
   { key: 'nuxt-color-mode', id: 'theme' },
   { key: 'solucky:wallet', id: 'wallet' },
+  { key: 'solucky:session', id: 'session' },
   { key: 'solucky:country', id: 'country' },
   { key: 'solucky:sound', id: 'sound' },
   { key: 'solucky:lang', id: 'lang' },
@@ -64,6 +65,9 @@ const keys = [
       <i18n-t keypath="legal.cookies.clear.disconnect" tag="li" scope="global">
         <template #key>
           <code>solucky:wallet</code>
+        </template>
+        <template #session>
+          <code>solucky:session</code>
         </template>
       </i18n-t>
       <li>{{ t('legal.cookies.clear.site') }}</li>

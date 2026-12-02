@@ -5,7 +5,7 @@ const id: Dict = {
   meta: {
     title: 'S☉Lucky: permainan lotre di Solana',
     description:
-      'Pilih angka di lotre harian atau lotre per jam, atau buru angka yang tersembunyi. Pemenang mendapat 80% pot. Setiap tiket, pot, dan undian ada di Solana dan bisa diperiksa siapa pun.',
+      'Putar rolet setiap menit, pilih angka di lotre harian atau lotre per jam, atau buru angka yang tersembunyi. Pemenang mendapat 80% pot. Setiap tiket, pot, dan undian ada di Solana dan bisa diperiksa siapa pun.',
     ogImageAlt: 'S☉Lucky, permainan lotre di Solana',
   },
 
@@ -88,7 +88,7 @@ const id: Dict = {
   },
 
   home: {
-    lead: 'Undian setiap hari, undian setiap jam, dan angka tersembunyi untuk diburu. Pemenang mendapat 80% pot, dan sisanya dibawa ke ronde berikutnya. Setiap tiket, setiap lamport, dan setiap undian ada di Solana, tempat siapa pun bisa memeriksanya.',
+    lead: 'Rolet yang berputar setiap menit, undian setiap hari, undian setiap jam, dan angka tersembunyi untuk diburu. Pemenang mendapat 80% pot, dan sisanya dibawa ke ronde berikutnya. Setiap tiket, setiap lamport, dan setiap undian ada di Solana, tempat siapa pun bisa memeriksanya.',
     playNow: 'Main sekarang',
     howItWorks: 'Cara kerja',
 
@@ -152,7 +152,11 @@ const id: Dict = {
       items: {
         what: {
           q: 'Apa itu S☉Lucky?',
-          a: 'S☉Lucky adalah tiga permainan lotre di Solana buatan Nexow, Inc.: lotre harian, lotre per jam, dan Tebak Angka. Setiap tiket, setiap pot, dan setiap undian adalah akun dari program Solana sumber terbuka, jadi siapa pun bisa memeriksanya. Pemenang mendapat 80% pot; biaya pengelola diambil dari sisanya, dan yang tersisa dibawa ke ronde berikutnya dari permainan itu.',
+          a: 'S☉Lucky adalah empat permainan lotre di Solana buatan Nexow, Inc.: rolet, lotre harian, lotre per jam, dan Tebak Angka. Setiap tiket, setiap pot, dan setiap undian adalah akun dari program Solana sumber terbuka, jadi siapa pun bisa memeriksanya. Pemenang mendapat 80% pot; biaya pengelola diambil dari sisanya, dan yang tersisa dibawa ke ronde berikutnya dari permainan itu (di rolet, ke jackpot-nya).',
+        },
+        roulette: {
+          q: 'Bagaimana cara kerja rolet?',
+          a: 'Ronde baru dibuka setiap menit (UTC), pada roda berisi angka 0 sampai 99 secara berurutan, tempat 99 bersebelahan dengan 0. Setiap angka hanya bisa dipegang satu tiket per ronde. Beberapa detik setelah menit berakhir, sebuah angka diundi secara acak, dan tiket yang paling dekat dengannya di sepanjang roda menang; jika seri, angka sebelum angka yang diundi yang menang. Pot terdiri dari tiket ronde itu ditambah 30% jackpot rolet: pemenang mendapat 80% darinya, biaya pengelola diambil dari sisanya, dan yang tersisa kembali ke jackpot. Jika saldo jackpot cukup, jackpot juga mengembalikan sewa akun ronde kepada pemain yang membuka ronde; satu jam setelah ronde berakhir, akun itu ditutup dan sewanya kembali ke jackpot.',
         },
         guess: {
           q: 'Bagaimana cara kerja Tebak Angka?',
@@ -160,15 +164,16 @@ const id: Dict = {
         },
         real: {
           q: 'Apakah ini uang sungguhan?',
-          a: 'Aplikasi publik berjalan di Solana devnet, tempat SOL adalah uang uji coba gratis dari faucet.solana.com. Program bekerja dengan cara yang sama di mainnet, tetapi menjalankan lotre dengan uang sungguhan memerlukan lisensi yang sesuai di tempat kamu beroperasi.',
+          a: 'Ya. Situs ini berjalan di Solana Mainnet: tiket dibayar dengan SOL sungguhan, dan hadiah dibayar dengan SOL sungguhan. Untuk mencoba permainannya dulu dengan SOL uji coba gratis, pilih jaringan uji coba di menu pengaturan. Bermainlah hanya dengan uang yang sanggup kamu relakan, dan hanya di tempat lotere online legal bagimu.',
+          test: 'Bukan. Situs ini berjalan di Solana {cluster}, tempat SOL adalah uang uji coba gratis dari faucet dan tidak bernilai, jadi kamu bisa mempelajari permainannya tanpa mengeluarkan apa pun. Permainan yang sama berjalan dengan SOL sungguhan di Solana Mainnet: pilih jaringan itu di menu pengaturan.',
         },
         price: {
           q: 'Berapa harga satu tiket?',
-          a: 'Harga setiap permainan ditetapkan on-chain dan ditampilkan di halaman Main-nya. Selain harga, akun tiket menyimpan deposit sewa kecil yang kamu dapatkan kembali dengan menutup tiket setelah ronde dibayar. Tiket pertama sebuah ronde juga membayar sewa akun ronde, yang tetap on-chain sebagai catatan publiknya; di lotre, setiap tiket juga membayar 4 byte yang dipakai angkanya di sana.',
+          a: 'Harga setiap permainan ditetapkan on-chain dan ditampilkan di halaman Main-nya. Selain harga, akun tiket menyimpan deposit sewa kecil yang kamu dapatkan kembali dengan menutup tiket setelah ronde dibayar. Tiket pertama sebuah ronde juga membayar sewa akun ronde, yang tetap on-chain sebagai catatan publiknya; di rolet, jackpot mengembalikan sewa itu jika saldonya cukup, dan akunnya ditutup satu jam setelah ronde berakhir. Di lotre dan rolet, setiap tiket juga membayar 4 byte yang dipakai angkanya di sana.',
         },
         odds: {
           q: 'Bagaimana peluangku dihitung?',
-          a: 'Di lotre, tiket yang paling dekat dengan angka yang diundi akan menang, jadi peluangmu adalah bagian rentang angka yang lebih dekat ke angkamu daripada ke angka orang lain: angka yang jauh dari tiket lain mencakup bagian yang lebih besar. Di Tebak Angka, setiap pemeriksaan menemukan angkanya dengan peluang sebesar jumlah tebakan baru dibagi angka yang belum dicoba.',
+          a: 'Di lotre dan rolet, tiket yang paling dekat dengan angka yang diundi akan menang, jadi peluangmu adalah bagian rentang angka yang lebih dekat ke angkamu daripada ke angka orang lain: angka yang jauh dari tiket lain mencakup bagian yang lebih besar. Di roda rolet, jaraknya melingkar, jadi 99 bersebelahan dengan 0. Di Tebak Angka, setiap pemeriksaan menemukan angkanya dengan peluang sebesar jumlah tebakan baru dibagi angka yang belum dicoba.',
         },
         draw: {
           q: 'Bagaimana jika tidak ada yang mengundi ronde?',
@@ -176,11 +181,11 @@ const id: Dict = {
         },
         country: {
           q: 'Kenapa negaraku ditampilkan?',
-          a: 'S☉Lucky sejak dulu menampilkan bendera di samping setiap tiket. Kami menyarankan negaramu berdasarkan koneksimu ke host kami, tanpa pencarian pihak ketiga, dan kamu bisa mengubahnya atau merahasiakannya sebelum membeli. Negara itu disimpan on-chain bersama tiketmu.',
+          a: 'S☉Lucky sejak dulu menampilkan bendera di samping setiap tiket: bendera 🏴‍☠️ Bajak Laut sampai kamu memilih negara, di profilmu atau sebelum membeli. Bendera itu disimpan on-chain bersama tiketmu.',
         },
         validator: {
           q: 'Bisakah validator mencurangi undian?',
-          a: 'Pemain tidak bisa: hash pemenang belum ada saat penjualan ditutup. Validator yang menghasilkan slot yang ditetapkan bisa memengaruhinya, dengan memilih apa yang masuk ke blok itu atau dengan melewatkannya. Hal itu masih bisa diterima untuk permainan dengan uang uji coba; untuk pot berisi uang sungguhan, undian sebaiknya memakai oracle keacakan yang dapat diverifikasi, dan README menjelaskan di mana memasangnya.',
+          a: 'Pemain tidak bisa: hash pemenang belum ada saat penjualan ditutup. Validator yang menghasilkan slot yang ditetapkan bisa memengaruhinya, dengan memilih apa yang masuk ke blok itu atau dengan melewatkannya. Undian belum memakai oracle keacakan yang dapat diverifikasi; README di GitHub menjelaskan batasan ini.',
         },
       },
     },
@@ -212,8 +217,8 @@ const id: Dict = {
   },
 
   /**
-   * Each game's own page: the daily lottery's at the root (/), the others at
-   * /hourly and /guess. The header's game tabs switch between them.
+   * Each game's own page: the roulette's at /info, the others at /info/daily,
+   * /info/hourly and /info/guess. The header's game tabs switch between them.
    */
   landing: {
     title: '{game} di Solana',
@@ -343,6 +348,48 @@ const id: Dict = {
         description: 'Coba angka yang belum dicoba siapa pun. Semoga beruntung!',
       },
     },
+    roulette: {
+      kicker: 'Rolet · satu putaran setiap menit',
+      title: 'Pilih angka.',
+      titleEnd: 'Menang setiap menit.',
+      lead: 'Ronde baru setiap menit (UTC), pada roda berisi angka 0 sampai 99. Pilih angka yang masih kosong: beberapa detik setelah menit berakhir, sebuah angka diundi secara acak, dan tiket yang paling dekat dengannya di sepanjang roda memenangkan 80% pot. Setiap ronde, 30% jackpot ikut masuk ke pot.',
+      how: {
+        title: 'Empat langkah, satu putaran setiap menit',
+        description:
+          'Ronde mengikuti jam UTC: ronde baru dibuka di awal setiap menit dan diundi beberapa detik setelah menit itu berakhir.',
+      },
+      steps: {
+        wallet: {
+          title: 'Hubungkan dompet',
+          description:
+            'Solflare, Phantom, Backpack, atau dompet apa pun yang mendukung Wallet Standard. Tanpa akun, tanpa email.',
+          when: 'Kapan saja',
+        },
+        number: {
+          title: 'Pilih angka-angkamu',
+          description:
+            'Angka kosong berapa pun dari 0 sampai 99 di roda. Setiap angka hanya bisa dipegang satu tiket per ronde; pegang beberapa angka untuk mencakup lebih banyak bagian roda.',
+          when: 'Hingga akhir menit',
+        },
+        pot: {
+          title: 'Jackpot ikut bergabung',
+          description:
+            'Setiap tiket menambahkan harganya ke pot, dan saat undian, 30% jackpot rolet ikut masuk ke pot. Jika saldo jackpot cukup, jackpot juga mengembalikan sewa akun ronde kepada siapa pun yang membuka ronde.',
+          when: 'Sepanjang menit',
+        },
+        win: {
+          title: 'Menang saat roda berhenti',
+          description:
+            'Sebuah angka acak diundi, dan tiket yang paling dekat dengannya di sepanjang roda memenangkan 80% pot. Biaya pengelola diambil dari sisanya, dan yang tersisa kembali ke jackpot.',
+          when: 'Beberapa detik setelah menit berakhir',
+        },
+      },
+      cta: {
+        kicker: 'Diputar setiap menit',
+        title: 'Roda segera berputar lagi',
+        description: 'Pilih angka yang belum diambil siapa pun di menit ini. Semoga beruntung!',
+      },
+    },
   },
 
   /** The dial on each game's page. */
@@ -351,8 +398,10 @@ const id: Dict = {
     pot: 'Pot hari ini',
     potHour: 'Pot jam ini',
     toDraw: 'menuju undian · {day}',
+    potMinute: 'Pot menit ini',
     tickets: '{n} tiket hari ini',
     ticketsHour: '{n} tiket jam ini',
+    ticketsMinute: '{n} tiket menit ini',
     guesses: '{n} tebakan di ronde ini',
   },
 
@@ -405,7 +454,6 @@ const id: Dict = {
     delete: 'Hapus digit terakhir',
     dip: 'Pilih acak',
     searchCountry: 'Cari negara',
-    country: 'Negara yang ditampilkan bersama tiketmu',
     notSetUp: 'Permainan ini belum disiapkan di jaringan ini.',
     paused: 'Penjualan tiket sedang dijeda.',
     buy: 'Beli {number} seharga ◎{price}',
@@ -501,6 +549,7 @@ const id: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Termasuk ◎{carry} yang dibawa dari ronde sebelumnya',
+    jackpot: 'Termasuk ◎{carry} saat undian: 30% dari jackpot ◎{jackpot}',
     split: '80% untuk pemenang · {fee} biaya pengelola · sisanya ke ronde berikutnya',
     inPlay: 'Angka yang dimainkan',
     empty: 'Belum ada tiket',
@@ -510,15 +559,21 @@ const id: Dict = {
     noMatch: 'Tidak ada yang cocok dengan “{query}”',
   },
 
-  /** The three games, as the play page's switcher and the landing page name them. */
+  /** The four games, as the play page's switcher and the landing page name them. */
   games: {
     tag: 'Permainan',
-    title: 'Tiga cara bermain',
+    title: 'Empat cara bermain',
     description:
-      'Angka yang sama, dari 0 sampai {max}. Pemenang mendapat 80% pot; biaya pengelola diambil dari sisanya, dan yang tersisa dibawa ke ronde berikutnya.',
-    /** On a game's page, over the cards of the two others. */
-    others: 'Dua cara bermain lainnya',
+      'Angka dari 0 sampai {max} di lotre dan Tebak Angka, dan dari 0 sampai 99 di roda rolet. Pemenang mendapat 80% pot; biaya pengelola diambil dari sisanya, dan yang tersisa dibawa ke ronde berikutnya.',
+    /** On a game's page, over the cards of the three others. */
+    others: 'Tiga cara bermain lainnya',
     discover: 'Jelajahi',
+    roulette: {
+      name: 'Rolet',
+      short: 'Rolet',
+      description:
+        'Undian setiap menit pada roda berisi 100 angka. Tiket yang paling dekat dengan angka yang diundi di sepanjang roda akan menang, dan 30% jackpot ikut masuk ke setiap pot.',
+    },
     daily: {
       name: 'Lotre harian',
       short: 'Harian',
@@ -554,6 +609,30 @@ const id: Dict = {
     foundByOther: 'Pemain lain menemukan angkanya',
     nextRound: 'Ronde baru dengan angka baru sedang dijual.',
     perGuess: 'Setiap tebakan: 1 dari {n} pada pemeriksaan berikutnya',
+  },
+
+  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  roulette: {
+    /** The croupier's calls over the wheel. */
+    placeBets: 'Pasang taruhanmu',
+    noMoreBets: 'Taruhan ditutup',
+    spinning: 'Berputar…',
+    last: 'Putaran terakhir',
+    landed: 'Bola berhenti di {number}',
+    closestWins: 'Taruhan terdekat, {number}, memenangkan ◎{prize}',
+    /** The felt: one button per number, named for screen readers. */
+    table: 'Meja rolet, angka 0 sampai {max}',
+    free: '{number}, kosong',
+    taken: '{number}, dipasang oleh {who}',
+    mine: '{number}, taruhanmu',
+    selected: '{number}, ada di chip-mu',
+    /** Your chips, before they are placed. */
+    slip: 'Chip-mu',
+    hint: 'Ketuk angka yang kosong di meja untuk menumpuk chip-mu, lalu pasang semuanya sekaligus. Setiap angka menerima satu taruhan per ronde, dan taruhan yang paling dekat dengan bola, mengelilingi roda, yang menang.',
+    place: 'Pasang {n} taruhan seharga ◎{price}',
+    clear: 'Hapus',
+    /** The share card's dial (scripts/og.ts). */
+    everyMinute: 'Setiap menit',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -627,7 +706,13 @@ const id: Dict = {
     joinedMany: '{n} pemain baru bergabung ke meja',
     hereNow: '{n} di sini sekarang',
     locked: '{who} mengunci {number}',
+    lockedMany: '{who} mengunci {n} angka',
     potNow: 'Pot kini ◎{pot} dengan {n} tiket',
+    /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
+    login: '{who} masuk',
+    signup: '{who} baru bergabung di S☉Lucky',
+    won: '{who} menang ◎{amount}',
+    wonWith: '{game}, dengan angka {number}',
   },
 
   /** Progress toasts for a transaction: {label} is one of the actions below. */
@@ -677,11 +762,44 @@ const id: Dict = {
     disconnect: 'Putuskan',
   },
 
+  /** The profile form (wallet/ProfileModal.vue): sign up, sign in on a new device, or edit. */
+  profile: {
+    title: {
+      signup: 'Silakan duduk',
+      signin: 'Selamat datang kembali',
+      edit: 'Profilmu',
+    },
+    body: 'Pilih nama, wajah, dan bendera. Semua orang di S☉Lucky melihatnya saat kamu masuk, bertaruh, dan menang.',
+    signinBody: 'Tanda tangani pesan dengan dompetmu untuk masuk sebagai {name} di perangkat ini.',
+    name: 'Nama pengguna',
+    namePlaceholder: 'lucky_pirate',
+    nameHint: '3 sampai 15 huruf, angka, atau _',
+    nameTaken: 'Nama itu sudah dipakai orang lain.',
+    reroll: 'Wajah baru',
+    upload: 'Unggah',
+    badImage: 'Gambar itu tidak bisa dipakai. Coba yang lain.',
+    flag: 'Benderamu',
+    adult: 'Aku berusia 18 tahun atau lebih',
+    signNote:
+      'Dompetmu akan memintamu menandatangani pesan: tanpa transaksi, tanpa biaya. Ini membuatmu tetap masuk di perangkat ini selama 30 hari.',
+    join: 'Tanda tangani & gabung',
+    signIn: 'Masuk',
+    save: 'Simpan',
+    later: 'Nanti saja',
+    failed: 'Profilmu tidak tersimpan',
+    /** In the wallet menu. */
+    edit: 'Ubah profil',
+    create: 'Buat profil',
+  },
+
   round: {
     title: 'Ronde {day}',
     back: 'Kembali ke permainan',
     notDate:
-      'Ini bukan ronde dari permainan ini. Ronde harian diberi nama YYYY-MM-DD, ronde per jam YYYY-MM-DDTHH, dan ronde Tebak Angka dengan nomornya.',
+      'Ini bukan ronde dari permainan ini. Ronde harian diberi nama YYYY-MM-DD, ronde per jam YYYY-MM-DDTHH, ronde rolet YYYY-MM-DDTHH:MM, dan ronde Tebak Angka dengan nomornya.',
+    pruned: 'Ronde ini sudah tidak ada on-chain',
+    prunedHint:
+      'Akun ronde rolet ditutup satu jam setelah ronde berakhir, dan sewanya kembali ke jackpot; ronde yang tidak dimainkan siapa pun memang tidak pernah punya akun. Undiannya tetap tercatat di riwayat transaksi program.',
     kicker: 'Ronde',
     nobody: 'Tidak ada yang bermain di ronde ini',
     beFirst: 'Jadilah yang pertama membeli tiket di ronde ini.',
@@ -718,7 +836,7 @@ const id: Dict = {
   },
 
   country: {
-    private: 'Privat',
+    private: 'Bajak Laut',
   },
 
   errors: {
@@ -772,6 +890,9 @@ const id: Dict = {
       sessionExpired: 'Beli cepat sudah berakhir. Perpanjang atau matikan.',
       sessionBudgetLow: 'Sisa beli cepat tidak cukup untuk tiket-tiket ini. Tambah dana, atau beli dengan dompetmu.',
       invalidSessionExpiry: 'Beli cepat harus berakhir di masa depan, paling lama 30 hari lagi.',
+      notPrunable: 'Hanya ronde rolet yang bisa dibersihkan.',
+      feeNotCollected: 'Biaya ronde ini belum ditarik.',
+      pruneTooEarly: 'Sebuah ronde tetap on-chain selama satu jam setelah berakhir.',
     },
   },
 
@@ -802,7 +923,7 @@ const id: Dict = {
       },
       cookies: {
         label: 'Cookie & penyimpanan',
-        description: 'Tanpa cookie, tanpa pelacak: lima pengaturan yang disimpan aplikasi di browser-mu.',
+        description: 'Tanpa cookie, tanpa pelacak: enam pengaturan yang disimpan aplikasi di browser-mu.',
       },
       play: {
         label: 'Bermain bertanggung jawab',
@@ -862,14 +983,14 @@ const id: Dict = {
       rounds: {
         title: 'Cara kerja ronde',
         intro: 'Program menegakkan aturan-aturan ini; situs hanya menampilkannya:',
-        day: 'S☉Lucky punya tiga permainan. Di lotre harian, satu ronde berjalan setiap hari UTC, dari pukul 00:00 UTC hingga tengah malam berikutnya; di lotre per jam, setiap jam UTC. Di Tebak Angka, ronde tidak punya waktu berakhir: ronde berjalan sampai sebuah tebakan menemukan angkanya.',
+        day: 'S☉Lucky punya empat permainan. Di rolet, satu ronde berjalan setiap menit UTC; di lotre harian, setiap hari UTC, dari pukul 00:00 UTC hingga tengah malam berikutnya; di lotre per jam, setiap jam UTC. Di Tebak Angka, ronde tidak punya waktu berakhir: ronde berjalan sampai sebuah tebakan menemukan angkanya.',
         number:
-          'Satu tiket adalah satu angka, dari 0 hingga angka tertinggi yang ditetapkan dalam konfigurasi program. Setiap angka hanya bisa dipegang satu tiket per ronde.',
+          'Satu tiket adalah satu angka, dari 0 hingga angka tertinggi yang ditetapkan dalam konfigurasi program, atau dari 0 hingga 99 di rolet. Setiap angka hanya bisa dipegang satu tiket per ronde.',
         price:
           'Setiap permainan punya harga tiket dan biaya pengelolanya sendiri. Keduanya disalin, bersama angka tertinggi, saat ronde dibuka, dan tetap sama selama ronde itu. Biaya tidak pernah bisa lebih dari 20% pot. Saat membeli, kamu tidak pernah membayar lebih dari harga yang ditampilkan kepadamu.',
-        pot: 'Harga setiap tiket masuk ke pot ronde, yang disimpan di akun milik ronde itu sendiri di Solana. Di lotre, sebuah angka acak dari 0 sampai angka tertinggi diundi dan tiket yang paling dekat dengannya menang; jika seri, angka yang lebih kecil yang menang. Di Tebak Angka, tebakan baru diperiksa per kelompok: sebuah kelompok memuat angkanya dengan peluang sebesar jumlah tebakannya dibagi angka yang belum dicoba, peluang yang sama seperti untuk angka yang disembunyikan saat ronde dibuka.',
-        draw: 'Setelah sebuah ronde lotre berakhir, atau begitu ada tebakan baru yang menunggu pemeriksaan, siapa pun bisa menutup ronde, mengundinya, dan membayarnya. Pemilik tiket pemenang menerima 80% pot, biaya pengelola masuk ke treasury, dan sisanya tetap di program untuk ronde berikutnya dari permainan itu yang akan diundi.',
-        rent: 'Akun tiket juga menyimpan deposit sewa kecil, yang kamu dapatkan kembali dengan menutup tiket setelah rondenya dibayar. Tiket pertama dalam sebuah ronde juga membayar sewa akun ronde, yang tetap ada di Solana sebagai catatan publik ronde itu. Di lotre, setiap tiket juga membayar sewa untuk 4 byte yang dipakai angkanya di akun itu, dan sewa ini tidak dikembalikan.',
+        pot: 'Harga setiap tiket masuk ke pot ronde, yang disimpan di akun milik ronde itu sendiri di Solana. Di lotre, sebuah angka acak dari 0 sampai angka tertinggi diundi dan tiket yang paling dekat dengannya menang; jika seri, angka yang lebih kecil yang menang. Di rolet, sebuah angka acak dari 0 sampai 99 diundi dan tiket yang paling dekat dengannya di sepanjang roda menang, tempat 99 bersebelahan dengan 0; jika seri, angka sebelum angka yang diundi yang menang, dan saat undian, 30% jackpot rolet ikut masuk ke pot. Di Tebak Angka, tebakan baru diperiksa per kelompok: sebuah kelompok memuat angkanya dengan peluang sebesar jumlah tebakannya dibagi angka yang belum dicoba, peluang yang sama seperti untuk angka yang disembunyikan saat ronde dibuka.',
+        draw: 'Setelah sebuah ronde lotre berakhir, atau begitu ada tebakan baru yang menunggu pemeriksaan, siapa pun bisa menutup ronde, mengundinya, dan membayarnya. Pemilik tiket pemenang menerima 80% pot, biaya pengelola masuk ke treasury, dan sisanya tetap di program untuk ronde berikutnya dari permainan itu yang akan diundi (di rolet, di jackpot-nya).',
+        rent: 'Akun tiket juga menyimpan deposit sewa kecil, yang kamu dapatkan kembali dengan menutup tiket setelah rondenya dibayar. Tiket pertama dalam sebuah ronde juga membayar sewa akun ronde, yang tetap ada di Solana sebagai catatan publik ronde itu. Di rolet, jackpot mengembalikan sewa itu kepada pembeli pertama ronde jika saldonya cukup, dan setelah ronde dibayar, akunnya bisa ditutup satu jam setelah ronde berakhir, dengan sewanya kembali ke jackpot. Di lotre dan rolet, setiap tiket juga membayar sewa untuk 4 byte yang dipakai angkanya di akun itu, dan sewa ini tidak dikembalikan kepada pembeli.',
       },
       wallet: {
         title: 'Dompet dan transaksimu',
@@ -885,7 +1006,7 @@ const id: Dict = {
         price:
           'mengubah harga tiket (minimal ◎0,002) dan biaya pengelola (maksimal 20%) setiap permainan, berlaku mulai ronde berikutnya dari permainan itu yang dibuka;',
         pause:
-          'menjeda dan melanjutkan penjualan tiket. Jeda hanya menghentikan tiket baru: ronde yang sudah dimainkan tetap bisa diundi dan dibayar;',
+          'menjeda dan melanjutkan ronde baru. Jeda hanya mencegah ronde baru dibuka: ronde yang sudah dijual tetap berjalan sampai selesai, dan setiap ronde tetap bisa diundi dan dibayar;',
         other: 'mengubah treasury, angka tertinggi, dan otoritas itu sendiri.',
         cannot:
           'Kode program tidak mengizinkan otoritas, atau siapa pun, mengambil pot sebuah ronde atau mengirimkannya ke mana pun selain kepada pemilik tiket pemenang, biaya ke treasury, dan ronde berikutnya dari permainan itu, mengambil lebih dari biaya, atau menagih pembeli lebih dari harga yang ditampilkan kepadanya.',
@@ -940,7 +1061,7 @@ const id: Dict = {
         intro: 'Saat kamu membeli tiket, transaksi dan akun tiket mencatat secara publik:',
         address: 'alamat dompetmu, dan transaksi yang ditandatanganinya;',
         number: 'angka yang kamu pilih, rondenya, dan waktu pembelian;',
-        flag: 'bendera negara yang kamu pilih untuk tiket itu, atau tidak ada jika kamu merahasiakannya.',
+        flag: 'bendera negara yang kamu pilih untuk tiket itu, atau tidak ada jika kamu tetap memakai bendera 🏴‍☠️ Bajak Laut.',
         ledger:
           'Saat sebuah ronde diundi, akunnya juga mencatat alamat pemenang, angka pemenang beserta benderanya, dan jumlah pembayarannya. Solana adalah buku besar publik: siapa pun bisa membaca data ini, banyak orang menyimpan salinannya, dan data itu tetap ada di sana selamanya. Menutup tiket akan menghapus akunnya dan mengembalikan sewanya, tetapi transaksi yang membuat dan menutupnya tetap ada di buku besar. Baik kami maupun siapa pun tidak bisa mengubah atau menghapusnya.',
         link: 'Alamat dompet bukanlah namamu, tetapi bisa dikaitkan denganmu, misalnya melalui exchange yang pernah kamu gunakan. Gunakan dompet terpisah jika kamu ingin memisahkan aktivitas bermainmu dari aktivitasmu yang lain.',
@@ -951,12 +1072,12 @@ const id: Dict = {
         visitBody:
           'Situs ini di-hosting di Cloudflare. Seperti situs web lainnya, situs ini menerima alamat IP-mu, user agent browser-mu, dan halaman yang kamu minta, untuk menyajikannya dan melindungi situs dari penyalahgunaan. Cloudflare menyimpan log operasional untuk waktu terbatas sesuai {policy}. Kami menggunakannya hanya untuk menjalankan dan memperbaiki situs.',
         policy: 'kebijakan privasinya sendiri',
-        country: 'Negaramu',
-        countryBody:
-          'Cloudflare memberi tahu server kami dari negara mana setiap permintaan berasal. Aplikasi menanyakannya sekali, untuk menyarankan bendera bagi tiketmu; kamu bisa mengubahnya atau merahasiakannya sebelum membeli. Server hanya membaca negaranya, bukan alamat IP-mu, dan tidak menyimpannya.',
-        live: 'Meja langsung di halaman Main',
+        live: 'Meja langsung',
         liveBody:
-          'Selama halaman Main terbuka, browser-mu menjaga koneksi ke server kami agar para pemain bisa melihat siapa lagi yang ada di sana. Koneksi itu membagikan tiga hal kepada orang lain di halaman tersebut: ID acak khusus untuk koneksi itu, bendera yang ditampilkan tiketmu (tidak ada jika kamu merahasiakan negaramu), dan apakah kamu sedang memasukkan angka, tidak pernah angkanya sendiri. Tidak ada alamat dompet atau alamat IP yang masuk ke dalamnya, dan tidak ada apa pun tentang koneksi itu yang disimpan atau dipertahankan setelah koneksi ditutup.',
+          'Selama situs terbuka, browser-mu menjaga koneksi ke server kami agar semua orang bisa melihat siapa yang ada di sana dan apa yang terjadi. Semua orang di situs melihat ID acak khusus untuk koneksi itu, bendera yang kamu pilih (🏴‍☠️ jika kamu tetap memakai bendera Bajak Laut), apakah kamu sedang memasukkan angka, tidak pernah angkanya sendiri, dan bahwa kamu baru saja membeli tiket di sebuah permainan. Saat kamu membeli, halamanmu juga mengirim ronde dan angka-angkamu: server kami membaca tiket-tiket itu di Solana dan menampilkan kepada semua orang nama dan gambar profilmu, atau alamat dompetmu yang dipersingkat jika kamu tidak punya profil, beserta angka-angkamu dan pot-nya. Hadiah yang dibayarkan server kami ditampilkan dengan cara yang sama. Jika kamu sudah masuk, semua orang juga melihat nama dan gambarmu saat kamu datang. Tidak ada apa pun tentang koneksi itu yang disimpan atau dipertahankan setelah koneksi ditutup.',
+        profile: 'Profilmu',
+        profileBody:
+          'Jika kamu membuat profil, server kami menyimpannya di bawah alamat dompetmu: nama penggunamu, benderamu, gambarmu (gambar yang dibuat otomatis, atau yang kamu unggah, diperkecil menjadi 64 piksel), dan kapan kamu mengonfirmasi bahwa usiamu 18 tahun atau lebih. Profil ini publik: siapa pun bisa mencarinya lewat alamatmu, dan semua orang di situs melihatnya di samping taruhan dan kemenanganmu. Untuk masuk, dompetmu menandatangani pesan yang menyebutkan situs ini, alamatmu, konfirmasi 18+ milikmu, dan masa berlaku yang berakhir 30 hari kemudian. Browser-mu menyimpan tanda tangan itu dan mengirimkannya saat kamu berkunjung; server kami memeriksanya dan tidak menyimpannya. Kamu bisa mengubah profilmu kapan saja; untuk menghapusnya, kirim email ke {email}.',
         price: 'Harga SOL',
         priceBody:
           'Untuk menampilkan pot dalam dolar, server kami mengambil harga SOL dari Coinbase, atau dari CoinGecko jika Coinbase tidak menjawab, lalu menyimpannya di cache selama satu menit. Permintaan ini berasal dari server kami dan tidak membawa apa pun tentang dirimu.',
@@ -980,20 +1101,20 @@ const id: Dict = {
       },
       browser: {
         title: 'Apa yang tetap ada di browser-mu',
-        body: 'Aplikasi menyimpan lima pengaturan di penyimpanan lokal browser-mu: tema, dompet terakhir, pilihan negara, pengaturan suara, dan bahasamu. Halaman {cookies} mencantumkannya.',
+        body: 'Aplikasi menyimpan enam pengaturan di penyimpanan lokal browser-mu: tema, dompet terakhir, sesi masukmu, pilihan negara, pengaturan suara, dan bahasamu. Halaman {cookies} mencantumkannya.',
         cache:
           'Agar bisa dibuka tanpa koneksi, aplikasi juga menyimpan salinan halaman yang kamu kunjungi dan file-filenya sendiri di penyimpanan cache browser-mu. Setiap versi baru situs menggantikannya.',
       },
       purposes: {
         title: 'Untuk apa, dan apa yang tidak pernah kami lakukan',
-        body: 'Kami menangani data di atas hanya untuk menampilkan situs, menjalankan permainan yang ingin kamu mainkan, menjaga keamanan situs, dan memperbaiki masalah. Kami tidak membuat profil, menampilkan iklan, menjual data, atau membagikannya kepada pengiklan.',
+        body: 'Kami menangani data di atas hanya untuk menampilkan situs, menjalankan permainan yang ingin kamu mainkan, menjaga keamanan situs, dan memperbaiki masalah. Kami tidak melacakmu, membuat profil iklan, menampilkan iklan, menjual data, atau membagikannya kepada pengiklan.',
       },
       rights: {
         title: 'Pilihan dan hakmu',
-        flag: 'Kamu bisa bermain tanpa bendera negara: pilih untuk merahasiakannya sebelum membeli.',
+        flag: 'Kamu bisa bermain tanpa bendera negara, di bawah bendera 🏴‍☠️ Bajak Laut, dan tanpa profil.',
         clear:
           'Kamu bisa menghapus pengaturan di browser-mu kapan saja, dan menggunakan dompet baru kapan pun kamu mau.',
-        law: 'Tergantung tempat tinggalmu, kamu mungkin berhak mengakses, memperbaiki, atau menghapus data pribadi tentang dirimu, atau menolak cara data itu digunakan. Kirim email ke {email} dan kami akan menjawab. Kami hampir tidak menyimpan apa pun tentang dirimu, dan kami tidak bisa mengubah atau menghapus apa yang ada di Solana.',
+        law: 'Tergantung tempat tinggalmu, kamu mungkin berhak mengakses, memperbaiki, atau menghapus data pribadi tentang dirimu, atau menolak cara data itu digunakan. Kirim email ke {email} dan kami akan menjawab. Selain profil yang mungkin kamu pilih untuk dibuat, kami hampir tidak menyimpan apa pun tentang dirimu, dan kami tidak bisa mengubah atau menghapus apa yang ada di Solana.',
       },
       children: {
         title: 'Anak-anak',
@@ -1007,7 +1128,7 @@ const id: Dict = {
 
     cookies: {
       description:
-        'Tanpa cookie, tanpa pelacak: lima pengaturan yang disimpan aplikasi di browser-mu, dan cara menghapusnya.',
+        'Tanpa cookie, tanpa pelacak: enam pengaturan yang disimpan aplikasi di browser-mu, dan cara menghapusnya.',
       none: {
         title: 'Tanpa cookie',
         p1: 'S☉Lucky tidak memasang cookie, dan tidak memuat skrip analitik, iklan, atau pelacakan. Kebijakan keamanan situs hanya mengizinkan skrip dari domainnya sendiri.',
@@ -1017,7 +1138,7 @@ const id: Dict = {
       storage: {
         title: 'Apa yang disimpan aplikasi di browser-mu',
         intro:
-          'Aplikasi menyimpan beberapa pengaturan di penyimpanan lokal browser-mu, agar tetap ada di kunjungan berikutnya. Pengaturan ini tetap di perangkatmu, dengan satu pengecualian: bendera yang kamu pilih disertakan pada tiket yang kamu beli, dan ditampilkan di meja langsung halaman Main selama kamu ada di sana.',
+          'Aplikasi menyimpan beberapa pengaturan di penyimpanan lokal browser-mu, agar tetap ada di kunjungan berikutnya. Pengaturan ini tetap di perangkatmu, dengan dua pengecualian: bendera yang kamu pilih disertakan pada tiket yang kamu beli dan ditampilkan kepada semua orang di situs selama kamu ada di sana, dan sesi masukmu dikirim ke server kami saat kamu berkunjung, yang memeriksa bahwa sesi itu memang milikmu.',
         key: 'Kunci',
         holds: 'Isinya',
         saved: 'Disimpan',
@@ -1035,8 +1156,13 @@ const id: Dict = {
             'Nama dompet yang terakhir kamu hubungkan beserta alamatnya, agar aplikasi bisa menghubungkannya kembali.',
           when: 'Saat kamu menghubungkan dompet; dihapus saat kamu memutuskannya.',
         },
+        session: {
+          holds:
+            'Sesi masukmu: pesan yang ditandatangani dompetmu, beserta alamatmu dan masa berlakunya, agar kamu tetap masuk selama 30 hari.',
+          when: 'Saat kamu masuk atau membuat profil; dihapus saat kamu memutuskan dompetmu.',
+        },
         country: {
-          holds: 'Bendera negara yang kamu pilih untuk tiketmu, atau bahwa kamu merahasiakannya.',
+          holds: 'Bendera negara yang kamu pilih untuk tiketmu, atau bendera 🏴‍☠️ Bajak Laut.',
           when: 'Saat kamu memilih bendera.',
         },
         sound: {
@@ -1050,7 +1176,7 @@ const id: Dict = {
       },
       clear: {
         title: 'Menghapusnya',
-        disconnect: 'Putuskan dompetmu di aplikasi untuk menghapus {key}.',
+        disconnect: 'Putuskan dompetmu di aplikasi untuk menghapus {key} dan {session}.',
         site: 'Hapus data situs ini di pengaturan browser-mu untuk menghapus semuanya.',
         private: 'Di jendela pribadi, semuanya terhapus saat kamu menutup jendela itu.',
         reset: 'Menghapusnya hanya mengatur ulang pengaturan ini; tiketmu ada di Solana dan tetap milikmu.',
