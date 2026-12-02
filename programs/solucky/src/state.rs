@@ -147,3 +147,210 @@ pub struct Session {
     pub expires_at: i64,
     pub bump: u8,
 }
+
+/// A side of a baccarat table: the hand its player backs.
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace, Debug)]
+pub enum Side {
+    Player,
+    Banker,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace, Debug)]
+pub enum TableStatus {
+    /// Waiting for a second player; its opener can cancel it.
+    Open,
+    /// Both stakes are in and `target_slot` is pinned; anyone deals once it passes.
+    Joined,
+    /// The hand was dealt and paid. The house's take waits for `close_table`.
+    Dealt,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace, Debug)]
+pub enum Outcome {
+    Pending,
+    Player,
+    Banker,
+    Tie,
+}
+
+/// A baccarat hand between two players: its opener backs one side, the
+/// player who joins backs the other, both with the same stake. The account
+/// holds the stakes on top of its rent until the deal pays them out, then
+/// the house's take until `close_table`. Its fields are in a fixed order
+/// (`opener` at 8, `joiner` at 40, `status` at 72) for the lobby's filters;
+/// new fields only go at the end.
+#[account]
+#[derive(InitSpace)]
+pub struct Table {
+    pub opener: Pubkey,
+    /// The second player, or the default key until someone joins.
+    pub joiner: Pubkey,
+    pub status: TableStatus,
+    pub opener_side: Side,
+    /// Each player's stake, in lamports.
+    pub stake: u64,
+    /// The opener's own number for the table's address.
+    pub nonce: u64,
+    /// The game's fee when the table opened.
+    pub fee_bps: u16,
+    pub opened_at: i64,
+    /// Slot pinned by `join_table`; the deal uses it or the next produced slot.
+    pub target_slot: u64,
+    /// Slot whose hash the deal used, that hash, and
+    /// `sha256(slot_hash || draw_slot || table)`.
+    pub draw_slot: u64,
+    pub slot_hash: [u8; 32],
+    pub randomness: [u8; 32],
+    /// Cards 0 to 51 (rank `c % 13` from the ace, suit `c / 13`), `NO_CARD`
+    /// for a third card not drawn.
+    pub player_cards: [u8; 3],
+    pub banker_cards: [u8; 3],
+    pub outcome: Outcome,
+    /// The winner's amount, or each player's stake back on a tie.
+    pub payout: u64,
+    /// The house's take: the fee, plus the commission on a Banker win.
+    pub fee: u64,
+    pub dealt_at: i64,
+    pub bump: u8,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace, Debug)]
+pub enum MatchStatus {
+    /// Waiting for a second player; its opener can cancel it.
+    Waiting,
+    /// Both stakes are in and `target_slot` is pinned; anyone deals once it passes.
+    Dealing,
+    /// On the board, against the clocks.
+    Playing,
+    /// Decided; waiting for `settle_match` to pay.
+    Over,
+    /// Paid. The fee waits for `close_match`.
+    Settled,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace, Debug)]
+pub enum MatchResult {
+    Pending,
+    /// The opener's seat won.
+    Seat0,
+    /// The joiner's seat won.
+    Seat1,
+    Draw,
+}
+
+impl MatchResult {
+    pub fn won_by(seat: u8) -> Self {
+        if seat == 0 {
+            Self::Seat0
+        } else {
+            Self::Seat1
+        }
+    }
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace, Debug)]
+pub enum EndReason {
+    Pending,
+    Checkmate,
+    /// A draw: the seat to move had no move and was not in check.
+    Stalemate,
+    /// A draw: neither seat had a piece left that can mate.
+    Material,
+    /// A draw both seats agreed to.
+    Agreed,
+    /// A clock ran out: a loss, or a draw if the other seat could not mate.
+    Time,
+    Resigned,
+    /// A draw: the match reached `QUEENS_MAX_PLIES` moves.
+    MoveCap,
+}
+
+/// A match of Queens between two players, for the same stake each. The
+/// account holds the stakes on top of its rent until `settle_match` pays
+/// them out, then the house fee until `close_match`. Its fields are in a
+/// fixed order (`status` at 8, the tiers at 9 and 10, the players at 11 and
+/// 43) for the lobby's filters; new fields only go at the end.
+#[account]
+#[derive(InitSpace)]
+pub struct Match {
+    pub status: MatchStatus,
+    /// Index of the stake in `QUEENS_STAKES` and of the clock in `QUEENS_CLOCKS`.
+    pub stake_tier: u8,
+    pub time_tier: u8,
+    /// The opener (seat 0) and the joiner (seat 1). While the match waits,
+    /// seat 1 is the only wallet that may join (a rematch), or the default
+    /// key for anyone.
+    pub players: [Pubkey; 2],
+    /// For each seat, a key its browser keeps: it can make the seat's moves,
+    /// and nothing else, without asking the wallet.
+    pub delegates: [Pubkey; 2],
+    /// The opener's own number for the match's address.
+    pub nonce: u64,
+    /// Each player's stake, in lamports, and the game's fee when the match opened.
+    pub stake: u64,
+    pub fee_bps: u16,
+    /// While waiting: the last slot a second player can join at.
+    pub expires_slot: u64,
+    /// Slot pinned by `join_match`; the deal uses it or the next produced slot.
+    pub target_slot: u64,
+    /// Slot whose hash dealt the match, and that hash. The deal is
+    /// `queens::deal(sha256("queens" || slot_hash || draw_slot || match))`.
+    pub draw_slot: u64,
+    pub slot_hash: [u8; 32],
+    /// Each seat's army as dealt: its queens in the low two bits, its wildcard above.
+    pub armies: [u8; 2],
+    /// The 64 squares (`queens::Board`).
+    pub board: [u8; 64],
+    /// The seat to move, the moves played, and the last one (from, to).
+    pub turn: u8,
+    pub plies: u16,
+    pub last_move: [u8; 2],
+    /// Slots each seat has left, and the slot the seat to move's clock started.
+    pub clocks: [u64; 2],
+    pub turn_slot: u64,
+    /// A standing draw offer: 0 for none, or 1 + the seat that made it.
+    pub draw_offer: u8,
+    pub result: MatchResult,
+    pub reason: EndReason,
+    /// The winner's amount, or each player's stake back on a draw.
+    pub payout: u64,
+    pub fee: u64,
+    pub ended_at: i64,
+    pub bump: u8,
+}
+
+impl Match {
+    /// The seat a key plays for: its wallet's or its browser key's.
+    pub fn seat_of(&self, key: &Pubkey) -> Option<u8> {
+        (0..2u8).find(|&seat| {
+            self.players[seat as usize] == *key || self.delegates[seat as usize] == *key
+        })
+    }
+
+    /// Slots the seat to move has used since its clock started.
+    pub fn elapsed(&self, slot: u64) -> u64 {
+        slot.saturating_sub(self.turn_slot)
+            .saturating_sub(crate::constants::QUEENS_GRACE_SLOTS)
+    }
+
+    /// Whether the seat to move is out of time.
+    pub fn flag_fell(&self, slot: u64) -> bool {
+        self.elapsed(slot) > self.clocks[self.turn as usize]
+    }
+
+    /// Ends the match. The winner gets both stakes less the fee; a draw gives
+    /// each stake back, with no fee.
+    pub fn finish(&mut self, result: MatchResult, reason: EndReason, now: i64) {
+        // `open_match` checked that both stakes fit in a u64; the fee is at most 20% of them.
+        (self.payout, self.fee) = if result == MatchResult::Draw {
+            (self.stake, 0)
+        } else {
+            let fee = crate::utils::fee_for(self.stake * 2, self.fee_bps);
+            (self.stake * 2 - fee, fee)
+        };
+        self.result = result;
+        self.reason = reason;
+        self.status = MatchStatus::Over;
+        self.ended_at = now;
+    }
+}

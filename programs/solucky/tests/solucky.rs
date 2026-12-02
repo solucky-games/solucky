@@ -700,8 +700,9 @@ fn games_are_set_by_the_authority() {
         env.set_game(&admin, DAILY, MIN_TICKET_PRICE - 1, FEE_BPS),
         SoluckyError::InvalidTicketPrice,
     );
+    // The games after the roulette have tables or matches; 255 is no game.
     assert_error(
-        env.set_game(&admin, ROULETTE + 1, PRICE, FEE_BPS),
+        env.set_game(&admin, u8::MAX, PRICE, FEE_BPS),
         SoluckyError::InvalidGame,
     );
 
@@ -2123,4 +2124,1157 @@ fn a_buy_needs_the_game_writable() {
         env.send(instruction, &alice, &[]),
         u32::from(ErrorCode::ConstraintMut),
     );
+}
+
+/// Baccarat, one player against another: a table per hand.
+mod baccarat_tables {
+    use super::*;
+    use solucky::{baccarat::deal, Outcome, Side, Table, TableStatus, BACCARAT, TABLE_SEED};
+
+    const STAKE: u64 = SOL;
+
+    fn table_pda(opener: &Pubkey, nonce: u64) -> Pubkey {
+        Pubkey::find_program_address(
+            &[TABLE_SEED, opener.as_ref(), &nonce.to_le_bytes()],
+            &solucky::ID,
+        )
+        .0
+    }
+
+    fn table_randomness(table: &Pubkey, slot: u64, hash: &Hash) -> [u8; 32] {
+        hashv(&[hash.as_ref(), &slot.to_le_bytes(), table.as_ref()]).to_bytes()
+    }
+
+    impl Env {
+        /// `Env::new` with baccarat open too: `PRICE` is the minimum stake.
+        fn with_baccarat() -> Self {
+            let mut env = Self::new();
+            let admin = env.admin.insecure_clone();
+            assert_ok(env.set_game(&admin, BACCARAT, PRICE, FEE_BPS));
+            env
+        }
+
+        fn table(&self, address: &Pubkey) -> Table {
+            self.fetch(address)
+        }
+
+        pub(super) fn pause(&mut self, paused: bool) {
+            let admin = self.admin.insecure_clone();
+            assert_ok(self.update(
+                &admin,
+                ConfigUpdate {
+                    paused: Some(paused),
+                    ..Default::default()
+                },
+            ));
+        }
+
+        fn open_table(&mut self, opener: &Keypair, nonce: u64, stake: u64, side: Side) -> TxResult {
+            self.send(
+                ix(
+                    instruction::OpenTable { nonce, stake, side },
+                    accounts::OpenTable {
+                        opener: opener.pubkey(),
+                        config: config_pda(),
+                        game: game_pda(BACCARAT),
+                        table: table_pda(&opener.pubkey(), nonce),
+                        system_program: system_program::ID,
+                    },
+                ),
+                opener,
+                &[],
+            )
+        }
+
+        fn join_table(
+            &mut self,
+            joiner: &Keypair,
+            table: Pubkey,
+            stake: u64,
+            side: Side,
+        ) -> TxResult {
+            self.send(
+                ix(
+                    instruction::JoinTable { stake, side },
+                    accounts::JoinTable {
+                        joiner: joiner.pubkey(),
+                        config: config_pda(),
+                        table,
+                        system_program: system_program::ID,
+                    },
+                ),
+                joiner,
+                &[],
+            )
+        }
+
+        fn cancel_table(&mut self, opener: &Keypair, table: Pubkey) -> TxResult {
+            self.send(
+                ix(
+                    instruction::CancelTable {},
+                    accounts::CancelTable {
+                        opener: opener.pubkey(),
+                        table,
+                    },
+                ),
+                opener,
+                &[],
+            )
+        }
+
+        fn deal_with(&mut self, table: Pubkey, opener: Pubkey, joiner: Pubkey) -> TxResult {
+            self.crank(ix(
+                instruction::DealTable {},
+                accounts::DealTable {
+                    table,
+                    opener,
+                    joiner,
+                    slot_hashes: SLOT_HASHES_ID,
+                },
+            ))
+        }
+
+        fn deal_table(&mut self, table: Pubkey) -> TxResult {
+            let Table { opener, joiner, .. } = self.table(&table);
+            self.deal_with(table, opener, joiner)
+        }
+
+        /// Deals from a slot hash picked so the hand ends in `wanted`.
+        fn deal_table_where(&mut self, table: Pubkey, wanted: Outcome) -> TxResult {
+            let target = self.table(&table).target_slot;
+            let hash = (0u64..)
+                .map(|salt| hashv(&[b"leader", &salt.to_le_bytes()]))
+                .find(|hash| deal(&table_randomness(&table, target, hash)).outcome == wanted)
+                .unwrap();
+            self.set_slot_hashes(target + 1, &[(target, hash)]);
+            self.deal_table(table)
+        }
+
+        fn close_table_to(&mut self, table: Pubkey, treasury: Pubkey) -> TxResult {
+            let opener = self.table(&table).opener;
+            self.crank(ix(
+                instruction::CloseTable {},
+                accounts::CloseTable {
+                    config: config_pda(),
+                    table,
+                    opener,
+                    treasury,
+                },
+            ))
+        }
+
+        fn close_table(&mut self, table: Pubkey) -> TxResult {
+            let treasury = self.config().treasury;
+            self.close_table_to(table, treasury)
+        }
+
+        /// Alice opens `side` with `STAKE`, Bob takes the other side.
+        fn seat_two(&mut self, side: Side) -> (Keypair, Keypair, Pubkey) {
+            let alice = self.player();
+            let bob = self.player();
+            assert_ok(self.open_table(&alice, 7, STAKE, side));
+            let table = table_pda(&alice.pubkey(), 7);
+            let other = if side == Side::Player {
+                Side::Banker
+            } else {
+                Side::Player
+            };
+            assert_ok(self.join_table(&bob, table, STAKE, other));
+            (alice, bob, table)
+        }
+    }
+
+    #[test]
+    fn a_hand_pays_the_winning_side_and_the_house_waits_an_hour() {
+        let mut env = Env::with_baccarat();
+        let alice = env.player();
+        let bob = env.player();
+        let alice_start = env.balance(&alice.pubkey());
+        let bob_start = env.balance(&bob.pubkey());
+
+        assert_ok(env.open_table(&alice, 7, STAKE, Side::Player));
+        let table = table_pda(&alice.pubkey(), 7);
+        let rent = env.rent(&table);
+        assert_eq!(env.balance(&table), rent + STAKE);
+        let opened = env.table(&table);
+        assert_eq!(opened.status, TableStatus::Open);
+        assert_eq!(
+            (opened.opener, opened.joiner),
+            (alice.pubkey(), Pubkey::default())
+        );
+        assert_eq!((opened.stake, opened.fee_bps), (STAKE, FEE_BPS));
+
+        let slot = env.svm.get_sysvar::<Clock>().slot;
+        assert_ok(env.join_table(&bob, table, STAKE, Side::Banker));
+        let joined = env.table(&table);
+        assert_eq!(joined.status, TableStatus::Joined);
+        assert_eq!(joined.joiner, bob.pubkey());
+        assert_eq!(joined.target_slot, slot + DRAW_DELAY_SLOTS);
+        assert_eq!(env.balance(&table), rent + 2 * STAKE);
+        assert_error(env.deal_table(table), SoluckyError::TargetSlotNotReached);
+
+        // A gift to the table never changes what the players get.
+        env.svm.airdrop(&table, 3 * SOL).unwrap();
+
+        assert_ok(env.deal_table_where(table, Outcome::Player));
+        let dealt = env.table(&table);
+        let target = joined.target_slot;
+        let randomness = table_randomness(&table, target, &dealt.slot_hash.into());
+        assert_eq!(dealt.randomness, randomness);
+        let hand = deal(&randomness);
+        assert_eq!(
+            (dealt.player_cards, dealt.banker_cards),
+            (hand.player, hand.banker)
+        );
+        assert_eq!(dealt.outcome, Outcome::Player);
+        assert_eq!(dealt.status, TableStatus::Dealt);
+        let fee = fee_of(2 * STAKE, FEE_BPS);
+        assert_eq!((dealt.payout, dealt.fee), (2 * STAKE - fee, fee));
+        assert_eq!(
+            env.balance(&alice.pubkey()),
+            alice_start - rent - TX_FEE + STAKE - fee
+        );
+        assert_eq!(env.balance(&bob.pubkey()), bob_start - TX_FEE - STAKE);
+        assert_eq!(env.balance(&table), rent + fee + 3 * SOL);
+        assert_error(env.deal_table(table), SoluckyError::TableNotJoined);
+
+        // The house's take waits an hour, then the rent (and the gift) go back.
+        assert_error(env.close_table(table), SoluckyError::TableCloseTooEarly);
+        env.set_time(dealt.dealt_at + PRUNE_DELAY_SECONDS);
+        let treasury = env.treasury;
+        let treasury_before = env.balance(&treasury);
+        let alice_before = env.balance(&alice.pubkey());
+        assert_ok(env.close_table(table));
+        assert_eq!(env.balance(&treasury) - treasury_before, fee);
+        assert_eq!(env.balance(&alice.pubkey()) - alice_before, rent + 3 * SOL);
+        assert!(env.svm.get_account(&table).is_none_or(|a| a.lamports == 0));
+    }
+
+    #[test]
+    fn a_banker_win_pays_the_commission() {
+        let mut env = Env::with_baccarat();
+        let (alice, _bob, table) = env.seat_two(Side::Banker);
+        let before = env.balance(&alice.pubkey());
+        assert_ok(env.deal_table_where(table, Outcome::Banker));
+        let fee = fee_of(2 * STAKE, FEE_BPS) + STAKE / 20;
+        assert_eq!(env.table(&table).fee, fee);
+        assert_eq!(env.balance(&alice.pubkey()) - before, 2 * STAKE - fee);
+    }
+
+    #[test]
+    fn the_joiner_can_win_too() {
+        let mut env = Env::with_baccarat();
+        let (alice, bob, table) = env.seat_two(Side::Banker);
+        let alice_before = env.balance(&alice.pubkey());
+        let bob_before = env.balance(&bob.pubkey());
+        assert_ok(env.deal_table_where(table, Outcome::Player));
+        assert_eq!(env.balance(&alice.pubkey()), alice_before);
+        let fee = fee_of(2 * STAKE, FEE_BPS);
+        assert_eq!(env.balance(&bob.pubkey()) - bob_before, 2 * STAKE - fee);
+    }
+
+    #[test]
+    fn a_tie_gives_both_stakes_back_and_no_fee() {
+        let mut env = Env::with_baccarat();
+        let (alice, bob, table) = env.seat_two(Side::Player);
+        let alice_before = env.balance(&alice.pubkey());
+        let bob_before = env.balance(&bob.pubkey());
+        assert_ok(env.deal_table_where(table, Outcome::Tie));
+        assert_eq!(env.balance(&alice.pubkey()) - alice_before, STAKE);
+        assert_eq!(env.balance(&bob.pubkey()) - bob_before, STAKE);
+        let dealt = env.table(&table);
+        assert_eq!((dealt.payout, dealt.fee), (STAKE, 0));
+
+        env.set_time(dealt.dealt_at + PRUNE_DELAY_SECONDS);
+        let treasury = env.treasury;
+        let treasury_before = env.balance(&treasury);
+        assert_ok(env.close_table(table));
+        assert_eq!(env.balance(&treasury), treasury_before);
+    }
+
+    #[test]
+    fn tables_are_validated() {
+        let mut env = Env::with_baccarat();
+        let alice = env.player();
+        let bob = env.player();
+        let carol = env.player();
+        assert_error(
+            env.open_table(&alice, 1, PRICE - 1, Side::Player),
+            SoluckyError::StakeTooLow,
+        );
+        assert_error(
+            env.open_table(&alice, 1, u64::MAX / 2 + 1, Side::Player),
+            SoluckyError::Overflow,
+        );
+        env.pause(true);
+        assert_error(
+            env.open_table(&alice, 1, STAKE, Side::Player),
+            SoluckyError::Paused,
+        );
+        env.pause(false);
+
+        assert_ok(env.open_table(&alice, 1, STAKE, Side::Player));
+        let table = table_pda(&alice.pubkey(), 1);
+        assert_error(env.deal_table(table), SoluckyError::TableNotJoined);
+        assert_error(env.close_table(table), SoluckyError::TableNotDealt);
+        assert_error(
+            env.join_table(&alice, table, STAKE, Side::Banker),
+            SoluckyError::OwnTable,
+        );
+        assert_error(
+            env.join_table(&bob, table, STAKE / 2, Side::Banker),
+            SoluckyError::TableChanged,
+        );
+        assert_error(
+            env.join_table(&bob, table, STAKE, Side::Player),
+            SoluckyError::TableChanged,
+        );
+        env.pause(true);
+        assert_error(
+            env.join_table(&bob, table, STAKE, Side::Banker),
+            SoluckyError::Paused,
+        );
+        env.pause(false);
+        let cancel_bob = env.send(
+            ix(
+                instruction::CancelTable {},
+                accounts::CancelTable {
+                    opener: bob.pubkey(),
+                    table,
+                },
+            ),
+            &bob,
+            &[],
+        );
+        assert_code(cancel_bob, ErrorCode::ConstraintHasOne.into());
+
+        assert_ok(env.join_table(&bob, table, STAKE, Side::Banker));
+        assert_error(
+            env.join_table(&carol, table, STAKE, Side::Banker),
+            SoluckyError::TableNotOpen,
+        );
+        assert_error(env.cancel_table(&alice, table), SoluckyError::TableNotOpen);
+        let target = env.table(&table).target_slot;
+        env.set_slot(target + 1, &[target, target - 1]);
+        assert_code(
+            env.deal_with(table, carol.pubkey(), bob.pubkey()),
+            ErrorCode::ConstraintAddress.into(),
+        );
+        assert_code(
+            env.deal_with(table, alice.pubkey(), carol.pubkey()),
+            ErrorCode::ConstraintAddress.into(),
+        );
+        assert_ok(env.deal_table(table));
+        env.set_time(env.table(&table).dealt_at + PRUNE_DELAY_SECONDS);
+        assert_code(
+            env.close_table_to(table, carol.pubkey()),
+            ErrorCode::ConstraintAddress.into(),
+        );
+        assert_ok(env.close_table(table));
+
+        // Baccarat's game never opens a lottery round.
+        assert_error(env.buy(&alice, BACCARAT, DAY, 7), SoluckyError::InvalidGame);
+    }
+
+    #[test]
+    fn the_opener_cancels_an_open_table_even_while_paused() {
+        let mut env = Env::with_baccarat();
+        let alice = env.player();
+        let start = env.balance(&alice.pubkey());
+        assert_ok(env.open_table(&alice, 1, STAKE, Side::Banker));
+        env.pause(true);
+        assert_ok(env.cancel_table(&alice, table_pda(&alice.pubkey(), 1)));
+        assert_eq!(env.balance(&alice.pubkey()), start - 2 * TX_FEE);
+    }
+
+    #[test]
+    fn a_table_opened_again_cannot_bait_a_joiner() {
+        // Bob saw a Player table and takes Banker; Alice swapped it meanwhile.
+        let mut env = Env::with_baccarat();
+        let alice = env.player();
+        let bob = env.player();
+        let table = table_pda(&alice.pubkey(), 1);
+        assert_ok(env.open_table(&alice, 1, STAKE, Side::Player));
+        assert_ok(env.cancel_table(&alice, table));
+        assert_ok(env.open_table(&alice, 1, STAKE, Side::Banker));
+        assert_error(
+            env.join_table(&bob, table, STAKE, Side::Banker),
+            SoluckyError::TableChanged,
+        );
+        assert_ok(env.cancel_table(&alice, table));
+        assert_ok(env.open_table(&alice, 1, 2 * STAKE, Side::Player));
+        assert_error(
+            env.join_table(&bob, table, STAKE, Side::Banker),
+            SoluckyError::TableChanged,
+        );
+    }
+
+    #[test]
+    fn an_expired_slot_is_pinned_again_and_a_readable_one_must_deal() {
+        let mut env = Env::with_baccarat();
+        let (_alice, _bob, table) = env.seat_two(Side::Player);
+        let target = env.table(&table).target_slot;
+
+        // Passed, but not in SlotHashes yet: wait.
+        env.set_slot(target + 1, &[target - 1]);
+        assert_error(env.deal_table(table), SoluckyError::RandomnessUnavailable);
+
+        // Nobody dealt in time: a new slot, and the table stays joined.
+        let now = target + DRAW_WINDOW_SLOTS + 1;
+        env.set_slot(now, &[now - 1, now - 2]);
+        assert_ok(env.deal_table(table));
+        let repinned = env.table(&table);
+        assert_eq!(repinned.status, TableStatus::Joined);
+        assert_eq!(repinned.target_slot, now + DRAW_DELAY_SLOTS);
+
+        // A skipped slot deals from the next produced one.
+        let target = repinned.target_slot;
+        env.set_slot(target + 3, &[target + 2, target - 1]);
+        assert_ok(env.deal_table(table));
+        let dealt = env.table(&table);
+        assert_eq!(dealt.status, TableStatus::Dealt);
+        assert_eq!(dealt.draw_slot, target + 2);
+    }
+}
+
+mod queens_matches {
+    use super::*;
+    use solucky::{
+        queens::{deal, piece, Board, BISHOP, EMPTY, KING, KNIGHT, PAWN, QUEEN, ROOK},
+        EndReason, Match, MatchResult, MatchStatus, MATCH_SEED, QUEENS, QUEENS_GRACE_SLOTS,
+        QUEENS_MAX_PLIES, QUEENS_START_SLOTS, QUEENS_WAIT_SLOTS,
+    };
+
+    /// The middle stake (5 entries) and the one-minute clock (150 slots).
+    const STAKE: u64 = 5 * PRICE;
+    const CLOCK: u64 = 150;
+    const NOBODY: Pubkey = Pubkey::new_from_array([0; 32]);
+
+    fn match_pda(opener: &Pubkey, nonce: u64) -> Pubkey {
+        Pubkey::find_program_address(
+            &[MATCH_SEED, opener.as_ref(), &nonce.to_le_bytes()],
+            &solucky::ID,
+        )
+        .0
+    }
+
+    /// A board from its ranks, far rank first: uppercase for seat 0.
+    fn board(ranks: &str) -> Board {
+        let mut board = [EMPTY; 64];
+        for (i, row) in ranks.split('/').enumerate() {
+            let mut file = 0;
+            for symbol in row.chars() {
+                if let Some(empty) = symbol.to_digit(10) {
+                    file += empty as usize;
+                    continue;
+                }
+                let kind = match symbol.to_ascii_uppercase() {
+                    'K' => KING,
+                    'Q' => QUEEN,
+                    'R' => ROOK,
+                    'B' => BISHOP,
+                    'N' => KNIGHT,
+                    _ => PAWN,
+                };
+                board[(7 - i) * 8 + file] = piece(kind, u8::from(symbol.is_ascii_lowercase()));
+                file += 1;
+            }
+        }
+        board
+    }
+
+    fn square(name: &str) -> u8 {
+        let name = name.as_bytes();
+        (name[1] - b'1') * 8 + name[0] - b'a'
+    }
+
+    /// Two players and the keys their browsers keep.
+    struct Seats {
+        alice: Keypair,
+        bob: Keypair,
+        alice_key: Keypair,
+        bob_key: Keypair,
+        game: Pubkey,
+    }
+
+    impl Seats {
+        /// The browser keys, by seat.
+        fn keys(&self) -> [&Keypair; 2] {
+            [&self.alice_key, &self.bob_key]
+        }
+    }
+
+    impl Env {
+        /// `Env::new` with Queens open too: `PRICE` is its entry.
+        fn with_queens() -> Self {
+            let mut env = Self::new();
+            let admin = env.admin.insecure_clone();
+            assert_ok(env.set_game(&admin, QUEENS, PRICE, FEE_BPS));
+            env
+        }
+
+        fn queens(&self, address: &Pubkey) -> Match {
+            self.fetch(address)
+        }
+
+        fn slot(&self) -> u64 {
+            self.svm.get_sysvar::<Clock>().slot
+        }
+
+        /// Moves the clock on by `slots`.
+        fn pass(&mut self, slots: u64) {
+            let slot = self.slot() + slots;
+            self.set_slot(slot, &[slot - 1]);
+        }
+
+        /// Rewrites a match in place, to set up a position.
+        fn rig(&mut self, address: Pubkey, change: impl FnOnce(&mut Match)) {
+            let mut game = self.queens(&address);
+            change(&mut game);
+            let mut data = Vec::new();
+            game.try_serialize(&mut data).unwrap();
+            let mut account = self.svm.get_account(&address).unwrap();
+            account.data[..data.len()].copy_from_slice(&data);
+            self.svm.set_account(address, account).unwrap();
+        }
+
+        fn open_match(
+            &mut self,
+            opener: &Keypair,
+            nonce: u64,
+            tiers: (u8, u8),
+            delegate: Pubkey,
+            invited: Pubkey,
+        ) -> TxResult {
+            self.send(
+                ix(
+                    instruction::OpenMatch {
+                        nonce,
+                        stake_tier: tiers.0,
+                        time_tier: tiers.1,
+                        delegate,
+                        invited,
+                    },
+                    accounts::OpenMatch {
+                        opener: opener.pubkey(),
+                        config: config_pda(),
+                        game: game_pda(QUEENS),
+                        queens_match: match_pda(&opener.pubkey(), nonce),
+                        system_program: system_program::ID,
+                    },
+                ),
+                opener,
+                &[],
+            )
+        }
+
+        fn join_match(
+            &mut self,
+            joiner: &Keypair,
+            game: Pubkey,
+            delegate: Pubkey,
+            stake: u64,
+        ) -> TxResult {
+            self.send(
+                ix(
+                    instruction::JoinMatch {
+                        delegate,
+                        stake,
+                        fee_bps: FEE_BPS,
+                    },
+                    accounts::JoinMatch {
+                        joiner: joiner.pubkey(),
+                        config: config_pda(),
+                        queens_match: game,
+                        system_program: system_program::ID,
+                    },
+                ),
+                joiner,
+                &[],
+            )
+        }
+
+        fn seat_action(
+            &mut self,
+            signer: &Keypair,
+            game: Pubkey,
+            data: impl InstructionData,
+        ) -> TxResult {
+            self.send(
+                ix(
+                    data,
+                    accounts::SeatAction {
+                        signer: signer.pubkey(),
+                        queens_match: game,
+                    },
+                ),
+                signer,
+                &[],
+            )
+        }
+
+        /// Plays a move such as `"e2e3"` as the match's move number `ply`.
+        fn play(&mut self, signer: &Keypair, game: Pubkey, ply: u16, squares: &str) -> TxResult {
+            let (from, to) = (square(&squares[..2]), square(&squares[2..]));
+            self.seat_action(signer, game, instruction::PlayMove { ply, from, to })
+        }
+
+        fn cancel_match(&mut self, signer: &Keypair, game: Pubkey) -> TxResult {
+            let opener = self.queens(&game).players[0];
+            self.send(
+                ix(
+                    instruction::CancelMatch {},
+                    accounts::CancelMatch {
+                        signer: signer.pubkey(),
+                        queens_match: game,
+                        opener,
+                    },
+                ),
+                signer,
+                &[],
+            )
+        }
+
+        fn deal_match(&mut self, game: Pubkey) -> TxResult {
+            self.crank(ix(
+                instruction::DealMatch {},
+                accounts::DealMatch {
+                    queens_match: game,
+                    slot_hashes: SLOT_HASHES_ID,
+                },
+            ))
+        }
+
+        fn claim_timeout(&mut self, game: Pubkey) -> TxResult {
+            self.crank(ix(
+                instruction::ClaimTimeout {},
+                accounts::ClaimTimeout { queens_match: game },
+            ))
+        }
+
+        fn settle_match(&mut self, game: Pubkey) -> TxResult {
+            let [opener, joiner] = self.queens(&game).players;
+            self.crank(ix(
+                instruction::SettleMatch {},
+                accounts::SettleMatch {
+                    queens_match: game,
+                    opener,
+                    joiner,
+                },
+            ))
+        }
+
+        fn close_match(&mut self, game: Pubkey) -> TxResult {
+            let opener = self.queens(&game).players[0];
+            let treasury = self.config().treasury;
+            self.crank(ix(
+                instruction::CloseMatch {},
+                accounts::CloseMatch {
+                    config: config_pda(),
+                    queens_match: game,
+                    opener,
+                    treasury,
+                },
+            ))
+        }
+
+        /// Alice opens a one-minute match for `STAKE`, Bob joins it.
+        fn joined(&mut self) -> Seats {
+            self.joined_as(7)
+        }
+
+        fn joined_as(&mut self, nonce: u64) -> Seats {
+            let seats = Seats {
+                alice: self.player(),
+                bob: self.player(),
+                alice_key: self.player(),
+                bob_key: self.player(),
+                game: Pubkey::default(),
+            };
+            let game = match_pda(&seats.alice.pubkey(), nonce);
+            let (alice_key, bob_key) = (seats.alice_key.pubkey(), seats.bob_key.pubkey());
+            assert_ok(self.open_match(&seats.alice, nonce, (1, 0), alice_key, NOBODY));
+            assert_ok(self.join_match(&seats.bob, game, bob_key, STAKE));
+            Seats { game, ..seats }
+        }
+
+        /// A match being played from `ranks`, with `turn` to move and its clock running from now.
+        fn playing(&mut self, ranks: &str, turn: u8) -> Seats {
+            let seats = self.joined();
+            self.pass(DRAW_DELAY_SLOTS + 1);
+            assert_ok(self.deal_match(seats.game));
+            let slot = self.slot();
+            self.rig(seats.game, |game| {
+                game.board = board(ranks);
+                game.turn = turn;
+                game.turn_slot = slot;
+                // Past the first move, which may not give check.
+                game.plies = 10;
+            });
+            seats
+        }
+    }
+
+    #[test]
+    fn a_match_is_dealt_from_the_pinned_slot_and_played_to_mate() {
+        let mut env = Env::with_queens();
+        let seats = env.joined();
+        let game = seats.game;
+        let joined = env.queens(&game);
+        assert_eq!(joined.status, MatchStatus::Dealing);
+        assert_eq!(joined.players, [seats.alice.pubkey(), seats.bob.pubkey()]);
+        assert_eq!((joined.stake, joined.fee_bps), (STAKE, FEE_BPS));
+        let rent = env.rent(&game);
+        assert_eq!(env.balance(&game), rent + 2 * STAKE);
+
+        // Not before the pinned slot, and nothing moves before the deal.
+        assert_error(env.deal_match(game), SoluckyError::TargetSlotNotReached);
+        assert_error(
+            env.play(&seats.alice_key, game, 0, "a1a2"),
+            SoluckyError::MatchNotPlaying,
+        );
+        let target = joined.target_slot;
+        env.set_slot(target + 1, &[target]);
+        assert_ok(env.deal_match(game));
+
+        // Anyone can deal it again from the match's public fields.
+        let dealt = env.queens(&game);
+        let seed = hashv(&[
+            b"queens",
+            &dealt.slot_hash,
+            &dealt.draw_slot.to_le_bytes(),
+            game.as_ref(),
+        ])
+        .to_bytes();
+        let expected = deal(&seed);
+        assert_eq!(dealt.status, MatchStatus::Playing);
+        assert_eq!(
+            (dealt.draw_slot, dealt.slot_hash),
+            (target, slot_hash(target).to_bytes())
+        );
+        assert_eq!(
+            (dealt.board, dealt.armies, dealt.turn),
+            (expected.board, expected.armies, expected.first)
+        );
+        assert_eq!(dealt.clocks, [CLOCK; 2]);
+        assert_eq!(dealt.turn_slot, target + 1 + QUEENS_START_SLOTS);
+
+        // The first move may not give check.
+        env.rig(game, |game| {
+            game.board = board("6k1/5ppp/8/8/8/8/8/R6K");
+            game.turn = 0;
+        });
+        assert_error(
+            env.play(&seats.alice_key, game, 0, "a1a8"),
+            SoluckyError::IllegalMove,
+        );
+        assert_ok(env.play(&seats.alice_key, game, 0, "a1a2"));
+        // A move is its seat's, at its turn, for the position it was sent for, and legal.
+        let stranger = env.player();
+        for (signer, ply, squares, error) in [
+            (&stranger, 1, "h7h6", SoluckyError::NotInMatch),
+            (&seats.alice_key, 1, "a2a3", SoluckyError::NotYourTurn),
+            (&seats.bob_key, 0, "h7h6", SoluckyError::StaleMove),
+            (&seats.bob_key, 2, "h7h6", SoluckyError::StaleMove),
+            (&seats.bob_key, 1, "h7h5", SoluckyError::IllegalMove),
+            (&seats.bob_key, 1, "a2a3", SoluckyError::IllegalMove),
+        ] {
+            assert_error(env.play(signer, game, ply, squares), error);
+        }
+        // The wallet can move too, if the browser key is lost.
+        assert_ok(env.play(&seats.bob, game, 1, "h7h6"));
+        assert_ok(env.play(&seats.alice_key, game, 2, "a2a1"));
+        assert_ok(env.play(&seats.bob_key, game, 3, "h6h5"));
+        assert_eq!(env.queens(&game).last_move, [square("h6"), square("h5")]);
+
+        // Nothing is paid while it is played.
+        assert_error(env.settle_match(game), SoluckyError::MatchNotOver);
+        // The move that worked as a first move's check now mates... but the king has h7: not yet.
+        assert_ok(env.play(&seats.alice_key, game, 4, "a1a8"));
+        let checked = env.queens(&game);
+        assert_eq!(checked.status, MatchStatus::Playing);
+        assert_ok(env.play(&seats.bob_key, game, 5, "g8h7"));
+        env.rig(game, |game| game.board = board("6k1/5ppp/8/8/8/8/8/R6K"));
+        assert_ok(env.play(&seats.alice_key, game, 6, "a1a8"));
+
+        let over = env.queens(&game);
+        let fee = fee_of(2 * STAKE, FEE_BPS);
+        assert_eq!(over.status, MatchStatus::Over);
+        assert_eq!(
+            (over.result, over.reason),
+            (MatchResult::Seat0, EndReason::Checkmate)
+        );
+        assert_eq!((over.payout, over.fee), (2 * STAKE - fee, fee));
+        assert_eq!(over.ended_at, env.now());
+        assert_error(
+            env.play(&seats.bob_key, game, 7, "g8h8"),
+            SoluckyError::MatchNotPlaying,
+        );
+
+        // Anyone pays the winner; the fee waits an hour, then the rent goes back to the opener.
+        let (alice, bob) = (
+            env.balance(&seats.alice.pubkey()),
+            env.balance(&seats.bob.pubkey()),
+        );
+        assert_error(env.close_match(game), SoluckyError::MatchNotSettled);
+        assert_ok(env.settle_match(game));
+        assert_error(env.settle_match(game), SoluckyError::MatchNotOver);
+        assert_eq!(env.balance(&seats.alice.pubkey()), alice + 2 * STAKE - fee);
+        assert_eq!(env.balance(&seats.bob.pubkey()), bob);
+        assert_eq!(env.balance(&game), rent + fee);
+
+        assert_error(env.close_match(game), SoluckyError::MatchCloseTooEarly);
+        env.set_time(over.ended_at + PRUNE_DELAY_SECONDS);
+        let treasury = env.balance(&env.treasury.clone());
+        assert_ok(env.close_match(game));
+        assert_eq!(env.balance(&env.treasury.clone()), treasury + fee);
+        assert_eq!(
+            env.balance(&seats.alice.pubkey()),
+            alice + 2 * STAKE - fee + rent
+        );
+        assert_eq!(env.balance(&game), 0);
+    }
+
+    #[test]
+    fn the_clock_charges_each_move_and_a_fallen_flag_loses() {
+        let mut env = Env::with_queens();
+        let seats = env.playing("7k/8/8/8/8/8/8/KQ6", 0);
+        let game = seats.game;
+
+        // A move within the grace costs nothing; a slower one, its slots less the grace.
+        env.pass(QUEENS_GRACE_SLOTS);
+        assert_ok(env.play(&seats.alice_key, game, 10, "b1b2"));
+        assert_eq!(env.queens(&game).clocks, [CLOCK; 2]);
+        env.pass(QUEENS_GRACE_SLOTS + 40);
+        assert_ok(env.play(&seats.bob_key, game, 11, "h8g8"));
+        assert_eq!(env.queens(&game).clocks, [CLOCK, CLOCK - 40]);
+
+        // On its last slot a seat still moves, and nobody can claim.
+        env.pass(QUEENS_GRACE_SLOTS + CLOCK);
+        assert_error(env.claim_timeout(game), SoluckyError::ClockRunning);
+        assert_ok(env.play(&seats.alice_key, game, 12, "b2b1"));
+        assert_eq!(env.queens(&game).clocks, [0, CLOCK - 40]);
+
+        // One slot too late, the move is refused and anyone ends the match.
+        env.pass(QUEENS_GRACE_SLOTS + CLOCK - 40 + 1);
+        assert_error(
+            env.play(&seats.bob_key, game, 13, "g8h8"),
+            SoluckyError::OutOfTime,
+        );
+        assert_ok(env.claim_timeout(game));
+        let over = env.queens(&game);
+        assert_eq!(
+            (over.result, over.reason),
+            (MatchResult::Seat0, EndReason::Time)
+        );
+        assert_error(env.claim_timeout(game), SoluckyError::MatchNotPlaying);
+    }
+
+    #[test]
+    fn a_flag_falling_against_a_bare_king_is_a_draw() {
+        let mut env = Env::with_queens();
+        let seats = env.playing("7k/8/8/8/8/8/8/KQ6", 0);
+        env.pass(QUEENS_GRACE_SLOTS + CLOCK + 1);
+        assert_ok(env.claim_timeout(seats.game));
+        let over = env.queens(&seats.game);
+        assert_eq!(
+            (over.result, over.reason),
+            (MatchResult::Draw, EndReason::Time)
+        );
+        assert_eq!((over.payout, over.fee), (STAKE, 0));
+    }
+
+    #[test]
+    fn a_draw_gives_both_stakes_back_and_no_fee() {
+        // Stalemate, then nothing left that can mate.
+        for (ranks, squares, reason) in [
+            ("7k/8/5Q2/8/8/8/8/K7", "f6f7", EndReason::Stalemate),
+            ("7k/8/8/8/8/8/1q6/K7", "a1b2", EndReason::Material),
+        ] {
+            let mut env = Env::with_queens();
+            let seats = env.playing(ranks, 0);
+            let game = seats.game;
+            assert_ok(env.play(&seats.alice_key, game, 10, squares));
+            let over = env.queens(&game);
+            assert_eq!((over.result, over.reason), (MatchResult::Draw, reason));
+
+            let rent = env.rent(&game);
+            let (alice, bob) = (
+                env.balance(&seats.alice.pubkey()),
+                env.balance(&seats.bob.pubkey()),
+            );
+            assert_ok(env.settle_match(game));
+            assert_eq!(env.balance(&seats.alice.pubkey()), alice + STAKE);
+            assert_eq!(env.balance(&seats.bob.pubkey()), bob + STAKE);
+            assert_eq!(env.balance(&game), rent);
+        }
+
+        // And a match that never ends.
+        let mut env = Env::with_queens();
+        let seats = env.playing("7k/8/8/8/8/8/8/KQ6", 0);
+        env.rig(seats.game, |game| game.plies = QUEENS_MAX_PLIES - 1);
+        assert_ok(env.play(&seats.alice_key, seats.game, QUEENS_MAX_PLIES - 1, "b1b2"));
+        let over = env.queens(&seats.game);
+        assert_eq!(
+            (over.result, over.reason),
+            (MatchResult::Draw, EndReason::MoveCap)
+        );
+    }
+
+    #[test]
+    fn a_draw_takes_both_seats_and_a_move_turns_an_offer_down() {
+        let mut env = Env::with_queens();
+        let seats = env.playing("7k/8/8/8/8/8/8/KQ6", 0);
+        let game = seats.game;
+        let offer = |env: &mut Env, signer: &Keypair, ply: u16| {
+            env.seat_action(signer, game, instruction::OfferDraw { ply })
+        };
+
+        let stranger = env.player();
+        assert_error(offer(&mut env, &stranger, 10), SoluckyError::NotInMatch);
+        // Bob offers, off his turn; offering twice changes nothing.
+        assert_ok(offer(&mut env, &seats.bob_key, 10));
+        assert_ok(offer(&mut env, &seats.bob_key, 10));
+        assert_eq!(env.queens(&game).draw_offer, 2);
+        assert_eq!(env.queens(&game).status, MatchStatus::Playing);
+        // Alice moves instead: the offer is gone, and an old yes cannot land later.
+        assert_ok(env.play(&seats.alice_key, game, 10, "b1b2"));
+        assert_eq!(env.queens(&game).draw_offer, 0);
+        assert_error(
+            offer(&mut env, &seats.alice_key, 10),
+            SoluckyError::StaleMove,
+        );
+
+        // Alice offers; her offer stands through Bob's move... no: his move turns it down.
+        assert_ok(offer(&mut env, &seats.alice_key, 11));
+        assert_ok(env.play(&seats.bob_key, game, 11, "h8g8"));
+        assert_eq!(env.queens(&game).draw_offer, 0);
+
+        // A seat's own offer stands through its own move, and the other seat takes it.
+        assert_ok(offer(&mut env, &seats.alice_key, 12));
+        assert_ok(env.play(&seats.alice_key, game, 12, "b2b1"));
+        assert_eq!(env.queens(&game).draw_offer, 1);
+        assert_ok(offer(&mut env, &seats.bob, 13));
+        let over = env.queens(&game);
+        assert_eq!(
+            (over.result, over.reason),
+            (MatchResult::Draw, EndReason::Agreed)
+        );
+        assert_eq!((over.payout, over.fee), (STAKE, 0));
+    }
+
+    #[test]
+    fn a_fallen_flag_cannot_take_a_draw() {
+        let mut env = Env::with_queens();
+        let seats = env.playing("7k/8/8/8/8/8/8/KQ6", 1);
+        let game = seats.game;
+        assert_ok(env.seat_action(&seats.alice_key, game, instruction::OfferDraw { ply: 10 }));
+        env.pass(QUEENS_GRACE_SLOTS + CLOCK + 1);
+        assert_error(
+            env.seat_action(&seats.bob_key, game, instruction::OfferDraw { ply: 10 }),
+            SoluckyError::OutOfTime,
+        );
+        assert_ok(env.claim_timeout(game));
+        assert_eq!(env.queens(&game).result, MatchResult::Seat0);
+    }
+
+    #[test]
+    fn resigning_gives_the_match_to_the_other_seat() {
+        for seat in 0..2 {
+            let mut env = Env::with_queens();
+            let seats = env.playing("7k/8/8/8/8/8/8/KQ6", 0);
+            let stranger = env.player();
+            assert_error(
+                env.seat_action(&stranger, seats.game, instruction::ResignMatch {}),
+                SoluckyError::NotInMatch,
+            );
+            assert_ok(env.seat_action(seats.keys()[seat], seats.game, instruction::ResignMatch {}));
+            let over = env.queens(&seats.game);
+            assert_eq!(over.reason, EndReason::Resigned);
+            assert_eq!(over.result, MatchResult::won_by(1 - seat as u8));
+            assert_error(
+                env.seat_action(seats.keys()[seat], seats.game, instruction::ResignMatch {}),
+                SoluckyError::MatchNotPlaying,
+            );
+        }
+    }
+
+    #[test]
+    fn a_waiting_match_goes_back_to_its_opener() {
+        let mut env = Env::with_queens();
+        let (alice, key, bob, stranger) = (env.player(), env.player(), env.player(), env.player());
+        let game = match_pda(&alice.pubkey(), 1);
+        let before = env.balance(&alice.pubkey());
+
+        // The opener's wallet or browser key cancels at any time; nobody else while it waits.
+        for signer in [&alice, &key] {
+            assert_ok(env.open_match(&alice, 1, (0, 2), key.pubkey(), NOBODY));
+            assert_eq!(env.queens(&game).stake, PRICE);
+            assert_error(
+                env.cancel_match(&stranger, game),
+                SoluckyError::MatchStillWaiting,
+            );
+            assert_ok(env.cancel_match(signer, game));
+            assert_eq!(env.balance(&game), 0);
+        }
+        assert_eq!(env.balance(&alice.pubkey()), before - 3 * TX_FEE);
+
+        // Kept waiting, it stays open; left alone, it expires: nobody can join, anyone sends it back.
+        assert_ok(env.open_match(&alice, 1, (0, 2), key.pubkey(), NOBODY));
+        env.pass(QUEENS_WAIT_SLOTS);
+        assert_error(
+            env.seat_action(&stranger, game, instruction::KeepMatch {}),
+            SoluckyError::NotInMatch,
+        );
+        assert_ok(env.seat_action(&key, game, instruction::KeepMatch {}));
+        env.pass(QUEENS_WAIT_SLOTS);
+        assert_error(
+            env.cancel_match(&stranger, game),
+            SoluckyError::MatchStillWaiting,
+        );
+        env.pass(1);
+        assert_error(
+            env.join_match(&bob, game, stranger.pubkey(), PRICE),
+            SoluckyError::MatchExpired,
+        );
+        let before = env.balance(&alice.pubkey());
+        let rent = env.rent(&game);
+        assert_ok(env.cancel_match(&stranger, game));
+        assert_eq!(env.balance(&alice.pubkey()), before + PRICE + rent);
+
+        // Once joined, the match is on.
+        let seats = env.joined();
+        assert_error(
+            env.cancel_match(&seats.alice, seats.game),
+            SoluckyError::MatchNotWaiting,
+        );
+        assert_error(
+            env.seat_action(&seats.alice, seats.game, instruction::KeepMatch {}),
+            SoluckyError::MatchNotWaiting,
+        );
+    }
+
+    #[test]
+    fn matches_are_validated() {
+        let mut env = Env::with_queens();
+        let (alice, key, bob, bob_key, carol) = (
+            env.player(),
+            env.player(),
+            env.player(),
+            env.player(),
+            env.player(),
+        );
+        let game = match_pda(&alice.pubkey(), 1);
+
+        for tiers in [(3, 0), (0, 3)] {
+            assert_error(
+                env.open_match(&alice, 1, tiers, key.pubkey(), NOBODY),
+                SoluckyError::InvalidMode,
+            );
+        }
+        assert_error(
+            env.open_match(&alice, 1, (0, 0), key.pubkey(), alice.pubkey()),
+            SoluckyError::OwnMatch,
+        );
+        env.pause(true);
+        assert_error(
+            env.open_match(&alice, 1, (0, 0), key.pubkey(), NOBODY),
+            SoluckyError::Paused,
+        );
+        env.pause(false);
+
+        // A rematch is kept for one wallet.
+        assert_ok(env.open_match(&alice, 1, (2, 1), key.pubkey(), bob.pubkey()));
+        assert_eq!(env.queens(&game).stake, 20 * PRICE);
+        assert_error(
+            env.join_match(&carol, game, bob_key.pubkey(), 20 * PRICE),
+            SoluckyError::NotInvited,
+        );
+        // The terms are the ones the joiner saw, and each key answers for one seat.
+        assert_error(
+            env.join_match(&bob, game, bob_key.pubkey(), PRICE),
+            SoluckyError::MatchChanged,
+        );
+        for delegate in [alice.pubkey(), key.pubkey(), bob.pubkey(), NOBODY] {
+            assert_error(
+                env.join_match(&bob, game, delegate, 20 * PRICE),
+                SoluckyError::OwnMatch,
+            );
+        }
+        env.pause(true);
+        assert_error(
+            env.join_match(&bob, game, bob_key.pubkey(), 20 * PRICE),
+            SoluckyError::Paused,
+        );
+        env.pause(false);
+        assert_ok(env.join_match(&bob, game, bob_key.pubkey(), 20 * PRICE));
+        assert_error(
+            env.join_match(&bob, game, bob_key.pubkey(), 20 * PRICE),
+            SoluckyError::MatchNotWaiting,
+        );
+
+        // An opener cannot sit on both sides, with either key.
+        assert_ok(env.open_match(&alice, 2, (0, 0), key.pubkey(), NOBODY));
+        let own = match_pda(&alice.pubkey(), 2);
+        for joiner in [&alice, &key] {
+            assert_error(
+                env.join_match(joiner, own, bob_key.pubkey(), PRICE),
+                SoluckyError::OwnMatch,
+            );
+        }
+    }
+
+    #[test]
+    fn an_expired_deal_slot_is_pinned_again() {
+        let mut env = Env::with_queens();
+        let seats = env.joined();
+        let target = env.queens(&seats.game).target_slot;
+        env.set_slot(target + 1, &[target - 1]);
+        assert_error(
+            env.deal_match(seats.game),
+            SoluckyError::RandomnessUnavailable,
+        );
+
+        let now = target + DRAW_WINDOW_SLOTS + 1;
+        env.set_slot(now, &[now - 1, now - 2]);
+        assert_ok(env.deal_match(seats.game));
+        let repinned = env.queens(&seats.game);
+        assert_eq!(repinned.status, MatchStatus::Dealing);
+        assert_eq!(repinned.target_slot, now + DRAW_DELAY_SLOTS);
+    }
+
+    #[test]
+    fn a_mate_among_many_pieces_stays_cheap() {
+        let mut env = Env::with_queens();
+        // A smothered mate with three queens and a rook looking on: every reply is tried.
+        let seats = env.playing("6rk/6pp/3q4/4N3/8/4q2q/8/K7", 0);
+        let meta = assert_ok(env.play(&seats.alice_key, seats.game, 10, "e5f7"));
+        assert_eq!(env.queens(&seats.game).reason, EndReason::Checkmate);
+        assert!(
+            meta.compute_units_consumed < 200_000,
+            "{} CU",
+            meta.compute_units_consumed
+        );
+        println!("mate among many pieces: {} CU", meta.compute_units_consumed);
+
+        // A quiet move on a full board, and the deal.
+        let seats = {
+            let seats = env.joined_as(8);
+            env.pass(DRAW_DELAY_SLOTS + 1);
+            let meta = assert_ok(env.deal_match(seats.game));
+            println!("deal: {} CU", meta.compute_units_consumed);
+            assert!(meta.compute_units_consumed < 100_000);
+            seats
+        };
+        let slot = env.slot();
+        env.rig(seats.game, |game| {
+            game.board = board("rqqk4/8/8/8/8/8/8/4KQQR");
+            game.turn = 0;
+            game.turn_slot = slot;
+            game.plies = 10;
+        });
+        let meta = assert_ok(env.play(&seats.alice_key, seats.game, 10, "h1h2"));
+        println!("quiet move: {} CU", meta.compute_units_consumed);
+        assert!(meta.compute_units_consumed < 100_000);
+    }
 }

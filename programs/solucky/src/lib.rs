@@ -1,4 +1,4 @@
-//! S☉Lucky: four lottery games on Solana.
+//! S☉Lucky: four lottery games and baccarat on Solana.
 //!
 //! Players buy numbered tickets at a fixed price; a number can only be held by
 //! one ticket per round. In the daily and hourly lotteries and the roulette,
@@ -12,8 +12,14 @@
 //! it back when an old round is pruned. Every step after a purchase is
 //! permissionless.
 //!
+//! Baccarat is played one against another: a player opens a table with a
+//! stake on Player or Banker, a second player takes the other side, and a
+//! slot pinned at that moment deals the hand; anyone can deal it, and the
+//! deal pays the players (`baccarat.rs` holds the rules).
+//!
 //! Copyright (c) 2022-2026 Nexow, Inc. (https://nexow.studio). MIT License.
 
+pub mod baccarat;
 pub mod constants;
 pub mod error;
 pub mod events;
@@ -131,5 +137,108 @@ pub mod solucky {
     /// back to the jackpot.
     pub fn prune_round(ctx: Context<PruneRound>) -> Result<()> {
         instructions::prune_round::handle_prune_round(ctx)
+    }
+
+    /// Opens a baccarat table: `stake` on `side`, waiting for a second player.
+    pub fn open_table(ctx: Context<OpenTable>, nonce: u64, stake: u64, side: Side) -> Result<()> {
+        instructions::open_table::handle_open_table(ctx, nonce, stake, side)
+    }
+
+    /// Takes the other side of an open table with the same stake, and pins
+    /// the slot that will deal the hand.
+    pub fn join_table(ctx: Context<JoinTable>, stake: u64, side: Side) -> Result<()> {
+        instructions::join_table::handle_join_table(ctx, stake, side)
+    }
+
+    /// Gives an open table's stake and rent back to its opener.
+    pub fn cancel_table(ctx: Context<CancelTable>) -> Result<()> {
+        instructions::cancel_table::handle_cancel_table(ctx)
+    }
+
+    /// Deals a joined table from the pinned slot's hash and pays the players.
+    pub fn deal_table(ctx: Context<DealTable>) -> Result<()> {
+        instructions::deal_table::handle_deal_table(ctx)
+    }
+
+    /// Closes a dealt table an hour later: the house's take to the treasury,
+    /// the rent back to the opener.
+    pub fn close_table(ctx: Context<CloseTable>) -> Result<()> {
+        instructions::close_table::handle_close_table(ctx)
+    }
+
+    /// Opens a Queens match and stakes on it: it waits for a second player
+    /// (`invited`, or anyone if it is the default key). `delegate` is a key
+    /// the opener's browser keeps to make the moves.
+    pub fn open_match(
+        ctx: Context<OpenMatch>,
+        nonce: u64,
+        stake_tier: u8,
+        time_tier: u8,
+        delegate: Pubkey,
+        invited: Pubkey,
+    ) -> Result<()> {
+        instructions::queens_match::handle_open_match(
+            ctx, nonce, stake_tier, time_tier, delegate, invited,
+        )
+    }
+
+    /// Takes the second seat of a waiting match for the same stake, and pins
+    /// the slot that will deal it.
+    pub fn join_match(
+        ctx: Context<JoinMatch>,
+        delegate: Pubkey,
+        stake: u64,
+        fee_bps: u16,
+    ) -> Result<()> {
+        instructions::queens_match::handle_join_match(ctx, delegate, stake, fee_bps)
+    }
+
+    /// Keeps a waiting match open for another 90 seconds.
+    pub fn keep_match(ctx: Context<SeatAction>) -> Result<()> {
+        instructions::queens_match::handle_keep_match(ctx)
+    }
+
+    /// Gives a waiting match's stake and rent back to its opener: its opener
+    /// at any time, anyone once nobody kept it waiting.
+    pub fn cancel_match(ctx: Context<CancelMatch>) -> Result<()> {
+        instructions::queens_match::handle_cancel_match(ctx)
+    }
+
+    /// Deals a joined match from the pinned slot's hash: the armies, their
+    /// squares and the seat that moves first.
+    pub fn deal_match(ctx: Context<DealMatch>) -> Result<()> {
+        instructions::queens_match::handle_deal_match(ctx)
+    }
+
+    /// Plays the move from one square to another, as the match's move number
+    /// `ply`, and ends the match if it mates or draws.
+    pub fn play_move(ctx: Context<SeatAction>, ply: u16, from: u8, to: u8) -> Result<()> {
+        instructions::queens_match::handle_play_move(ctx, ply, from, to)
+    }
+
+    /// Offers a draw at move number `ply`, or accepts the other seat's offer.
+    pub fn offer_draw(ctx: Context<SeatAction>, ply: u16) -> Result<()> {
+        instructions::queens_match::handle_offer_draw(ctx, ply)
+    }
+
+    /// Gives up the match.
+    pub fn resign_match(ctx: Context<SeatAction>) -> Result<()> {
+        instructions::queens_match::handle_resign_match(ctx)
+    }
+
+    /// Ends a match whose seat to move ran out of time.
+    pub fn claim_timeout(ctx: Context<ClaimTimeout>) -> Result<()> {
+        instructions::queens_match::handle_claim_timeout(ctx)
+    }
+
+    /// Pays a finished match: the winner, or each player on a draw.
+    pub fn settle_match(ctx: Context<SettleMatch>) -> Result<()> {
+        instructions::queens_match::handle_settle_match(ctx)
+    }
+
+    /// Closes a paid match an hour after it ended: the fee to the treasury,
+    /// the rent back to the opener.
+    pub fn close_match(ctx: Context<CloseMatch>) -> Result<()> {
+        instructions::queens_match::handle_close_match(ctx)
     }
 }

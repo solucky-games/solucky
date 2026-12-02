@@ -6,4 +6,10 @@
  * @see https://github.com/codama-idl/codama
  */
 
+export * from './endReason';
+export * from './matchResult';
+export * from './matchStatus';
+export * from './outcome';
 export * from './roundStatus';
+export * from './side';
+export * from './tableStatus';
