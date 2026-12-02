@@ -48,7 +48,7 @@ describe('queens rules', () => {
   test('a first move cannot give check', () => {
     const board = parseBoard('7k/8/8/8/8/8/8/KQ6');
     expect(opensMatch(board, 0, 1, 57)).toBe(false);
-    expect(opensMatch(board, 0, 1, 9)).toBe(true);
+    expect(opensMatch(board, 0, 1, 2)).toBe(true);
   });
 
   test('a move leaves the board it was made on as it was', () => {
