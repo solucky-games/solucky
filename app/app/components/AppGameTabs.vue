@@ -82,7 +82,7 @@ const tabs = computed<Tab[]>(() => {
         current,
         here: here(current, to),
         icon: SOON_ICONS[slug],
-        soon: true,
+        soon: !OPEN_GAMES.has(slug),
       };
     }),
     {
@@ -137,7 +137,8 @@ const tabs = computed<Tab[]>(() => {
           <span class="relative min-w-0 text-start leading-tight">
             <span class="block truncate text-[0.8rem] font-medium">{{ g.label }}</span>
             <span v-if="g.soon" class="block truncate font-mono text-[0.65rem] text-muted">{{ t('games.soon') }}</span>
-            <ClientOnly v-else>
+            <!-- An open card game has no pot to show: its name alone. -->
+            <ClientOnly v-else-if="g.kind !== undefined || g.kinds">
               <LazyAppGameTabsLive
                 :key="`${g.key}:${g.current}`"
                 :kind="g.kind"
