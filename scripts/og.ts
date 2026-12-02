@@ -3,17 +3,22 @@
  * own page's hero, laid out as a card and taken from a running site. The
  * home game's (the roulette's) is the site's own card, app/public/og.png;
  * the others are og-daily.png, og-hourly.png and og-guess.png
- * (`shareImagePath`). Retake them when a hero changes.
+ * (`shareImagePath`). Retake them when a hero changes. Blackjack's,
+ * og-blackjack.png, is its table with a hand dealt: two pages sit down at
+ * it, so the site's live socket must be up.
  *
- *   bun run og                       the app on http://127.0.0.1:3000
- *   bun run og https://solucky.me    the live site
+ *   bun run og                               the app on http://127.0.0.1:3000
+ *   bun run og https://solucky.me            the live site
+ *   bun run og http://127.0.0.1:3000 daily   one card only (a game's slug, or blackjack)
  *
  * A card keeps what lasts: the headline, the games, and the dial with its
  * draw time (or, for Guess the number, its open hunt), not the pot or the
  * countdown, which would be stale wherever the card is shared. It finds the
  * hero by its `data-hero*` marks in app/app/pages/[[game]].vue and the dial's
- * core by its `data-dial-*` marks in components/landing/HeroDialLive.vue;
- * keep them when changing those.
+ * core by its `data-dial-*` marks in components/landing/HeroDialLive.vue,
+ * and blackjack's words and felt by their `data-og-*` marks in
+ * app/app/pages/blackjack.vue and components/blackjack/Table.vue; keep them
+ * when changing those.
  *
  * Uses Playwright's Chromium (`bunx playwright install chromium`), or the
  * browser at CHROME_PATH.
@@ -23,10 +28,12 @@ import sharp from 'sharp';
 
 import { GAME_SLUGS, type GameSlug } from '@solucky/client';
 
-import { HOME_GAME, infoPath, shareImagePath } from '../app/app/utils/play';
+import { HOME_GAME, infoPath, playPath, shareImagePath } from '../app/app/utils/play';
 import en from '../app/i18n/locales/en';
 
 const site = (process.argv[2] ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
+/** Only this card, else every one. */
+const only = process.argv[3];
 
 /** What a card's dial core says instead of the live pot and clock: the draw's time, or Guess's open hunt. */
 const CORES: Record<GameSlug, { label: string; big: string; small: string | null }> = {
@@ -38,6 +45,7 @@ const CORES: Record<GameSlug, { label: string; big: string; small: string | null
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 for (const slug of GAME_SLUGS) {
+  if (only && slug !== only) continue;
   const words = {
     // The live site's address, whichever site the card is taken from.
     address: 'solucky.me',
@@ -50,12 +58,17 @@ for (const slug of GAME_SLUGS) {
   await card(`${site}${infoPath(slug)}`, words, file);
   console.log(`app/public${shareImagePath(slug)}`);
 }
+if (!only || only === 'blackjack') {
+  const file = new URL(`../app/public${shareImagePath('blackjack')}`, import.meta.url).pathname;
+  await blackjackCard(`${site}${playPath('blackjack')}`, { address: 'solucky.me', beta: en.header.beta }, file);
+  console.log(`app/public${shareImagePath('blackjack')}`);
+}
 await browser.close();
 
 type Words = { address: string; games: string; beta: string; label: string; big: string; small: string | null };
 
-/** Takes one game's card from its page. */
-async function card(url: string, words: Words, file: string) {
+/** A page the card's size, in the night palette. */
+async function cardPage() {
   const page = await browser.newPage({
     viewport: { width: 1200, height: 630 },
     colorScheme: 'dark',
@@ -70,6 +83,17 @@ async function card(url: string, words: Words, file: string) {
       // about:blank has no storage.
     }
   });
+  return page;
+}
+
+/** Saves a card; a 256-colour palette keeps the file small, as the card has few colours. */
+async function save(shot: Buffer, file: string) {
+  await sharp(shot).png({ palette: true, colours: 256, dither: 1, effort: 10 }).toFile(file);
+}
+
+/** Takes one game's card from its page. */
+async function card(url: string, words: Words, file: string) {
+  const page = await cardPage();
   await page.goto(url);
   // The pot (and the tickets with it) loads after the page.
   await page.waitForSelector('[data-hero-dial] [data-dial-pot]', { timeout: 60_000 });
@@ -77,9 +101,65 @@ async function card(url: string, words: Words, file: string) {
   await page.waitForTimeout(1_000);
   const shot = await page.screenshot();
   await page.close();
+  await save(shot, file);
+}
 
-  // A 256-colour palette keeps the file small; the card has few colours.
-  await sharp(shot).png({ palette: true, colours: 256, dither: 1, effort: 10 }).toFile(file);
+type BlackjackWords = { address: string; beta: string };
+
+/** Takes blackjack's card from its table: two pages sit down, and the first one's dealt hand is the card. */
+async function blackjackCard(url: string, words: BlackjackWords, file: string) {
+  const page = await cardPage();
+  const other = await browser.newPage();
+  for (const p of [page, other]) {
+    await p.goto(url);
+    // Pressable once the live socket is up.
+    await p.getByRole('button', { name: en.blackjack.find }).click({ timeout: 60_000 });
+  }
+  await page.getByRole('list', { name: en.blackjack.yourHand }).getByRole('img').nth(1).waitFor({ timeout: 30_000 });
+  await page.evaluate(layOutBlackjack, words);
+  await page.waitForTimeout(1_000);
+  const shot = await page.screenshot();
+  await Promise.all([page.close(), other.close()]);
+  await save(shot, file);
+}
+
+/** Runs in the page: blackjack's words on the left, its felt with a dealt hand on the right, without the clock or the names. */
+function layOutBlackjack(words: BlackjackWords) {
+  const clone = (selector: string) => document.querySelector(selector)?.cloneNode(true) as HTMLElement | undefined;
+  const [logo, text, desk] = ['header a[href="/"]', '[data-og-text]', '[data-og-desk]'].map(clone);
+  if (!logo || !text || !desk) throw new Error('The blackjack page changed: update scripts/og.ts to its markup.');
+
+  // The logo, without the Beta badge: the card outlives it.
+  for (const el of logo.querySelectorAll('*')) if (el.textContent?.trim() === words.beta) el.remove();
+  const address = document.createElement('p');
+  address.className = 'og-address font-mono text-secondary';
+  address.textContent = words.address;
+  logo.classList.add('og-logo');
+  text.classList.add('og-text');
+  desk.classList.add('og-desk');
+  const card = document.createElement('div');
+  card.className = 'og-card';
+  card.append(logo, text, desk, address);
+  document.body.append(card);
+
+  const style = document.createElement('style');
+  style.textContent = `
+    body > :not(.og-card) { display: none !important; }
+    html, body { overflow: hidden !important; }
+    .og-card { position: fixed; inset: 0; }
+    .og-logo { position: absolute; top: 56px; left: 72px; }
+    .og-text {
+      position: absolute; inset-block: 0; left: 72px; width: 460px;
+      justify-content: center; align-items: flex-start !important; text-align: start !important;
+    }
+    .og-text h1 { font-size: 88px; line-height: 1.05; }
+    .og-address { position: absolute; bottom: 48px; left: 72px; font-size: 19px; }
+    .og-desk { position: absolute !important; right: 48px; top: 50%; width: 600px; translate: 0 -50%; }
+    .og-desk > div { padding-block: 6% !important; }
+    .og-desk .card { width: 88px !important; }
+    .og-desk p, .og-desk .kicker { display: none !important; }
+  `;
+  document.head.append(style);
 }
 
 /** Runs in the page: lays the hero out as the card. */

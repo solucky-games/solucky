@@ -9,7 +9,8 @@ const rules = computed(() => t('blackjack.rules', { s: TURN_SECONDS }));
 
 <template>
   <UContainer class="py-8 sm:py-12">
-    <header class="flex flex-col items-center text-center">
+    <!-- Its share card (scripts/og.ts) is taken from these words and the table's felt. -->
+    <header data-og-text class="flex flex-col items-center text-center">
       <LandingSectionTag class="rise" style="--rise: 0" :label="t('blackjack.free')" />
       <h1 class="rise mt-5 text-4xl font-light tracking-tight sm:text-6xl" style="--rise: 1">
         <span class="text-lucky inline-block pb-1">{{ t('games.blackjack.name') }}</span>

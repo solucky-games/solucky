@@ -38,7 +38,7 @@ const total = (n: number | null) => (n === null ? '' : ` · ${n > 21 ? t('blackj
 
 <template>
   <section class="mx-auto max-w-3xl p-4 sm:p-8" :aria-label="t('blackjack.table')">
-    <CardsDesk class="aspect-[4/5] sm:aspect-[16/10]">
+    <CardsDesk data-og-desk class="aspect-[4/5] sm:aspect-[16/10]">
       <div class="absolute inset-0 flex flex-col items-center justify-between px-6 py-[12%]">
         <!-- The opponent. -->
         <div class="flex flex-col items-center gap-2">
