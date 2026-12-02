@@ -3,13 +3,21 @@ name: Deploy
 # Builds the app for Cloudflare Workers once and deploys it twice, to
 # solucky.me (Mainnet) and devnet.solucky.me (Devnet), once CI passes on a
 # push to main (or by hand from the Actions tab), so production follows a
-# known commit instead of whatever a laptop last built. Needs the repository
-# secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Public settings come
-# from app/wrangler.jsonc; secrets (NUXT_CRANK_KEYPAIR, NUXT_RPC_UPSTREAM,
-# NUXT_VAPID_PRIVATE_KEY, NUXT_PUSH_SECRET) stay in Cloudflare.
+# known commit instead of whatever a laptop last built. By hand it can deploy
+# one site only, to try a release on Devnet before Mainnet. Needs the
+# repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Public
+# settings come from app/wrangler.jsonc; secrets (NUXT_CRANK_KEYPAIR,
+# NUXT_RPC_UPSTREAM, NUXT_VAPID_PRIVATE_KEY, NUXT_PUSH_SECRET) stay in
+# Cloudflare.
 
 on:
   workflow_dispatch:
+    inputs:
+      sites:
+        description: The sites to deploy
+        type: choice
+        options: [both, devnet, mainnet]
+        default: both
   workflow_run:
     workflows: [CI]
     types: [completed]
@@ -32,6 +40,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    env:
+      # Both after CI on main; by hand, the sites chosen.
+      SITES: ${{ github.event_name == 'workflow_dispatch' && inputs.sites || 'both' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -55,6 +66,7 @@ jobs:
         run: bun run build:cloudflare
 
       - name: Deploy to Devnet
+        if: env.SITES != 'mainnet'
         working-directory: app
         run: bun x wrangler deploy --env devnet
         env:
@@ -62,16 +74,20 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Deploy to Mainnet
+        if: env.SITES != 'devnet'
         working-directory: app
         run: bun x wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Both sites serve the new build
+      - name: The deployed sites serve the new build
         run: |
           build=$(jq -r .id app/.output/public/_nuxt/builds/latest.json)
-          for site in https://solucky.me https://devnet.solucky.me; do
+          sites=""
+          [ "$SITES" != "devnet" ] && sites="$sites https://solucky.me"
+          [ "$SITES" != "mainnet" ] && sites="$sites https://devnet.solucky.me"
+          for site in $sites; do
             for i in $(seq 1 30); do
               [ "$(curl -sf "$site/_nuxt/builds/latest.json" | jq -r .id)" = "$build" ] && continue 2
               sleep 2
