@@ -1047,6 +1047,9 @@ const es: Dict = {
     signIn: 'Iniciar sesión',
     save: 'Guardar',
     later: 'Ahora no',
+    minting: 'Acuñando {name}',
+    mintNote:
+      'Primero tu billetera aprueba una transacción que acuña este nombre de usuario para ella en Solana: pagas la renta de la cuenta y la comisión de la red.',
     failed: 'No se guardó tu perfil',
     /** In the wallet menu. */
     edit: 'Editar perfil',

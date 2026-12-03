@@ -1044,6 +1044,9 @@ const id: Dict = {
     signIn: 'Masuk',
     save: 'Simpan',
     later: 'Nanti saja',
+    minting: 'Mencetak {name}',
+    mintNote:
+      'Dompetmu lebih dulu menyetujui transaksi yang mencetak nama pengguna ini untuknya di Solana: kamu membayar sewa akun dan biaya jaringan.',
     failed: 'Profilmu tidak tersimpan',
     /** In the wallet menu. */
     edit: 'Ubah profil',

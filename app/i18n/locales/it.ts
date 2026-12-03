@@ -1047,6 +1047,9 @@ const it: Dict = {
     signIn: 'Accedi',
     save: 'Salva',
     later: 'Non ora',
+    minting: 'Mint di {name} in corso',
+    mintNote:
+      'Il tuo wallet approva prima una transazione che conia questo nome utente a suo nome su Solana: paghi il rent dell’account e la commissione di rete.',
     failed: 'Il tuo profilo non è stato salvato',
     /** In the wallet menu. */
     edit: 'Modifica profilo',

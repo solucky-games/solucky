@@ -1077,6 +1077,11 @@ const en = {
     signIn: 'Sign in',
     save: 'Save',
     later: 'Not now',
+    /** The transaction that mints a new username to the wallet. */
+    minting: 'Minting {name}',
+    /** Under the form when it mints a new username. */
+    mintNote:
+      'Your wallet first approves a transaction that mints this username to it on Solana: you pay the account’s rent and the network fee.',
     failed: 'Your profile was not saved',
     /** In the wallet menu. */
     edit: 'Edit profile',

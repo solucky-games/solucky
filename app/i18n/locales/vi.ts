@@ -1039,6 +1039,9 @@ const vi: Dict = {
     signIn: 'Đăng nhập',
     save: 'Lưu',
     later: 'Để sau',
+    minting: 'Đang mint {name}',
+    mintNote:
+      'Trước tiên ví của bạn duyệt một giao dịch mint tên người dùng này cho ví trên Solana: bạn trả tiền thuê tài khoản và phí mạng.',
     failed: 'Chưa lưu được hồ sơ của bạn',
     /** In the wallet menu. */
     edit: 'Sửa hồ sơ',

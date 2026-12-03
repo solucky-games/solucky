@@ -1019,6 +1019,8 @@ const zhtw: Dict = {
     signIn: '登入',
     save: '儲存',
     later: '稍後再說',
+    minting: '正在鑄造 {name}',
+    mintNote: '你的錢包會先核准一筆交易，在 Solana 上把這個使用者名稱鑄造給它：帳戶租金和網路手續費由你支付。',
     failed: '你的個人檔案未能儲存',
     /** In the wallet menu. */
     edit: '編輯個人檔案',
