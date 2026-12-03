@@ -2,8 +2,12 @@
  * Profiles live in the live table's Durable Object storage on Cloudflare
  * (server/utils/profile.ts): one place, strongly consistent, so a username is
  * claimed once. On Node they are in .data/profiles (nuxt.config.ts). So are
- * blackjack's tables (server/utils/blackjack.ts), which on Node stay in memory.
+ * blackjack's tables (server/utils/blackjack.ts) and poker's
+ * (server/utils/pokerRoom.ts), which on Node stay in memory.
  */
+import { useDurableState } from '../utils/durable';
+import { wakePoker } from '../utils/pokerRoom';
+
 interface DurableStorage {
   get(key: string): Promise<unknown>;
   put(key: string, value: unknown): Promise<void>;
@@ -41,10 +45,17 @@ export default defineNitroPlugin((nitro) => {
   nitro.hooks.hook('cloudflare:durable:init', (_durable, { state }) => {
     const first = !current;
     current = (state as { storage: DurableStorage }).storage;
+    useDurableState(state);
     // Mounted once: mounting again throws ("already mounted").
     if (!first) return;
     useStorage().mount('profiles', durableDriver());
     // Blackjack's tables (server/utils/blackjack.ts): the object sleeps and forgets its memory.
     useStorage().mount('blackjack', durableDriver('bj:'));
+    // Poker's tables, watchers and chat (server/utils/pokerRoom.ts).
+    useStorage().mount('poker', durableDriver('pk:'));
+  });
+  // The object's one alarm is poker's clock: turns out of time, the next hand, a table to settle.
+  nitro.hooks.hook('cloudflare:durable:alarm', async () => {
+    await wakePoker();
   });
 });

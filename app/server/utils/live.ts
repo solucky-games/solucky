@@ -8,7 +8,8 @@
  * next poll. It carries no number, and a fake one only costs a reload.
  *
  * Blackjack's tables play over it too (server/utils/blackjack.ts): there
- * the server deals, so each player only hears their own table.
+ * the server deals, so each player only hears their own table. So do
+ * poker's (server/utils/pokerRoom.ts), with spectators and a chat.
  *
  * It is also where the whole site hears what happens, as toasts: players
  * signing up and in (with a profile, server/utils/profile.ts), bets the
@@ -20,6 +21,15 @@
  */
 
 import type { BlackjackView } from '../../app/utils/blackjack';
+import {
+  POKER_CHAT_LENGTH,
+  type PokerChat,
+  type PokerHand,
+  type PokerMove,
+  type PokerNews,
+  type PokerSummary,
+  type PokerView,
+} from '../../app/utils/poker';
 import type { Who } from '../../app/utils/profile';
 import type { BlackjackMove } from './blackjack';
 import { parseProof, type Proof } from './profile';
@@ -54,7 +64,17 @@ export type ClientMessage =
   | { t: 'bj'; a: 'hit'; n: number }
   | { t: 'bj'; a: 'leave' | Exclude<BlackjackMove, 'hit'> }
   /** Queens: the match at address `m` just changed on-chain (a seat taken, a move, its end). */
-  | { t: 'qm'; m: string };
+  | { t: 'qm'; m: string }
+  /** Poker: follow the list of tables. */
+  | { t: 'pk'; a: 'lobby' }
+  /** Poker: open the table at address `m`, as the wallet of the sign-in `proof` or as a spectator; or close it. */
+  | { t: 'pk'; a: 'watch'; m: string; proof?: Proof }
+  | { t: 'pk'; a: 'unwatch' }
+  /** Poker: the table at `m` just changed on-chain (opened, chips bought, a seat left): the server reads it. */
+  | { t: 'pk'; a: 'sync'; m: string }
+  /** Poker: a move at the table being watched, or a line in its viewers' (`v`) or players' (`p`) chat. */
+  | { t: 'pk'; a: 'act'; move: PokerMove }
+  | { t: 'pk'; a: 'say'; c: 'v' | 'p'; s: string };
 
 const BLACKJACK_ACTIONS: readonly unknown[] = ['join', 'leave', 'hit', 'stand', 'again', 'late'];
 
@@ -90,7 +110,14 @@ export type ServerMessage =
    * A nudge like `bet`, with no move in it, so a fake one costs a read.
    */
   // ponytail: every match's nudges go to the whole site; give matches their own topics when there are many at once.
-  | { t: 'qm'; m: string };
+  | { t: 'qm'; m: string }
+  /** Poker: the list of tables. */
+  | { t: 'pk'; l: PokerSummary[] }
+  /** Poker: the table `id` as you see it (null: there is none), lines of its chat (`all`: the whole of it), or its news. */
+  | { t: 'pk'; id: string; v: PokerView | null }
+  | { t: 'pk'; id: string; c: PokerChat[]; all?: boolean }
+  | { t: 'pk'; id: string; h: PokerHand[]; all?: boolean }
+  | { t: 'pk'; id: string; n: PokerNews };
 
 /** An ISO 3166 alpha-2 code, as the flag picker uses. Cloudflare's XX (unknown) and T1 (Tor) are not countries. */
 export function validCountry(value: unknown): string | null {
@@ -139,9 +166,37 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     const proof = parseProof(message.proof) ?? undefined;
     return { t: 'bj', a: 'join', ...(proof && { proof }) };
   }
-  // A base58 address.
-  if (message.t === 'qm' && typeof message.m === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(message.m))
-    return { t: 'qm', m: message.m };
+  if (message.t === 'qm' && isAddressLike(message.m)) return { t: 'qm', m: message.m };
+  if (message.t === 'pk') return parsePoker(message);
+  return null;
+}
+
+/** A base58 address. */
+const isAddressLike = (value: unknown): value is string =>
+  typeof value === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value);
+
+function parsePoker(message: Record<string, unknown>): ClientMessage | null {
+  const { a } = message;
+  if (a === 'lobby' || a === 'unwatch') return { t: 'pk', a };
+  if (a === 'sync' && isAddressLike(message.m)) return { t: 'pk', a, m: message.m };
+  if (a === 'watch' && isAddressLike(message.m)) {
+    const proof = parseProof(message.proof) ?? undefined;
+    return { t: 'pk', a, m: message.m, ...(proof && { proof }) };
+  }
+  if (a === 'act') {
+    const move = (message.move ?? {}) as Record<string, unknown>;
+    if (move.a === 'fold' || move.a === 'check' || move.a === 'call') return { t: 'pk', a, move: { a: move.a } };
+    if (move.a === 'raise' && isWhole(move.to) && move.to > 0) return { t: 'pk', a, move: { a: 'raise', to: move.to } };
+    return null;
+  }
+  if (a === 'say' && (message.c === 'v' || message.c === 'p') && typeof message.s === 'string') {
+    // One line of plain text: control characters out, spaces collapsed.
+    const s = message.s
+      .replace(/[\p{Cc}\u2028\u2029]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return s && s.length <= POKER_CHAT_LENGTH ? { t: 'pk', a, c: message.c, s } : null;
+  }
   return null;
 }
 
