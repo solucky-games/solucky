@@ -126,10 +126,16 @@ export default defineNuxtConfig({
     '/en/**': { redirect: { to: '/**', statusCode: 301 } },
   },
 
-  // Dev and HMR stay header-free; production responses carry the headers.
+  // Dev and HMR stay header-free; production responses carry the headers,
+  // and production JS files carry the build's token (`chunkNames`).
   $production: {
     routeRules: {
       '/**': { headers: securityHeaders },
+    },
+    vite: {
+      $client: {
+        build: { rolldownOptions: { output: { chunkFileNames: chunkNames, entryFileNames: chunkNames } } },
+      },
     },
   },
 
@@ -283,14 +289,6 @@ export default defineNuxtConfig({
   vite: {
     optimizeDeps: {
       include: ['@solana/kit', '@solana/kit-plugin-rpc', '@solana/kit-plugin-wallet'],
-    },
-  },
-
-  $production: {
-    vite: {
-      $client: {
-        build: { rolldownOptions: { output: { chunkFileNames: chunkNames, entryFileNames: chunkNames } } },
-      },
     },
   },
 
