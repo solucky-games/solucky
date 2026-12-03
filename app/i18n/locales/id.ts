@@ -5,7 +5,7 @@ const id: Dict = {
   meta: {
     title: 'S☉Lucky: permainan lotre di Solana',
     description:
-      'Putar rolet setiap menit, pilih angka di lotre harian atau lotre per jam, atau buru angka yang tersembunyi. Pemenang mendapat 80% pot. Setiap tiket, pot, dan undian ada di Solana dan bisa diperiksa siapa pun.',
+      'Putar rolet setiap menit, pilih angka di lotre harian atau lotre per jam, atau buru angka yang tersembunyi. Pemenang lotre mendapat 80% pot; rolet membayarkan separuh taruhan setiap ronde dan mengisi pot mingguan. Setiap tiket, taruhan, pot, dan undian ada di Solana dan bisa diperiksa siapa pun.',
     ogImageAlt: 'S☉Lucky, permainan lotre di Solana',
   },
 
@@ -98,7 +98,7 @@ const id: Dict = {
   },
 
   home: {
-    lead: 'Rolet yang berputar setiap menit, undian setiap hari, undian setiap jam, dan angka tersembunyi untuk diburu. Pemenang mendapat 80% pot, dan sisanya dibawa ke ronde berikutnya. Setiap tiket, setiap lamport, dan setiap undian ada di Solana, tempat siapa pun bisa memeriksanya.',
+    lead: 'Rolet yang berputar setiap menit, undian setiap hari, undian setiap jam, dan angka tersembunyi untuk diburu. Pemenang lotre mendapat 80% pot, dan sisanya dibawa ke ronde berikutnya; rolet membayarkan separuh taruhan setiap ronde dan mengisi pot mingguan. Setiap tiket, setiap lamport, dan setiap undian ada di Solana, tempat siapa pun bisa memeriksanya.',
     playNow: 'Main sekarang',
     howItWorks: 'Cara kerja',
 
@@ -115,7 +115,7 @@ const id: Dict = {
         locked: {
           title: 'Pot terkunci di dalam program',
           description:
-            'Uang tiket langsung masuk ke akun ronde. Program hanya membayarkan 80% darinya kepada pemilik tiket pemenang, biayanya ke treasury, dan sisanya ke ronde berikutnya dari permainan itu. Operator tidak bisa menariknya.',
+            'Uang tiket dan taruhan langsung masuk ke akun ronde. Program hanya membayarkan bagian para pemenang kepada mereka (80% di lotre, 50% di rolet), biayanya ke treasury, dan sisanya ke ronde berikutnya dari permainan itu atau, di rolet, ke pot mingguannya. Operator tidak bisa menariknya.',
         },
         draw: {
           title: 'Undian yang tak bisa ditebak siapa pun',
@@ -135,7 +135,7 @@ const id: Dict = {
         limits: {
           title: 'Batas tegas bagi pengelola',
           description:
-            'Program selalu membayar pemenang 80% pot dan membatasi biaya maksimal 20%. Perubahan harga dan biaya hanya berlaku untuk ronde yang dibuka sesudahnya, dan pembeli tidak pernah membayar lebih dari harga yang ditampilkan kepadanya.',
+            'Program selalu membayar pemenang 80% pot lotre, atau para pemenang 50% taruhan sebuah ronde rolet, dan membatasi biaya maksimal 20%. Perubahan harga dan biaya hanya berlaku untuk ronde yang dibuka sesudahnya, dan pembeli tidak pernah membayar lebih dari harga yang ditampilkan kepadanya.',
         },
         guessDraw: {
           title: 'Pemeriksaan yang tak bisa diprediksi siapa pun',
@@ -162,11 +162,11 @@ const id: Dict = {
       items: {
         what: {
           q: 'Apa itu S☉Lucky?',
-          a: 'S☉Lucky adalah empat permainan lotre di Solana buatan Nexow, Inc.: rolet, lotre harian, lotre per jam, dan Tebak Angka. Setiap tiket, setiap pot, dan setiap undian adalah akun dari program Solana sumber terbuka, jadi siapa pun bisa memeriksanya. Pemenang mendapat 80% pot; biaya pengelola diambil dari sisanya, dan yang tersisa dibawa ke ronde berikutnya dari permainan itu (di rolet, ke jackpot-nya).',
+          a: 'S☉Lucky adalah empat permainan lotre di Solana buatan Nexow, Inc.: rolet, lotre harian, lotre per jam, dan Tebak Angka. Setiap tiket, setiap taruhan, setiap pot, dan setiap undian adalah akun dari program Solana sumber terbuka, jadi siapa pun bisa memeriksanya. Di lotre dan Tebak Angka, pemenang mendapat 80% pot; biaya pengelola diambil dari sisanya, dan yang tersisa dibawa ke ronde berikutnya dari permainan itu. Di rolet, para pemenang mendapat 50% taruhan ronde itu; biaya pengelola diambil dari separuh lainnya, dan yang tersisa masuk ke pot mingguannya.',
         },
         roulette: {
           q: 'Bagaimana cara kerja rolet?',
-          a: 'Ronde baru dibuka setiap menit (UTC), pada roda berisi angka 0 sampai 99 secara berurutan, tempat 99 bersebelahan dengan 0. Setiap angka hanya bisa dipegang satu tiket per ronde. Beberapa detik setelah menit berakhir, sebuah angka diundi secara acak, dan tiket yang paling dekat dengannya di sepanjang roda menang; jika seri, angka sebelum angka yang diundi yang menang. Pot terdiri dari tiket ronde itu ditambah 30% jackpot rolet: pemenang mendapat 80% darinya, biaya pengelola diambil dari sisanya, dan yang tersisa kembali ke jackpot. Jika saldo jackpot cukup, jackpot juga mengembalikan sewa akun ronde kepada pemain yang membuka ronde; satu jam setelah ronde berakhir, akun itu ditutup dan sewanya kembali ke jackpot.',
+          a: 'Ronde baru dibuka setiap menit (UTC), pada roda berisi angka 0 sampai 99 secara berurutan, tempat 99 bersebelahan dengan 0. Kamu memilih berapa yang dipasang di setiap angka; taruhan pada satu bagian roda atau satu warna memasang nilai yang sama di setiap angka yang dicakupnya, dan beberapa pemain bisa bertaruh di angka yang sama. Beberapa detik setelah menit berakhir, sebuah angka diundi secara acak, dan angka yang dipasangi taruhan dan paling dekat dengannya di sepanjang roda menang; jika seri, angka sebelum angka yang diundi yang menang. Di angka pemenang, taruhan tertinggi mendapat 50% taruhan ronde itu, dan taruhan tertinggi yang sama besar membaginya. Biaya pengelola diambil dari separuh lainnya, dan yang tersisa masuk ke pot mingguan. Pada hari Sabtu dan Minggu (UTC), setiap undian punya satu peluang dari jumlah menit yang tersisa di akhir pekan untuk mengenai pot mingguan, jadi ronde terakhir hari Minggu pasti mengenainya: para pemenang ronde itu juga mendapat 90% pot mingguan, dan 10% tetap disimpan untuk pekan berikutnya. Jika saldo pot mingguan cukup, pot itu membayar sewa akun ronde untuk pemain yang membuka ronde; satu jam setelah ronde berakhir, akun itu ditutup dan sewanya kembali ke pot mingguan.',
         },
         guess: {
           q: 'Bagaimana cara kerja Tebak Angka?',
@@ -179,11 +179,11 @@ const id: Dict = {
         },
         price: {
           q: 'Berapa harga satu tiket?',
-          a: 'Harga setiap permainan ditetapkan on-chain dan ditampilkan di halaman Main-nya. Selain harga, akun tiket menyimpan deposit sewa kecil yang kamu dapatkan kembali dengan menutup tiket setelah ronde dibayar. Tiket pertama sebuah ronde juga membayar sewa akun ronde, yang tetap on-chain sebagai catatan publiknya; di rolet, jackpot mengembalikan sewa itu jika saldonya cukup, dan akunnya ditutup satu jam setelah ronde berakhir. Di lotre dan rolet, setiap tiket juga membayar 4 byte yang dipakai angkanya di sana.',
+          a: 'Harga setiap permainan ditetapkan on-chain dan ditampilkan di halaman Main-nya; di rolet, harga itu adalah taruhan minimum, dan kamu memilih nilai taruhanmu di atasnya. Selain harga, akun tiket menyimpan deposit sewa kecil yang kamu dapatkan kembali dengan menutup tiket setelah ronde dibayar; deposit sebuah taruhan rolet dikembalikan kepadamu setelah rondenya diundi. Tiket pertama sebuah ronde juga membayar sewa akun ronde, yang tetap on-chain sebagai catatan publiknya; di rolet, pot mingguan membayar sewa itu jika saldonya cukup, dan akunnya ditutup satu jam setelah ronde berakhir. Di lotre, setiap tiket juga membayar 4 byte yang dipakai angkanya di sana.',
         },
         odds: {
           q: 'Bagaimana peluangku dihitung?',
-          a: 'Di lotre dan rolet, tiket yang paling dekat dengan angka yang diundi akan menang, jadi peluangmu adalah bagian rentang angka yang lebih dekat ke angkamu daripada ke angka orang lain: angka yang jauh dari tiket lain mencakup bagian yang lebih besar. Di roda rolet, jaraknya melingkar, jadi 99 bersebelahan dengan 0. Di Tebak Angka, setiap pemeriksaan menemukan angkanya dengan peluang sebesar jumlah tebakan baru dibagi angka yang belum dicoba.',
+          a: 'Di lotre, tiket yang paling dekat dengan angka yang diundi akan menang, jadi peluangmu adalah bagian rentang angka yang lebih dekat ke angkamu daripada ke angka orang lain: angka yang jauh dari tiket lain mencakup bagian yang lebih besar. Di rolet, angka yang dipasangi taruhan dan paling dekat dengan angka yang diundi akan menang, di sepanjang roda tempat 99 bersebelahan dengan 0, dan di angka itu taruhan tertinggi yang menang: peluangmu adalah bagian roda yang paling dekat ke angka-angka tempat taruhanmu yang tertinggi. Di Tebak Angka, setiap pemeriksaan menemukan angkanya dengan peluang sebesar jumlah tebakan baru dibagi angka yang belum dicoba.',
         },
         draw: {
           q: 'Bagaimana jika tidak ada yang mengundi ronde?',
@@ -207,7 +207,10 @@ const id: Dict = {
 
     split: {
       title: 'dari setiap pot untuk pemenang',
+      rouletteTitle: 'dari taruhan setiap ronde untuk para pemenang',
       lead: 'Program membayarnya ke pemilik tiket pemenang saat ronde diselesaikan. Biaya pengelola diambil dari {rest} sisanya, dan yang tersisa dibawa ke ronde berikutnya dari permainan itu.',
+      rouletteLead:
+        'Program membayarnya ke taruhan tertinggi di angka pemenang, dibagi di antara taruhan tertinggi yang sama besar, saat ronde diselesaikan. Biaya pengelola diambil dari {rest} sisanya, dan yang tersisa masuk ke pot mingguan.',
       winner: 'Pemenang',
       fee: 'Biaya pengelola',
       carry: 'Ronde berikutnya',
@@ -362,7 +365,7 @@ const id: Dict = {
       kicker: 'Rolet · satu putaran setiap menit',
       title: 'Pilih angka.',
       titleEnd: 'Menang setiap menit.',
-      lead: 'Ronde baru setiap menit (UTC), pada roda berisi angka 0 sampai 99. Pilih angka yang masih kosong: beberapa detik setelah menit berakhir, sebuah angka diundi secara acak, dan tiket yang paling dekat dengannya di sepanjang roda memenangkan 80% pot. Setiap ronde, 30% jackpot ikut masuk ke pot.',
+      lead: 'Ronde baru setiap menit (UTC), pada roda berisi angka 0 sampai 99. Pasang taruhan sebesar yang kamu mau pada angka, bagian roda, atau warna: beberapa detik setelah menit berakhir, sebuah angka diundi secara acak, dan taruhan tertinggi di angka yang paling dekat dengannya di sepanjang roda memenangkan 50% taruhan ronde itu. Sisanya, setelah dikurangi biaya pengelola, mengisi pot mingguan yang dibayarkan oleh sebuah undian akhir pekan.',
       how: {
         title: 'Empat langkah, satu putaran setiap menit',
         description:
@@ -378,19 +381,19 @@ const id: Dict = {
         number: {
           title: 'Pilih angka-angkamu',
           description:
-            'Angka kosong berapa pun dari 0 sampai 99 di roda. Setiap angka hanya bisa dipegang satu tiket per ronde; pegang beberapa angka untuk mencakup lebih banyak bagian roda.',
+            'Pilih chip lalu ketuk angka, bagian, atau warna di roda, dari 0 sampai 99. Beberapa pemain bisa bertaruh di angka yang sama: taruhan tertinggi di angka itu yang memimpin.',
           when: 'Hingga akhir menit',
         },
         pot: {
-          title: 'Jackpot ikut bergabung',
+          title: 'Pot mingguan bertambah',
           description:
-            'Setiap tiket menambahkan harganya ke pot, dan saat undian, 30% jackpot rolet ikut masuk ke pot. Jika saldo jackpot cukup, jackpot juga mengembalikan sewa akun ronde kepada siapa pun yang membuka ronde.',
+            'Setiap taruhan masuk ke pot ronde. Separuhnya untuk para pemenang; separuh lainnya, setelah dikurangi biaya pengelola, masuk ke pot mingguan. Jika saldo pot mingguan cukup, pot itu juga membayar sewa akun ronde untuk siapa pun yang membuka ronde.',
           when: 'Sepanjang menit',
         },
         win: {
           title: 'Menang saat roda berhenti',
           description:
-            'Sebuah angka acak diundi, dan tiket yang paling dekat dengannya di sepanjang roda memenangkan 80% pot. Biaya pengelola diambil dari sisanya, dan yang tersisa kembali ke jackpot.',
+            'Sebuah angka acak diundi, dan taruhan tertinggi di angka yang paling dekat dengannya di sepanjang roda memenangkan 50% taruhan ronde itu; taruhan tertinggi yang sama besar membaginya. Pada hari Sabtu dan Minggu (UTC), sebuah undian juga bisa membayarkan 90% pot mingguan.',
           when: 'Beberapa detik setelah menit berakhir',
         },
       },
@@ -418,10 +421,12 @@ const id: Dict = {
   /** Short labels over the numbers in the panels. */
   stat: {
     tickets: 'Tiket',
+    bets: 'Taruhan',
     players: 'Pemain',
     countries: 'Negara',
     ticket: 'Tiket',
     yourTickets: 'Tiketmu',
+    yourBets: 'Taruhanmu',
     winChance: 'Peluang menang',
     chance: 'Peluang',
     todaysPot: 'Pot',
@@ -559,8 +564,8 @@ const id: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Termasuk ◎{carry} yang dibawa dari ronde sebelumnya',
-    jackpot: 'Termasuk ◎{carry} saat undian: 30% dari jackpot ◎{jackpot}',
     split: '80% untuk pemenang · {fee} biaya pengelola · sisanya ke ronde berikutnya',
+    splitRoulette: '50% untuk para pemenang · {fee} biaya pengelola · sisanya ke pot mingguan',
     inPlay: 'Angka yang dimainkan',
     empty: 'Belum ada tiket',
     beFirst: 'Jadilah yang pertama memilih angka di ronde ini.',
@@ -574,7 +579,7 @@ const id: Dict = {
     tag: 'Permainan',
     title: 'Empat cara bermain',
     description:
-      'Angka dari 0 sampai {max} di lotre dan Tebak Angka, dan dari 0 sampai 99 di roda rolet. Pemenang mendapat 80% pot; biaya pengelola diambil dari sisanya, dan yang tersisa dibawa ke ronde berikutnya.',
+      'Angka dari 0 sampai {max} di lotre dan Tebak Angka, dan dari 0 sampai 99 di roda rolet. Di lotre dan Tebak Angka, pemenang mendapat 80% pot; biaya pengelola diambil dari sisanya, dan yang tersisa dibawa ke ronde berikutnya. Rolet membayarkan separuh taruhan setiap ronde kepada para pemenangnya dan mengisi pot mingguan.',
     /** On a game's page, over the cards of the three others. */
     others: 'Tiga cara bermain lainnya',
     discover: 'Jelajahi',
@@ -607,7 +612,7 @@ const id: Dict = {
       name: 'Rolet',
       short: 'Rolet',
       description:
-        'Undian setiap menit pada roda berisi 100 angka. Tiket yang paling dekat dengan angka yang diundi di sepanjang roda akan menang, dan 30% jackpot ikut masuk ke setiap pot.',
+        'Undian setiap menit pada roda berisi 100 angka. Pasang taruhan sebesar yang kamu mau: taruhan tertinggi di angka yang paling dekat dengan angka yang diundi memenangkan separuh taruhan ronde itu, dan sisanya, setelah dikurangi biaya pengelola, mengisi pot mingguan yang dibayarkan di akhir pekan.',
     },
     daily: {
       name: 'Lotre harian',
@@ -646,33 +651,58 @@ const id: Dict = {
     perGuess: 'Setiap tebakan: 1 dari {n} pada pemeriksaan berikutnya',
   },
 
-  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  /** The roulette's casino table on its play page: the wheel, the felt, your chips and the weekly pot. */
   roulette: {
-    /** The croupier's calls over the wheel. */
     placeBets: 'Pasang taruhanmu',
     noMoreBets: 'Taruhan ditutup',
     spinning: 'Berputar…',
     last: 'Putaran terakhir',
     landed: 'Bola berhenti di {number}',
-    closestWins: 'Taruhan terdekat, {number}, memenangkan ◎{prize}',
-    /** The felt: one button per number, named for screen readers. */
+    closestWins: 'Taruhan terdekat: {number}. Tiap taruhan tertinggi ({n}) mendapat ◎{prize}',
+    weeklyWon: 'Termasuk ◎{amount} dari pot mingguan',
     table: 'Meja rolet, angka 0 sampai {max}',
-    free: '{number}, kosong',
-    taken: '{number}, dipasang oleh {who}',
-    mine: '{number}, taruhanmu',
-    selected: '{number}, ada di chip-mu',
-    /** Your chips, before they are placed. */
+    free: '{number}, belum ada taruhan',
+    taken: '{number}, taruhan tertinggi ◎{stake} oleh {who}',
+    mine: '{number}, ◎{stake} milikmu memimpin',
+    tied: '{number}, ◎{stake} milikmu ikut memimpin',
+    outbid: '{number}, ◎{mine} milikmu tertinggal dari ◎{stake}',
+    selected: '{number}, ◎{stake} di chip-mu',
     slip: 'Chip-mu',
-    hint: 'Ketuk angka yang kosong di meja untuk menumpuk chip-mu, lalu pasang semuanya sekaligus. Setiap angka menerima satu taruhan per ronde, dan taruhan yang paling dekat dengan bola, mengelilingi roda, yang menang.',
-    place: 'Pasang {n} taruhan seharga ◎{price}',
+    hint: 'Pilih chip, lalu ketuk angka, satu bagian, atau satu warna: setiap ketukan menambahkan chip itu ke setiap angka yang dicakupnya. Angka yang dipasangi taruhan dan paling dekat dengan bola, mengelilingi roda, yang menang. Di angka itu, taruhan tertinggi mendapat hadiahnya, dan taruhan tertinggi yang sama besar membaginya.',
+    place: 'Pasang ◎{price}',
+    minimum: 'Taruhan minimum: ◎{price}',
+    tooMany: 'Terlalu banyak nilai taruhan yang berbeda: pakai lebih sedikit ukuran chip',
+    placing: 'Memasang ◎{amount} di rolet',
+    placed: '◎{amount} milikmu sudah di meja.',
     clear: 'Hapus',
+    undo: 'Urungkan',
+    chips: 'Chip',
+    chip: 'Chip ◎{amount}',
+    custom: 'Jumlah lain (SOL)',
+    onNumbers: '◎{total} di {n} angka',
+    deposit: 'Termasuk deposit ◎{rent} untuk taruhanmu, dikembalikan setelah undian.',
+    leading: 'Memimpin',
+    sharing: 'Ikut memimpin',
+    behind: 'Tertinggal',
+    noBets: 'Belum ada taruhan di menit ini. Jadilah yang pertama.',
+    yourNone: 'Taruhanmu di ronde ini tampil di sini, angka demi angka.',
+    numbers: '{n} angka',
     outside: 'Taruhan luar',
     red: 'Merah',
     black: 'Hitam',
     even: 'Genap',
     odd: 'Ganjil',
-    /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Setiap menit',
+    /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    weekly: {
+      title: 'Pot mingguan',
+      grows:
+        'Separuh dari setiap ronde, setelah dikurangi biaya pengelola, masuk ke sini. Sebuah undian pada hari Sabtu atau Minggu (UTC) membayarkan 90% darinya.',
+      opens: 'Akhir pekan dimulai dalam',
+      live: 'Ronde ini: 1 peluang dari {n} untuk membayar tambahan ◎{prize}',
+      sure: 'Ronde terakhir akhir pekan: para pemenangnya mendapat tambahan ◎{prize}',
+      split: '90% untuk para pemenang ronde itu · 10% disimpan untuk pekan berikutnya',
+    },
   },
 
   cards: {
@@ -1060,7 +1090,7 @@ const id: Dict = {
       'Ini bukan ronde dari permainan ini. Ronde harian diberi nama YYYY-MM-DD, ronde per jam YYYY-MM-DDTHH, ronde rolet YYYY-MM-DDTHH:MM, dan ronde Tebak Angka dengan nomornya.',
     pruned: 'Ronde ini sudah tidak ada on-chain',
     prunedHint:
-      'Akun ronde rolet ditutup satu jam setelah ronde berakhir, dan sewanya kembali ke jackpot; ronde yang tidak dimainkan siapa pun memang tidak pernah punya akun. Undiannya tetap tercatat di riwayat transaksi program.',
+      'Akun ronde rolet ditutup satu jam setelah ronde berakhir, dan sewanya masuk ke pot mingguan; ronde yang tidak dimainkan siapa pun memang tidak pernah punya akun. Undiannya tetap tercatat di riwayat transaksi program.',
     kicker: 'Ronde',
     nobody: 'Tidak ada yang bermain di ronde ini',
     beFirst: 'Jadilah yang pertama membeli tiket di ronde ini.',
@@ -1074,6 +1104,7 @@ const id: Dict = {
     settle: 'Selesaikan ronde ini',
     sold: 'Tiket terjual',
     price: 'Harga tiket',
+    minBet: 'Taruhan minimum',
     fee: 'Biaya pengelola',
     slot: 'Slot yang ditetapkan',
     check: 'Periksa undian',
@@ -1084,6 +1115,8 @@ const id: Dict = {
     randomness: 'Keacakan',
     winning: 'Tiket pemenang',
     winningFormula: '8 byte pertama sebagai u64 mod {count} = {drawn}; tiket terdekat memegang {number}',
+    winningFormulaRoulette:
+      '8 byte pertama sebagai u64 mod {count} = {drawn}; angka terdekat yang dipasangi taruhan adalah {number}',
     guessFormula:
       '8 byte pertama sebagai u64 mod {left} (angka yang belum dicoba) = {r}, di bawah {batch} (tebakan dalam pemeriksaan): pembelian #{index} menemukan angkanya',
     ok: 'Undiannya terbukti benar.',
@@ -1175,6 +1208,10 @@ const id: Dict = {
       notPrunable: 'Hanya ronde rolet yang bisa dibersihkan.',
       feeNotCollected: 'Biaya ronde ini belum ditarik.',
       pruneTooEarly: 'Sebuah ronde tetap on-chain selama satu jam setelah berakhir.',
+      invalidBet: 'Taruhan memerlukan angka dari 0 sampai 99 dan nilai taruhan di setiap angka.',
+      betTooLow: 'Taruhan ini di bawah taruhan minimum meja.',
+      notWinningBet: 'Ini bukan taruhan yang menang.',
+      betWon: 'Taruhan ini menang: taruhan ini dibayar, bukan ditutup.',
       stakeTooLow: 'Taruhan di bawah minimum meja.',
       tableNotOpen: 'Meja ini sudah tidak terbuka.',
       tableNotJoined: 'Meja ini tidak sedang menunggu pembagian kartu.',
@@ -1296,9 +1333,9 @@ const id: Dict = {
           'Satu tiket adalah satu angka, dari 0 hingga angka tertinggi yang ditetapkan dalam konfigurasi program, atau dari 0 hingga 99 di rolet. Setiap angka hanya bisa dipegang satu tiket per ronde.',
         price:
           'Setiap permainan punya harga tiket dan biaya pengelolanya sendiri. Keduanya disalin, bersama angka tertinggi, saat ronde dibuka, dan tetap sama selama ronde itu. Biaya tidak pernah bisa lebih dari 20% pot. Saat membeli, kamu tidak pernah membayar lebih dari harga yang ditampilkan kepadamu.',
-        pot: 'Harga setiap tiket masuk ke pot ronde, yang disimpan di akun milik ronde itu sendiri di Solana. Di lotre, sebuah angka acak dari 0 sampai angka tertinggi diundi dan tiket yang paling dekat dengannya menang; jika seri, angka yang lebih kecil yang menang. Di rolet, sebuah angka acak dari 0 sampai 99 diundi dan tiket yang paling dekat dengannya di sepanjang roda menang, tempat 99 bersebelahan dengan 0; jika seri, angka sebelum angka yang diundi yang menang, dan saat undian, 30% jackpot rolet ikut masuk ke pot. Di Tebak Angka, tebakan baru diperiksa per kelompok: sebuah kelompok memuat angkanya dengan peluang sebesar jumlah tebakannya dibagi angka yang belum dicoba, peluang yang sama seperti untuk angka yang disembunyikan saat ronde dibuka.',
-        draw: 'Setelah sebuah ronde lotre berakhir, atau begitu ada tebakan baru yang menunggu pemeriksaan, siapa pun bisa menutup ronde, mengundinya, dan membayarnya. Pemilik tiket pemenang menerima 80% pot, biaya pengelola masuk ke treasury, dan sisanya tetap di program untuk ronde berikutnya dari permainan itu yang akan diundi (di rolet, di jackpot-nya).',
-        rent: 'Akun tiket juga menyimpan deposit sewa kecil, yang kamu dapatkan kembali dengan menutup tiket setelah rondenya dibayar. Tiket pertama dalam sebuah ronde juga membayar sewa akun ronde, yang tetap ada di Solana sebagai catatan publik ronde itu. Di rolet, jackpot mengembalikan sewa itu kepada pembeli pertama ronde jika saldonya cukup, dan setelah ronde dibayar, akunnya bisa ditutup satu jam setelah ronde berakhir, dengan sewanya kembali ke jackpot. Di lotre dan rolet, setiap tiket juga membayar sewa untuk 4 byte yang dipakai angkanya di akun itu, dan sewa ini tidak dikembalikan kepada pembeli.',
+        pot: 'Harga setiap tiket masuk ke pot ronde, yang disimpan di akun milik ronde itu sendiri di Solana. Di lotre, sebuah angka acak dari 0 sampai angka tertinggi diundi dan tiket yang paling dekat dengannya menang; jika seri, angka yang lebih kecil yang menang. Di rolet, pemain memasang nilai taruhan yang mereka pilih pada angka 0 sampai 99, dan beberapa pemain bisa bertaruh di angka yang sama; sebuah angka acak dari 0 sampai 99 diundi dan angka yang dipasangi taruhan dan paling dekat dengannya di sepanjang roda menang, tempat 99 bersebelahan dengan 0; jika seri, angka sebelum angka yang diundi yang menang. Di angka pemenang, taruhan tertinggi yang menang, dan taruhan tertinggi yang sama besar membagi hadiahnya sama rata. Di Tebak Angka, tebakan baru diperiksa per kelompok: sebuah kelompok memuat angkanya dengan peluang sebesar jumlah tebakannya dibagi angka yang belum dicoba, peluang yang sama seperti untuk angka yang disembunyikan saat ronde dibuka.',
+        draw: 'Setelah sebuah ronde lotre berakhir, atau begitu ada tebakan baru yang menunggu pemeriksaan, siapa pun bisa menutup ronde, mengundinya, dan membayarnya. Pemilik tiket pemenang menerima 80% pot, biaya pengelola masuk ke treasury, dan sisanya tetap di program untuk ronde berikutnya dari permainan itu yang akan diundi. Di rolet, para pemenang menerima 50% taruhan ronde itu, biaya pengelola masuk ke treasury, dan sisanya masuk ke pot mingguan rolet, yang disimpan oleh program. Pada hari Sabtu dan Minggu (UTC), setiap undian rolet mengenai pot mingguan dengan satu peluang dari jumlah menit yang tersisa di akhir pekan, termasuk menit ronde itu; para pemenang ronde yang mengenainya juga menerima 90% pot mingguan, dan 10% tetap di dalamnya.',
+        rent: 'Akun tiket juga menyimpan deposit sewa kecil, yang kamu dapatkan kembali dengan menutup tiket setelah rondenya dibayar. Tiket pertama dalam sebuah ronde juga membayar sewa akun ronde, yang tetap ada di Solana sebagai catatan publik ronde itu. Di rolet, akun taruhan seorang pemain menyimpan deposit sewa yang dikembalikan kepada pemain itu setelah ronde diundi; pot mingguan membayar sewa akun ronde jika saldonya cukup (jika tidak, pemain pertama ronde itu yang membayarnya, dan sewa itu tidak dikembalikan), dan setelah ronde dibayar, akunnya bisa ditutup satu jam setelah ronde berakhir, dengan sewanya masuk ke pot mingguan. Di lotre, setiap tiket juga membayar sewa untuk 4 byte yang dipakai angkanya di akun itu, dan sewa ini tidak dikembalikan kepada pembeli.',
         queens:
           'Queens dimainkan antara dua pemain, bukan dalam ronde. Keduanya memasang biaya masuk yang sama, yang disimpan oleh akun pertandingan itu sendiri di Solana. Program membagikan kepada tiap pemain satu raja, satu sampai tiga menteri dan satu joker dari hash blok yang tidak diketahui siapa pun saat pemain kedua bergabung, memeriksa setiap langkah dan kedua jam, lalu membayar: pemenang menerima kedua biaya masuk dikurangi biaya pengelola, dan hasil remis mengembalikan tiap biaya masuk tanpa biaya. Pemain yang jamnya habis kalah, kecuali pemain lain tidak lagi punya menteri, benteng atau bidak, yang berarti remis. Pertandingan yang tidak diikuti siapa pun mengembalikan biaya masuknya kepada pemain yang membukanya.',
       },
@@ -1508,10 +1545,10 @@ const id: Dict = {
       },
       odds: {
         title: 'Ketahui peluangnya',
-        same: 'Di lotre, tiket yang paling dekat dengan sebuah angka acak akan menang: peluangmu adalah bagian rentang angka yang lebih dekat ke angkamu daripada ke angka orang lain. Di Tebak Angka, setiap pemeriksaan menemukan angkanya dengan peluang sebesar jumlah tebakan baru dibagi angka yang belum dicoba.',
+        same: 'Di lotre, tiket yang paling dekat dengan sebuah angka acak akan menang: peluangmu adalah bagian rentang angka yang lebih dekat ke angkamu daripada ke angka orang lain. Di rolet, taruhan tertinggi di angka yang paling dekat dengan sebuah angka acak akan menang: peluangmu adalah bagian roda yang paling dekat ke angka-angka tempat taruhanmu yang tertinggi, dan taruhan yang lebih tinggi dari pemain lain mengambil sebuah angka darimu. Di Tebak Angka, setiap pemeriksaan menemukan angkanya dengan peluang sebesar jumlah tebakan baru dibagi angka yang belum dicoba.',
         label:
           'Tidak ada angka yang lebih beruntung daripada yang lain: angka yang diundi berpeluang sama untuk menjadi angka mana pun dalam rentang.',
-        fee: 'Pemenang menerima 80% pot. Biaya pengelola, yang dibatasi program maksimal 20%, diambil dari sisanya, dan yang tersisa masuk ke ronde berikutnya dari permainan itu. Jadi, jika dihitung untuk semua pemain, tiket mengembalikan uang yang dibelanjakan untuknya dikurangi biaya itu: rata-rata, sebuah tiket menghasilkan kembali lebih sedikit daripada harganya.',
+        fee: 'Pemenang menerima 80% pot. Biaya pengelola, yang dibatasi program maksimal 20%, diambil dari sisanya, dan yang tersisa masuk ke ronde berikutnya dari permainan itu. Di rolet, para pemenang menerima 50% taruhan sebuah ronde, dan yang disisakan biaya itu dari separuh lainnya masuk ke pot mingguan, yang dibayarkan kepada para pemenang sebuah ronde akhir pekan. Jadi, jika dihitung untuk semua pemain, tiket dan taruhan mengembalikan uang yang dibelanjakan untuknya dikurangi biaya itu: rata-rata, sebuah tiket atau taruhan menghasilkan kembali lebih sedikit daripada harganya.',
         nothing: 'Tidak ada apa pun di situs ini yang mengubah peluang tersebut.',
       },
       final: {

@@ -5,7 +5,7 @@ const es: Dict = {
   meta: {
     title: 'S☉Lucky: juegos de lotería en Solana',
     description:
-      'Gira la ruleta cada minuto, elige un número en la lotería diaria o en la horaria, o da con el número oculto. El ganador se lleva el 80 % del pozo. Cada boleto, cada pozo y cada sorteo vive en Solana, y cualquiera puede comprobarlo.',
+      'Gira la ruleta cada minuto, elige un número en la lotería diaria o en la horaria, o da con el número oculto. En las loterías, el ganador se lleva el 80 % del pozo; la ruleta paga la mitad de las apuestas de cada ronda y llena un pozo semanal. Cada boleto, cada apuesta, cada pozo y cada sorteo vive en Solana, y cualquiera puede comprobarlo.',
     ogImageAlt: 'S☉Lucky, juegos de lotería en Solana',
   },
 
@@ -99,7 +99,7 @@ const es: Dict = {
   },
 
   home: {
-    lead: 'Una ruleta que gira cada minuto, un sorteo cada día, un sorteo cada hora y un número oculto por descubrir. El ganador se lleva el 80 % del pozo, y el resto pasa a la siguiente ronda. Cada boleto, cada lamport y cada sorteo vive en Solana, donde cualquiera puede comprobarlo.',
+    lead: 'Una ruleta que gira cada minuto, un sorteo cada día, un sorteo cada hora y un número oculto por descubrir. En las loterías, el ganador se lleva el 80 % del pozo, y el resto pasa a la siguiente ronda; la ruleta paga la mitad de las apuestas de cada ronda y llena un pozo semanal. Cada boleto, cada lamport y cada sorteo vive en Solana, donde cualquiera puede comprobarlo.',
     playNow: 'Jugar ahora',
     howItWorks: 'Cómo funciona',
 
@@ -116,7 +116,7 @@ const es: Dict = {
         locked: {
           title: 'El pozo está bloqueado en el programa',
           description:
-            'El dinero de los boletos va directo a la cuenta de la ronda. El programa solo paga el 80 % al dueño del boleto ganador, la comisión a la tesorería y el resto a la siguiente ronda del juego. El operador no puede retirarlo.',
+            'El dinero de los boletos y de las apuestas va directo a la cuenta de la ronda. El programa solo paga a los ganadores su parte (el 80 % en las loterías, el 50 % en la ruleta), la comisión a la tesorería y el resto a la siguiente ronda del juego o, en la ruleta, a su pozo semanal. El operador no puede retirarlo.',
         },
         draw: {
           title: 'Un sorteo que nadie puede predecir',
@@ -136,7 +136,7 @@ const es: Dict = {
         limits: {
           title: 'Límites estrictos para la casa',
           description:
-            'El programa siempre paga al ganador el 80 % del pozo y limita la comisión al 20 %. Los cambios de precio y de comisión solo se aplican a las rondas que se abran después, y un comprador nunca paga más que el precio que se le mostró.',
+            'El programa siempre paga al ganador el 80 % del pozo de una lotería, o a los ganadores el 50 % de las apuestas de una ronda de la ruleta, y limita la comisión al 20 %. Los cambios de precio y de comisión solo se aplican a las rondas que se abran después, y un comprador nunca paga más que el precio que se le mostró.',
         },
         guessDraw: {
           title: 'Una comprobación que nadie puede predecir',
@@ -163,11 +163,11 @@ const es: Dict = {
       items: {
         what: {
           q: '¿Qué es S☉Lucky?',
-          a: 'S☉Lucky son cuatro juegos de lotería en Solana, creados por Nexow, Inc.: una ruleta, una lotería diaria, una lotería horaria y Adivina el número. Cada boleto, cada pozo y cada sorteo es una cuenta de un programa de Solana de código abierto, así que cualquiera puede comprobarlos. El ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda del juego (en la ruleta, a su jackpot).',
+          a: 'S☉Lucky son cuatro juegos de lotería en Solana, creados por Nexow, Inc.: una ruleta, una lotería diaria, una lotería horaria y Adivina el número. Cada boleto, cada apuesta, cada pozo y cada sorteo es una cuenta de un programa de Solana de código abierto, así que cualquiera puede comprobarlos. En las loterías y en Adivina el número, el ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda del juego. En la ruleta, los ganadores se llevan el 50 % de las apuestas de la ronda; la comisión de la casa sale de la otra mitad, y lo que queda va a su pozo semanal.',
         },
         roulette: {
           q: '¿Cómo funciona la ruleta?',
-          a: 'Cada minuto (UTC) abre una nueva ronda, en una rueda con los números del 0 al 99 en orden, donde el 99 está junto al 0. Cada número solo puede tenerlo un boleto por ronda. Segundos después de que termine el minuto se sortea un número al azar, y gana el boleto más cercano a él en la rueda; en caso de empate, gana el número anterior al sorteado. El pozo son los boletos de la ronda más el 30 % del jackpot de la ruleta: el ganador se lleva el 80 % de él, la comisión de la casa sale del resto, y lo que queda vuelve al jackpot. Cuando el jackpot tiene suficiente, también le devuelve la renta de la cuenta de la ronda al jugador que abre la ronda; una hora después de que termine la ronda, esa cuenta se cierra y su renta vuelve al jackpot.',
+          a: 'Cada minuto (UTC) abre una nueva ronda, en una rueda con los números del 0 al 99 en orden, donde el 99 está junto al 0. Tú eliges cuánto apostar a cada número; una apuesta a una sección o a un color pone el mismo importe en cada número que cubre, y varios jugadores pueden apostar al mismo número. Segundos después de que termine el minuto se sortea un número al azar, y gana el número con apuestas más cercano a él en la rueda; en caso de empate, gana el número anterior al sorteado. En el número ganador, la apuesta más alta se lleva el 50 % de las apuestas de la ronda, y las apuestas más altas iguales se lo reparten. La comisión de la casa sale de la otra mitad, y lo que queda va al pozo semanal. El sábado y el domingo (UTC), cada sorteo tiene una probabilidad entre los minutos que le quedan al fin de semana de dar con el pozo semanal, así que la última ronda del domingo siempre lo hace: los ganadores de esa ronda se llevan además el 90 % de él, y el 10 % queda para la semana siguiente. Cuando el pozo semanal tiene suficiente, paga la renta de la cuenta de la ronda por el jugador que abre la ronda; una hora después de que termine la ronda, esa cuenta se cierra y su renta vuelve al pozo semanal.',
         },
         guess: {
           q: '¿Cómo funciona Adivina el número?',
@@ -180,11 +180,11 @@ const es: Dict = {
         },
         price: {
           q: '¿Cuánto cuesta un boleto?',
-          a: 'El precio de cada juego se fija on-chain y se muestra en su página Jugar. Además del precio, la cuenta de un boleto guarda un pequeño depósito de renta que recuperas al cerrar el boleto una vez pagada la ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda on-chain como su registro público; en la ruleta, el jackpot devuelve esa renta cuando tiene suficiente, y la cuenta se cierra una hora después de que termine la ronda. En las loterías y en la ruleta, cada boleto paga además los 4 bytes que su número ocupa allí.',
+          a: 'El precio de cada juego se fija on-chain y se muestra en su página Jugar; en la ruleta es la apuesta mínima, y tú eliges tus apuestas por encima de ella. Además del precio, la cuenta de un boleto guarda un pequeño depósito de renta que recuperas al cerrar el boleto una vez pagada la ronda; el depósito de una apuesta de la ruleta se te devuelve una vez sorteada su ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda on-chain como su registro público; en la ruleta, el pozo semanal paga esa renta cuando tiene suficiente, y la cuenta se cierra una hora después de que termine la ronda. En las loterías, cada boleto paga además los 4 bytes que su número ocupa allí.',
         },
         odds: {
           q: '¿Cómo se calculan mis probabilidades?',
-          a: 'En las loterías y en la ruleta gana el boleto más cercano al número sorteado, así que tu probabilidad es la parte del rango de números que queda más cerca de tus números que de los de cualquier otra persona: un número alejado de los demás boletos cubre una parte mayor. En la rueda de la ruleta la distancia da la vuelta, así que el 99 está junto al 0. En Adivina el número, cada comprobación encuentra el número con una probabilidad igual a los nuevos intentos divididos entre los números que aún no se han probado.',
+          a: 'En las loterías gana el boleto más cercano al número sorteado, así que tu probabilidad es la parte del rango de números que queda más cerca de tus números que de los de cualquier otra persona: un número alejado de los demás boletos cubre una parte mayor. En la ruleta gana el número con apuestas más cercano al sorteado, en una rueda donde el 99 está junto al 0, y en ese número gana la apuesta más alta: tu probabilidad es la parte de la rueda que queda más cerca de los números donde tu apuesta es la más alta. En Adivina el número, cada comprobación encuentra el número con una probabilidad igual a los nuevos intentos divididos entre los números que aún no se han probado.',
         },
         draw: {
           q: '¿Y si nadie sortea la ronda?',
@@ -208,7 +208,10 @@ const es: Dict = {
 
     split: {
       title: 'de cada pozo es para el ganador',
+      rouletteTitle: 'de las apuestas de cada ronda es para los ganadores',
       lead: 'El programa lo paga al dueño del boleto ganador cuando se liquida la ronda. La comisión de la casa sale del {rest} restante, y lo que queda pasa a la siguiente ronda del juego.',
+      rouletteLead:
+        'El programa lo paga a la apuesta más alta al número ganador, repartido entre las apuestas más altas iguales, cuando se liquida la ronda. La comisión de la casa sale del {rest} restante, y lo que queda va al pozo semanal.',
       winner: 'Ganador',
       fee: 'Comisión de la casa',
       carry: 'Siguiente ronda',
@@ -364,7 +367,7 @@ const es: Dict = {
       kicker: 'Ruleta · un giro cada minuto',
       title: 'Elige un número.',
       titleEnd: 'Gana cada minuto.',
-      lead: 'Una nueva ronda cada minuto (UTC), en una rueda con los números del 0 al 99. Elige números libres: segundos después de que termine el minuto se sortea un número al azar, y el boleto más cercano a él en la rueda gana el 80 % del pozo. En cada ronda, el 30 % del jackpot se suma al pozo.',
+      lead: 'Una nueva ronda cada minuto (UTC), en una rueda con los números del 0 al 99. Apuesta lo que quieras a números, secciones o colores: segundos después de que termine el minuto se sortea un número al azar, y la apuesta más alta al número más cercano a él en la rueda gana el 50 % de las apuestas de la ronda. El resto, menos la comisión de la casa, llena un pozo semanal que paga un sorteo del fin de semana.',
       how: {
         title: 'Cuatro pasos, un giro por minuto',
         description:
@@ -380,19 +383,19 @@ const es: Dict = {
         number: {
           title: 'Elige tus números',
           description:
-            'Cualquier número libre del 0 al 99 en la rueda. Cada número solo puede tenerlo un boleto por ronda; ten varios para cubrir más de la rueda.',
+            'Elige una ficha y toca números, secciones o colores de la rueda, del 0 al 99. Varios jugadores pueden apostar al mismo número: la apuesta más alta a ese número va en cabeza.',
           when: 'Hasta que termine el minuto',
         },
         pot: {
-          title: 'El jackpot se suma',
+          title: 'El pozo semanal crece',
           description:
-            'Cada boleto suma su precio al pozo, y en el sorteo se le suma el 30 % del jackpot de la ruleta. Cuando el jackpot tiene suficiente, también le devuelve la renta de la cuenta de la ronda a quien abre la ronda.',
+            'Cada apuesta va al pozo de la ronda. La mitad es para los ganadores; la otra mitad, menos la comisión de la casa, va al pozo semanal. Cuando ese pozo tiene suficiente, también paga la renta de la cuenta de la ronda por quien abre la ronda.',
           when: 'Todo el minuto',
         },
         win: {
           title: 'Gana cuando la rueda se detiene',
           description:
-            'Se sortea un número al azar, y el boleto más cercano a él en la rueda gana el 80 % del pozo. La comisión de la casa sale del resto, y lo que queda vuelve al jackpot.',
+            'Se sortea un número al azar, y la apuesta más alta al número más cercano a él en la rueda gana el 50 % de las apuestas de la ronda; las apuestas más altas iguales se lo reparten. El sábado y el domingo (UTC), un sorteo puede pagar además el 90 % del pozo semanal.',
           when: 'Segundos después del minuto',
         },
       },
@@ -420,10 +423,12 @@ const es: Dict = {
   /** Short labels over the numbers in the panels. */
   stat: {
     tickets: 'Boletos',
+    bets: 'Apuestas',
     players: 'Jugadores',
     countries: 'Países',
     ticket: 'Boleto',
     yourTickets: 'Tus boletos',
+    yourBets: 'Tus apuestas',
     winChance: 'Probabilidad',
     chance: 'Prob.',
     todaysPot: 'Pozo',
@@ -563,8 +568,8 @@ const es: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Incluye ◎{carry} que pasaron de la ronda anterior',
-    jackpot: 'Incluye ◎{carry} en el sorteo: el 30 % del jackpot de ◎{jackpot}',
     split: '80 % al ganador · {fee} de comisión de la casa · el resto a la siguiente ronda',
+    splitRoulette: '50 % a los ganadores · {fee} de comisión de la casa · el resto al pozo semanal',
     inPlay: 'Números en juego',
     empty: 'Aún no hay boletos',
     beFirst: 'Elige el primer número de esta ronda.',
@@ -578,7 +583,7 @@ const es: Dict = {
     tag: 'Juegos',
     title: 'Cuatro formas de jugar',
     description:
-      'Números del 0 al {max} en las loterías y en Adivina el número, y del 0 al 99 en la rueda de la ruleta. El ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda.',
+      'Números del 0 al {max} en las loterías y en Adivina el número, y del 0 al 99 en la rueda de la ruleta. En las loterías y en Adivina el número, el ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda. La ruleta paga a sus ganadores la mitad de las apuestas de cada ronda y llena un pozo semanal.',
     /** On a game's page, over the cards of the three others. */
     others: 'Tres formas más de jugar',
     discover: 'Descubrir',
@@ -611,7 +616,7 @@ const es: Dict = {
       name: 'Ruleta',
       short: 'Ruleta',
       description:
-        'Un sorteo cada minuto en una rueda de 100 números. Gana el boleto más cercano al número sorteado en la rueda, y el 30 % del jackpot se suma a cada pozo.',
+        'Un sorteo cada minuto en una rueda de 100 números. Apuesta lo que quieras: la apuesta más alta al número más cercano al sorteado gana la mitad de las apuestas de la ronda, y el resto, menos la comisión de la casa, llena un pozo semanal que se paga el fin de semana.',
     },
     daily: {
       name: 'Lotería diaria',
@@ -648,33 +653,59 @@ const es: Dict = {
     perGuess: 'Cada intento: 1 entre {n} en la próxima comprobación',
   },
 
-  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  /** The roulette's casino table on its play page: the wheel, the felt, your chips and the weekly pot. */
   roulette: {
-    /** The croupier's calls over the wheel. */
     placeBets: 'Hagan sus apuestas',
     noMoreBets: 'No va más',
     spinning: 'Girando…',
     last: 'Último giro',
     landed: 'La bola se detuvo en el {number}',
-    closestWins: 'La apuesta más cercana, el {number}, se lleva ◎{prize}',
-    /** The felt: one button per number, named for screen readers. */
+    closestWins:
+      'Apuesta más cercana: el {number}. Su apuesta más alta se lleva ◎{prize} | Apuesta más cercana: el {number}. Sus {n} apuestas más altas se llevan ◎{prize} cada una',
+    weeklyWon: 'Incluye ◎{amount} del pozo semanal',
     table: 'Mesa de ruleta, números del 0 al {max}',
-    free: '{number}, libre',
-    taken: '{number}, apostado por {who}',
-    mine: '{number}, tu apuesta',
-    selected: '{number}, en tus fichas',
-    /** Your chips, before they are placed. */
+    free: '{number}, sin apuestas',
+    taken: '{number}, apuesta más alta de ◎{stake}, de {who}',
+    mine: '{number}, tus ◎{stake} van en cabeza',
+    tied: '{number}, tus ◎{stake} comparten la cabeza',
+    outbid: '{number}, tus ◎{mine} van por detrás de ◎{stake}',
+    selected: '{number}, ◎{stake} en tus fichas',
     slip: 'Tus fichas',
-    hint: 'Toca números libres en la mesa para apilar tus fichas y luego colócalas todas a la vez. Cada número admite una apuesta por ronda, y gana la apuesta más cercana a la bola, alrededor de la rueda.',
-    place: 'Hacer {n} apuesta por ◎{price} | Hacer {n} apuestas por ◎{price}',
+    hint: 'Elige una ficha y luego toca números, una sección o un color: cada toque añade la ficha a cada número que cubre. Gana el número con apuestas más cercano a la bola, alrededor de la rueda. En él, la apuesta más alta se lleva el premio, y las apuestas más altas iguales se lo reparten.',
+    place: 'Apostar ◎{price}',
+    minimum: 'Apuesta mínima: ◎{price}',
+    tooMany: 'Demasiados importes distintos: usa menos tamaños de ficha',
+    placing: 'Apostando ◎{amount} en la ruleta',
+    placed: 'Tus ◎{amount} están en la mesa.',
     clear: 'Borrar',
+    undo: 'Deshacer',
+    chips: 'Ficha',
+    chip: 'Ficha de ◎{amount}',
+    custom: 'Otro importe (SOL)',
+    onNumbers: '◎{total} en {n} número | ◎{total} en {n} números',
+    deposit: 'Incluye un depósito de ◎{rent} por tu apuesta, que se devuelve tras el sorteo.',
+    leading: 'En cabeza',
+    sharing: 'Cabeza compartida',
+    behind: 'Por detrás',
+    noBets: 'Aún no hay apuestas en este minuto. Haz la primera.',
+    yourNone: 'Tus apuestas de esta ronda aparecen aquí, número por número.',
+    numbers: '{n} número | {n} números',
     outside: 'Apuestas exteriores',
     red: 'Rojo',
     black: 'Negro',
     even: 'Par',
     odd: 'Impar',
-    /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Cada minuto',
+    /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    weekly: {
+      title: 'Pozo semanal',
+      grows:
+        'La mitad de cada ronda, menos la comisión de la casa, entra aquí. Un sorteo del sábado o del domingo (UTC) paga el 90 % de él.',
+      opens: 'El fin de semana empieza en',
+      live: 'Esta ronda: 1 probabilidad entre {n} de pagar ◎{prize} más',
+      sure: 'La última ronda del fin de semana: sus ganadores se llevan ◎{prize} más',
+      split: '90 % para los ganadores de esa ronda · el 10 % queda para la semana siguiente',
+    },
   },
 
   cards: {
@@ -1063,7 +1094,7 @@ const es: Dict = {
       'Esto no es una ronda de este juego. Las rondas diarias se nombran YYYY-MM-DD, las horarias YYYY-MM-DDTHH, las de la ruleta YYYY-MM-DDTHH:MM y las de Adivina el número por su número.',
     pruned: 'Esta ronda ya no está on-chain',
     prunedHint:
-      'La cuenta de una ronda de la ruleta se cierra una hora después de que termine la ronda, y su renta vuelve al jackpot; una ronda en la que nadie jugó nunca tuvo cuenta. Su sorteo queda en el historial de transacciones del programa.',
+      'La cuenta de una ronda de la ruleta se cierra una hora después de que termine la ronda, y su renta va al pozo semanal; una ronda en la que nadie jugó nunca tuvo cuenta. Su sorteo queda en el historial de transacciones del programa.',
     kicker: 'Ronda',
     nobody: 'Nadie jugó en esta ronda',
     beFirst: 'Compra el primer boleto de esta ronda.',
@@ -1077,6 +1108,7 @@ const es: Dict = {
     settle: 'Liquidar esta ronda',
     sold: 'Boletos vendidos',
     price: 'Precio del boleto',
+    minBet: 'Apuesta mínima',
     fee: 'Comisión de la casa',
     slot: 'Slot fijado',
     check: 'Verificar el sorteo',
@@ -1087,6 +1119,8 @@ const es: Dict = {
     randomness: 'Aleatoriedad',
     winning: 'Boleto ganador',
     winningFormula: 'primeros 8 bytes como u64 mod {count} = {drawn}; el boleto más cercano tiene el {number}',
+    winningFormulaRoulette:
+      'primeros 8 bytes como u64 mod {count} = {drawn}; el número con apuestas más cercano es el {number}',
     guessFormula:
       'primeros 8 bytes como u64 mod {left} (números aún no probados) = {r}, menor que {batch} (intentos de la comprobación): la compra #{index} encontró el número',
     ok: 'El sorteo es correcto.',
@@ -1180,6 +1214,10 @@ const es: Dict = {
       notPrunable: 'Solo se pueden eliminar las rondas de la ruleta.',
       feeNotCollected: 'La comisión de esta ronda aún no se cobró.',
       pruneTooEarly: 'Una ronda se queda on-chain durante una hora después de terminar.',
+      invalidBet: 'Una apuesta necesita números del 0 al 99 y un importe en cada uno.',
+      betTooLow: 'La apuesta está por debajo del mínimo de la mesa.',
+      notWinningBet: 'Esta no es una apuesta ganadora.',
+      betWon: 'Esta apuesta ganó: se paga, no se cierra.',
       stakeTooLow: 'La apuesta está por debajo del mínimo de la mesa.',
       tableNotOpen: 'Esta mesa ya no está abierta.',
       tableNotJoined: 'Esta mesa no está esperando su reparto.',
@@ -1296,9 +1334,9 @@ const es: Dict = {
           'Un boleto es un número, del 0 al número más alto fijado en la configuración del programa, o del 0 al 99 en la ruleta. Cada número solo puede tenerlo un boleto por ronda.',
         price:
           'Cada juego tiene su propio precio de boleto y su propia comisión de la casa. Se copian, junto con el número más alto, cuando abre una ronda, y se mantienen fijos durante esa ronda. La comisión nunca puede superar el 20 % del pozo. Al comprar, nunca pagas más que el precio que se te mostró.',
-        pot: 'El precio de cada boleto va al pozo de la ronda, que guarda la propia cuenta de la ronda en Solana. En las loterías se sortea un número al azar del 0 al número más alto y gana el boleto más cercano a él; en caso de empate, gana el número más bajo. En la ruleta se sortea un número al azar del 0 al 99 y gana el boleto más cercano a él en la rueda, donde el 99 está junto al 0; en caso de empate gana el número anterior al sorteado, y el 30 % del jackpot de la ruleta se suma al pozo en el sorteo. En Adivina el número, los nuevos intentos se comprueban por lotes: un lote contiene el número con una probabilidad igual a sus intentos divididos entre los números aún no probados, la misma que tendría un número oculto al abrir la ronda.',
-        draw: 'Cuando una ronda de lotería ha terminado, o en cuanto hay nuevos intentos esperando una comprobación, cualquiera puede cerrar la ronda, sortearla y pagarla. El dueño del boleto ganador recibe el 80 % del pozo, la comisión de la casa va a la tesorería y el resto queda en el programa para sortearse en la siguiente ronda del juego (en la ruleta, en su jackpot).',
-        rent: 'La cuenta de un boleto también guarda un pequeño depósito de renta, que recuperas al cerrar el boleto una vez pagada su ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda en Solana como registro público de la ronda. En la ruleta, el jackpot le devuelve esa renta al primer comprador de la ronda cuando tiene suficiente, y una vez pagada la ronda, su cuenta puede cerrarse una hora después de que termine, y su renta vuelve al jackpot. En las loterías y en la ruleta, cada boleto paga además la renta de los 4 bytes que su número ocupa en esa cuenta, que no se le devuelve al comprador.',
+        pot: 'El precio de cada boleto va al pozo de la ronda, que guarda la propia cuenta de la ronda en Solana. En las loterías se sortea un número al azar del 0 al número más alto y gana el boleto más cercano a él; en caso de empate, gana el número más bajo. En la ruleta, los jugadores apuestan los importes que eligen a los números del 0 al 99, y varios jugadores pueden apostar al mismo número; se sortea un número al azar del 0 al 99 y gana el número con apuestas más cercano a él en la rueda, donde el 99 está junto al 0; en caso de empate gana el número anterior al sorteado. En el número ganador gana la apuesta más alta, y las apuestas más altas iguales se reparten el premio a partes iguales. En Adivina el número, los nuevos intentos se comprueban por lotes: un lote contiene el número con una probabilidad igual a sus intentos divididos entre los números aún no probados, la misma que tendría un número oculto al abrir la ronda.',
+        draw: 'Cuando una ronda de lotería ha terminado, o en cuanto hay nuevos intentos esperando una comprobación, cualquiera puede cerrar la ronda, sortearla y pagarla. El dueño del boleto ganador recibe el 80 % del pozo, la comisión de la casa va a la tesorería y el resto queda en el programa para sortearse en la siguiente ronda del juego. En la ruleta, los ganadores reciben el 50 % de las apuestas de la ronda, la comisión de la casa va a la tesorería y el resto va al pozo semanal de la ruleta, que guarda el programa. Los sábados y domingos (UTC), cada sorteo de la ruleta da con el pozo semanal con una probabilidad entre el número de minutos que le quedan al fin de semana, incluido el minuto de esa ronda; los ganadores de una ronda que da con él reciben además el 90 % del pozo semanal, y el 10 % queda en él.',
+        rent: 'La cuenta de un boleto también guarda un pequeño depósito de renta, que recuperas al cerrar el boleto una vez pagada su ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda en Solana como registro público de la ronda. En la ruleta, la cuenta de la apuesta de un jugador guarda un depósito de renta que se le devuelve al jugador una vez sorteada la ronda; el pozo semanal paga la renta de la cuenta de la ronda cuando tiene suficiente (si no, la paga el primer jugador de la ronda, y no se le devuelve), y una vez pagada la ronda, su cuenta puede cerrarse una hora después de que termine, y su renta va al pozo semanal. En las loterías, cada boleto paga además la renta de los 4 bytes que su número ocupa en esa cuenta, que no se le devuelve al comprador.',
         queens:
           'Queens se juega entre dos jugadores, no por rondas. Ambos ponen la misma apuesta, que guarda la cuenta propia de la partida en Solana. El programa reparte a cada jugador un rey, de una a tres damas y un comodín a partir de un hash de bloque que nadie conoce cuando se une el segundo jugador, comprueba cada movimiento y ambos relojes, y paga: quien gana recibe las dos apuestas menos la comisión de la casa, y unas tablas devuelven cada apuesta sin comisión. Un jugador al que se le agota el reloj pierde, salvo que al otro jugador no le quede dama, torre ni peón, en cuyo caso son tablas. Una partida a la que nadie se unió devuelve su apuesta al jugador que la abrió.',
       },
@@ -1508,10 +1546,10 @@ const es: Dict = {
       },
       odds: {
         title: 'Conoce las probabilidades',
-        same: 'En las loterías gana el boleto más cercano a un número al azar: tu probabilidad es la parte del rango de números que queda más cerca de tus números que de los de cualquier otra persona. En Adivina el número, cada comprobación encuentra el número con una probabilidad igual a los nuevos intentos divididos entre los números que aún no se han probado.',
+        same: 'En las loterías gana el boleto más cercano a un número al azar: tu probabilidad es la parte del rango de números que queda más cerca de tus números que de los de cualquier otra persona. En la ruleta gana la apuesta más alta al número más cercano a un número al azar: tu probabilidad es la parte de la rueda más cercana a los números donde tu apuesta es la más alta, y una apuesta más alta de otro jugador te quita un número. En Adivina el número, cada comprobación encuentra el número con una probabilidad igual a los nuevos intentos divididos entre los números que aún no se han probado.',
         label:
           'Ningún número da más suerte que otro: el número sorteado tiene la misma probabilidad de ser cualquier número del rango.',
-        fee: 'El ganador recibe el 80 % del pozo. La comisión de la casa, que el programa limita al 20 %, sale del resto, y lo que queda va a la siguiente ronda del juego. Así que, tomando a todos los jugadores en conjunto, los boletos devuelven el dinero gastado en ellos menos esa comisión: en promedio, un boleto devuelve menos de lo que cuesta.',
+        fee: 'El ganador recibe el 80 % del pozo. La comisión de la casa, que el programa limita al 20 %, sale del resto, y lo que queda va a la siguiente ronda del juego. En la ruleta, los ganadores reciben el 50 % de las apuestas de una ronda, y lo que la comisión deja de la otra mitad va al pozo semanal, que se paga a los ganadores de una ronda del fin de semana. Así que, tomando a todos los jugadores en conjunto, los boletos y las apuestas devuelven el dinero gastado en ellos menos esa comisión: en promedio, un boleto o una apuesta devuelve menos de lo que cuesta.',
         nothing: 'Nada en el sitio cambia estas probabilidades.',
       },
       final: {

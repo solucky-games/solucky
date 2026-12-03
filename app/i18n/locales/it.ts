@@ -5,7 +5,7 @@ const it: Dict = {
   meta: {
     title: 'S☉Lucky: giochi di lotteria su Solana',
     description:
-      'Gira la roulette ogni minuto, scegli un numero nella lotteria quotidiana o in quella oraria, oppure scova il numero nascosto. Il vincitore si prende l’80% del montepremi. Ogni biglietto, montepremi ed estrazione vive su Solana e chiunque può verificarlo.',
+      'Gira la roulette ogni minuto, scegli un numero nella lotteria quotidiana o in quella oraria, oppure scova il numero nascosto. Nelle lotterie il vincitore si prende l’80% del montepremi; la roulette paga metà delle puntate di ogni round e alimenta un montepremi settimanale. Ogni biglietto, puntata, montepremi ed estrazione vive su Solana e chiunque può verificarlo.',
     ogImageAlt: 'S☉Lucky, giochi di lotteria su Solana',
   },
 
@@ -98,7 +98,7 @@ const it: Dict = {
   },
 
   home: {
-    lead: 'Una roulette che gira ogni minuto, un’estrazione al giorno, un’estrazione ogni ora e un numero nascosto da scovare. Il vincitore si prende l’80% del montepremi, e il resto passa al round successivo. Ogni biglietto, ogni lamport e ogni estrazione vivono su Solana, dove chiunque può verificarli.',
+    lead: 'Una roulette che gira ogni minuto, un’estrazione al giorno, un’estrazione ogni ora e un numero nascosto da scovare. Nelle lotterie il vincitore si prende l’80% del montepremi, e il resto passa al round successivo; la roulette paga metà delle puntate di ogni round e alimenta un montepremi settimanale. Ogni biglietto, ogni lamport e ogni estrazione vivono su Solana, dove chiunque può verificarli.',
     playNow: 'Gioca ora',
     howItWorks: 'Come funziona',
 
@@ -115,7 +115,7 @@ const it: Dict = {
         locked: {
           title: 'Il montepremi è bloccato nel programma',
           description:
-            'I soldi dei biglietti vanno dritti all’account del round. Il programma ne paga solo l’80% al proprietario del biglietto vincente, la commissione alla tesoreria e il resto al round successivo del gioco. L’operatore non può prelevarli.',
+            'I soldi dei biglietti e delle puntate vanno dritti all’account del round. Il programma paga solo ai vincitori la loro parte (l’80% nelle lotterie, il 50% nella roulette), la commissione alla tesoreria e il resto al round successivo del gioco o, nella roulette, al suo montepremi settimanale. L’operatore non può prelevarli.',
         },
         draw: {
           title: 'Un’estrazione che nessuno può prevedere',
@@ -135,7 +135,7 @@ const it: Dict = {
         limits: {
           title: 'Limiti rigidi per la casa',
           description:
-            'Il programma paga sempre al vincitore l’80% del montepremi e limita la commissione al 20%. Le modifiche di prezzo e commissione valgono solo per i round aperti in seguito, e chi compra non paga mai più del prezzo che gli è stato mostrato.',
+            'Il programma paga sempre al vincitore l’80% del montepremi di una lotteria, o ai vincitori il 50% delle puntate di un round della roulette, e limita la commissione al 20%. Le modifiche di prezzo e commissione valgono solo per i round aperti in seguito, e chi compra non paga mai più del prezzo che gli è stato mostrato.',
         },
         guessDraw: {
           title: 'Una verifica che nessuno può prevedere',
@@ -162,11 +162,11 @@ const it: Dict = {
       items: {
         what: {
           q: 'Che cos’è S☉Lucky?',
-          a: 'S☉Lucky è un insieme di quattro giochi di lotteria su Solana, creato da Nexow, Inc.: una roulette, una lotteria quotidiana, una lotteria oraria e Indovina il numero. Ogni biglietto, ogni montepremi e ogni estrazione è un account di un programma Solana open source, quindi chiunque può verificarlo. Il vincitore si prende l’80% del montepremi; la commissione della casa esce dal resto, e ciò che avanza passa al round successivo del gioco (nella roulette, al suo jackpot).',
+          a: 'S☉Lucky è un insieme di quattro giochi di lotteria su Solana, creato da Nexow, Inc.: una roulette, una lotteria quotidiana, una lotteria oraria e Indovina il numero. Ogni biglietto, ogni puntata, ogni montepremi e ogni estrazione è un account di un programma Solana open source, quindi chiunque può verificarlo. Nelle lotterie e in Indovina il numero, il vincitore si prende l’80% del montepremi; la commissione della casa esce dal resto, e ciò che avanza passa al round successivo del gioco. Nella roulette, i vincitori si prendono il 50% delle puntate del round; la commissione della casa esce dall’altra metà, e ciò che avanza va al suo montepremi settimanale.',
         },
         roulette: {
           q: 'Come funziona la roulette?',
-          a: 'Ogni minuto (UTC) si apre un nuovo round, su una ruota con i numeri da 0 a 99 in ordine, dove il 99 sta accanto allo 0. Ogni numero può appartenere a un solo biglietto per round. Pochi secondi dopo la fine del minuto viene estratto un numero a caso, e vince il biglietto più vicino lungo la ruota; in caso di parità vince il numero che precede quello estratto. Il montepremi è formato dai biglietti del round più il 30% del jackpot della roulette: il vincitore se ne prende l’80%, la commissione della casa esce dal resto, e ciò che avanza torna al jackpot. Quando il jackpot ha fondi sufficienti, rimborsa anche il rent dell’account del round al giocatore che apre il round; un’ora dopo la fine del round, quell’account viene chiuso e il suo rent torna al jackpot.',
+          a: 'Ogni minuto (UTC) si apre un nuovo round, su una ruota con i numeri da 0 a 99 in ordine, dove il 99 sta accanto allo 0. Scegli tu quanto puntare su ogni numero; una puntata su un settore o su un colore mette la stessa somma su ogni numero che copre, e più giocatori possono puntare sullo stesso numero. Pochi secondi dopo la fine del minuto viene estratto un numero a caso, e vince il numero con una puntata più vicino a quello estratto lungo la ruota; in caso di parità vince il numero che precede quello estratto. Sul numero vincente, la puntata più alta si prende il 50% delle puntate del round, e le puntate più alte di pari importo se lo dividono. La commissione della casa esce dall’altra metà, e ciò che avanza va al montepremi settimanale. Il sabato e la domenica (UTC), ogni estrazione ha una probabilità su quanti sono i minuti che restano al fine settimana di centrare il montepremi settimanale, quindi l’ultimo round della domenica lo centra sempre: i vincitori di quel round si prendono anche il 90% del montepremi settimanale, e il 10% resta per la settimana successiva. Quando il montepremi settimanale ha fondi sufficienti, paga il rent dell’account del round al posto del giocatore che apre il round; un’ora dopo la fine del round, quell’account viene chiuso e il suo rent torna al montepremi settimanale.',
         },
         guess: {
           q: 'Come funziona Indovina il numero?',
@@ -179,11 +179,11 @@ const it: Dict = {
         },
         price: {
           q: 'Quanto costa un biglietto?',
-          a: 'Il prezzo di ogni gioco è fissato on-chain e mostrato nella sua pagina Gioca. Oltre al prezzo, l’account di un biglietto contiene un piccolo deposito di rent, che recuperi chiudendo il biglietto una volta pagato il round. Il primo biglietto di un round paga anche il rent dell’account del round, che resta on-chain come suo registro pubblico; nella roulette, il jackpot rimborsa quel rent quando ha fondi sufficienti, e l’account viene chiuso un’ora dopo la fine del round. Nelle lotterie e nella roulette, ogni biglietto paga anche i 4 byte che il suo numero occupa lì.',
+          a: 'Il prezzo di ogni gioco è fissato on-chain e mostrato nella sua pagina Gioca; nella roulette è la puntata minima, e scegli tu quanto puntare al di sopra. Oltre al prezzo, l’account di un biglietto contiene un piccolo deposito di rent, che recuperi chiudendo il biglietto una volta pagato il round; il deposito di una puntata alla roulette ti viene restituito una volta estratto il suo round. Il primo biglietto di un round paga anche il rent dell’account del round, che resta on-chain come suo registro pubblico; nella roulette, il montepremi settimanale paga quel rent quando ha fondi sufficienti, e l’account viene chiuso un’ora dopo la fine del round. Nelle lotterie, ogni biglietto paga anche i 4 byte che il suo numero occupa lì.',
         },
         odds: {
           q: 'Come si calcolano le mie probabilità?',
-          a: 'Nelle lotterie e nella roulette vince il biglietto più vicino al numero estratto, quindi la tua probabilità è la parte dell’intervallo di numeri più vicina ai tuoi numeri che a quelli di chiunque altro: un numero lontano dagli altri biglietti ne copre una parte maggiore. Sulla ruota della roulette la distanza fa il giro, quindi il 99 sta accanto allo 0. In Indovina il numero, ogni verifica trova il numero con una probabilità pari ai nuovi tentativi divisi per i numeri non ancora provati.',
+          a: 'Nelle lotterie vince il biglietto più vicino al numero estratto, quindi la tua probabilità è la parte dell’intervallo di numeri più vicina ai tuoi numeri che a quelli di chiunque altro: un numero lontano dagli altri biglietti ne copre una parte maggiore. Nella roulette vince il numero con una puntata più vicino a quello estratto, lungo una ruota dove il 99 sta accanto allo 0, e su quel numero vince la puntata più alta: la tua probabilità è la parte della ruota più vicina ai numeri su cui la tua puntata è la più alta. In Indovina il numero, ogni verifica trova il numero con una probabilità pari ai nuovi tentativi divisi per i numeri non ancora provati.',
         },
         draw: {
           q: 'E se nessuno estrae il round?',
@@ -207,7 +207,10 @@ const it: Dict = {
 
     split: {
       title: 'di ogni montepremi va al vincitore',
+      rouletteTitle: 'delle puntate di ogni round va ai vincitori',
       lead: 'Il programma lo paga al proprietario del biglietto vincente quando il round viene liquidato. La commissione della casa esce dal restante {rest}, e ciò che avanza passa al round successivo del gioco.',
+      rouletteLead:
+        'Il programma lo paga alla puntata più alta sul numero vincente, diviso tra le puntate più alte di pari importo, quando il round viene liquidato. La commissione della casa esce dal restante {rest}, e ciò che avanza va al montepremi settimanale.',
       winner: 'Vincitore',
       fee: 'Commissione',
       carry: 'Round successivo',
@@ -363,7 +366,7 @@ const it: Dict = {
       kicker: 'Roulette · un giro ogni minuto',
       title: 'Scegli un numero.',
       titleEnd: 'Vinci ogni minuto.',
-      lead: 'Un nuovo round ogni minuto (UTC), su una ruota con i numeri da 0 a 99. Scegli numeri liberi: pochi secondi dopo la fine del minuto viene estratto un numero a caso, e il biglietto più vicino lungo la ruota vince l’80% del montepremi. A ogni round, il 30% del jackpot si aggiunge al montepremi.',
+      lead: 'Un nuovo round ogni minuto (UTC), su una ruota con i numeri da 0 a 99. Punta quanto vuoi su numeri, settori o colori: pochi secondi dopo la fine del minuto viene estratto un numero a caso, e la puntata più alta sul numero più vicino lungo la ruota vince il 50% delle puntate del round. Il resto, tolta la commissione della casa, alimenta un montepremi settimanale pagato da un’estrazione del fine settimana.',
       how: {
         title: 'Quattro passi, un giro al minuto',
         description:
@@ -379,19 +382,19 @@ const it: Dict = {
         number: {
           title: 'Scegli i tuoi numeri',
           description:
-            'Qualsiasi numero libero da 0 a 99 sulla ruota. Ogni numero può appartenere a un solo biglietto per round; prendine diversi per coprire una parte maggiore della ruota.',
+            'Scegli una fiche e tocca numeri, settori o colori della ruota, da 0 a 99. Più giocatori possono puntare sullo stesso numero: è in testa la puntata più alta.',
           when: 'Fino alla fine del minuto',
         },
         pot: {
-          title: 'Entra in gioco il jackpot',
+          title: 'Il montepremi settimanale cresce',
           description:
-            'Ogni biglietto aggiunge il suo prezzo al montepremi, e all’estrazione si aggiunge il 30% del jackpot della roulette. Quando il jackpot ha fondi sufficienti, rimborsa anche il rent dell’account del round a chi apre il round.',
+            'Ogni puntata entra nel montepremi del round. Metà va ai vincitori; l’altra metà, tolta la commissione della casa, va al montepremi settimanale. Quando quest’ultimo ha fondi sufficienti, paga anche il rent dell’account del round al posto di chi apre il round.',
           when: 'Per tutto il minuto',
         },
         win: {
           title: 'Vinci quando la ruota si ferma',
           description:
-            'Viene estratto un numero a caso, e il biglietto più vicino lungo la ruota vince l’80% del montepremi. La commissione della casa esce dal resto, e ciò che avanza torna al jackpot.',
+            'Viene estratto un numero a caso, e la puntata più alta sul numero più vicino lungo la ruota vince il 50% delle puntate del round; le puntate più alte di pari importo se lo dividono. Il sabato e la domenica (UTC), un’estrazione può pagare anche il 90% del montepremi settimanale.',
           when: 'Pochi secondi dopo il minuto',
         },
       },
@@ -419,10 +422,12 @@ const it: Dict = {
   /** Short labels over the numbers in the panels. */
   stat: {
     tickets: 'Biglietti',
+    bets: 'Puntate',
     players: 'Giocatori',
     countries: 'Paesi',
     ticket: 'Biglietto',
     yourTickets: 'I tuoi biglietti',
+    yourBets: 'Le tue puntate',
     winChance: 'Prob. di vincita',
     chance: 'Probabilità',
     todaysPot: 'Montepremi',
@@ -562,8 +567,8 @@ const it: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Include ◎{carry} riportati dal round precedente',
-    jackpot: 'Include ◎{carry} all’estrazione: il 30% del jackpot di ◎{jackpot}',
     split: '80% al vincitore · {fee} di commissione della casa · il resto al round successivo',
+    splitRoulette: '50% ai vincitori · {fee} di commissione della casa · il resto al montepremi settimanale',
     inPlay: 'Numeri in gioco',
     empty: 'Ancora nessun biglietto',
     beFirst: 'Sii la prima persona a scegliere un numero in questo round.',
@@ -577,7 +582,7 @@ const it: Dict = {
     tag: 'Giochi',
     title: 'Quattro modi di giocare',
     description:
-      'Numeri da 0 a {max} nelle lotterie e in Indovina il numero, e da 0 a 99 sulla ruota della roulette. Il vincitore si prende l’80% del montepremi; la commissione della casa esce dal resto, e ciò che avanza passa al round successivo.',
+      'Numeri da 0 a {max} nelle lotterie e in Indovina il numero, e da 0 a 99 sulla ruota della roulette. Nelle lotterie e in Indovina il numero, il vincitore si prende l’80% del montepremi; la commissione della casa esce dal resto, e ciò che avanza passa al round successivo. La roulette paga ai suoi vincitori metà delle puntate di ogni round e alimenta un montepremi settimanale.',
     /** On a game's page, over the cards of the three others. */
     others: 'Altri tre modi di giocare',
     discover: 'Scopri',
@@ -610,7 +615,7 @@ const it: Dict = {
       name: 'Roulette',
       short: 'Roulette',
       description:
-        'Un’estrazione ogni minuto su una ruota di 100 numeri. Vince il biglietto più vicino al numero estratto lungo la ruota, e il 30% del jackpot si aggiunge a ogni montepremi.',
+        'Un’estrazione ogni minuto su una ruota di 100 numeri. Punta quanto vuoi: la puntata più alta sul numero più vicino a quello estratto vince metà delle puntate del round, e il resto, tolta la commissione della casa, alimenta un montepremi settimanale pagato nel fine settimana.',
     },
     daily: {
       name: 'Lotteria quotidiana',
@@ -649,33 +654,59 @@ const it: Dict = {
     perGuess: 'Ogni tentativo: 1 su {n} alla prossima verifica',
   },
 
-  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  /** The roulette's casino table on its play page: the wheel, the felt, your chips and the weekly pot. */
   roulette: {
-    /** The croupier's calls over the wheel. */
     placeBets: 'Fate il vostro gioco',
     noMoreBets: 'Niente va più',
     spinning: 'La ruota gira…',
     last: 'Ultimo giro',
     landed: 'La pallina si è fermata sul numero {number}',
-    closestWins: 'La puntata più vicina, il numero {number}, si aggiudica ◎{prize}',
-    /** The felt: one button per number, named for screen readers. */
+    closestWins:
+      'Puntata più vicina: il numero {number}. La sua puntata più alta si aggiudica ◎{prize} | Puntata più vicina: il numero {number}. Le {n} puntate più alte si aggiudicano ◎{prize} ciascuna',
+    weeklyWon: 'Di cui ◎{amount} dal montepremi settimanale',
     table: 'Tavolo della roulette, numeri da 0 a {max}',
-    free: '{number}, libero',
-    taken: '{number}, puntato da {who}',
-    mine: '{number}, la tua puntata',
-    selected: '{number}, tra le tue fiche',
-    /** Your chips, before they are placed. */
+    free: '{number}, nessuna puntata',
+    taken: '{number}, puntata più alta ◎{stake} di {who}',
+    mine: '{number}, i tuoi ◎{stake} sono in testa',
+    tied: '{number}, i tuoi ◎{stake} sono in testa a pari merito',
+    outbid: '{number}, i tuoi ◎{mine} sono dietro a ◎{stake}',
+    selected: '{number}, ◎{stake} tra le tue fiche',
     slip: 'Le tue fiche',
-    hint: 'Tocca i numeri liberi sul tavolo per impilare le tue fiche, poi piazzale tutte in una volta. Ogni numero accetta una puntata per round, e vince la puntata più vicina alla pallina, lungo la ruota.',
-    place: 'Piazza {n} puntata per ◎{price} | Piazza {n} puntate per ◎{price}',
+    hint: 'Scegli una fiche, poi tocca numeri, un settore o un colore: ogni tocco aggiunge la fiche a ogni numero coperto. Vince il numero con una puntata più vicino alla pallina, lungo la ruota. Su quel numero, la puntata più alta si aggiudica il premio, e le puntate più alte di pari importo se lo dividono.',
+    place: 'Punta ◎{price}',
+    minimum: 'Puntata minima: ◎{price}',
+    tooMany: 'Troppe puntate di importo diverso: usa meno tagli di fiche',
+    placing: 'Puntata di ◎{amount} alla roulette in corso',
+    placed: 'I tuoi ◎{amount} sono sul tavolo.',
     clear: 'Cancella',
+    undo: 'Annulla',
+    chips: 'Fiche',
+    chip: 'Fiche da ◎{amount}',
+    custom: 'Altro importo (SOL)',
+    onNumbers: '◎{total} su {n} numero | ◎{total} su {n} numeri',
+    deposit: 'Include un deposito di ◎{rent} per la tua puntata, restituito dopo l’estrazione.',
+    leading: 'In testa',
+    sharing: 'In testa a pari merito',
+    behind: 'Dietro',
+    noBets: 'Ancora nessuna puntata in questo minuto. Fai tu la prima.',
+    yourNone: 'Qui compaiono le tue puntate di questo round, numero per numero.',
+    numbers: '{n} numero | {n} numeri',
     outside: 'Puntate esterne',
     red: 'Rosso',
     black: 'Nero',
     even: 'Pari',
     odd: 'Dispari',
-    /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Ogni minuto',
+    /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    weekly: {
+      title: 'Montepremi settimanale',
+      grows:
+        'Vi entra metà di ogni round, tolta la commissione della casa. Un’estrazione di sabato o domenica (UTC) ne paga il 90%.',
+      opens: 'Il fine settimana inizia tra',
+      live: 'Questo round: 1 probabilità su {n} di pagare ◎{prize} in più',
+      sure: 'L’ultimo round del fine settimana: i suoi vincitori si prendono ◎{prize} in più',
+      split: '90% ai vincitori di quel round · 10% resta per la settimana successiva',
+    },
   },
 
   cards: {
@@ -1063,7 +1094,7 @@ const it: Dict = {
       'Questo non è un round di questo gioco. I round quotidiani si chiamano YYYY-MM-DD, quelli orari YYYY-MM-DDTHH, quelli della roulette YYYY-MM-DDTHH:MM e quelli di Indovina il numero con il loro numero.',
     pruned: 'Questo round non è più on-chain',
     prunedHint:
-      'L’account di un round della roulette viene chiuso un’ora dopo la fine del round, e il suo rent torna al jackpot; un round in cui nessuno ha giocato non l’ha mai avuto. La sua estrazione resta nella cronologia delle transazioni del programma.',
+      'L’account di un round della roulette viene chiuso un’ora dopo la fine del round, e il suo rent va al montepremi settimanale; un round in cui nessuno ha giocato non l’ha mai avuto. La sua estrazione resta nella cronologia delle transazioni del programma.',
     kicker: 'Round',
     nobody: 'Nessuno ha giocato in questo round',
     beFirst: 'Sii la prima persona a comprare un biglietto in questo round.',
@@ -1077,6 +1108,7 @@ const it: Dict = {
     settle: 'Liquida questo round',
     sold: 'Biglietti venduti',
     price: 'Prezzo del biglietto',
+    minBet: 'Puntata minima',
     fee: 'Commissione della casa',
     slot: 'Slot fissato',
     check: 'Verifica l’estrazione',
@@ -1087,6 +1119,8 @@ const it: Dict = {
     randomness: 'Casualità',
     winning: 'Biglietto vincente',
     winningFormula: 'primi 8 byte come u64 mod {count} = {drawn}; il biglietto più vicino ha il {number}',
+    winningFormulaRoulette:
+      'primi 8 byte come u64 mod {count} = {drawn}; il numero con una puntata più vicino è il {number}',
     guessFormula:
       'primi 8 byte come u64 mod {left} (numeri non ancora provati) = {r}, sotto {batch} (tentativi nella verifica): l’acquisto #{index} ha trovato il numero',
     ok: 'L’estrazione è corretta.',
@@ -1180,6 +1214,10 @@ const it: Dict = {
       notPrunable: 'Solo i round della roulette possono essere eliminati.',
       feeNotCollected: 'La commissione di questo round non è ancora stata riscossa.',
       pruneTooEarly: 'Un round resta on-chain per un’ora dopo la sua fine.',
+      invalidBet: 'Una puntata richiede numeri da 0 a 99 e una somma su ciascuno.',
+      betTooLow: 'La puntata è inferiore alla puntata minima del tavolo.',
+      notWinningBet: 'Questa non è una puntata vincente.',
+      betWon: 'Questa puntata ha vinto: viene pagata, non chiusa.',
       stakeTooLow: 'La puntata è inferiore al minimo del tavolo.',
       tableNotOpen: 'Questo tavolo non è più aperto.',
       tableNotJoined: 'Questo tavolo non è in attesa della distribuzione.',
@@ -1297,9 +1335,9 @@ const it: Dict = {
           'Un biglietto è un numero, da 0 al numero più alto impostato nella configurazione del programma, o da 0 a 99 nella roulette. Ogni numero può appartenere a un solo biglietto per round.',
         price:
           'Ogni gioco ha il suo prezzo del biglietto e la sua commissione della casa. Vengono copiati, insieme al numero più alto, quando un round si apre, e restano fissi per quel round. La commissione non può mai superare il 20% del montepremi. Quando compri, non paghi mai più del prezzo che ti è stato mostrato.',
-        pot: 'Il prezzo di ogni biglietto va nel montepremi del round, custodito dall’account del round su Solana. Nelle lotterie viene estratto un numero a caso da 0 al numero più alto e vince il biglietto più vicino; in caso di parità vince il numero più basso. Nella roulette viene estratto un numero a caso da 0 a 99 e vince il biglietto più vicino lungo la ruota, dove il 99 sta accanto allo 0; in caso di parità vince il numero che precede quello estratto, e all’estrazione il 30% del jackpot della roulette si aggiunge al montepremi. In Indovina il numero, i nuovi tentativi vengono verificati a gruppi: un gruppo contiene il numero con una probabilità pari ai suoi tentativi divisi per i numeri non ancora provati, la stessa di un numero nascosto all’apertura del round.',
-        draw: 'Una volta concluso un round delle lotterie, o appena ci sono nuovi tentativi in attesa di verifica, chiunque può chiudere il round, estrarlo e pagarlo. Il proprietario del biglietto vincente riceve l’80% del montepremi, la commissione della casa va alla tesoreria, e il resto rimane nel programma per essere estratto nel round successivo del gioco (nella roulette, nel suo jackpot).',
-        rent: 'L’account di un biglietto contiene anche un piccolo deposito di rent, che recuperi chiudendo il biglietto una volta pagato il suo round. Il primo biglietto di un round paga anche il rent dell’account del round, che resta su Solana come registro pubblico del round. Nella roulette, il jackpot rimborsa quel rent al primo acquirente del round quando ha fondi sufficienti e, una volta pagato il round, il suo account può essere chiuso un’ora dopo la sua fine, e il suo rent torna al jackpot. Nelle lotterie e nella roulette, ogni biglietto paga anche il rent dei 4 byte che il suo numero occupa in quell’account, che non viene restituito all’acquirente.',
+        pot: 'Il prezzo di ogni biglietto va nel montepremi del round, custodito dall’account del round su Solana. Nelle lotterie viene estratto un numero a caso da 0 al numero più alto e vince il biglietto più vicino; in caso di parità vince il numero più basso. Nella roulette i giocatori puntano le somme che scelgono sui numeri da 0 a 99, e più giocatori possono puntare sullo stesso numero; viene estratto un numero a caso da 0 a 99 e vince il numero con una puntata più vicino lungo la ruota, dove il 99 sta accanto allo 0; in caso di parità vince il numero che precede quello estratto. Sul numero vincente vince la puntata più alta, e le puntate più alte di pari importo si dividono il premio in parti uguali. In Indovina il numero, i nuovi tentativi vengono verificati a gruppi: un gruppo contiene il numero con una probabilità pari ai suoi tentativi divisi per i numeri non ancora provati, la stessa di un numero nascosto all’apertura del round.',
+        draw: 'Una volta concluso un round delle lotterie, o appena ci sono nuovi tentativi in attesa di verifica, chiunque può chiudere il round, estrarlo e pagarlo. Il proprietario del biglietto vincente riceve l’80% del montepremi, la commissione della casa va alla tesoreria, e il resto rimane nel programma per essere estratto nel round successivo del gioco. Nella roulette, i vincitori ricevono il 50% delle puntate del round, la commissione della casa va alla tesoreria, e il resto va al montepremi settimanale della roulette, custodito dal programma. Il sabato e la domenica (UTC), ogni estrazione della roulette centra il montepremi settimanale con una probabilità su quanti sono i minuti che restano al fine settimana, compreso il minuto di quel round; i vincitori di un round che lo centra ricevono anche il 90% del montepremi settimanale, e il 10% vi rimane.',
+        rent: 'L’account di un biglietto contiene anche un piccolo deposito di rent, che recuperi chiudendo il biglietto una volta pagato il suo round. Il primo biglietto di un round paga anche il rent dell’account del round, che resta su Solana come registro pubblico del round. Nella roulette, l’account della puntata di un giocatore contiene un deposito di rent che viene restituito al giocatore una volta estratto il round; il montepremi settimanale paga il rent dell’account del round quando ha fondi sufficienti (altrimenti lo paga il primo giocatore del round, e non viene restituito) e, una volta pagato il round, il suo account può essere chiuso un’ora dopo la sua fine, e il suo rent va al montepremi settimanale. Nelle lotterie, ogni biglietto paga anche il rent dei 4 byte che il suo numero occupa in quell’account, che non viene restituito all’acquirente.',
         queens:
           'Queens si gioca tra due giocatori, non a round. Entrambi mettono la stessa puntata, custodita dall’account proprio della partita su Solana. Il programma distribuisce a ogni giocatore un re, da una a tre donne e un jolly a partire da un hash di blocco che nessuno conosce quando entra il secondo giocatore, controlla ogni mossa ed entrambi gli orologi, e paga: il vincitore riceve entrambe le puntate meno la commissione della casa, e una patta restituisce ogni puntata senza commissione. Un giocatore il cui orologio si esaurisce perde, a meno che all’altro giocatore non restino né donna, né torre, né pedone, nel qual caso è patta. Una partita in cui non è entrato nessuno restituisce la puntata al giocatore che l’ha aperta.',
       },
@@ -1508,10 +1546,10 @@ const it: Dict = {
       },
       odds: {
         title: 'Conosci le probabilità',
-        same: 'Nelle lotterie vince il biglietto più vicino a un numero casuale: la tua probabilità è la parte dell’intervallo di numeri più vicina ai tuoi numeri che a quelli di chiunque altro. In Indovina il numero, ogni verifica trova il numero con una probabilità pari ai nuovi tentativi divisi per i numeri non ancora provati.',
+        same: 'Nelle lotterie vince il biglietto più vicino a un numero casuale: la tua probabilità è la parte dell’intervallo di numeri più vicina ai tuoi numeri che a quelli di chiunque altro. Nella roulette vince la puntata più alta sul numero più vicino a un numero casuale: la tua probabilità è la parte della ruota più vicina ai numeri su cui la tua puntata è la più alta, e una puntata più alta di un altro giocatore ti toglie un numero. In Indovina il numero, ogni verifica trova il numero con una probabilità pari ai nuovi tentativi divisi per i numeri non ancora provati.',
         label:
           'Nessun numero è più fortunato di un altro: il numero estratto ha la stessa probabilità di essere qualsiasi numero dell’intervallo.',
-        fee: 'Il vincitore riceve l’80% del montepremi. La commissione della casa, che il programma limita al 20%, esce dal resto, e ciò che avanza va al round successivo del gioco. Quindi, considerando tutti i giocatori, i biglietti restituiscono i soldi spesi per acquistarli meno quella commissione: in media, un biglietto restituisce meno di quanto costa.',
+        fee: 'Il vincitore riceve l’80% del montepremi. La commissione della casa, che il programma limita al 20%, esce dal resto, e ciò che avanza va al round successivo del gioco. Nella roulette, i vincitori ricevono il 50% delle puntate di un round, e ciò che la commissione lascia dell’altra metà va al montepremi settimanale, pagato ai vincitori di un round del fine settimana. Quindi, considerando tutti i giocatori, biglietti e puntate restituiscono i soldi spesi per essi meno quella commissione: in media, un biglietto o una puntata restituisce meno di quanto costa.',
         nothing: 'Niente sul sito cambia queste probabilità.',
       },
       final: {
