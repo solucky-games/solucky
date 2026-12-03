@@ -195,6 +195,22 @@ export async function saveProfile(
   }
 }
 
+/**
+ * The operator deletes a profile at the player's request: its name is free on
+ * the site again. A name minted on-chain stays the wallet's.
+ */
+export async function deleteProfile(address: string): Promise<boolean> {
+  const storage = profiles();
+  const profile = await getProfile(address);
+  if (!profile) return false;
+  await Promise.all([
+    storage.removeItem(`a:${address}`),
+    storage.removeItem(`i:${address}`),
+    storage.removeItem(`n:${profile.name.toLowerCase()}`),
+  ]);
+  return true;
+}
+
 /** The operator takes down a picture that breaks the rules: the player gets a generated one. */
 export async function resetImage(address: string): Promise<boolean> {
   const storage = profiles();
