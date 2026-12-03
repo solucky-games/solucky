@@ -1047,6 +1047,9 @@ const pt: Dict = {
     signIn: 'Entrar',
     save: 'Salvar',
     later: 'Agora não',
+    minting: 'Cunhando {name}',
+    mintNote:
+      'Primeiro sua carteira aprova uma transação que cunha este nome de usuário para ela na Solana: você paga o aluguel da conta e a taxa da rede.',
     failed: 'Seu perfil não foi salvo',
     /** In the wallet menu. */
     edit: 'Editar perfil',

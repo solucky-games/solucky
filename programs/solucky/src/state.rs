@@ -148,6 +148,19 @@ pub struct Session {
     pub bump: u8,
 }
 
+/// A player's username, minted on-chain: lowercase, and its address comes
+/// from the name, so nobody else can claim it. The player's profile may show
+/// it in any case. Its owner can release it, which closes it and refunds the
+/// rent.
+#[account]
+#[derive(InitSpace)]
+pub struct Username {
+    pub owner: Pubkey,
+    #[max_len(15)]
+    pub name: String,
+    pub bump: u8,
+}
+
 /// A side of a baccarat table: the hand its player backs.
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace, Debug)]
 pub enum Side {

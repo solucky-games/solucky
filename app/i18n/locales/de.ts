@@ -1051,6 +1051,9 @@ const de: Dict = {
     signIn: 'Anmelden',
     save: 'Speichern',
     later: 'Jetzt nicht',
+    minting: '{name} wird gemintet',
+    mintNote:
+      'Deine Wallet bestätigt zuerst eine Transaktion, die diesen Benutzernamen auf Solana für sie mintet: Du zahlst die Rent des Kontos und die Netzwerkgebühr.',
     failed: 'Dein Profil wurde nicht gespeichert',
     /** In the wallet menu. */
     edit: 'Profil bearbeiten',

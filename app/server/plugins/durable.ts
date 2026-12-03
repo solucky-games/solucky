@@ -13,24 +13,38 @@ interface DurableStorage {
 
 type Driver = Parameters<ReturnType<typeof useStorage>['mount']>[1];
 
+/**
+ * The running object's storage. Cloudflare can restart the object in the same
+ * isolate, and the new one cannot touch the old one's storage ("Cannot perform
+ * I/O on behalf of a different Durable Object"): the mounts read it per call.
+ */
+let current: DurableStorage | null = null;
+const storage = () => {
+  if (!current) throw new Error('Durable Object storage not ready');
+  return current;
+};
+
 /** One mount of the object's storage; `prefix` keeps its keys apart from the other mounts'. */
-function durableDriver(storage: DurableStorage, prefix = ''): Driver {
+function durableDriver(prefix = ''): Driver {
   return {
     name: 'durable-object',
-    hasItem: async (key) => (await storage.get(prefix + key)) !== undefined,
-    getItem: async (key) => (await storage.get(prefix + key)) ?? null,
-    setItem: (key, value) => storage.put(prefix + key, value),
-    removeItem: async (key) => void (await storage.delete(prefix + key)),
+    hasItem: async (key) => (await storage().get(prefix + key)) !== undefined,
+    getItem: async (key) => (await storage().get(prefix + key)) ?? null,
+    setItem: (key, value) => storage().put(prefix + key, value),
+    removeItem: async (key) => void (await storage().delete(prefix + key)),
     getKeys: async (base) =>
-      [...(await storage.list({ prefix: prefix + base || undefined })).keys()].map((key) => key.slice(prefix.length)),
+      [...(await storage().list({ prefix: prefix + base || undefined })).keys()].map((key) => key.slice(prefix.length)),
   };
 }
 
 export default defineNitroPlugin((nitro) => {
   nitro.hooks.hook('cloudflare:durable:init', (_durable, { state }) => {
-    const { storage } = state as { storage: DurableStorage };
-    useStorage().mount('profiles', durableDriver(storage));
+    const first = !current;
+    current = (state as { storage: DurableStorage }).storage;
+    // Mounted once: mounting again throws ("already mounted").
+    if (!first) return;
+    useStorage().mount('profiles', durableDriver());
     // Blackjack's tables (server/utils/blackjack.ts): the object sleeps and forgets its memory.
-    useStorage().mount('blackjack', durableDriver(storage, 'bj:'));
+    useStorage().mount('blackjack', durableDriver('bj:'));
   });
 });

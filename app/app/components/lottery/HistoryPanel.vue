@@ -31,9 +31,10 @@ async function reclaimAll() {
 </script>
 
 <template>
-  <LotterySurface>
-    <div class="grid grid-cols-1 gap-8 p-5 sm:p-8 lg:grid-cols-2 lg:gap-10">
-      <div class="min-w-0 space-y-6">
+  <!-- Its two halves sit side by side once the panel is wide enough; its counters, four in a row once a half is. -->
+  <LotterySurface class="@container">
+    <div class="grid grid-cols-1 gap-8 p-5 sm:p-8 @3xl:grid-cols-2 @3xl:gap-10">
+      <div class="min-w-0 space-y-6 @container">
         <header class="flex flex-wrap items-end justify-between gap-4">
           <h2
             class="min-w-0 text-2xl font-light tracking-[0.16em] wrap-break-word text-highlighted uppercase sm:text-3xl sm:tracking-[0.24em]"
@@ -47,7 +48,7 @@ async function reclaimAll() {
           </p>
         </header>
 
-        <div class="grid grid-cols-2 gap-3 rounded-[1.5rem] px-2 py-4 shadow-(--neu-in-sm) sm:grid-cols-4">
+        <div class="grid grid-cols-2 gap-3 rounded-[1.5rem] px-2 py-4 shadow-(--neu-in-sm) @md:grid-cols-4">
           <LotteryStat :label="t('stat.tickets')" :value="formatNumber(totals.tickets)" />
           <LotteryStat :label="t('stat.winners')" :value="totals.winners" />
           <LotteryStat :label="t('stat.averagePot')" :value="`◎${formatSol(totals.averagePot, 2)}`" />

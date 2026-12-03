@@ -1040,6 +1040,9 @@ const tr: Dict = {
     signIn: 'Giriş yap',
     save: 'Kaydet',
     later: 'Şimdi değil',
+    minting: '{name} mint ediliyor',
+    mintNote:
+      'Cüzdanınız önce bu kullanıcı adını Solana’da kendisine mint eden bir işlemi onaylar: hesap kirasını ve ağ ücretini siz ödersiniz.',
     failed: 'Profiliniz kaydedilmedi',
     /** In the wallet menu. */
     edit: 'Profili düzenle',

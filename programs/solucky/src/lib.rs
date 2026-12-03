@@ -106,6 +106,16 @@ pub mod solucky {
         instructions::close_session::handle_close_session(ctx)
     }
 
+    /// Mints `name` (lowercase) to the signer: fails if anyone holds it.
+    pub fn claim_username(ctx: Context<ClaimUsername>, name: String) -> Result<()> {
+        instructions::username::handle_claim_username(ctx, name)
+    }
+
+    /// Frees the owner's username and refunds its rent.
+    pub fn release_username(ctx: Context<ReleaseUsername>) -> Result<()> {
+        instructions::username::handle_release_username(ctx)
+    }
+
     /// Ends a finished lottery round, or seals a Guess round's unchecked
     /// guesses, and pins the slot that will seed the draw.
     pub fn close_round(ctx: Context<CloseRound>) -> Result<()> {

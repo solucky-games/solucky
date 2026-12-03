@@ -40,7 +40,11 @@ export const MAX_LOTTERY_TICKETS: number = 1000000;
 
 export const MAX_SESSION_SECONDS: bigint = 2592000n;
 
+export const MAX_USERNAME_LEN: number = 15;
+
 export const MIN_TICKET_PRICE: bigint = 2000000n;
+
+export const MIN_USERNAME_LEN: number = 3;
 
 export const MINUTE_SECONDS: bigint = 60n;
 
@@ -69,5 +73,7 @@ export const SESSION_SEED: ReadonlyUint8Array = new Uint8Array([115, 101, 115, 1
 export const TABLE_SEED: ReadonlyUint8Array = new Uint8Array([116, 97, 98, 108, 101]);
 
 export const TICKET_SEED: ReadonlyUint8Array = new Uint8Array([116, 105, 99, 107, 101, 116]);
+
+export const USERNAME_SEED: ReadonlyUint8Array = new Uint8Array([117, 115, 101, 114, 110, 97, 109, 101]);
 
 export const WINNER_SHARE_BPS: number = 8000;

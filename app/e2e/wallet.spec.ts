@@ -40,7 +40,8 @@ test('a wallet without sign-and-send (sign only) buys a number', async ({ page }
   expect(errors).toEqual([]);
 });
 
-test('MetaMask-like: a wallet sharing its name with a Bitcoin wallet reconnects after a reload and buys', async ({
+// Reconnecting it unasked opened MetaMask's window: after a reload it waits to be picked.
+test('MetaMask-like: a wallet sharing its name with a Bitcoin wallet waits to be picked after a reload, and buys', async ({
   page,
 }) => {
   const errors = watchForPageErrors(page);
@@ -52,6 +53,8 @@ test('MetaMask-like: a wallet sharing its name with a Bitcoin wallet reconnects 
   await expect(banner(page).getByText(wallet.address.slice(0, 4))).toBeVisible();
 
   await page.reload();
+  await expect(banner(page).getByRole('button', { name: 'Connect wallet' })).toBeVisible();
+  await chooseWallet(page, 'MetaMask');
   await expect(banner(page).getByText(wallet.address.slice(0, 4))).toBeVisible();
 
   const number = pick();

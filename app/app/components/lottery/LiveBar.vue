@@ -37,8 +37,9 @@ const duration = computed(() => `${Math.max(18, props.feed.length * 4)}s`);
 </script>
 
 <template>
-  <LotterySurface as="div" sunken rounded="rounded-full">
-    <div class="flex items-center gap-3 px-2 py-2 sm:gap-4 sm:pe-5">
+  <!-- One pill where there is room; in a narrow column the ticker wraps onto its own line. -->
+  <LotterySurface as="div" sunken rounded="rounded-[1.4rem]">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-2 py-2 sm:gap-x-4 sm:pe-5">
       <span class="status" :data-status="status">
         <span class="dot" />
         <span class="kicker text-[0.65rem] text-current">{{ label }}</span>
@@ -62,7 +63,7 @@ const duration = computed(() => `${Math.max(18, props.feed.length * 4)}s`);
         {{ t('live.picking', { n: picking }, picking) }}<span class="dots"><i>.</i><i>.</i><i>.</i></span>
       </span>
 
-      <div class="ticker min-w-0 flex-1" dir="ltr" aria-hidden="true">
+      <div class="ticker min-w-48 flex-1" dir="ltr" aria-hidden="true">
         <div v-if="props.feed.length" class="track" :style="{ '--duration': duration }">
           <template v-for="copy in 2" :key="copy">
             <span v-for="item in props.feed" :key="`${copy}-${item.key}`" class="item" :dir="itemDir">

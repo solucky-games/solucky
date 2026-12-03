@@ -32,6 +32,8 @@ export default defineConfig({
       HOST: '127.0.0.1',
       NUXT_PUBLIC_CLUSTER: 'localnet',
       NUXT_PUBLIC_RPC_URL: RPC_URL,
+      // Bun passes app/.env along: its upstream would send the server's reads to another cluster.
+      NUXT_RPC_UPSTREAM: '',
     },
   },
 });
