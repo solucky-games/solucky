@@ -113,18 +113,23 @@ let leftAt = 0;
       />
 
       <LotteryStage class="enter" style="--i: 1" />
-      <LotteryLiveBar class="enter" style="--i: 2" :feed="feed" />
 
-      <!-- The roulette plays at its casino table: the wheel, the felt and the bets; the bets in play below it. -->
-      <template v-if="game === GameKind.Roulette">
-        <RouletteTable class="enter" style="--i: 3" />
-        <LotteryTicketsPanel class="enter" style="--i: 4" />
-      </template>
-      <div v-else class="grid grid-cols-1 items-start gap-7 lg:grid-cols-12 lg:items-stretch">
-        <LotteryPlayPanel class="enter lg:col-span-7" style="--i: 3" />
-        <LotteryTicketsPanel class="enter lg:col-span-5" style="--i: 4" />
+      <!--
+        The game takes two thirds, on the left (the roulette at its casino
+        table, the others at the number line), with the past draws under it;
+        the right third, beside both, is the table's life: who is here and the
+        tickets in play, the list growing to keep the column as tall as the
+        left one. Phones stack them: the game, the table's life, the past draws.
+      -->
+      <div class="grid grid-cols-1 gap-7 lg:grid-cols-3">
+        <RouletteTable v-if="game === GameKind.Roulette" class="enter lg:col-span-2" style="--i: 2" />
+        <LotteryPlayPanel v-else class="enter lg:col-span-2" style="--i: 2" />
+        <div class="flex min-w-0 flex-col gap-7 lg:col-start-3 lg:row-span-2 lg:row-start-1">
+          <LotteryLiveBar class="enter" style="--i: 3" :feed="feed" />
+          <LotteryTicketsPanel class="enter lg:flex-1" style="--i: 4" />
+        </div>
+        <LotteryHistoryPanel class="enter lg:col-span-2" style="--i: 5" />
       </div>
-      <LotteryHistoryPanel class="enter" style="--i: 5" />
     </UContainer>
     <LotteryDrawReveal />
   </div>
