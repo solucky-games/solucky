@@ -37,8 +37,11 @@ useSeoMeta({ title, ogTitle: title, description: lead, ogDescription: lead });
 // The winner's share of a pot (`prizeFor`), and the rest: the fee and the carry-over.
 const intl = useIntlLocale();
 const percent = computed(() => new Intl.NumberFormat(intl.value, { style: 'percent' }));
-const share = computed(() => percent.value.format(0.8));
-const rest = computed(() => percent.value.format(0.2));
+// The roulette pays its winners half of a round's bets; the rest, less the fee, goes to its weekly pot.
+const roulette = computed(() => slug.value === 'roulette');
+const winnerShare = computed(() => (roulette.value ? 0.5 : 0.8));
+const share = computed(() => percent.value.format(winnerShare.value));
+const rest = computed(() => percent.value.format(1 - winnerShare.value));
 
 // Each game's four steps, under landing.<game>.steps.
 const STEPS = {
@@ -237,10 +240,13 @@ useHead(() => ({
           <p class="readout text-7xl leading-none sm:text-8xl" aria-hidden="true">{{ share }}</p>
           <div>
             <h3 class="text-xl font-medium text-highlighted">
-              <span class="sr-only">{{ share }}</span> {{ t('home.split.title') }}
+              <span class="sr-only">{{ share }}</span>
+              {{ t(roulette ? 'home.split.rouletteTitle' : 'home.split.title') }}
             </h3>
-            <p class="mt-2 text-sm text-pretty text-muted">{{ t('home.split.lead', { rest }) }}</p>
-            <div class="gauge mt-6 h-3" style="--p: 0.8" aria-hidden="true"><i /></div>
+            <p class="mt-2 text-sm text-pretty text-muted">
+              {{ t(roulette ? 'home.split.rouletteLead' : 'home.split.lead', { rest }) }}
+            </p>
+            <div class="gauge mt-6 h-3" :style="{ '--p': winnerShare }" aria-hidden="true"><i /></div>
             <p class="kicker mt-3 flex justify-between gap-4 text-[0.6rem]">
               <span>{{ t('home.split.winner') }}</span>
               <span>{{ t('home.split.fee') }} · {{ t('home.split.carry') }}</span>

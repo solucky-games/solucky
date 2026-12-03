@@ -15,6 +15,7 @@ import {
   findGamePda,
   findRoundPda,
   findTicketPda,
+  GameKind,
   SOLUCKY_PROGRAM_ADDRESS,
 } from '@solucky/client';
 
@@ -41,6 +42,8 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * moment: one more read after two seconds.
  */
 export async function readPlay(kind: number, period: number, numbers: number[]): Promise<ServerMessage | null> {
+  // ponytail: the roulette takes stakes, not tickets, and a bet does not say when it was placed; its bets get no toast until the server reads `BetPlaced` events.
+  if (kind === GameKind.Roulette) return null;
   const config = useRuntimeConfig();
   const rpc = createSolanaRpc(serverRpcUrl(config));
   const programAddress = config.public.programId ? address(config.public.programId) : SOLUCKY_PROGRAM_ADDRESS;

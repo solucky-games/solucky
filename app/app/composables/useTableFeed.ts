@@ -26,7 +26,7 @@ function push(item: FeedItem) {
  * ticker on the play page. The toasts, for the whole site, are AppLive's.
  */
 export function useTableFeed() {
-  const { tickets, kind, period, loading, reloadRound } = useLottery();
+  const { tickets, bets, kind, period, loading, reloadRound } = useLottery();
   const { address } = useWallet();
   const live = useLive();
 
@@ -59,6 +59,26 @@ export function useTableFeed() {
               owner: ticket.data.owner,
               number: ticket.data.number,
               mine: ticket.data.owner === address.value,
+            });
+          }
+        },
+        { immediate: true },
+      );
+      // The roulette: a player's first stake of the round, with one of its numbers.
+      const freshBets = ticketWatcher();
+      watch(
+        [bets, () => `${kind.value}:${period.value}`, loading],
+        ([list, round, isLoading]) => {
+          if (isLoading) return;
+          for (const bet of freshBets(list, round)) {
+            push({
+              key: `bet:${bet.address}`,
+              kind: 'ticket',
+              cc: countryFromBytes(bet.data.country),
+              at: Date.now(),
+              owner: bet.data.owner,
+              number: bet.data.stakes.findIndex((stake) => stake > 0n),
+              mine: bet.data.owner === address.value,
             });
           }
         },

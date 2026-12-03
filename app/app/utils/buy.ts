@@ -115,3 +115,37 @@ export function batchCost({
   const each = price + rent(ticketSize) + (lottery ? 4n * rentPerByte : 0n);
   return BigInt(count) * each + (roundExists ? 0n : rent(roundSize)) + BigInt(transactions) * FEE_ALLOWANCE;
 }
+
+/**
+ * What staking `staked` lamports at the roulette takes from the wallet: the
+ * stakes, the rent of the player's bet if this opens it, the round's rent
+ * for its first player, and a fee allowance for each transaction. The bet's
+ * rent comes back once the round is drawn.
+ */
+export function betCost({
+  staked,
+  transactions,
+  betExists,
+  roundExists,
+  betSize,
+  roundSize,
+  rentPerByte,
+  overhead = 128n,
+}: {
+  staked: bigint;
+  transactions: number;
+  betExists: boolean;
+  roundExists: boolean;
+  betSize: number;
+  roundSize: number;
+  rentPerByte: bigint;
+  overhead?: bigint;
+}): bigint {
+  const rent = (bytes: number) => (overhead + BigInt(bytes)) * rentPerByte;
+  return (
+    staked +
+    (betExists ? 0n : rent(betSize)) +
+    (roundExists ? 0n : rent(roundSize)) +
+    BigInt(transactions) * FEE_ALLOWANCE
+  );
+}

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { Account } from '@solana/kit';
-import { countryFromBytes, flagEmoji, GameKind, type Ticket } from '@solucky/client';
+import { type Bet, countryFromBytes, flagEmoji, GameKind, type Ticket } from '@solucky/client';
 
 const { t } = useI18n();
 const localePath = useLocalePath();
 const { lottery, settled, pending, totals, busy, settle, reclaimable, reclaim, loading } = useLottery();
 const { connected, address } = useWallet();
 
-const leftovers = ref<Account<Ticket>[]>([]);
+const leftovers = ref<Account<Ticket | Bet>[]>([]);
 async function loadLeftovers() {
   leftovers.value = connected.value ? await reclaimable().catch(() => []) : [];
 }

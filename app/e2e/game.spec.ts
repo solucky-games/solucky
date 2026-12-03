@@ -130,13 +130,15 @@ test('the home is the roulette: a bet one wallet places lands on every table', a
   if (left < 25_000) await page.waitForTimeout(left + 1_500);
   const number = 10 + Math.floor(Math.random() * 80);
   await felt(page)
-    .getByRole('button', { name: `${number}, free` })
+    .getByRole('button', { name: `${number}, no bets` })
     .click();
-  await expect(felt(page).getByRole('button', { name: `${number}, in your chips` })).toBeVisible();
-  await page.getByRole('button', { name: 'Place 1 bet for ◎0.1' }).click();
+  await expect(felt(page).getByRole('button', { name: `${number}, ◎0.1 in your chips` })).toBeVisible();
+  await page.getByRole('button', { name: 'Place ◎0.1' }).click();
 
-  await expect(felt(page).getByRole('button', { name: `${number}, your bet` })).toBeVisible();
-  await expect(felt(watcher).getByRole('button', { name: new RegExp(`^${number}, bet by `) })).toBeVisible();
+  await expect(felt(page).getByRole('button', { name: `${number}, your ◎0.1 leads` })).toBeVisible();
+  await expect(
+    felt(watcher).getByRole('button', { name: new RegExp(`^${number}, top stake ◎0\\.1 by `) }),
+  ).toBeVisible();
   expect(errors).toEqual([]);
   expect(watcherErrors).toEqual([]);
 });

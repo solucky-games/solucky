@@ -26,7 +26,7 @@ const {
   pot,
   prize,
   carry,
-  carryIn,
+  round,
   feeBps,
   tickets,
   players,
@@ -128,12 +128,9 @@ watch(pot, (to, from) => {
           <span class="text-dimmed" aria-hidden="true">·</span>
           <span class="text-muted">{{ t('stage.winnerTakes', { prize: formatSol(prize, 3) }) }}</span>
         </p>
-        <p v-if="carry > 0n" class="mt-1 text-xs text-muted">
-          {{
-            kind === GameKind.Roulette
-              ? t('pot.jackpot', { carry: formatSol(carryIn, 3), jackpot: formatSol(carry, 3) })
-              : t('pot.carried', { carry: formatSol(carry, 3) })
-          }}
+        <!-- The roulette's carry is its weekly pot, shown at its table. -->
+        <p v-if="carry > 0n && kind !== GameKind.Roulette" class="mt-1 text-xs text-muted">
+          {{ t('pot.carried', { carry: formatSol(carry, 3) }) }}
         </p>
       </div>
 
@@ -166,12 +163,15 @@ watch(pot, (to, from) => {
       class="mx-3 mb-3 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 rounded-[1.5rem] px-4 py-3 shadow-(--neu-in-sm) sm:mx-6 sm:mb-6 sm:px-5 lg:justify-between"
     >
       <div class="flex flex-wrap justify-center gap-x-6 gap-y-3 sm:gap-8">
-        <LotteryStat :label="t('stat.tickets')" :value="tickets.length" />
+        <LotteryStat v-if="kind === GameKind.Roulette" :label="t('stat.bets')" :value="round?.data.ticketCount ?? 0" />
+        <LotteryStat v-else :label="t('stat.tickets')" :value="tickets.length" />
         <LotteryStat :label="t('stat.players')" :value="players" />
         <LotteryStat :label="t('stat.countries')" :value="countries" />
         <LotteryStat v-if="!lottery" :label="t('stat.waiting')" :value="formatNumber(unchecked)" />
       </div>
-      <p class="hidden text-center text-xs text-muted xl:block">{{ t('pot.split', { fee }) }}</p>
+      <p class="hidden text-center text-xs text-muted xl:block">
+        {{ t(kind === GameKind.Roulette ? 'pot.splitRoulette' : 'pot.split', { fee }) }}
+      </p>
       <NuxtLink
         v-if="drawing"
         :to="localePath(roundPath(drawing.data.kind, drawing.data.period))"

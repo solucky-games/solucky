@@ -1,0 +1,125 @@
+<script setup lang="ts">
+import { countryFromBytes, flagEmoji } from '@solucky/client';
+
+/**
+ * The bets of the roulette's round on sale: the connected wallet's stakes,
+ * number by number, each with where it stands (leading its number, sharing
+ * the lead or behind), then every player's bet as it lands.
+ */
+const { t } = useI18n();
+const intl = useIntlLocale();
+const { board, bets, myStakes, myChance, loading } = useLottery();
+const { address, connected } = useWallet();
+const { explorer } = useSolana();
+
+/** Your stakes, the highest first. */
+const stakes = computed(() =>
+  myStakes.value
+    .map((stake, n) => {
+      const top = board.value.top[n] ?? 0n;
+      const state = stake < top ? 'behind' : (board.value.ties[n] ?? 0) > 1 ? 'sharing' : 'leading';
+      return { n, stake, state } as const;
+    })
+    .filter(({ stake }) => stake > 0n)
+    .sort((a, b) => (a.stake === b.stake ? a.n - b.n : a.stake > b.stake ? -1 : 1)),
+);
+const TONE = { leading: 'text-success', sharing: 'text-info', behind: 'text-warning' } as const;
+
+/** Every bet of the round, the biggest first. */
+const rows = computed(() =>
+  bets.value
+    .map(({ address: key, data }) => {
+      const placed = data.stakes.filter((stake) => stake > 0n);
+      return {
+        key,
+        owner: data.owner,
+        cc: countryFromBytes(data.country),
+        numbers: placed.length,
+        total: placed.reduce((a, b) => a + b, 0n),
+      };
+    })
+    .sort((a, b) => (a.total === b.total ? 0 : a.total > b.total ? -1 : 1)),
+);
+</script>
+
+<template>
+  <LotterySurface>
+    <div class="flex h-full flex-col gap-7 p-5 sm:p-7">
+      <section>
+        <header class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h2 class="kicker flex items-center gap-2">
+            <UIcon name="i-lucide-coins" class="size-4 text-primary" />
+            {{ t('stat.yourBets') }}
+            <span class="font-mono text-highlighted tabular-nums">{{ stakes.length }}</span>
+          </h2>
+          <p v-if="myChance !== null" class="flex items-baseline gap-2">
+            <span class="kicker text-[0.65rem]">{{ t('stat.winChance') }}</span>
+            <LotteryPercent :ratio="myChance" class="font-mono text-lg text-secondary tabular-nums" />
+          </p>
+        </header>
+        <ul v-if="stakes.length" class="mt-4 max-h-56 space-y-1 overflow-y-auto overscroll-contain text-sm">
+          <li
+            v-for="row in stakes"
+            :key="row.n"
+            class="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-3 py-1.5 shadow-(--neu-xs)"
+          >
+            <span class="font-mono text-highlighted tabular-nums" dir="ltr">{{ formatNumber(row.n) }}</span>
+            <span class="font-mono text-toned tabular-nums" dir="ltr">◎{{ formatSol(row.stake) }}</span>
+            <span class="kicker text-[0.6rem]" :class="TONE[row.state]">{{ t(`roulette.${row.state}`) }}</span>
+          </li>
+        </ul>
+        <p v-else class="mt-4 text-sm text-pretty text-muted">
+          {{ connected ? t('roulette.yourNone') : t('tickets.connect') }}
+        </p>
+      </section>
+
+      <section class="flex min-h-0 flex-1 flex-col">
+        <h2 class="kicker mb-3 flex items-center gap-2">
+          <span class="live-dot" aria-hidden="true" />
+          {{ t('stat.bets') }}
+          <span class="ms-auto font-mono tabular-nums" dir="ltr">{{ formatNumber(rows.length) }}</span>
+        </h2>
+        <!-- The list scrolls in its well and never makes the panel taller (see LotteryTicketsPanel). -->
+        <div class="relative h-80 lg:h-auto lg:min-h-72 lg:flex-1">
+          <div class="absolute inset-0 overflow-y-auto overscroll-contain rounded-[1.25rem] p-2.5 shadow-(--neu-in-sm)">
+            <div v-if="loading" class="space-y-2 p-1">
+              <USkeleton v-for="i in 6" :key="i" class="h-5 w-full" />
+            </div>
+            <UEmpty
+              v-else-if="!rows.length"
+              icon="i-lucide-coins"
+              :title="t('roulette.noBets')"
+              variant="naked"
+              class="h-full"
+            />
+            <ol v-else class="space-y-0.5 text-xs">
+              <li
+                v-for="row in rows"
+                :key="row.key"
+                class="grid grid-cols-[minmax(0,1fr)_1.25rem_auto_auto] items-center gap-2 rounded-lg px-2 py-1.5 tabular-nums sm:gap-3"
+                :class="row.owner === address ? 'text-primary' : 'text-toned'"
+              >
+                <ULink
+                  :to="explorer('address', row.owner)"
+                  target="_blank"
+                  class="truncate font-mono hover:text-primary"
+                  :title="row.owner"
+                  dir="ltr"
+                >
+                  {{ shortAddress(row.owner, 5) }}
+                </ULink>
+                <span class="text-center" :title="countryName(row.cc, intl, t('country.private'))">
+                  {{ flagEmoji(row.cc) }}
+                </span>
+                <span class="text-muted">{{ t('roulette.numbers', { n: row.numbers }, row.numbers) }}</span>
+                <span class="text-end font-mono whitespace-nowrap text-highlighted" dir="ltr">
+                  ◎{{ formatSol(row.total) }}
+                </span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </div>
+  </LotterySurface>
+</template>
