@@ -2,10 +2,7 @@
 //! hands' totals and who wins, and what the house takes. `deal_table` uses
 //! them on-chain; tests and clients can replay any deal.
 
-use crate::{
-    constants::{BANKER_COMMISSION_BPS, BPS_DENOMINATOR, NO_CARD},
-    state::Outcome,
-};
+use crate::{constants::NO_CARD, state::Outcome};
 
 /// A dealt hand: the Player's and the Banker's cards (`NO_CARD` for a third
 /// card not drawn) and the outcome.
@@ -92,12 +89,6 @@ pub fn deal(randomness: &[u8; 32]) -> Deal {
         banker,
         outcome,
     }
-}
-
-/// The casino's 5% of a Banker win: of the stake won, rounded down.
-pub fn commission_for(stake: u64) -> u64 {
-    // bps <= 10_000, so the result always fits in a u64.
-    (u128::from(stake) * u128::from(BANKER_COMMISSION_BPS) / BPS_DENOMINATOR) as u64
 }
 
 #[cfg(test)]
@@ -215,12 +206,5 @@ mod tests {
                 assert!(*card < 52 || *card == NO_CARD);
             }
         }
-    }
-
-    #[test]
-    fn the_commission_is_five_percent_rounded_down() {
-        assert_eq!(commission_for(2_000_000), 100_000);
-        assert_eq!(commission_for(19), 0);
-        assert_eq!(commission_for(u64::MAX), u64::MAX / 20);
     }
 }

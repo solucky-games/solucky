@@ -19,8 +19,8 @@ import {
   getHiddenPrefixEncoder,
   getStructDecoder,
   getStructEncoder,
-  getU64Decoder,
-  getU64Encoder,
+  getU8Decoder,
+  getU8Encoder,
   type Address,
   type FixedSizeCodec,
   type FixedSizeDecoder,
@@ -28,6 +28,7 @@ import {
   type HasAddress,
   type ReadonlyUint8Array,
 } from '@solana/kit';
+import { getSideDecoder, getSideEncoder, type Side, type SideArgs } from '../types';
 
 export const TABLE_JOINED_EVENT_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
   29, 211, 20, 117, 168, 33, 234, 24,
@@ -37,12 +38,13 @@ export function getTableJoinedEventDiscriminatorBytes(): ReadonlyUint8Array {
   return fixEncoderSize(getBytesEncoder(), 8).encode(TABLE_JOINED_EVENT_DISCRIMINATOR);
 }
 
-export type TableJoinedEvent = { table: Address; joiner: Address; targetSlot: bigint };
+export type TableJoinedEvent = { table: Address; player: Address; side: Side; seat: number };
 
 export type TableJoinedEventArgs = {
   table: Address | HasAddress;
-  joiner: Address | HasAddress;
-  targetSlot: number | bigint;
+  player: Address | HasAddress;
+  side: SideArgs;
+  seat: number;
 };
 
 /** Gets the encoder for {@link TableJoinedEventArgs} event data. */
@@ -50,8 +52,9 @@ export function getTableJoinedEventEncoder(): FixedSizeEncoder<TableJoinedEventA
   return getHiddenPrefixEncoder(
     getStructEncoder([
       ['table', getAddressEncoder()],
-      ['joiner', getAddressEncoder()],
-      ['targetSlot', getU64Encoder()],
+      ['player', getAddressEncoder()],
+      ['side', getSideEncoder()],
+      ['seat', getU8Encoder()],
     ]),
     [getConstantEncoder(TABLE_JOINED_EVENT_DISCRIMINATOR)],
   );
@@ -62,8 +65,9 @@ export function getTableJoinedEventDecoder(): FixedSizeDecoder<TableJoinedEvent>
   return getHiddenPrefixDecoder(
     getStructDecoder([
       ['table', getAddressDecoder()],
-      ['joiner', getAddressDecoder()],
-      ['targetSlot', getU64Decoder()],
+      ['player', getAddressDecoder()],
+      ['side', getSideDecoder()],
+      ['seat', getU8Decoder()],
     ]),
     [getConstantDecoder(TABLE_JOINED_EVENT_DISCRIMINATOR)],
   );

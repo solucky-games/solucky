@@ -13,6 +13,8 @@ import {
   fixEncoderSize,
   getAddressDecoder,
   getAddressEncoder,
+  getArrayDecoder,
+  getArrayEncoder,
   getBytesDecoder,
   getBytesEncoder,
   getConstantDecoder,
@@ -21,6 +23,8 @@ import {
   getHiddenPrefixEncoder,
   getStructDecoder,
   getStructEncoder,
+  getU16Decoder,
+  getU16Encoder,
   getU64Decoder,
   getU64Encoder,
   type Address,
@@ -40,25 +44,33 @@ export function getTableDealtEventDiscriminatorBytes(): ReadonlyUint8Array {
 
 export type TableDealtEvent = {
   table: Address;
+  round: number;
+  seats: Array<Address>;
   slot: bigint;
   slotHash: ReadonlyUint8Array;
   randomness: ReadonlyUint8Array;
   playerCards: ReadonlyUint8Array;
   bankerCards: ReadonlyUint8Array;
   outcome: Outcome;
+  pot: bigint;
   payout: bigint;
+  royalty: bigint;
   fee: bigint;
 };
 
 export type TableDealtEventArgs = {
   table: Address | HasAddress;
+  round: number;
+  seats: Array<Address | HasAddress>;
   slot: number | bigint;
   slotHash: ReadonlyUint8Array;
   randomness: ReadonlyUint8Array;
   playerCards: ReadonlyUint8Array;
   bankerCards: ReadonlyUint8Array;
   outcome: OutcomeArgs;
+  pot: number | bigint;
   payout: number | bigint;
+  royalty: number | bigint;
   fee: number | bigint;
 };
 
@@ -67,13 +79,17 @@ export function getTableDealtEventEncoder(): FixedSizeEncoder<TableDealtEventArg
   return getHiddenPrefixEncoder(
     getStructEncoder([
       ['table', getAddressEncoder()],
+      ['round', getU16Encoder()],
+      ['seats', getArrayEncoder(getAddressEncoder(), { size: 8 })],
       ['slot', getU64Encoder()],
       ['slotHash', fixEncoderSize(getBytesEncoder(), 32)],
       ['randomness', fixEncoderSize(getBytesEncoder(), 32)],
       ['playerCards', fixEncoderSize(getBytesEncoder(), 3)],
       ['bankerCards', fixEncoderSize(getBytesEncoder(), 3)],
       ['outcome', getOutcomeEncoder()],
+      ['pot', getU64Encoder()],
       ['payout', getU64Encoder()],
+      ['royalty', getU64Encoder()],
       ['fee', getU64Encoder()],
     ]),
     [getConstantEncoder(TABLE_DEALT_EVENT_DISCRIMINATOR)],
@@ -85,13 +101,17 @@ export function getTableDealtEventDecoder(): FixedSizeDecoder<TableDealtEvent> {
   return getHiddenPrefixDecoder(
     getStructDecoder([
       ['table', getAddressDecoder()],
+      ['round', getU16Decoder()],
+      ['seats', getArrayDecoder(getAddressDecoder(), { size: 8 })],
       ['slot', getU64Decoder()],
       ['slotHash', fixDecoderSize(getBytesDecoder(), 32)],
       ['randomness', fixDecoderSize(getBytesDecoder(), 32)],
       ['playerCards', fixDecoderSize(getBytesDecoder(), 3)],
       ['bankerCards', fixDecoderSize(getBytesDecoder(), 3)],
       ['outcome', getOutcomeDecoder()],
+      ['pot', getU64Decoder()],
       ['payout', getU64Decoder()],
+      ['royalty', getU64Decoder()],
       ['fee', getU64Decoder()],
     ]),
     [getConstantDecoder(TABLE_DEALT_EVENT_DISCRIMINATOR)],
