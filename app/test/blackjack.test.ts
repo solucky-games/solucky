@@ -1,150 +1,224 @@
 import { describe, expect, it } from 'vitest';
 
+import type { BlackjackTerms } from '../app/utils/blackjack';
 import {
   type BlackjackTable,
   dealHand,
-  expireMove,
   handValue,
-  newDeck,
-  playMove,
+  newTable,
+  PAUSE_MS,
+  playBlackjack,
+  tick,
   viewOf,
 } from '../server/utils/blackjack';
 import { parseClientMessage } from '../server/utils/live';
 
 const NOW = 1_000_000;
+const who = (a: string) => ({ a, name: null, cc: null, av: null });
 
-function table(): BlackjackTable {
-  const player = (peer: string) => ({ peer, who: null, cc: null });
-  return {
-    id: 't',
-    players: [player('a'), player('b')],
-    hands: [[], []],
-    stood: [false, false],
-    deck: [],
-    turn: null,
-    deadline: 0,
-    result: null,
-    first: 0,
-    score: [0, 0],
-    again: [false, false],
-    gone: null,
-  };
-}
-
-/** A hand dealt from a stacked deck: the first player's two cards, the second's two, then the hits in order. */
-function dealt(...cards: string[]) {
-  const t = table();
-  dealHand(t, NOW, cards.reverse());
+/** A full table of these sides, its seats named 'p0', 'p1'… */
+function table(sides: [number, number] = [1, 1], target = 3): BlackjackTable {
+  const terms: BlackjackTerms = { entry: '100000000', sides, target, feeBps: 1_000 };
+  const t = newTable('table', who('creator'), terms);
+  t.seats = t.seats.map((_, i) => ({ a: `p${i}`, who: null, cards: [], stood: false }));
   return t;
 }
 
+/** A deck that deals these hands (two cards each, seat by seat), then `rest` in order. */
+function stacked(hands: [string, string][], rest: string[] = []): string[] {
+  const dealt = [...hands.map((hand) => hand[0]), ...hands.map((hand) => hand[1]), ...rest];
+  return dealt.reverse();
+}
+
 describe('blackjack', () => {
-  it('counts aces as 11 unless that goes over 21', () => {
+  it('counts an ace as 11 unless that goes over 21', () => {
     expect(handValue(['As', 'Kd'])).toEqual({ total: 21, natural: true });
+    expect(handValue(['As', '9d', '5c'])).toEqual({ total: 15, natural: false });
     expect(handValue(['As', 'Ad', '9c'])).toEqual({ total: 21, natural: false });
-    expect(handValue(['As', '6h'])).toEqual({ total: 17, natural: false });
-    expect(handValue(['As', '6h', 'Kc'])).toEqual({ total: 17, natural: false });
-    expect(handValue(['Kh', 'Qs', '5d']).total).toBe(25);
+    expect(handValue(['Ts', '9d', '5c']).total).toBe(24);
   });
 
-  it('shuffles the 52 cards', () => {
-    const deck = newDeck();
-    expect(deck).toHaveLength(52);
-    expect(new Set(deck).size).toBe(52);
-  });
-
-  it('takes turns, skips a player who stood, and pays the higher total', () => {
-    const t = dealt('9s', '7h', 'Td', '6c', '3s');
+  it('gives the move round the seats still in, and the hand to the best side', () => {
+    const t = table([2, 1]);
+    dealHand(
+      t,
+      NOW,
+      stacked([
+        ['Ts', '6h'],
+        ['9s', '9h'],
+        ['Td', '7c'],
+      ]),
+    );
     expect(t.turn).toBe(0);
-    playMove(t, 1, 'hit', NOW); // Not their move: nothing happens.
-    expect(t.hands[1]).toHaveLength(2);
-    playMove(t, 0, 'hit', NOW);
-    expect(handValue(t.hands[0]).total).toBe(19);
+    // Not their turn, and a hit pressed twice draws once.
+    expect(playBlackjack(t, 1, 'stand', NOW)).toBe(false);
+    expect(playBlackjack(t, 0, 'stand', NOW)).toBe(true);
     expect(t.turn).toBe(1);
-    playMove(t, 1, 'stand', NOW);
-    expect(t.turn).toBe(0);
-    playMove(t, 0, 'stand', NOW);
-    expect(t.result).toBe(0);
-    expect(t.score).toEqual([1, 0]);
+    playBlackjack(t, 1, 'stand', NOW);
+    playBlackjack(t, 2, 'stand', NOW);
+    // 18 on the first side beats 17.
     expect(t.turn).toBeNull();
+    expect(t.last).toEqual({ side: 0 });
+    expect(t.score).toEqual([1, 0]);
+    expect(t.nextAt).toBe(NOW + PAUSE_MS);
   });
 
-  it('deals one card for a double click on hit', () => {
-    const t = dealt('9s', '7h', 'Td', '6c', '2s', '3s');
-    playMove(t, 1, 'stand', NOW); // Not their move yet.
-    playMove(t, 0, 'stand', NOW);
-    playMove(t, 1, 'hit', NOW, 2);
-    playMove(t, 1, 'hit', NOW, 2); // The same press again: the hand already holds 3.
-    expect(t.hands[1]).toEqual(['Td', '6c', '2s']);
-    playMove(t, 1, 'hit', NOW, 3);
-    expect(t.hands[1]).toHaveLength(4);
+  it('ignores a second press of hit that arrives after the card', () => {
+    const t = table();
+    dealHand(
+      t,
+      NOW,
+      stacked(
+        [
+          ['2s', '3h'],
+          ['Td', '7c'],
+        ],
+        ['4d', '5d', '6d'],
+      ),
+    );
+    expect(playBlackjack(t, 0, 'hit', NOW, 2)).toBe(true);
+    playBlackjack(t, 1, 'stand', NOW);
+    expect(playBlackjack(t, 0, 'hit', NOW, 2)).toBe(false);
+    expect(t.seats[0]!.cards).toHaveLength(3);
   });
 
-  it('loses a hand that goes over 21 at once', () => {
-    const t = dealt('9s', '7h', 'Td', '6c', 'Ks');
-    playMove(t, 0, 'hit', NOW);
-    expect(t.result).toBe(1);
-    expect(t.score).toEqual([0, 1]);
+  it('ends the hand at once when a whole side is over 21, not before', () => {
+    const t = table([2, 1]);
+    dealHand(
+      t,
+      NOW,
+      stacked(
+        [
+          ['Ts', '6h'],
+          ['Tc', '5h'],
+          ['Td', '7c'],
+        ],
+        ['Kd', 'Qd'],
+      ),
+    );
+    playBlackjack(t, 0, 'hit', NOW);
+    // One of the two is out: their side plays on.
+    expect(t.turn).toBe(1);
+    playBlackjack(t, 1, 'hit', NOW);
+    expect(t.turn).toBeNull();
+    expect(t.last).toEqual({ side: 1 });
   });
 
   it('stands a blackjack at the deal, and it beats any other 21', () => {
-    const t = dealt('As', 'Kh', '7d', '4c', 'Ks');
-    expect(t.stood).toEqual([true, false]);
+    const t = table();
+    dealHand(
+      t,
+      NOW,
+      stacked(
+        [
+          ['As', 'Kh'],
+          ['7d', '7c'],
+        ],
+        ['7h'],
+      ),
+    );
     expect(t.turn).toBe(1);
-    playMove(t, 1, 'hit', NOW);
-    expect(handValue(t.hands[1]).total).toBe(21);
-    expect(t.result).toBe(0);
+    playBlackjack(t, 1, 'hit', NOW);
+    expect(t.last).toEqual({ side: 0 });
   });
 
-  it('pushes on equal totals', () => {
-    const t = dealt('Ts', '8h', '9d', '9c');
-    playMove(t, 0, 'stand', NOW);
-    playMove(t, 1, 'stand', NOW);
-    expect(t.result).toBe('push');
+  it('plays a push again, and the first move goes round', () => {
+    const t = table();
+    const same: [string, string][] = [
+      ['Ts', '8h'],
+      ['Td', '8c'],
+    ];
+    dealHand(t, NOW, stacked(same));
+    expect(t.turn).toBe(0);
+    playBlackjack(t, 0, 'stand', NOW);
+    playBlackjack(t, 1, 'stand', NOW);
+    expect(t.last).toEqual({ side: null });
     expect(t.score).toEqual([0, 0]);
+    expect(tick(t, NOW + PAUSE_MS - 1)).toBe(false);
+    expect(tick(t, NOW + PAUSE_MS)).toBe(true);
+    expect(t.hand).toBe(2);
+    // The second hand's first move is the next seat's (unless the deal stood it).
+    if (!t.seats[1]!.stood) expect(t.turn).toBe(1);
   });
 
-  it('stands a player whose time is up', () => {
-    const t = dealt('Ts', '8h', '9d', '9c');
-    expireMove(t, t.deadline - 1);
-    expect(t.turn).toBe(0);
-    expireMove(t, t.deadline);
-    expect(t.stood[0]).toBe(true);
+  it('stands a player out of time', () => {
+    const t = table();
+    dealHand(
+      t,
+      NOW,
+      stacked([
+        ['Ts', '6h'],
+        ['Td', '7c'],
+      ]),
+    );
+    expect(tick(t, t.deadline - 1)).toBe(false);
+    expect(tick(t, t.deadline)).toBe(true);
+    expect(t.seats[0]!.stood).toBe(true);
     expect(t.turn).toBe(1);
   });
 
-  it('alternates who goes first', () => {
-    const t = dealt('Ts', '8h', '9d', '9c');
-    expect(t.turn).toBe(0);
-    dealHand(t, NOW, ['Ts', '8h', '9d', '9c']);
-    expect(t.turn).toBe(1);
+  it('ends the table when a side has won its hands', () => {
+    const t = table([1, 1], 1);
+    dealHand(
+      t,
+      NOW,
+      stacked([
+        ['Ts', '6h'],
+        ['Td', '7c'],
+      ]),
+    );
+    playBlackjack(t, 0, 'stand', NOW);
+    playBlackjack(t, 1, 'stand', NOW);
+    expect(t).toMatchObject({ status: 'over', winner: 1, nextAt: null });
+    expect(tick(t, NOW + 60_000)).toBe(false);
   });
 
-  it('hides the other hole card and total until the hand is over', () => {
-    const t = dealt('Ts', '8h', '9d', '7c');
-    expect(viewOf(t, 0, NOW)).toMatchObject({
-      you: ['Ts', '8h'],
-      total: 18,
-      them: ['9d', null],
-      theirs: null,
-      turn: 'you',
-      result: null,
-    });
-    expect(viewOf(t, 1, NOW)).toMatchObject({ them: ['Ts', null], turn: 'them' });
-    playMove(t, 0, 'stand', NOW);
-    playMove(t, 1, 'stand', NOW);
-    expect(viewOf(t, 1, NOW)).toMatchObject({ them: ['Ts', '8h'], theirs: 18, result: 'lose', score: [0, 1] });
-    expect(JSON.stringify(viewOf(t, 0, NOW))).not.toContain('deck');
+  it('hides the second card, the total and the deck from the others until the hand ends', () => {
+    const t = table();
+    dealHand(
+      t,
+      NOW,
+      stacked([
+        ['Ts', '6h'],
+        ['Td', '7c'],
+      ]),
+    );
+    const mine = viewOf(t, 'p0', NOW);
+    expect(mine.you).toBe(0);
+    expect(mine.seats[0]).toMatchObject({ cards: ['Ts', '6h'], total: 16 });
+    expect(mine.seats[1]).toMatchObject({ cards: ['Td', null], total: null });
+    const watcher = viewOf(t, null, NOW);
+    expect(watcher.you).toBeNull();
+    expect(watcher.seats.map((seat) => seat!.cards[1])).toEqual([null, null]);
+    expect(JSON.stringify(watcher)).not.toContain('deck');
+    playBlackjack(t, 0, 'stand', NOW);
+    playBlackjack(t, 1, 'stand', NOW);
+    expect(viewOf(t, null, NOW).seats[1]).toMatchObject({ cards: ['Td', '7c'], total: 17 });
   });
 
   it('reads blackjack messages', () => {
-    const proof = { address: '11111111111111111111111111111111', expires: 1_900_000_000, signature: 'c2ln' };
-    expect(parseClientMessage(JSON.stringify({ t: 'bj', a: 'join', proof }))).toEqual({ t: 'bj', a: 'join', proof });
-    expect(parseClientMessage('{"t":"bj","a":"join"}')).toEqual({ t: 'bj', a: 'join' });
-    expect(parseClientMessage('{"t":"bj","a":"stand","proof":1}')).toEqual({ t: 'bj', a: 'stand' });
-    expect(parseClientMessage('{"t":"bj","a":"hit","n":2}')).toEqual({ t: 'bj', a: 'hit', n: 2 });
-    expect(parseClientMessage('{"t":"bj","a":"hit"}')).toBeNull();
-    expect(parseClientMessage('{"t":"bj","a":"double"}')).toBeNull();
+    const proof = { address: '11111111111111111111111111111111', expires: 1, signature: 'c2ln' };
+    const m = '11111111111111111111111111111111';
+    expect(parseClientMessage(JSON.stringify({ t: 'bj', a: 'lobby', proof }))).toEqual({ t: 'bj', a: 'lobby', proof });
+    expect(parseClientMessage('{"t":"bj","a":"lobby"}')).toEqual({ t: 'bj', a: 'lobby' });
+    expect(parseClientMessage(`{"t":"bj","a":"watch","m":"${m}"}`)).toEqual({ t: 'bj', a: 'watch', m });
+    expect(parseClientMessage('{"t":"bj","a":"watch","m":"x"}')).toBeNull();
+    expect(parseClientMessage('{"t":"bj","a":"act","move":{"a":"hit","n":2}}')).toEqual({
+      t: 'bj',
+      a: 'act',
+      move: { a: 'hit', n: 2 },
+    });
+    expect(parseClientMessage('{"t":"bj","a":"act","move":{"a":"hit"}}')).toBeNull();
+    expect(parseClientMessage('{"t":"bj","a":"act","move":{"a":"double"}}')).toBeNull();
+    expect(parseClientMessage('{"t":"bj","a":"say","c":"v","s":"  good\\nluck "}')).toEqual({
+      t: 'bj',
+      a: 'say',
+      c: 'v',
+      s: 'good luck',
+    });
+    expect(parseClientMessage(`{"t":"bj","a":"invite","to":"${m}"}`)).toEqual({ t: 'bj', a: 'invite', to: m });
+    expect(parseClientMessage('{"t":"bj","a":"invite"}')).toBeNull();
+    expect(parseClientMessage('{"t":"bj","a":"leave"}')).toEqual({ t: 'bj', a: 'leave' });
     expect(parseClientMessage('{"t":"bj"}')).toBeNull();
   });
 });

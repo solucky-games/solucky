@@ -1,4 +1,4 @@
-import { generateKeyPairSync } from 'node:crypto';
+import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync } from 'node:crypto';
 
 import type { Page } from '@playwright/test';
 import {
@@ -44,6 +44,21 @@ export async function jumpToNextDay(offsetMs = 60_000): Promise<number> {
   await rpc('surfnet_timeTravel', [{ absoluteTimestamp: day * DAY_MS + offsetMs }]);
   return day;
 }
+
+/**
+ * The key the browser tests' server deals poker with (`NUXT_DEALER_KEYPAIR` in
+ * playwright.config.ts): made from a phrase, so the server and the tests agree
+ * on it without a keypair file. `installTestDealer` makes it the dealer of the
+ * local chain, the only place it is one.
+ */
+export const TEST_DEALER = (() => {
+  const seed = createHash('sha256').update('solucky browser tests: poker dealer').digest();
+  // PKCS #8 for Ed25519 is this prefix and the 32-byte seed.
+  const der = Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), seed]);
+  const jwk = createPublicKey(createPrivateKey({ key: der, format: 'der', type: 'pkcs8' })).export({ format: 'jwk' });
+  const publicKey = Buffer.from(jwk.x!, 'base64url');
+  return { address: getAddressDecoder().decode(publicKey) as string, bytes: [...seed, ...publicKey] };
+})();
 
 export async function airdrop(address: string, lamports: number): Promise<void> {
   await rpc('requestAirdrop', [address, lamports]);
