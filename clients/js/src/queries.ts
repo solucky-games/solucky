@@ -17,11 +17,13 @@ import {
   type Bet,
   decodeBet,
   decodeMatch,
+  decodePokerTable,
   decodeRound,
   decodeTable,
   decodeTicket,
   getBetDiscriminatorBytes,
   getMatchDiscriminatorBytes,
+  getPokerTableDiscriminatorBytes,
   getRoundDiscriminatorBytes,
   getRoundSize,
   getTableDiscriminatorBytes,
@@ -34,6 +36,8 @@ import {
   type Ticket,
   type Match,
   type MatchStatus,
+  type PokerStatus,
+  type PokerTable,
 } from './generated';
 import { type Board, readBoard } from './roulette';
 import type { GameKind } from './time';
@@ -247,4 +251,19 @@ export async function fetchMatches(
   if (joiner) filters.push(memcmp(MATCH_OFFSETS.joiner, joiner));
   const matches = await programAccounts(rpc, filters, decodeMatch, programAddress);
   return matches.sort((a, b) => Number(b.data.endedAt - a.data.endedAt));
+}
+
+/** Byte offsets of `PokerTable` fields, after the 8-byte discriminator. */
+export const POKER_OFFSETS = { status: 8, creator: 9 } as const;
+
+/** Poker tables: all of them, or those with this status or creator. */
+export async function fetchPokerTables(
+  rpc: ProgramAccountsRpc,
+  { status, creator }: { status?: PokerStatus; creator?: Address } = {},
+  programAddress: Address = SOLUCKY_PROGRAM_ADDRESS,
+): Promise<Account<PokerTable>[]> {
+  const filters = [memcmp(0, getPokerTableDiscriminatorBytes())];
+  if (status !== undefined) filters.push(memcmp(POKER_OFFSETS.status, Uint8Array.of(status)));
+  if (creator) filters.push(memcmp(POKER_OFFSETS.creator, creator));
+  return programAccounts(rpc, filters, decodePokerTable, programAddress);
 }
