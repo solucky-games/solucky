@@ -11,6 +11,7 @@
  * a dropped socket only dims the "live" light, the game keeps working without it.
  */
 import type { BlackjackView } from '~/utils/blackjack';
+import type { PokerChat, PokerHand, PokerNews, PokerSummary, PokerView } from '~/utils/poker';
 import type { Who } from '~/utils/profile';
 
 export type LiveStatus = 'connecting' | 'live' | 'offline';
@@ -28,7 +29,7 @@ export type LiveEvent =
   | { t: 'bet'; g: number }
   /** A player with a profile signed in. */
   | { t: 'login'; who: Who; online: number }
-  | Extract<ServerMessage, { t: 'signup' | 'play' | 'win' | 'bj' | 'qm' }>;
+  | Extract<ServerMessage, { t: 'signup' | 'play' | 'win' | 'bj' | 'qm' | 'pk' }>;
 
 type ServerMessage =
   | { t: 'hello'; id: string; online: number; peers: LivePeer[] }
@@ -46,7 +47,13 @@ type ServerMessage =
   /** Your blackjack table as you see it, or null for none (useBlackjack). */
   | { t: 'bj'; v: BlackjackView | null }
   /** The Queens match at address `m` changed on-chain (useQueens reads it). */
-  | { t: 'qm'; m: string };
+  | { t: 'qm'; m: string }
+  /** Poker (usePoker): the list of tables, or the table `id` as you see it, lines of its chat, or its news. */
+  | { t: 'pk'; l: PokerSummary[] }
+  | { t: 'pk'; id: string; v: PokerView | null }
+  | { t: 'pk'; id: string; c: PokerChat[]; all?: boolean }
+  | { t: 'pk'; id: string; h: PokerHand[]; all?: boolean }
+  | { t: 'pk'; id: string; n: PokerNews };
 
 const HEARTBEAT_MS = 20_000;
 /** The keypad counts as "in use" this long after the last key. */
@@ -167,6 +174,7 @@ export function useLive() {
       case 'win':
       case 'bj':
       case 'qm':
+      case 'pk':
         emit(message);
         break;
     }

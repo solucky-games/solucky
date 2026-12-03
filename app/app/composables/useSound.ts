@@ -6,14 +6,110 @@ const SOUNDS = {
   pot: '/sounds/pot.mp3',
 } as const;
 
-export type SoundName = keyof typeof SOUNDS;
+/** Sounds made on the spot instead of played from a file: the card table's. */
+const SYNTHS = { card, chips, flip, bust, win, turn } as const;
+
+export type SoundName = keyof typeof SOUNDS | keyof typeof SYNTHS;
+
+let context: AudioContext | undefined;
+
+/** A card sliding off the deck: a short breath of noise, falling in pitch. */
+function card(audio: AudioContext) {
+  const length = Math.floor(audio.sampleRate * 0.09);
+  const buffer = audio.createBuffer(1, length, audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 2;
+  const source = audio.createBufferSource();
+  source.buffer = buffer;
+  const filter = audio.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(3200, audio.currentTime);
+  filter.frequency.exponentialRampToValueAtTime(900, audio.currentTime + 0.09);
+  const gain = audio.createGain();
+  gain.gain.value = 0.35;
+  source.connect(filter).connect(gain).connect(audio.destination);
+  source.start();
+}
+
+/** Chips landing on chips: two short, bright clicks. */
+function chips(audio: AudioContext) {
+  for (const [delay, pitch] of [
+    [0, 2900],
+    [0.055, 3500],
+  ] as const) {
+    const at = audio.currentTime + delay;
+    const tone = audio.createOscillator();
+    tone.type = 'triangle';
+    tone.frequency.value = pitch;
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(0.16, at);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + 0.07);
+    tone.connect(gain).connect(audio.destination);
+    tone.start(at);
+    tone.stop(at + 0.08);
+  }
+}
+
+/** Notes played one after another: `[seconds from now, hertz, seconds long]`. */
+function notes(audio: AudioContext, type: OscillatorType, volume: number, score: readonly (readonly number[])[]) {
+  for (const [delay, pitch, length] of score) {
+    const at = audio.currentTime + delay!;
+    const tone = audio.createOscillator();
+    tone.type = type;
+    tone.frequency.value = pitch!;
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(volume, at);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + length!);
+    tone.connect(gain).connect(audio.destination);
+    tone.start(at);
+    tone.stop(at + length! + 0.02);
+  }
+}
+
+/** A card turned over: a snap, lower then higher. */
+function flip(audio: AudioContext) {
+  notes(audio, 'triangle', 0.14, [
+    [0, 700, 0.04],
+    [0.05, 1500, 0.05],
+  ]);
+}
+
+/** A hand over 21: a low note falling. */
+function bust(audio: AudioContext) {
+  const tone = audio.createOscillator();
+  tone.frequency.setValueAtTime(190, audio.currentTime);
+  tone.frequency.exponentialRampToValueAtTime(55, audio.currentTime + 0.35);
+  const gain = audio.createGain();
+  gain.gain.setValueAtTime(0.3, audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.4);
+  tone.connect(gain).connect(audio.destination);
+  tone.start();
+  tone.stop(audio.currentTime + 0.42);
+}
+
+/** A hand won: three notes going up. */
+function win(audio: AudioContext) {
+  notes(audio, 'triangle', 0.16, [
+    [0, 660, 0.18],
+    [0.11, 880, 0.18],
+    [0.22, 1320, 0.4],
+  ]);
+}
+
+/** Your move: a soft bell, twice. */
+function turn(audio: AudioContext) {
+  notes(audio, 'sine', 0.18, [
+    [0, 988, 0.25],
+    [0.16, 1319, 0.35],
+  ]);
+}
 
 const STORAGE_KEY = 'solucky:sound';
 const enabled = ref(true);
-const players = new Map<SoundName, HTMLAudioElement>();
+const players = new Map<keyof typeof SOUNDS, HTMLAudioElement>();
 let loaded = false;
 
-function player(name: SoundName) {
+function player(name: keyof typeof SOUNDS) {
   let audio = players.get(name);
   if (!audio) players.set(name, (audio = new Audio(SOUNDS[name])));
   return audio;
@@ -29,7 +125,7 @@ export function useSound() {
       // Storage can be blocked; sound stays on.
     }
     // Load them all now (about 110 KB), so the first buy doesn't wait for its sound.
-    if (enabled.value) (Object.keys(SOUNDS) as SoundName[]).forEach(player);
+    if (enabled.value) (Object.keys(SOUNDS) as (keyof typeof SOUNDS)[]).forEach(player);
   }
 
   function toggle() {
@@ -43,7 +139,18 @@ export function useSound() {
 
   function play(name: SoundName) {
     if (!import.meta.client || !enabled.value) return;
-    const audio = player(name);
+    if (name in SYNTHS) {
+      try {
+        context ??= new AudioContext();
+        // Browsers keep it suspended before the first interaction; that is fine.
+        if (context.state === 'running') SYNTHS[name as keyof typeof SYNTHS](context);
+        else void context.resume();
+      } catch {
+        // No Web Audio: no card sounds.
+      }
+      return;
+    }
+    const audio = player(name as keyof typeof SOUNDS);
     audio.currentTime = 0;
     // Browsers block audio before the first interaction; that is fine.
     audio.play().catch(() => {});

@@ -67,6 +67,7 @@ describe('sitemapXml', () => {
     expect(sitemap).toContain(`<loc>${ORIGIN}/info/daily</loc>`);
     expect(sitemap).toContain(`<loc>${ORIGIN}/fr/blackjack</loc>`);
     expect(sitemap).toContain(`<loc>${ORIGIN}/fr/queens</loc>`);
+    expect(sitemap).toContain(`<loc>${ORIGIN}/fr/poker</loc>`);
     expect(sitemap).not.toContain('/roulette<');
     expect(sitemap).toContain(`<loc>${ORIGIN}/legal/terms</loc>`);
   });
