@@ -17,6 +17,7 @@ pub mod prune_round;
 pub mod queens_match;
 pub mod set_game;
 pub mod update_config;
+pub mod username;
 
 pub use buy_ticket::*;
 pub use buy_tickets::*;
@@ -37,3 +38,4 @@ pub use prune_round::*;
 pub use queens_match::*;
 pub use set_game::*;
 pub use update_config::*;
+pub use username::*;

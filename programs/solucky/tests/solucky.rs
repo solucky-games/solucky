@@ -30,11 +30,11 @@ use {
     solana_transaction_error::TransactionError,
     solucky::{
         accounts, error::SoluckyError, instruction, utils::guess_outcome, Config, ConfigUpdate,
-        Game, Round, RoundStatus, Session, Ticket, CONFIG_SEED, DAILY, DAY_SECONDS,
+        Game, Round, RoundStatus, Session, Ticket, Username, CONFIG_SEED, DAILY, DAY_SECONDS,
         DRAW_DELAY_SLOTS, DRAW_WINDOW_SLOTS, GAME_SEED, GUESS, HOURLY, HOUR_SECONDS,
         MAX_LOTTERY_TICKETS, MAX_SESSION_SECONDS, MINUTE_SECONDS, MIN_TICKET_PRICE, NO_COUNTRY,
         PRUNE_DELAY_SECONDS, ROULETTE, ROULETTE_MAX_NUMBER, ROUND_SEED, SESSION_SEED,
-        SLOT_HASHES_ID, TICKET_SEED,
+        SLOT_HASHES_ID, TICKET_SEED, USERNAME_SEED,
     },
 };
 
@@ -78,6 +78,10 @@ fn ticket_pda(kind: u8, period: u32, number: u32) -> Pubkey {
 
 fn session_pda(owner: &Pubkey) -> Pubkey {
     Pubkey::find_program_address(&[SESSION_SEED, owner.as_ref()], &solucky::ID).0
+}
+
+fn username_pda(name: &str) -> Pubkey {
+    Pubkey::find_program_address(&[USERNAME_SEED, name.as_bytes()], &solucky::ID).0
 }
 
 fn ix(data: impl InstructionData, accounts: impl ToAccountMetas) -> Instruction {
@@ -520,6 +524,37 @@ impl Env {
                 },
             ),
             authority,
+            &[],
+        )
+    }
+
+    fn claim_username(&mut self, owner: &Keypair, name: &str) -> TxResult {
+        self.send(
+            ix(
+                instruction::ClaimUsername {
+                    name: name.to_string(),
+                },
+                accounts::ClaimUsername {
+                    owner: owner.pubkey(),
+                    username: username_pda(name),
+                    system_program: system_program::ID,
+                },
+            ),
+            owner,
+            &[],
+        )
+    }
+
+    fn release_username(&mut self, owner: &Keypair, name: &str) -> TxResult {
+        self.send(
+            ix(
+                instruction::ReleaseUsername {},
+                accounts::ReleaseUsername {
+                    owner: owner.pubkey(),
+                    username: username_pda(name),
+                },
+            ),
+            owner,
             &[],
         )
     }
@@ -1739,6 +1774,38 @@ fn a_session_key_buys_for_its_owner_from_the_budget() {
     let before = env.balance(&alice.pubkey());
     assert_ok(env.close_ticket(&alice, DAILY, DAY, 10));
     assert_eq!(env.balance(&alice.pubkey()) - before, ticket_rent - TX_FEE);
+}
+
+#[test]
+fn a_username_is_minted_once_and_its_owner_can_release_it() {
+    let mut env = Env::new();
+    let alice = env.player();
+    let bob = env.player();
+
+    for name in ["ab", "lucky-pirate", "Lucky_Pirate", "a234567890123456"] {
+        assert_error(
+            env.claim_username(&alice, name),
+            SoluckyError::InvalidUsername,
+        );
+    }
+
+    let before = env.balance(&alice.pubkey());
+    assert_ok(env.claim_username(&alice, "lucky_pirate"));
+    let minted: Username = env.fetch(&username_pda("lucky_pirate"));
+    assert_eq!(minted.owner, alice.pubkey());
+    assert_eq!(minted.name, "lucky_pirate");
+
+    // Taken.
+    assert!(env.claim_username(&bob, "lucky_pirate").is_err());
+
+    // Only its owner frees it, and the rent goes back to them.
+    assert_error(
+        env.release_username(&bob, "lucky_pirate"),
+        SoluckyError::Unauthorized,
+    );
+    assert_ok(env.release_username(&alice, "lucky_pirate"));
+    assert_eq!(env.balance(&alice.pubkey()), before - 2 * TX_FEE);
+    assert_ok(env.claim_username(&bob, "lucky_pirate"));
 }
 
 #[test]

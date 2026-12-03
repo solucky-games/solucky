@@ -42,6 +42,7 @@ import {
   getSessionCodec,
   getTableCodec,
   getTicketCodec,
+  getUsernameCodec,
   type Config,
   type ConfigArgs,
   type Game,
@@ -56,6 +57,8 @@ import {
   type TableArgs,
   type Ticket,
   type TicketArgs,
+  type Username,
+  type UsernameArgs,
 } from '../accounts';
 import {
   getBuyTicketInstructionAsync,
@@ -64,6 +67,7 @@ import {
   getCancelTableInstruction,
   getClaimPrizeInstruction,
   getClaimTimeoutInstruction,
+  getClaimUsernameInstructionAsync,
   getCloseMatchInstructionAsync,
   getCloseRoundInstruction,
   getCloseSessionInstructionAsync,
@@ -83,6 +87,7 @@ import {
   getOpenTableInstructionAsync,
   getPlayMoveInstruction,
   getPruneRoundInstruction,
+  getReleaseUsernameInstruction,
   getResignMatchInstruction,
   getSetGameInstructionAsync,
   getSettleMatchInstruction,
@@ -93,6 +98,7 @@ import {
   parseCancelTableInstruction,
   parseClaimPrizeInstruction,
   parseClaimTimeoutInstruction,
+  parseClaimUsernameInstruction,
   parseCloseMatchInstruction,
   parseCloseRoundInstruction,
   parseCloseSessionInstruction,
@@ -112,6 +118,7 @@ import {
   parseOpenTableInstruction,
   parsePlayMoveInstruction,
   parsePruneRoundInstruction,
+  parseReleaseUsernameInstruction,
   parseResignMatchInstruction,
   parseSetGameInstruction,
   parseSettleMatchInstruction,
@@ -122,6 +129,7 @@ import {
   type CancelTableInput,
   type ClaimPrizeInput,
   type ClaimTimeoutInput,
+  type ClaimUsernameAsyncInput,
   type CloseMatchAsyncInput,
   type CloseRoundInput,
   type CloseSessionAsyncInput,
@@ -145,6 +153,7 @@ import {
   type ParsedCancelTableInstruction,
   type ParsedClaimPrizeInstruction,
   type ParsedClaimTimeoutInstruction,
+  type ParsedClaimUsernameInstruction,
   type ParsedCloseMatchInstruction,
   type ParsedCloseRoundInstruction,
   type ParsedCloseSessionInstruction,
@@ -164,12 +173,14 @@ import {
   type ParsedOpenTableInstruction,
   type ParsedPlayMoveInstruction,
   type ParsedPruneRoundInstruction,
+  type ParsedReleaseUsernameInstruction,
   type ParsedResignMatchInstruction,
   type ParsedSetGameInstruction,
   type ParsedSettleMatchInstruction,
   type ParsedUpdateConfigInstruction,
   type PlayMoveInput,
   type PruneRoundInput,
+  type ReleaseUsernameInput,
   type ResignMatchInput,
   type SetGameAsyncInput,
   type SettleMatchInput,
@@ -183,6 +194,7 @@ import {
   findSessionPda,
   findTablePda,
   findTicketPda,
+  findUsernamePda,
 } from '../pdas';
 
 export const SOLUCKY_PROGRAM_ADDRESS =
@@ -196,6 +208,7 @@ export enum SoluckyAccount {
   Session,
   Table,
   Ticket,
+  Username,
 }
 
 export function identifySoluckyAccount(account: { data: ReadonlyUint8Array } | ReadonlyUint8Array): SoluckyAccount {
@@ -262,6 +275,15 @@ export function identifySoluckyAccount(account: { data: ReadonlyUint8Array } | R
     )
   ) {
     return SoluckyAccount.Ticket;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([149, 84, 41, 80, 177, 203, 232, 168])),
+      0,
+    )
+  ) {
+    return SoluckyAccount.Username;
   }
   throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__FAILED_TO_IDENTIFY_ACCOUNT, {
     accountData: data,
@@ -454,6 +476,7 @@ export enum SoluckyInstruction {
   CancelTable,
   ClaimPrize,
   ClaimTimeout,
+  ClaimUsername,
   CloseMatch,
   CloseRound,
   CloseSession,
@@ -473,6 +496,7 @@ export enum SoluckyInstruction {
   OpenTable,
   PlayMove,
   PruneRound,
+  ReleaseUsername,
   ResignMatch,
   SetGame,
   SettleMatch,
@@ -536,6 +560,15 @@ export function identifySoluckyInstruction(
     )
   ) {
     return SoluckyInstruction.ClaimTimeout;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([161, 41, 99, 255, 196, 83, 221, 148])),
+      0,
+    )
+  ) {
+    return SoluckyInstruction.ClaimUsername;
   }
   if (
     containsBytes(
@@ -711,6 +744,15 @@ export function identifySoluckyInstruction(
   if (
     containsBytes(
       data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([216, 163, 188, 29, 37, 50, 178, 65])),
+      0,
+    )
+  ) {
+    return SoluckyInstruction.ReleaseUsername;
+  }
+  if (
+    containsBytes(
+      data,
       fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([225, 122, 82, 109, 149, 204, 10, 149])),
       0,
     )
@@ -757,6 +799,7 @@ export type ParsedSoluckyInstruction<TProgram extends string = 'JCupk8SMKzCzApb7
   | ({ instructionType: SoluckyInstruction.CancelTable } & ParsedCancelTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.ClaimPrize } & ParsedClaimPrizeInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.ClaimTimeout } & ParsedClaimTimeoutInstruction<TProgram>)
+  | ({ instructionType: SoluckyInstruction.ClaimUsername } & ParsedClaimUsernameInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.CloseMatch } & ParsedCloseMatchInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.CloseRound } & ParsedCloseRoundInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.CloseSession } & ParsedCloseSessionInstruction<TProgram>)
@@ -776,6 +819,7 @@ export type ParsedSoluckyInstruction<TProgram extends string = 'JCupk8SMKzCzApb7
   | ({ instructionType: SoluckyInstruction.OpenTable } & ParsedOpenTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.PlayMove } & ParsedPlayMoveInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.PruneRound } & ParsedPruneRoundInstruction<TProgram>)
+  | ({ instructionType: SoluckyInstruction.ReleaseUsername } & ParsedReleaseUsernameInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.ResignMatch } & ParsedResignMatchInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.SetGame } & ParsedSetGameInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.SettleMatch } & ParsedSettleMatchInstruction<TProgram>)
@@ -809,6 +853,10 @@ export function parseSoluckyInstruction<TProgram extends string>(
     case SoluckyInstruction.ClaimTimeout: {
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.ClaimTimeout, ...parseClaimTimeoutInstruction(instruction) };
+    }
+    case SoluckyInstruction.ClaimUsername: {
+      assertIsInstructionWithAccounts(instruction);
+      return { instructionType: SoluckyInstruction.ClaimUsername, ...parseClaimUsernameInstruction(instruction) };
     }
     case SoluckyInstruction.CloseMatch: {
       assertIsInstructionWithAccounts(instruction);
@@ -886,6 +934,10 @@ export function parseSoluckyInstruction<TProgram extends string>(
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.PruneRound, ...parsePruneRoundInstruction(instruction) };
     }
+    case SoluckyInstruction.ReleaseUsername: {
+      assertIsInstructionWithAccounts(instruction);
+      return { instructionType: SoluckyInstruction.ReleaseUsername, ...parseReleaseUsernameInstruction(instruction) };
+    }
     case SoluckyInstruction.ResignMatch: {
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.ResignMatch, ...parseResignMatchInstruction(instruction) };
@@ -927,6 +979,7 @@ export type SoluckyPluginAccounts = {
   session: ReturnType<typeof getSessionCodec> & SelfFetchFunctions<SessionArgs, Session>;
   table: ReturnType<typeof getTableCodec> & SelfFetchFunctions<TableArgs, Table>;
   ticket: ReturnType<typeof getTicketCodec> & SelfFetchFunctions<TicketArgs, Ticket>;
+  username: ReturnType<typeof getUsernameCodec> & SelfFetchFunctions<UsernameArgs, Username>;
 };
 
 export type SoluckyPluginInstructions = {
@@ -954,6 +1007,10 @@ export type SoluckyPluginInstructions = {
     input: ClaimTimeoutInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getClaimTimeoutInstruction> & SelfPlanAndSendFunctions;
+  claimUsername: (
+    input: ClaimUsernameAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getClaimUsernameInstructionAsync> & SelfPlanAndSendFunctions;
   closeMatch: (
     input: CloseMatchAsyncInput,
     config?: { programAddress?: Address | HasAddress },
@@ -1030,6 +1087,10 @@ export type SoluckyPluginInstructions = {
     input: PruneRoundInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getPruneRoundInstruction> & SelfPlanAndSendFunctions;
+  releaseUsername: (
+    input: ReleaseUsernameInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getReleaseUsernameInstruction> & SelfPlanAndSendFunctions;
   resignMatch: (
     input: ResignMatchInput,
     config?: { programAddress?: Address | HasAddress },
@@ -1053,6 +1114,7 @@ export type SoluckyPluginPdas = {
   game: typeof findGamePda;
   round: typeof findRoundPda;
   ticket: typeof findTicketPda;
+  username: typeof findUsernamePda;
   session: typeof findSessionPda;
   queensMatch: typeof findQueensMatchPda;
   table: typeof findTablePda;
@@ -1074,6 +1136,7 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
           session: addSelfFetchFunctions(client, getSessionCodec()),
           table: addSelfFetchFunctions(client, getTableCodec()),
           ticket: addSelfFetchFunctions(client, getTicketCodec()),
+          username: addSelfFetchFunctions(client, getUsernameCodec()),
         },
         instructions: {
           buyTicket: (input, instructionConfig) =>
@@ -1115,6 +1178,13 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
             addSelfPlanAndSendFunctions(
               client,
               getClaimTimeoutInstruction(input, {
+                programAddress: instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
+          claimUsername: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getClaimUsernameInstructionAsync(input, {
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
@@ -1251,6 +1321,13 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
+          releaseUsername: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getReleaseUsernameInstruction(input, {
+                programAddress: instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
           resignMatch: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
@@ -1288,6 +1365,8 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
             findRoundPda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
           ticket: (seeds, pdaConfig) =>
             findTicketPda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
+          username: (seeds, pdaConfig) =>
+            findUsernamePda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
           session: (seeds, pdaConfig) =>
             findSessionPda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
           queensMatch: (seeds, pdaConfig) =>

@@ -553,6 +553,64 @@
       "args": []
     },
     {
+      "name": "claim_username",
+      "docs": [
+        "Mints `name` (lowercase) to the signer: fails if anyone holds it."
+      ],
+      "discriminator": [
+        161,
+        41,
+        99,
+        255,
+        196,
+        83,
+        221,
+        148
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "username",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  117,
+                  115,
+                  101,
+                  114,
+                  110,
+                  97,
+                  109,
+                  101
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "name"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
+    },
+    {
       "name": "close_match",
       "docs": [
         "Closes a paid match an hour after it ended: the fee to the treasury,",
@@ -1879,6 +1937,37 @@
       "args": []
     },
     {
+      "name": "release_username",
+      "docs": [
+        "Frees the owner's username and refunds its rent."
+      ],
+      "discriminator": [
+        216,
+        163,
+        188,
+        29,
+        37,
+        50,
+        178,
+        65
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "username"
+          ]
+        },
+        {
+          "name": "username",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "resign_match",
       "docs": [
         "Gives up the match."
@@ -2212,6 +2301,19 @@
         90,
         235,
         200
+      ]
+    },
+    {
+      "name": "Username",
+      "discriminator": [
+        149,
+        84,
+        41,
+        80,
+        177,
+        203,
+        232,
+        168
       ]
     }
   ],
@@ -2738,6 +2840,11 @@
       "code": 6059,
       "name": "MatchCloseTooEarly",
       "msg": "A match stays on-chain for an hour after it ends"
+    },
+    {
+      "code": 6060,
+      "name": "InvalidUsername",
+      "msg": "A username is 3 to 15 lowercase letters, digits or underscores"
     }
   ],
   "types": [
@@ -4201,6 +4308,32 @@
           }
         ]
       }
+    },
+    {
+      "name": "Username",
+      "docs": [
+        "A player's username, minted on-chain: lowercase, and its address comes",
+        "from the name, so nobody else can claim it. The player's profile may show",
+        "it in any case. Its owner can release it, which closes it and refunds the",
+        "rent."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
     }
   ],
   "constants": [
@@ -4330,6 +4463,11 @@
       "value": "2592000"
     },
     {
+      "name": "MAX_USERNAME_LEN",
+      "type": "u8",
+      "value": "15"
+    },
+    {
       "name": "MINUTE_SECONDS",
       "type": "i64",
       "value": "60"
@@ -4343,6 +4481,14 @@
       ],
       "type": "u64",
       "value": "2000000"
+    },
+    {
+      "name": "MIN_USERNAME_LEN",
+      "docs": [
+        "A username is 3 to 15 lowercase letters, digits or underscores."
+      ],
+      "type": "u8",
+      "value": "3"
     },
     {
       "name": "NO_CARD",
@@ -4443,6 +4589,15 @@
       "name": "TICKET_SEED",
       "type": "bytes",
       "value": "[116, 105, 99, 107, 101, 116]"
+    },
+    {
+      "name": "USERNAME_SEED",
+      "docs": [
+        "A username's account: this seed and the name, lowercase on-chain, so a",
+        "name is claimed once whatever case the player shows it in."
+      ],
+      "type": "bytes",
+      "value": "[117, 115, 101, 114, 110, 97, 109, 101]"
     },
     {
       "name": "WINNER_SHARE_BPS",

@@ -15,6 +15,17 @@ pub const TICKET_SEED: &[u8] = b"ticket";
 #[constant]
 pub const SESSION_SEED: &[u8] = b"session";
 
+/// A username's account: this seed and the name, lowercase on-chain, so a
+/// name is claimed once whatever case the player shows it in.
+#[constant]
+pub const USERNAME_SEED: &[u8] = b"username";
+
+/// A username is 3 to 15 lowercase letters, digits or underscores.
+#[constant]
+pub const MIN_USERNAME_LEN: u8 = 3;
+#[constant]
+pub const MAX_USERNAME_LEN: u8 = 15;
+
 /// Daily lottery: round `d` is open from `d * 86_400` to `(d + 1) * 86_400`
 /// seconds after the Unix epoch.
 #[constant]

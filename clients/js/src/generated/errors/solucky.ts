@@ -135,6 +135,8 @@ export const SOLUCKY_ERROR__MATCH_NOT_OVER = 0x17a9; // 6057
 export const SOLUCKY_ERROR__MATCH_NOT_SETTLED = 0x17aa; // 6058
 /** MatchCloseTooEarly: A match stays on-chain for an hour after it ends */
 export const SOLUCKY_ERROR__MATCH_CLOSE_TOO_EARLY = 0x17ab; // 6059
+/** InvalidUsername: A username is 3 to 15 lowercase letters, digits or underscores */
+export const SOLUCKY_ERROR__INVALID_USERNAME = 0x17ac; // 6060
 
 export type SoluckyError =
   | typeof SOLUCKY_ERROR__ALL_TAKEN
@@ -151,6 +153,7 @@ export type SoluckyError =
   | typeof SOLUCKY_ERROR__INVALID_MODE
   | typeof SOLUCKY_ERROR__INVALID_SESSION_EXPIRY
   | typeof SOLUCKY_ERROR__INVALID_TICKET_PRICE
+  | typeof SOLUCKY_ERROR__INVALID_USERNAME
   | typeof SOLUCKY_ERROR__MATCH_CHANGED
   | typeof SOLUCKY_ERROR__MATCH_CLOSE_TOO_EARLY
   | typeof SOLUCKY_ERROR__MATCH_EXPIRED
@@ -215,6 +218,7 @@ if (process.env['NODE_ENV'] !== 'production') {
     [SOLUCKY_ERROR__INVALID_MODE]: `Unknown stake or clock`,
     [SOLUCKY_ERROR__INVALID_SESSION_EXPIRY]: `A quick-buy session must end in the future, within 30 days`,
     [SOLUCKY_ERROR__INVALID_TICKET_PRICE]: `The ticket price must be at least 0.002 SOL`,
+    [SOLUCKY_ERROR__INVALID_USERNAME]: `A username is 3 to 15 lowercase letters, digits or underscores`,
     [SOLUCKY_ERROR__MATCH_CHANGED]: `The match changed: its stake, fee or clock is not the one you accepted`,
     [SOLUCKY_ERROR__MATCH_CLOSE_TOO_EARLY]: `A match stays on-chain for an hour after it ends`,
     [SOLUCKY_ERROR__MATCH_EXPIRED]: `Nobody kept this match waiting; its stake goes back to its opener`,
