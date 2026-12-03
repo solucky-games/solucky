@@ -1,0 +1,287 @@
+import {
+  findGamePda,
+  findConfigPda,
+  findPokerTablePda,
+  type Game,
+  lamportsOfChips,
+  POKER,
+  type PokerTerms as ChainTerms,
+} from '@solucky/client';
+import { address as toAddress } from '@solana/kit';
+
+import {
+  POKER_TURN_SECONDS,
+  type PokerChat,
+  type PokerHand,
+  type PokerMove,
+  type PokerNews,
+  type PokerSummary,
+  type PokerTerms,
+  type PokerView,
+} from '~/utils/poker';
+
+/** A table's terms as the program takes them: chips in lamports. */
+export function chainTerms(terms: PokerTerms): ChainTerms {
+  return {
+    seats: terms.seats,
+    minBuyIn: lamportsOfChips(terms.minBuy),
+    maxBuyIn: lamportsOfChips(terms.maxBuy),
+    smallBlind: lamportsOfChips(terms.smallBlind),
+    levelSeconds: terms.levelSeconds,
+    lateSeconds: terms.lateSeconds,
+    royaltyBps: terms.royaltyBps,
+    payoutBps: terms.payoutBps,
+  };
+}
+
+/**
+ * Poker for the page that calls it: the list of tables and, for the table
+ * at `id`, how you see it, its chat and its news, all over the live socket
+ * (server/utils/pokerRoom.ts), which deals. The money moves go to the
+ * program (open a table, buy chips, leave before the first hand); after
+ * each, the server is told to read the table from the chain, which is where
+ * it takes chips from.
+ *
+ * A seat belongs to a wallet. To move, this socket proves the wallet with
+ * the profile's sign-in (`signedIn`); without it the page watches.
+ */
+export function usePoker(id: Ref<string | null>) {
+  const { t } = useI18n();
+  const { status, onEvent } = useLive();
+  const { client, programAddress } = useSolana();
+  const { address: wallet, refreshBalance } = useWallet();
+  const { signedIn, logIn } = useProfile();
+  const { run } = useTransaction();
+  const sound = useSound();
+
+  const tables = ref<PokerSummary[] | null>(null);
+  /** The table: undefined until the server answers, null if there is none. */
+  const view = shallowRef<PokerView | null | undefined>(undefined);
+  const chat = ref<PokerChat[]>([]);
+  /** The hands that ended, oldest first. */
+  const hands = ref<PokerHand[]>([]);
+  const game = ref<Game | null>(null);
+  const notSetUp = ref(false);
+  const paused = ref(false);
+  const busy = ref(false);
+  const news = new Set<(news: PokerNews) => void>();
+
+  /** When the view came in, to count its clocks down between messages. */
+  let seenAt = 0;
+  const now = ref(Date.now());
+  const elapsed = computed(() => now.value - seenAt);
+  const left = (ms: number | null | undefined) => (ms == null ? null : Math.max(0, ms - elapsed.value));
+  /** The mover's time left, from 1 (all of it) down to 0. */
+  const clock = computed(() => (left(view.value?.ms) ?? 0) / (POKER_TURN_SECONDS * 1000));
+  const startSeconds = computed(() => {
+    const ms = left(view.value?.startMs);
+    return ms === null ? null : Math.ceil(ms / 1000);
+  });
+  const levelMs = computed(() => left(view.value?.levelMs));
+  const lateMs = computed(() => left(view.value?.lateMs));
+
+  const send = (message: object) => sendLive({ t: 'pk', ...message });
+
+  /** Your seat by your wallet, whether or not this socket proved it. */
+  const seat = computed(() => {
+    const at = view.value?.seats.findIndex((s) => s?.a === wallet.value) ?? -1;
+    return wallet.value && at !== -1 ? at : null;
+  });
+  /** You sit here but the table does not know this socket is you yet. */
+  const mustSignIn = computed(() => seat.value !== null && view.value?.you == null);
+
+  function watchTable() {
+    if (status.value !== 'live') return;
+    send({ a: 'lobby' });
+    if (!id.value) return send({ a: 'unwatch' });
+    const proof = currentProof();
+    send({ a: 'watch', m: id.value, ...(proof && proof.address === wallet.value && { proof }) });
+  }
+
+  const stop = onEvent((event) => {
+    if (event.t !== 'pk') return;
+    if ('l' in event) {
+      tables.value = event.l;
+      return;
+    }
+    if (event.id !== id.value) return;
+    if ('v' in event) {
+      view.value = event.v;
+      seenAt = now.value = Date.now();
+    } else if ('c' in event) chat.value = event.all ? event.c : [...chat.value, ...event.c].slice(-100);
+    else if ('h' in event) hands.value = event.all ? event.h : [...hands.value, ...event.h].slice(-30);
+    else for (const listener of news) listener(event.n);
+  });
+
+  // The table again on a new connection, another table, another wallet, or once signed in.
+  watch(
+    [status, id, wallet, signedIn],
+    ([, table], [, before]) => {
+      if (table !== before) {
+        view.value = undefined;
+        chat.value = [];
+        hands.value = [];
+      }
+      watchTable();
+    },
+    { flush: 'post' },
+  );
+
+  async function loadGame() {
+    const [[gameAddress], [configAddress]] = await Promise.all([
+      findGamePda({ kind: POKER }, { programAddress }),
+      findConfigPda({ programAddress }),
+    ]);
+    const [found, config] = await Promise.all([
+      client.solucky.accounts.game.fetchMaybe(gameAddress, { commitment: 'confirmed' }),
+      client.solucky.accounts.config.fetchMaybe(configAddress, { commitment: 'confirmed' }),
+    ]);
+    game.value = found.exists ? found.data : null;
+    notSetUp.value = !found.exists;
+    paused.value = config.exists && config.data.paused;
+  }
+
+  let timer: ReturnType<typeof setInterval> | undefined;
+  onMounted(() => {
+    watchTable();
+    void loadGame().catch(() => {});
+    timer = setInterval(() => (now.value = Date.now()), 250);
+  });
+  onBeforeUnmount(() => {
+    stop();
+    clearInterval(timer);
+    send({ a: 'unwatch' });
+  });
+
+  /** Sends one transaction, then has the server read the table from the chain. */
+  async function transact(table: string, label: string, sendIt: Parameters<typeof run>[1], success: string) {
+    if (busy.value || !wallet.value) return null;
+    busy.value = true;
+    try {
+      const signature = await run(label, sendIt, success);
+      if (signature) {
+        sound.play('commit');
+        send({ a: 'sync', m: table });
+        void refreshBalance();
+      }
+      return signature;
+    } finally {
+      busy.value = false;
+    }
+  }
+
+  /** Opens a table with these terms; returns its address once it is on-chain. */
+  async function open(terms: PokerTerms) {
+    if (!wallet.value) return null;
+    // Any unused number: the table's address comes from it and its creator.
+    const nonce = BigInt.asUintN(64, BigInt(Date.now()) * 1_000n + BigInt(Math.floor(Math.random() * 1_000)));
+    const [[table], [gameAddress]] = await Promise.all([
+      findPokerTablePda({ creator: wallet.value, nonce }, { programAddress }),
+      findGamePda({ kind: POKER }, { programAddress }),
+    ]);
+    const signature = await transact(
+      table,
+      t('poker.tx.opening'),
+      (config) =>
+        client.solucky.instructions
+          .openPokerTable({
+            creator: client.payer,
+            game: gameAddress,
+            pokerTable: table,
+            nonce,
+            terms: chainTerms(terms),
+          })
+          .sendTransaction(config),
+      t('poker.tx.opened'),
+    );
+    return signature ? table : null;
+  }
+
+  /**
+   * Buys chips at the table on screen: sits at `at`, or adds to your seat.
+   * Signs in first, so the table knows the seat is this page's.
+   */
+  async function buy(at: number, lamports: bigint) {
+    const table = view.value;
+    if (!table || !wallet.value) return null;
+    if (!signedIn.value) await logIn().catch(() => {});
+    return transact(
+      table.id,
+      t('poker.tx.buying'),
+      (config) =>
+        client.solucky.instructions
+          .buyPokerChips({
+            buyer: client.payer,
+            pokerTable: toAddress(table.id),
+            seat: at,
+            amount: lamports,
+            terms: chainTerms(table.terms),
+          })
+          .sendTransaction(config),
+      t('poker.tx.bought'),
+    );
+  }
+
+  /** Takes your buy-in back before the first hand. */
+  function leave() {
+    const table = view.value;
+    if (!table) return null;
+    return transact(
+      table.id,
+      t('poker.tx.leaving'),
+      (config) =>
+        client.solucky.instructions
+          .leavePokerTable({ player: client.payer, pokerTable: toAddress(table.id) })
+          .sendTransaction(config),
+      t('poker.tx.left'),
+    );
+  }
+
+  /** The creator closes a table nobody sits at. */
+  function cancel() {
+    const table = view.value;
+    if (!table) return null;
+    return transact(
+      table.id,
+      t('poker.tx.cancelling'),
+      (config) =>
+        client.solucky.instructions
+          .cancelPokerTable({ creator: client.payer, pokerTable: toAddress(table.id) })
+          .sendTransaction(config),
+      t('poker.tx.cancelled'),
+    );
+  }
+
+  return {
+    status,
+    tables,
+    view,
+    chat,
+    hands,
+    game,
+    notSetUp,
+    paused,
+    busy,
+    wallet,
+    signedIn,
+    seat,
+    mustSignIn,
+    clock,
+    startSeconds,
+    levelMs,
+    lateMs,
+    /** Signs in with the wallet, so this socket can play its seat and write in the chat. */
+    signIn: () => logIn().catch(() => {}),
+    act: (move: PokerMove) => send({ a: 'act', move }),
+    say: (c: 'v' | 'p', s: string) => send({ a: 'say', c, s }),
+    /** Hears the table's news (a player sat, is out, the prizes paid); the returned function stops. */
+    onNews(listener: (news: PokerNews) => void) {
+      news.add(listener);
+      return () => news.delete(listener);
+    },
+    open,
+    buy,
+    leave,
+    cancel,
+  };
+}

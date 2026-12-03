@@ -1,65 +1,271 @@
-import type { BlackjackHand, BlackjackView } from '~/utils/blackjack';
+import {
+  BLACKJACK,
+  findBlackjackTablePda,
+  findConfigPda,
+  findGamePda,
+  type Game,
+  getJoinBlackjackTableInstructionAsync,
+  getOpenBlackjackTableInstructionAsync,
+} from '@solucky/client';
+import { address as toAddress } from '@solana/kit';
+
+import {
+  type BlackjackChat,
+  type BlackjackInvite,
+  type BlackjackTerms,
+  type BlackjackView,
+  TURN_SECONDS,
+} from '~/utils/blackjack';
+import type { Who } from '~/utils/profile';
+
+/** What a creator picks for a new table. */
+export interface NewBlackjackTable {
+  entry: bigint;
+  sides: [number, number];
+  target: number;
+}
 
 /**
- * Your blackjack table, head to head (server/utils/blackjack.ts), over the
- * live socket (useLive): `view` is null away from a table, `{ q: true }`
- * while waiting for an opponent, else the hand as you see it, with `seconds`
- * left for the move. When the opponent's time is up, this page tells the
- * server, which stands them. A dropped socket forfeits the hand on the
- * server, so the view clears; leaving the page leaves the table.
+ * Blackjack for the page that calls it: the room (every table as a
+ * spectator sees it, the players in it, its chat) and, for the table at
+ * `id`, how you see it and its chat, all over the live socket
+ * (server/utils/blackjackRoom.ts), which deals. The money moves go to the
+ * program (open a table, take a seat, leave before the first hand); after
+ * each, the server is told to read the table from the chain, which is where
+ * it takes the seats from.
+ *
+ * A seat belongs to a wallet. To move, this socket proves the wallet with
+ * the profile's sign-in (`signedIn`); without it the page watches.
  */
-export function useBlackjack() {
+export function useBlackjack(id: Ref<string | null>) {
+  const { t } = useI18n();
   const { status, onEvent } = useLive();
-  const view = shallowRef<BlackjackView | null>(null);
-  const hand = computed<BlackjackHand | null>(() => (view.value && !('q' in view.value) ? view.value : null));
-  const seconds = ref(0);
-  let deadline = 0;
-  let nudged = 0;
+  const { client, programAddress } = useSolana();
+  const { address: wallet, refreshBalance } = useWallet();
+  const { signedIn, logIn, me } = useProfile();
+  const { run } = useTransaction();
+  const sound = useSound();
 
-  const send = (a: string) => sendLive({ t: 'bj', a });
+  const tables = ref<BlackjackView[] | null>(null);
+  const people = ref<Who[]>([]);
+  /** The table: undefined until the server answers, null if there is none. */
+  const view = shallowRef<BlackjackView | null | undefined>(undefined);
+  /** The chat on screen: the table's, or the room's without one. */
+  const chat = ref<BlackjackChat[]>([]);
+  const game = ref<Game | null>(null);
+  const notSetUp = ref(false);
+  const paused = ref(false);
+  const busy = ref(false);
+  const invites = new Set<(invite: BlackjackInvite) => void>();
 
-  function tick() {
-    const left = deadline - Date.now();
-    seconds.value = hand.value?.turn ? Math.max(0, Math.ceil(left / 1000)) : 0;
-    if (hand.value?.turn === 'them' && left < -500 && Date.now() - nudged > 3_000) {
-      nudged = Date.now();
-      send('late');
-    }
+  /** When the view came in, to count its clock down between messages. */
+  let seenAt = 0;
+  const now = ref(Date.now());
+  /** The mover's time left, from 1 (all of it) down to 0. */
+  const clock = computed(() => Math.max(0, (view.value?.ms ?? 0) - (now.value - seenAt)) / (TURN_SECONDS * 1000));
+
+  const send = (message: object) => sendLive({ t: 'bj', ...message });
+
+  /** Your seat by your wallet, whether or not this socket proved it. */
+  const seat = computed(() => {
+    const at = view.value?.seats.findIndex((s) => s?.a === wallet.value) ?? -1;
+    return wallet.value && at !== -1 ? at : null;
+  });
+  /** You sit here but the table does not know this socket is you yet. */
+  const mustSignIn = computed(() => seat.value !== null && view.value?.you == null);
+
+  function enter() {
+    if (status.value !== 'live') return;
+    const found = currentProof();
+    const proof = found && found.address === wallet.value ? { proof: found } : {};
+    send({ a: 'lobby', ...proof });
+    send(id.value ? { a: 'watch', m: id.value, ...proof } : { a: 'unwatch' });
   }
 
   const stop = onEvent((event) => {
     if (event.t !== 'bj') return;
-    view.value = event.v;
-    deadline = Date.now() + (hand.value?.ms ?? 0);
-    tick();
-  });
-  watch(status, (now) => {
-    if (now !== 'live') view.value = null;
+    if ('l' in event) tables.value = event.l;
+    else if ('p' in event) people.value = event.p;
+    else if ('inv' in event) for (const listener of invites) listener(event.inv);
+    else if (event.id !== (id.value ?? 'lobby')) return;
+    else if ('v' in event) {
+      view.value = event.v;
+      seenAt = now.value = Date.now();
+    } else chat.value = event.all ? event.c : [...chat.value, ...event.c].slice(-100);
   });
 
+  // The room again on a new connection, another table, another wallet, once signed in, or under a new name.
+  watch(
+    [status, id, wallet, signedIn, () => me.value?.name],
+    ([, table], [, before]) => {
+      if (table !== before) {
+        view.value = undefined;
+        chat.value = [];
+      }
+      enter();
+    },
+    { flush: 'post' },
+  );
+
+  async function loadGame() {
+    const [[gameAddress], [configAddress]] = await Promise.all([
+      findGamePda({ kind: BLACKJACK }, { programAddress }),
+      findConfigPda({ programAddress }),
+    ]);
+    const [found, config] = await Promise.all([
+      client.solucky.accounts.game.fetchMaybe(gameAddress, { commitment: 'confirmed' }),
+      client.solucky.accounts.config.fetchMaybe(configAddress, { commitment: 'confirmed' }),
+    ]);
+    game.value = found.exists ? found.data : null;
+    notSetUp.value = !found.exists;
+    paused.value = config.exists && config.data.paused;
+  }
+
   let timer: ReturnType<typeof setInterval> | undefined;
-  onMounted(() => (timer = setInterval(tick, 250)));
+  onMounted(() => {
+    enter();
+    void loadGame().catch(() => {});
+    timer = setInterval(() => (now.value = Date.now()), 250);
+  });
   onBeforeUnmount(() => {
     stop();
     clearInterval(timer);
-    if (view.value) send('leave');
+    send({ a: 'leave' });
   });
+
+  /** Sends one transaction, then has the server read the table from the chain. */
+  async function transact(table: string, label: string, sendIt: Parameters<typeof run>[1], success: string) {
+    if (busy.value || !wallet.value) return null;
+    busy.value = true;
+    try {
+      // The table must know the seat is this page's: the sign-in comes before the money.
+      if (!signedIn.value) await logIn().catch(() => {});
+      const signature = await run(label, sendIt, success);
+      if (signature) {
+        sound.play('chips');
+        send({ a: 'sync', m: table });
+        void refreshBalance();
+      }
+      return signature;
+    } finally {
+      busy.value = false;
+    }
+  }
+
+  const joinAt = (table: string, at: number, entry: bigint) =>
+    getJoinBlackjackTableInstructionAsync(
+      { player: client.payer, blackjackTable: toAddress(table), seat: at, entry },
+      { programAddress },
+    );
+
+  /** Opens a table and takes its first seat, in one transaction; returns its address once it is on-chain. */
+  async function open(terms: NewBlackjackTable) {
+    if (!wallet.value) return null;
+    // Any unused number: the table's address comes from it and its creator.
+    const nonce = BigInt.asUintN(64, BigInt(Date.now()) * 1_000n + BigInt(Math.floor(Math.random() * 1_000)));
+    const [[table], [gameAddress]] = await Promise.all([
+      findBlackjackTablePda({ creator: wallet.value, nonce }, { programAddress }),
+      findGamePda({ kind: BLACKJACK }, { programAddress }),
+    ]);
+    const signature = await transact(
+      table,
+      t('blackjack.tx.opening'),
+      async (config) =>
+        client.sendTransaction(
+          [
+            await getOpenBlackjackTableInstructionAsync(
+              {
+                creator: client.payer,
+                game: gameAddress,
+                blackjackTable: table,
+                nonce,
+                ...terms,
+                sides: Uint8Array.from(terms.sides),
+              },
+              { programAddress },
+            ),
+            await joinAt(table, 0, terms.entry),
+          ],
+          config,
+        ),
+      t('blackjack.tx.opened'),
+    );
+    return signature ? table : null;
+  }
+
+  /** Takes the free seat `at` of a table for its entry. */
+  function join(table: { id: string; terms: BlackjackTerms }, at: number) {
+    return transact(
+      table.id,
+      t('blackjack.tx.joining'),
+      async (config) => client.sendTransaction([await joinAt(table.id, at, BigInt(table.terms.entry))], config),
+      t('blackjack.tx.joined'),
+    );
+  }
+
+  /** Takes your entry back before the first hand. */
+  function leave() {
+    const table = view.value;
+    if (!table) return null;
+    return transact(
+      table.id,
+      t('blackjack.tx.leaving'),
+      (config) =>
+        client.solucky.instructions
+          .leaveBlackjackTable({ player: client.payer, blackjackTable: toAddress(table.id) })
+          .sendTransaction(config),
+      t('blackjack.tx.left'),
+    );
+  }
+
+  /** The creator closes a table nobody sits at. */
+  function cancel() {
+    const table = view.value;
+    if (!table) return null;
+    return transact(
+      table.id,
+      t('blackjack.tx.cancelling'),
+      (config) =>
+        client.solucky.instructions
+          .cancelBlackjackTable({ creator: client.payer, blackjackTable: toAddress(table.id) })
+          .sendTransaction(config),
+      t('blackjack.tx.cancelled'),
+    );
+  }
 
   return {
     status,
-    view: readonly(view),
-    hand,
-    seconds: readonly(seconds),
-    find: () => {
-      const proof = currentProof();
-      sendLive({ t: 'bj', a: 'join', ...(proof && { proof }) });
+    tables,
+    people,
+    view,
+    chat,
+    game,
+    notSetUp,
+    paused,
+    busy,
+    wallet,
+    signedIn,
+    seat,
+    mustSignIn,
+    clock,
+    /** Signs in with the wallet, so this socket can play its seat, write in the chat and be seen in the room. */
+    signIn: () => logIn().catch(() => {}),
+    hit: () => {
+      const mine = view.value?.you == null ? null : view.value.seats[view.value.you];
+      if (mine) send({ a: 'act', move: { a: 'hit', n: mine.cards.length } });
     },
-    hit: () => sendLive({ t: 'bj', a: 'hit', n: hand.value?.you.length }),
-    stand: () => send('stand'),
-    again: () => send('again'),
-    leave: () => {
-      send('leave');
-      view.value = null;
+    stand: () => send({ a: 'act', move: { a: 'stand' } }),
+    say: (c: 'v' | 'p', s: string) => send({ a: 'say', c, s }),
+    /** Invites a player in the room to the open table you sit at. */
+    invite: (to: string) => send({ a: 'invite', to }),
+    /** Hears the invitations to a table; the returned function stops. */
+    onInvite(listener: (invite: BlackjackInvite) => void) {
+      invites.add(listener);
+      return () => invites.delete(listener);
     },
+    open,
+    join,
+    leave,
+    cancel,
   };
 }
