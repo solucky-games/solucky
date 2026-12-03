@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -69,6 +70,16 @@ const tableRedirects = Object.fromEntries(
     ];
   }),
 );
+
+/**
+ * Each production build names its JS files with a token of its own. Vite 8
+ * keeps a chunk's name when only the CSS it preloads has changed, and
+ * `/_nuxt/` is cached for a year (and by sw.js), so returning browsers kept
+ * old chunks that loaded the previous build's CSS over the new one. The cost:
+ * browsers fetch the JS again after every deploy. Drop this once Vite hashes
+ * preloaded CSS by its content.
+ */
+const chunkNames = `_nuxt/[hash]-${randomUUID().slice(0, 8)}.js`;
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -272,6 +283,14 @@ export default defineNuxtConfig({
   vite: {
     optimizeDeps: {
       include: ['@solana/kit', '@solana/kit-plugin-rpc', '@solana/kit-plugin-wallet'],
+    },
+  },
+
+  $production: {
+    vite: {
+      $client: {
+        build: { rolldownOptions: { output: { chunkFileNames: chunkNames, entryFileNames: chunkNames } } },
+      },
     },
   },
 
