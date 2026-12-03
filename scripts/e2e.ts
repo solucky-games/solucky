@@ -32,7 +32,7 @@ import {
   fetchBets,
   fetchBoard,
   fetchRoundTickets,
-  commissionFor,
+  cancelTableInstruction,
   findRoundPda,
   findTablePda,
   findTicketPda,
@@ -42,9 +42,9 @@ import {
   handTotal,
   hitsWeekly,
   Outcome,
-  PRUNE_DELAY_SECONDS,
   Side,
   TableStatus,
+  tableSplit,
   guessOutcome,
   type LotteryKind,
   MINUTE_MS,
@@ -350,24 +350,40 @@ await clientFor(alice).sendTransaction(
 const refunded = aliceTickets.reduce((n, t) => n + t.lamports, 0n);
 check((await balance(alice.address)) > aliceBefore + refunded - 100_000n, 'ticket rent comes back to its owner');
 
-// 8. Baccarat: Alice opens a table on the Banker, Bob takes the Player, and
-// the crank deals it once the pinned slot passes, paying the winner at once.
+// 8. Baccarat, two against one: Alice opens a table for two hands and takes
+// the Banker's seat, Bob and Carol fill the Player's, and the crank deals it
+// once the pinned slot passes, paying the winning side and Alice's royalty.
 const baccaratGame = await gamePda(BACCARAT);
 if (!(await admin.solucky.accounts.game.fetchMaybe(baccaratGame)).exists) {
   await admin.solucky.instructions
-    .setGame({ authority: operator, kind: BACCARAT, ticketPrice: SOL / 10n, feeBps: 500 })
+    .setGame({ authority: operator, kind: BACCARAT, ticketPrice: SOL / 10n, feeBps: 1_000 })
     .sendTransaction();
 }
-const { ticketPrice: stake, feeBps: baccaratFee } = await fetchGame(BACCARAT);
+const { ticketPrice: entry, feeBps: baccaratFee } = await fetchGame(BACCARAT);
 const nonce = BigInt(Date.now());
-const [table] = await findTablePda({ opener: alice.address, nonce }, { programAddress: PROGRAM_ADDRESS });
+const [table] = await findTablePda({ creator: alice.address, nonce }, { programAddress: PROGRAM_ADDRESS });
 await clientFor(alice)
-  .solucky.instructions.openTable({ opener: alice, game: baccaratGame, table, nonce, stake, side: Side.Banker })
+  .solucky.instructions.openTable({
+    creator: alice,
+    game: baccaratGame,
+    table,
+    nonce,
+    entry,
+    sides: Uint8Array.of(2, 1),
+    rounds: 2,
+    side: Side.Banker,
+  })
   .sendTransaction();
-await clientFor(bob).solucky.instructions.joinTable({ joiner: bob, table, stake, side: Side.Player }).sendTransaction();
-check((await balance(table)) >= 2n * stake, 'baccarat: the table holds both stakes');
+const sit = (player: TransactionSigner, side: Side) =>
+  clientFor(player)
+    .solucky.instructions.joinTable({ player, table, side, entry, feeBps: baccaratFee })
+    .sendTransaction();
+await sit(bob, Side.Player);
+await sit(carol, Side.Player);
+check((await balance(table)) >= 3n * entry, 'baccarat: the table holds the three entries');
 
-const [aliceStake, bobStake] = await Promise.all([balance(alice.address), balance(bob.address)]);
+const seated = [alice, bob, carol].map((player) => player.address);
+const atStart = await Promise.all(seated.map(balance));
 for (let pass = 0; ; pass++) {
   await settleTables(admin);
   if ((await admin.solucky.accounts.table.fetch(table)).data.status === TableStatus.Dealt) break;
@@ -378,28 +394,38 @@ const hand = (await admin.solucky.accounts.table.fetch(table)).data;
 const [player, banker] = [handTotal(hand.playerCards), handTotal(hand.bankerCards)];
 const outcome = player > banker ? Outcome.Player : player < banker ? Outcome.Banker : Outcome.Tie;
 check(hand.outcome === outcome, `baccarat: Player ${player}, Banker ${banker}: ${Outcome[outcome]}`);
-const take =
+const { prize, royalty, fee: take } = tableSplit(3n * entry, baccaratFee);
+const got = await Promise.all(seated.map(async (address, i) => (await balance(address)) - atStart[i]!));
+const expected =
   outcome === Outcome.Tie
-    ? 0n
-    : feeFor(2n * stake, baccaratFee) + (outcome === Outcome.Banker ? commissionFor(stake) : 0n);
-const [aliceGot, bobGot] = await Promise.all([balance(alice.address), balance(bob.address)]);
+    ? [entry, entry, entry]
+    : outcome === Outcome.Banker
+      ? [prize + royalty, 0n, 0n]
+      : [royalty, prize / 2n + (prize % 2n), prize / 2n];
 check(
-  aliceGot - aliceStake === (outcome === Outcome.Tie ? stake : outcome === Outcome.Banker ? 2n * stake - take : 0n) &&
-    bobGot - bobStake === (outcome === Outcome.Tie ? stake : outcome === Outcome.Player ? 2n * stake - take : 0n),
-  'baccarat: the deal paid the winner the pot less the house take, or both stakes on a tie',
+  got.every((amount, i) => amount === expected[i]),
+  'baccarat: the deal paid the winning side its share and the creator a tenth, or every entry back on a tie',
 );
 
-// An hour later anyone closes it: the take to the treasury, the rent back to Alice.
-await timeTravel(Number(hand.dealtAt + PRUNE_DELAY_SECONDS) * 1000 + 2_000);
-const [treasuryAtDeal, aliceAtDeal, held] = await Promise.all([
+// The first to join opens the second hand; Alice ends the table instead:
+// Bob's entry goes back, the house's take to the treasury, the rent to her.
+await sit(bob, Side.Banker);
+const [treasuryAtDeal, aliceAtDeal, bobAtDeal, held] = await Promise.all([
   balance(treasury),
   balance(alice.address),
+  balance(bob.address),
   balance(table),
 ]);
-await admin.solucky.instructions.closeTable({ table, opener: alice.address, treasury }).sendTransaction();
+const open = (await admin.solucky.accounts.table.fetch(table)).data;
+await clientFor(alice).sendTransaction([
+  await cancelTableInstruction(table, open, alice, treasury, { programAddress: PROGRAM_ADDRESS }),
+]);
+const houseTake = outcome === Outcome.Tie ? 0n : take;
 check(
-  (await balance(treasury)) - treasuryAtDeal === take && (await balance(alice.address)) - aliceAtDeal === held - take,
-  'baccarat: closing sends the take to the treasury and the rent to the opener',
+  (await balance(treasury)) - treasuryAtDeal === houseTake &&
+    (await balance(bob.address)) - bobAtDeal === entry &&
+    (await balance(alice.address)) - aliceAtDeal > held - houseTake - entry - 100_000n,
+  'baccarat: ending the table gives the entry back, the take to the treasury and the rent to its creator',
 );
 
 // 9. The weekly pot: the last round of a Sunday (UTC) always pays 90% of it
