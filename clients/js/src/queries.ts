@@ -14,10 +14,13 @@ import {
 } from '@solana/kit';
 
 import {
+  type Bet,
+  decodeBet,
   decodeMatch,
   decodeRound,
   decodeTable,
   decodeTicket,
+  getBetDiscriminatorBytes,
   getMatchDiscriminatorBytes,
   getRoundDiscriminatorBytes,
   getRoundSize,
@@ -32,10 +35,14 @@ import {
   type Match,
   type MatchStatus,
 } from './generated';
+import { type Board, readBoard } from './roulette';
 import type { GameKind } from './time';
 
 /** Byte offsets of `Ticket` fields, after the 8-byte discriminator. */
 export const TICKET_OFFSETS = { round: 8, owner: 40, number: 72, index: 76 } as const;
+
+/** Byte offsets of `Bet` fields, after the 8-byte discriminator. */
+export const BET_OFFSETS = { round: 8, owner: 40 } as const;
 
 /** Byte offsets of `Round` fields: `fee_collected` is the last one before the bump. */
 export const ROUND_OFFSETS = { kind: 8, winner: 172, feeCollected: 222 } as const;
@@ -183,6 +190,28 @@ export function roundNumbers(data: ReadonlyUint8Array): number[] {
   const numbers: number[] = [];
   for (let at = getRoundSize(); at + 4 <= data.byteLength; at += 4) numbers.push(view.getUint32(at, true));
   return numbers;
+}
+
+/** Every roulette bet still open on-chain: a round's, a wallet's, or all of them. */
+export async function fetchBets(
+  rpc: ProgramAccountsRpc,
+  { round, owner }: { round?: Address; owner?: Address } = {},
+  programAddress: Address = SOLUCKY_PROGRAM_ADDRESS,
+): Promise<Account<Bet>[]> {
+  const filters = [memcmp(0, getBetDiscriminatorBytes())];
+  if (round) filters.push(memcmp(BET_OFFSETS.round, round));
+  if (owner) filters.push(memcmp(BET_OFFSETS.owner, owner));
+  return programAccounts(rpc, filters, decodeBet, programAddress);
+}
+
+/** A roulette round's board, or `null` when the round does not exist or has none. */
+export async function fetchBoard(
+  rpc: Rpc<GetAccountInfoApi>,
+  round: Address,
+  { commitment = 'confirmed' }: { commitment?: Commitment } = {},
+): Promise<Board | null> {
+  const { value } = await rpc.getAccountInfo(round, { encoding: 'base64', commitment }).send();
+  return value ? readBoard(parseBase64RpcAccount(round, value).data) : null;
 }
 
 /** Baccarat tables, newest first: all of them, or those with this status, opener or joiner. */

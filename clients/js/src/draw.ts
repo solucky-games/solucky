@@ -46,34 +46,16 @@ export function drawnNumber(randomness: ReadonlyUint8Array, maxNumber: number): 
 }
 
 /**
- * The pockets of the roulette's wheel, around which the distance wraps, or
- * `undefined` for the lotteries' number line: what `closestNumber` and
- * `winShare` take as `ring`.
- */
-export function ringOf(kind: number, maxNumber: number): number | undefined {
-  return kind === GameKind.Roulette ? maxNumber + 1 : undefined;
-}
-
-/**
  * The lottery winner: the number closest to `target`; a tie goes to the lower
- * number. With `ring`, the numbers sit around a wheel of that many pockets:
- * the distance wraps, and a tie goes to the number before `target`. Like the
- * program.
+ * number. Like the program. (The roulette's is `closestStaked`.)
  */
-export function closestNumber(numbers: readonly number[], target: number, ring?: number): number | null {
+export function closestNumber(numbers: readonly number[], target: number): number | null {
   let best: number | null = null;
   // Twice the distance, plus one when the number comes after the target, so
   // that a tie goes to the one before it.
   let bestKey = Infinity;
   for (const n of numbers) {
-    let key: number;
-    if (ring === undefined) {
-      key = 2 * Math.abs(n - target) + (n > target ? 1 : 0);
-    } else {
-      const back = (target - n + ring) % ring;
-      const ahead = (n - target + ring) % ring;
-      key = 2 * Math.min(back, ahead) + (back <= ahead ? 0 : 1);
-    }
+    const key = 2 * Math.abs(n - target) + (n > target ? 1 : 0);
     if (key < bestKey) {
       best = n;
       bestKey = key;
@@ -85,24 +67,9 @@ export function closestNumber(numbers: readonly number[], target: number, ring?:
 /**
  * Chance that a lottery's draw lands closest to one of `mine`: the share of
  * the numbers 0 to `maxNumber` that are closer to them than to any other
- * ticket (a tie goes to the lower number, like the program). With `ring`,
- * around the roulette's wheel.
+ * ticket (a tie goes to the lower number, like the program).
  */
-export function winShare(
-  numbers: readonly number[],
-  mine: ReadonlySet<number>,
-  maxNumber: number,
-  ring?: number,
-): number {
-  if (ring !== undefined) {
-    // A wheel has few pockets: ask each one who it goes to.
-    let owned = 0;
-    for (let pocket = 0; pocket < ring; pocket++) {
-      const winner = closestNumber(numbers, pocket, ring);
-      if (winner !== null && mine.has(winner)) owned++;
-    }
-    return owned / ring;
-  }
+export function winShare(numbers: readonly number[], mine: ReadonlySet<number>, maxNumber: number): number {
   const sorted = [...numbers].sort((a, b) => a - b);
   let owned = 0;
   sorted.forEach((n, i) => {

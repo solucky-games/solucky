@@ -34,7 +34,15 @@ import {
   type SoluckyPlugin,
 } from './generated';
 import { flagFell, isMatchClosable } from './queens';
-import { fetchMatches, fetchPendingRounds, fetchRounds, fetchTables, fetchTicketByIndex } from './queries';
+import {
+  fetchBets,
+  fetchBoard,
+  fetchMatches,
+  fetchPendingRounds,
+  fetchRounds,
+  fetchTables,
+  fetchTicketByIndex,
+} from './queries';
 import { formatPeriod, GAME_SLUGS, GameKind, isLottery, periodEnd, periodOf } from './time';
 
 /** What settling needs from a client: an RPC and the program plugin, with a funded payer behind it. */
@@ -118,6 +126,7 @@ async function step(
         : `${label}: guess #${drawn.data.winningIndex} found the number`;
     }
     case RoundStatus.Drawn: {
+      if (kind === GameKind.Roulette) return payBets(client, round, programAddress, onPaid);
       const ticket = await winningTicket(client, round, programAddress);
       if (!ticket) throw new Error('the winning ticket was not found');
       await ix.claimPrize({ round: round.address, ticket: ticket.address, owner: ticket.data.owner }).sendTransaction();
@@ -130,6 +139,42 @@ async function step(
       return `${label}: collected the ◎${Number(round.data.fee) / 1e9} fee`;
     }
   }
+}
+
+/**
+ * A drawn roulette round: gives the bets that lost their rent back, then
+ * pays every bet with the top stake on the winning number, which settles the
+ * round. The losers first, so that a round is only settled once none of its
+ * bets is left open.
+ */
+async function payBets(
+  client: SettleClient,
+  round: Account<Round>,
+  programAddress: Address,
+  onPaid: SettleOptions['onPaid'],
+) {
+  const { kind, period, payout, winningNumber: number } = round.data;
+  const [bets, board] = await Promise.all([
+    fetchBets(client.rpc, { round: round.address }, programAddress),
+    fetchBoard(client.rpc, round.address),
+  ]);
+  if (!board) throw new Error('the round has no board');
+  const ix = client.solucky.instructions;
+  const won = (bet: (typeof bets)[number]) => bet.data.stakes[number] === board.top[number];
+  // ponytail: a transaction a bet; batch them when a round has hundreds of players.
+  await Promise.all(
+    bets
+      .filter((bet) => !won(bet))
+      .map((bet) => ix.closeBet({ round: round.address, bet: bet.address, owner: bet.data.owner }).sendTransaction()),
+  );
+  const winners = bets.filter(won);
+  await Promise.all(
+    winners.map(async ({ address: bet, data: { owner } }) => {
+      await ix.claimBet({ round: round.address, bet, owner }).sendTransaction();
+      await onPaid?.({ kind, period, payout, owner, number });
+    }),
+  );
+  return `${roundLabel(round.data)}: paid ${winners.length} winner(s) on number ${number}, ◎${Number(payout) / 1e9} each`;
 }
 
 /**
@@ -170,7 +215,7 @@ export function isPrunable(round: Round, now: number) {
 
 /**
  * Prunes the roulette's settled rounds an hour after they end: each one's
- * rent goes back to the jackpot. A round opens every minute, so this keeps
+ * rent goes back to the weekly pot. A round opens every minute, so this keeps
  * about an hour of them on-chain. Returns how many it pruned.
  */
 export async function pruneRounds(client: SettleClient, options: SettleOptions = {}): Promise<number> {
@@ -191,7 +236,7 @@ export async function pruneRounds(client: SettleClient, options: SettleOptions =
       log(`${roundLabel(round.data)}: ${describeError(error)}`);
     }
   }
-  if (pruned) log(`roulette: pruned ${pruned} round(s), their rent back in the jackpot`);
+  if (pruned) log(`roulette: pruned ${pruned} round(s), their rent back in the weekly pot`);
   return pruned;
 }
 
