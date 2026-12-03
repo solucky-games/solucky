@@ -7,6 +7,7 @@ import {
   pruneRounds as prune,
   settleRounds as settle,
   settleMatches as settleQueens,
+  settlePokerTables as settlePoker,
   settleTables as settleBaccarat,
 } from '@solucky/client';
 
@@ -36,4 +37,9 @@ export function settleTables(client: SoluckyClient): Promise<number> {
 /** Queens: sends back, deals, ends on time, pays and closes the matches that wait for it. */
 export function settleMatches(client: SoluckyClient): Promise<number> {
   return settleQueens(client, { programAddress: PROGRAM_ADDRESS, log });
+}
+
+/** Poker: refunds the tables nobody settled in a day and closes the ones paid an hour ago. */
+export function settlePokerTables(client: SoluckyClient): Promise<number> {
+  return settlePoker(client, { programAddress: PROGRAM_ADDRESS, log });
 }

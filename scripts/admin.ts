@@ -4,7 +4,8 @@
  *   bun run admin status
  *   bun run admin init --treasury <address> [--price 0.1] [--fee-bps 500] [--max-number <n>]
  *   bun run admin set [--max-number <n>] [--treasury <address>] [--authority <address>] [--pause | --resume]
- *   bun run admin game <daily|hourly|guess|roulette|baccarat|queens> [--price <SOL>] [--fee-bps <n>]
+ *   bun run admin game <daily|hourly|guess|roulette|baccarat|queens|poker> [--price <SOL>] [--fee-bps <n>]
+ *   bun run admin dealer <address>
  *
  * `init` must be signed by the program's upgrade authority; it opens the
  * four games and baccarat at the same price and fee, with numbers from 0 to --max-number
@@ -13,7 +14,9 @@
  * next. The roulette's weekly pot gets what the fee leaves of half of each round's bets.
  * Baccarat's price is its tables' minimum stake; a change applies to the
  * tables opened next. Queens' price is its entry (its matches stake 1, 5 or
- * 20 times that); a change applies to the matches opened next.
+ * 20 times that); a change applies to the matches opened next. Poker's price
+ * is its tables' lowest buy-in. `dealer` names the key the site's server
+ * signs with to start poker tables and report their places.
  */
 import { parseArgs } from 'node:util';
 
@@ -21,6 +24,7 @@ import { address } from '@solana/kit';
 import { fetchSysvarClock } from '@solana/sysvars';
 import {
   BACCARAT,
+  POKER,
   QUEENS,
   describeError,
   findConfigPda,
@@ -152,8 +156,9 @@ async function set() {
 
 async function game() {
   const slug = positionals[1] ?? '';
-  const kind = slug === 'baccarat' ? BACCARAT : slug === 'queens' ? QUEENS : gameFromSlug(slug);
-  if (kind === null) throw new Error(`Name a game: ${GAME_SLUGS.join(', ')}, baccarat, queens`);
+  const kind =
+    slug === 'baccarat' ? BACCARAT : slug === 'queens' ? QUEENS : slug === 'poker' ? POKER : gameFromSlug(slug);
+  if (kind === null) throw new Error(`Name a game: ${GAME_SLUGS.join(', ')}, baccarat, queens, poker`);
   const current = await client.solucky.accounts.game.fetchMaybe(await gamePda(kind));
   const ticketPrice = args.price ? solToLamports(args.price) : current.exists ? current.data.ticketPrice : null;
   const feeBps = integer(args['fee-bps'], 'fee-bps') ?? (current.exists ? current.data.feeBps : 500);
@@ -164,10 +169,18 @@ async function game() {
   log(`Updated ${slug}: ${result.context.signature}`);
 }
 
-const commands: Record<string, () => Promise<void>> = { status, init, set, game };
+async function dealer() {
+  if (!positionals[1]) throw new Error('Name the dealer: bun run admin dealer <address>');
+  const result = await client.solucky.instructions
+    .setDealer({ authority: client.payer, key: address(positionals[1]) })
+    .sendTransaction();
+  log(`Dealer set: ${result.context.signature}`);
+}
+
+const commands: Record<string, () => Promise<void>> = { status, init, set, game, dealer };
 const run = commands[command];
 if (!run) {
-  console.error(`Unknown command "${command}". Use status, init, set or game.`);
+  console.error(`Unknown command "${command}". Use status, init, set, game or dealer.`);
   process.exit(1);
 }
 try {
