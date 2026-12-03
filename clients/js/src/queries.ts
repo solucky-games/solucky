@@ -15,18 +15,27 @@ import {
 
 import {
   type Bet,
+  type BlackjackStatus,
+  type BlackjackTable,
   decodeBet,
+  decodeBlackjackTable,
   decodeMatch,
+  decodePokerTable,
   decodeRound,
   decodeTable,
   decodeTicket,
   getBetDiscriminatorBytes,
+  getBlackjackTableDiscriminatorBytes,
   getMatchDiscriminatorBytes,
+  getPokerTableDiscriminatorBytes,
   getRoundDiscriminatorBytes,
   getRoundSize,
   getTableDiscriminatorBytes,
+  getTableSize,
   getTicketDiscriminatorBytes,
   getTicketSize,
+  type PokerStatus,
+  type PokerTable,
   type Round,
   SOLUCKY_PROGRAM_ADDRESS,
   type Table,
@@ -48,7 +57,7 @@ export const BET_OFFSETS = { round: 8, owner: 40 } as const;
 export const ROUND_OFFSETS = { kind: 8, winner: 172, feeCollected: 222 } as const;
 
 /** Byte offsets of `Table` fields, after the 8-byte discriminator. */
-export const TABLE_OFFSETS = { opener: 8, joiner: 40, status: 72 } as const;
+export const TABLE_OFFSETS = { status: 8, creator: 9 } as const;
 
 type ProgramAccountsRpc = Rpc<GetProgramAccountsApi>;
 type Filter = { dataSize: bigint } | { memcmp: { offset: bigint; bytes: Base58EncodedBytes; encoding: 'base58' } };
@@ -214,18 +223,17 @@ export async function fetchBoard(
   return value ? readBoard(parseBase64RpcAccount(round, value).data) : null;
 }
 
-/** Baccarat tables, newest first: all of them, or those with this status, opener or joiner. */
+/** Baccarat tables: all of them, or those with this status or creator. */
 export async function fetchTables(
   rpc: ProgramAccountsRpc,
-  { status, opener, joiner }: { status?: TableStatus; opener?: Address; joiner?: Address } = {},
+  { status, creator }: { status?: TableStatus; creator?: Address } = {},
   programAddress: Address = SOLUCKY_PROGRAM_ADDRESS,
 ): Promise<Account<Table>[]> {
-  const filters = [memcmp(0, getTableDiscriminatorBytes())];
+  // The size keeps out the tables of the game's first layout, one player against another.
+  const filters: Filter[] = [memcmp(0, getTableDiscriminatorBytes()), { dataSize: BigInt(getTableSize()) }];
   if (status !== undefined) filters.push(memcmp(TABLE_OFFSETS.status, Uint8Array.of(status)));
-  if (opener) filters.push(memcmp(TABLE_OFFSETS.opener, opener));
-  if (joiner) filters.push(memcmp(TABLE_OFFSETS.joiner, joiner));
-  const tables = await programAccounts(rpc, filters, decodeTable, programAddress);
-  return tables.sort((a, b) => Number(b.data.openedAt - a.data.openedAt));
+  if (creator) filters.push(memcmp(TABLE_OFFSETS.creator, creator));
+  return programAccounts(rpc, filters, decodeTable, programAddress);
 }
 
 /** Byte offsets of `Match` fields, after the 8-byte discriminator. */
@@ -247,4 +255,31 @@ export async function fetchMatches(
   if (joiner) filters.push(memcmp(MATCH_OFFSETS.joiner, joiner));
   const matches = await programAccounts(rpc, filters, decodeMatch, programAddress);
   return matches.sort((a, b) => Number(b.data.endedAt - a.data.endedAt));
+}
+
+/** Byte offsets of `PokerTable` fields, after the 8-byte discriminator. */
+export const POKER_OFFSETS = { status: 8, creator: 9 } as const;
+
+/** Poker tables: all of them, or those with this status or creator. */
+export async function fetchPokerTables(
+  rpc: ProgramAccountsRpc,
+  { status, creator }: { status?: PokerStatus; creator?: Address } = {},
+  programAddress: Address = SOLUCKY_PROGRAM_ADDRESS,
+): Promise<Account<PokerTable>[]> {
+  const filters = [memcmp(0, getPokerTableDiscriminatorBytes())];
+  if (status !== undefined) filters.push(memcmp(POKER_OFFSETS.status, Uint8Array.of(status)));
+  if (creator) filters.push(memcmp(POKER_OFFSETS.creator, creator));
+  return programAccounts(rpc, filters, decodePokerTable, programAddress);
+}
+
+/** Blackjack tables: all of them, or those with this status or creator (the same offsets as poker's). */
+export async function fetchBlackjackTables(
+  rpc: ProgramAccountsRpc,
+  { status, creator }: { status?: BlackjackStatus; creator?: Address } = {},
+  programAddress: Address = SOLUCKY_PROGRAM_ADDRESS,
+): Promise<Account<BlackjackTable>[]> {
+  const filters = [memcmp(0, getBlackjackTableDiscriminatorBytes())];
+  if (status !== undefined) filters.push(memcmp(POKER_OFFSETS.status, Uint8Array.of(status)));
+  if (creator) filters.push(memcmp(POKER_OFFSETS.creator, creator));
+  return programAccounts(rpc, filters, decodeBlackjackTable, programAddress);
 }

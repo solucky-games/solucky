@@ -8,6 +8,7 @@
 import type {
   Account,
   Address,
+  Instruction,
   GetAccountInfoApi,
   GetMultipleAccountsApi,
   GetProgramAccountsApi,
@@ -16,13 +17,16 @@ import type {
 } from '@solana/kit';
 import { fetchSysvarClock } from '@solana/sysvars';
 
-import { isClosable, isDealable } from './baccarat';
+import { dealTableInstruction, isClosable, isDealable } from './baccarat';
+import { isBlackjackClosable, isBlackjackRefundable } from './blackjack';
 import { isPinnedSlotExpired } from './draw';
 import { describeError } from './errors';
 import {
   findConfigPda,
   findGamePda,
   findTicketPda,
+  getRefundBlackjackTableInstruction,
+  getRefundPokerTableInstruction,
   MatchResult,
   MatchStatus,
   PRUNE_DELAY_SECONDS,
@@ -33,12 +37,15 @@ import {
   TableStatus,
   type SoluckyPlugin,
 } from './generated';
+import { isPokerClosable, isPokerRefundable, seatedAt, withWallets } from './poker';
 import { flagFell, isMatchClosable } from './queens';
 import {
   fetchBets,
+  fetchBlackjackTables,
   fetchBoard,
   fetchMatches,
   fetchPendingRounds,
+  fetchPokerTables,
   fetchRounds,
   fetchTables,
   fetchTicketByIndex,
@@ -51,6 +58,8 @@ export type SettleClient = {
   solucky: SoluckyPlugin;
   /** Signs for the steps that take a signer (sending an expired Queens match back). */
   payer?: TransactionSigner;
+  /** Sends instructions built by hand (a poker refund, which pays wallets listed after its accounts). */
+  sendTransaction?: (instructions: Instruction[]) => Promise<unknown>;
 };
 
 export type SettleOptions = {
@@ -241,10 +250,10 @@ export async function pruneRounds(client: SettleClient, options: SettleOptions =
 }
 
 /**
- * The crank's part at the baccarat tables: deals the joined tables whose
- * slot passed (the players' pages deal them too; a deal past the slot's
- * window pins a new one), and closes the tables dealt an hour ago, the
- * house's take to the treasury. Returns how many tables it moved.
+ * The crank's part at the baccarat tables: deals the tables whose slot
+ * passed (the site and the players' pages deal them too; a deal past the
+ * slot's window pins a new one), and closes the tables last dealt an hour
+ * ago, the house's take to the treasury. Returns how many tables it moved.
  */
 export async function settleTables(client: SettleClient, options: SettleOptions = {}): Promise<number> {
   const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log } = options;
@@ -256,11 +265,11 @@ export async function settleTables(client: SettleClient, options: SettleOptions 
   const now = Number(clock.unixTimestamp) * 1000;
   const ix = client.solucky.instructions;
   let moved = 0;
-  for (const { address, data } of tables.reverse()) {
+  for (const { address, data } of tables) {
     const label = `baccarat ${address}`;
     try {
-      if (isDealable(data, clock.slot)) {
-        await ix.dealTable({ table: address, opener: data.opener, joiner: data.joiner }).sendTransaction();
+      if (isDealable(data, clock.slot) && client.sendTransaction) {
+        await client.sendTransaction([dealTableInstruction(address, data, { programAddress })]);
         const dealt = await client.solucky.accounts.table.fetch(address);
         log(
           dealt.data.status === TableStatus.Dealt
@@ -268,7 +277,9 @@ export async function settleTables(client: SettleClient, options: SettleOptions 
             : `${label}: slot ${data.targetSlot} expired, pinned a new one`,
         );
       } else if (isClosable(data, now)) {
-        await ix.closeTable({ table: address, opener: data.opener, treasury: config.data.treasury }).sendTransaction();
+        await ix
+          .closeTable({ table: address, creator: data.creator, treasury: config.data.treasury })
+          .sendTransaction();
         log(`${label}: closed, the ◎${Number(data.fee) / 1e9} take to the treasury`);
       } else continue;
       moved++;
@@ -315,6 +326,78 @@ export async function settleMatches(client: SettleClient, options: SettleOptions
       } else if (isMatchClosable(data, now)) {
         await ix.closeMatch({ queensMatch, opener, treasury: config.data.treasury }).sendTransaction();
         log(`${label}: closed, the ◎${Number(data.fee) / 1e9} fee to the treasury`);
+      } else continue;
+      moved++;
+    } catch (error) {
+      log(`${label}: ${describeError(error)}`);
+    }
+  }
+  return moved;
+}
+
+/**
+ * The crank's part at the poker tables: refunds the ones nobody settled a
+ * day after they started (every buy-in back), and closes the ones paid or
+ * refunded an hour ago, the house's take to the treasury. The places are
+ * reported by the site's dealer, never here. Returns how many tables it moved.
+ */
+export async function settlePokerTables(client: SettleClient, options: SettleOptions = {}): Promise<number> {
+  const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log } = options;
+  const [tables, clock, config] = await Promise.all([
+    fetchPokerTables(client.rpc, {}, programAddress),
+    fetchSysvarClock(client.rpc, { commitment: 'confirmed' }),
+    findConfigPda({ programAddress }).then(([address]) => client.solucky.accounts.config.fetch(address)),
+  ]);
+  const now = Number(clock.unixTimestamp) * 1000;
+  let moved = 0;
+  for (const { address, data } of tables) {
+    const label = `poker ${address}`;
+    try {
+      if (isPokerRefundable(data, now) && client.sendTransaction) {
+        const refund = getRefundPokerTableInstruction({ pokerTable: address }, { programAddress });
+        await client.sendTransaction([withWallets(refund, seatedAt(data))]);
+        log(`${label}: not settled in a day, ◎${Number(data.pot) / 1e9} of buy-ins sent back`);
+      } else if (isPokerClosable(data, now)) {
+        await client.solucky.instructions
+          .closePokerTable({ pokerTable: address, creator: data.creator, treasury: config.data.treasury })
+          .sendTransaction();
+        log(`${label}: closed, the ◎${Number(data.fee) / 1e9} take to the treasury`);
+      } else continue;
+      moved++;
+    } catch (error) {
+      log(`${label}: ${describeError(error)}`);
+    }
+  }
+  return moved;
+}
+
+/**
+ * The crank's part at the blackjack tables: refunds the ones nobody settled
+ * an hour after they started (every entry back), and closes the ones paid or
+ * refunded an hour ago, the house's take to the treasury. The winning side is
+ * reported by the site's dealer, never here. Returns how many tables it moved.
+ */
+export async function settleBlackjackTables(client: SettleClient, options: SettleOptions = {}): Promise<number> {
+  const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log } = options;
+  const [tables, clock, config] = await Promise.all([
+    fetchBlackjackTables(client.rpc, {}, programAddress),
+    fetchSysvarClock(client.rpc, { commitment: 'confirmed' }),
+    findConfigPda({ programAddress }).then(([address]) => client.solucky.accounts.config.fetch(address)),
+  ]);
+  const now = Number(clock.unixTimestamp) * 1000;
+  let moved = 0;
+  for (const { address, data } of tables) {
+    const label = `blackjack ${address}`;
+    try {
+      if (isBlackjackRefundable(data, now) && client.sendTransaction) {
+        const refund = getRefundBlackjackTableInstruction({ blackjackTable: address }, { programAddress });
+        await client.sendTransaction([withWallets(refund, seatedAt(data))]);
+        log(`${label}: not settled in an hour, ◎${Number(data.pot) / 1e9} of entries sent back`);
+      } else if (isBlackjackClosable(data, now)) {
+        await client.solucky.instructions
+          .closeBlackjackTable({ blackjackTable: address, creator: data.creator, treasury: config.data.treasury })
+          .sendTransaction();
+        log(`${label}: closed, the ◎${Number(data.fee) / 1e9} take to the treasury`);
       } else continue;
       moved++;
     } catch (error) {
