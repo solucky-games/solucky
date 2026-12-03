@@ -1,5 +1,5 @@
 import { OPERATOR } from '../../app/utils/legal';
-import { type Draw, drawMessage, isFollowable, type PushRecord } from './push';
+import { type Draw, drawMessage, isFollowable, type PokerPush, pokerMessage, type PushRecord } from './push';
 import { sendPush } from './webpush';
 
 /**
@@ -34,4 +34,35 @@ export async function notifyDraw(draw: Draw) {
   );
   const count = (result: string) => results.filter((r) => r === result).length;
   return { sent: count('sent'), removed: count('removed'), failed: count('failed') };
+}
+
+/**
+ * Tells a poker player's browsers something about their table: the ones
+ * that turned poker notifications on for that wallet (server/api/push).
+ * Their move is only news for a minute. Does nothing without VAPID keys, and
+ * never throws: the table goes on either way.
+ */
+export async function notifyPoker(wallet: string, kind: PokerPush, table: string, prize?: string) {
+  try {
+    const config = useRuntimeConfig();
+    const { vapidKey } = config.public;
+    if (!vapidKey || !config.vapidPrivateKey) return;
+    const vapid = { publicKey: vapidKey, privateKey: config.vapidPrivateKey, subject: `mailto:${OPERATOR.email}` };
+    const storage = useStorage<PushRecord>('push');
+    const keys = (await useStorage<string[]>('push').getItem(`w:${wallet}`)) ?? [];
+    await Promise.all(
+      keys.map(async (key) => {
+        const record = await storage.getItem(key);
+        if (record?.wallet !== wallet) return;
+        const message = await pokerMessage(kind, table, record.locale, prize);
+        const status = await sendPush(record.subscription, JSON.stringify(message), vapid, {
+          ttl: kind === 'turn' ? 60 : 3_600,
+          topic: message.tag.slice(0, 32),
+        }).catch(() => 0);
+        if (status === 404 || status === 410) await storage.removeItem(key);
+      }),
+    );
+  } catch {
+    // A notification that cannot be sent is not worth a hand.
+  }
 }

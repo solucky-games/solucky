@@ -15,6 +15,8 @@ export interface PushRecord {
   subscription: Subscription;
   games: GameKind[];
   locale: Locale;
+  /** The wallet whose poker tables this browser hears of, if its player asked (and signed in to prove it). */
+  wallet?: string;
 }
 
 /** A round the crank has just drawn, with a winner. */
@@ -138,5 +140,22 @@ export async function drawMessage(draw: Draw, locale: Locale) {
     body: template.replace(/\{(\w+)\}/g, (_, name: string) => (rtl ? `⁨${values[name]}⁩` : values[name]!)),
     url: `${locale === DEFAULT_LOCALE ? '' : `/${locale}`}${roundPath(draw.kind, draw.period)}`,
     tag: `draw-${draw.kind}`,
+  };
+}
+
+/** What a poker player is told away from the table: their move, the first hand, a prize paid. */
+export type PokerPush = 'turn' | 'start' | 'won';
+
+/** The notification for a poker table, in one language; it opens the table. `prize` is lamports. */
+export async function pokerMessage(kind: PokerPush, table: string, locale: Locale, prize?: string) {
+  const { games, push } = (await DICTIONARIES[locale]()).default;
+  const rtl = localeInfo(locale).dir === 'rtl';
+  const amount = formatSol(BigInt(prize ?? 0));
+  const template = { turn: push.pokerTurn, start: push.pokerStart, won: push.pokerWon }[kind];
+  return {
+    title: games.poker.name,
+    body: template.replace('{prize}', rtl ? `\u2068${amount}\u2069` : amount),
+    url: `${locale === DEFAULT_LOCALE ? '' : `/${locale}`}/poker/${table}`,
+    tag: `poker-${table}`,
   };
 }
