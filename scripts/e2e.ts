@@ -5,13 +5,14 @@
  *   surfpool start --offline --no-deploy
  *   SOLANA_RPC_URL=http://127.0.0.1:8899 bun run e2e
  *
- * Loads the program from `target/deploy` if needed. Three fresh players buy
- * tickets in the roulette and the daily and hourly lotteries and guesses in
- * Guess the number, the clock jumps past midnight UTC, the crank settles
- * everything, and the script checks the draws, the 80% payouts, the fees, the
- * carries (the roulette's 30% jackpot slice) and the rent refund. Then two of
- * them play a hand of baccarat, which the crank deals. CI runs it on every
- * push.
+ * Loads the program from `target/deploy` if needed. Three fresh players bet
+ * at the roulette, buy tickets in the daily and hourly lotteries and guesses
+ * in Guess the number, the clock jumps past midnight UTC, the crank settles
+ * everything, and the script checks the draws, the payouts (80% of a lottery
+ * pot; half a roulette round's bets, split by its top stakes), the fees, the
+ * carries and the rent refunds. Then two of them play a hand of baccarat,
+ * which the crank deals, and the last round of a Sunday pays the roulette's
+ * weekly pot. CI runs it on every push.
  */
 import { type Address, fetchEncodedAccount, generateKeyPairSigner, type TransactionSigner } from '@solana/kit';
 import { fetchSysvarClock } from '@solana/sysvars';
@@ -20,6 +21,7 @@ import {
   carryFor,
   carryInFor,
   closestNumber,
+  closestStaked,
   computeRandomness,
   countryToBytes,
   DAY_MS,
@@ -27,6 +29,8 @@ import {
   describeError,
   drawnNumber,
   feeFor,
+  fetchBets,
+  fetchBoard,
   fetchRoundTickets,
   commissionFor,
   findRoundPda,
@@ -34,7 +38,9 @@ import {
   findTicketPda,
   GameKind,
   getCloseTicketInstruction,
+  getPlaceBetsWithAccountsInstruction,
   handTotal,
+  hitsWeekly,
   Outcome,
   PRUNE_DELAY_SECONDS,
   Side,
@@ -44,9 +50,11 @@ import {
   MINUTE_MS,
   periodOf,
   prizeFor,
-  ringOf,
   roundNumbers,
   RoundStatus,
+  stakeEntries,
+  weekendMinutesLeft,
+  weeklyFor,
 } from '@solucky/client';
 
 import { clientFor, gamePda, GAMES, log, PROGRAM_ADDRESS, roundLabel } from './lib';
@@ -106,10 +114,43 @@ function buy(player: TransactionSigner, kind: number, period: number, number: nu
     .sendTransaction();
 }
 
+/** Stakes lamports by number at the roulette, in its round on sale. */
+async function bet(player: TransactionSigner, period: number, slip: Map<number, bigint>) {
+  const client = clientFor(player);
+  await client.sendTransaction([
+    await getPlaceBetsWithAccountsInstruction(
+      { buyer: player, period, bets: stakeEntries(slip), country: countryToBytes('PT') },
+      { programAddress: PROGRAM_ADDRESS },
+    ),
+  ]);
+}
+
+// The roulette first, while its minute is young. Alice and Bob end level on
+// 5, Bob in two bets; Carol is below them there, with the minimum bet spread
+// over red, the 50 odd numbers. So an odd number always wins: 5 for Alice
+// and Bob to split, any other for Carol.
+const minBet = games[GameKind.Roulette]!.ticketPrice;
+const spin = { kind: GameKind.Roulette, period: periodOf(GameKind.Roulette, now) };
+const spinAddress = await roundPda(spin.kind, spin.period);
+const red = new Map(Array.from({ length: 50 }, (_, i) => [2 * i + 1, minBet / 50n] as const));
+await bet(alice, spin.period, new Map([[5, 2n * minBet]]));
+await bet(bob, spin.period, new Map([[5, minBet]]));
+await bet(carol, spin.period, red);
+await bet(bob, spin.period, new Map([[5, minBet]]));
+const staked = 5n * minBet;
+const boardBefore = (await fetchBoard(admin.rpc, spinAddress))!;
+check(
+  boardBefore.top[5] === 2n * minBet && boardBefore.ties[5] === 2 && boardBefore.top[7] === minBet / 50n,
+  `${roundLabel(spin)}: the board keeps the top stake on each number, and who shares it`,
+);
+check((await fetchRound(spinAddress)).pot === staked, `${roundLabel(spin)}: the pot holds every stake`);
+const betRents = new Map(
+  (await fetchBets(admin.rpc, { round: spinAddress }, PROGRAM_ADDRESS)).map((b) => [b.data.owner, b.lamports] as const),
+);
+check(betRents.size === 3, `${roundLabel(spin)}: each player has one bet`);
+
 const base = Math.floor(Math.random() * (maxNumber - 2_000));
-// The roulette first, while its minute is young; its wheel ends at 99.
 const lotteries = [
-  { kind: GameKind.Roulette as LotteryKind, numbers: [5, 95] },
   { kind: GameKind.Daily as LotteryKind, numbers: [7, 77, 42, 1_000].map((n) => base + n) },
   { kind: GameKind.Hourly as LotteryKind, numbers: [3, 1_500].map((n) => base + n) },
 ].map(({ kind, numbers }) => ({ kind, period: periodOf(kind, now), numbers }));
@@ -181,10 +222,7 @@ for (const lottery of lotteries) {
   const carry = carriesBefore[lottery.kind]!;
   const carryIn = carryInFor(lottery.kind, carry);
   const pot = round.ticketPrice * BigInt(round.ticketCount) + carryIn;
-  check(
-    round.pot === pot,
-    `${label}: the pot took ${lottery.kind === GameKind.Roulette ? "30% of the game's jackpot" : "the carry of the game's last round"}`,
-  );
+  check(round.pot === pot, `${label}: the pot took the carry of the game's last round`);
   check(
     round.payout === prizeFor(pot) && round.fee === feeFor(pot, round.feeBps),
     `${label}: 80% to the winner, the fee to the house`,
@@ -201,10 +239,7 @@ for (const lottery of lotteries) {
   });
   check(Buffer.from(randomness).equals(Buffer.from(round.randomness)), `${label}: the draw recomputes off-chain`);
   check(drawnNumber(randomness, round.maxNumber) === round.drawnNumber, `${label}: the drawn number matches`);
-  check(
-    closestNumber(round.numbers, round.drawnNumber, ringOf(round.kind, round.maxNumber)) === round.winningNumber,
-    `${label}: the closest number won`,
-  );
+  check(closestNumber(round.numbers, round.drawnNumber) === round.winningNumber, `${label}: the closest number won`);
   const [ticket] = await findTicketPda(
     { round: address, number: round.winningNumber },
     { programAddress: PROGRAM_ADDRESS },
@@ -214,6 +249,51 @@ for (const lottery of lotteries) {
     `${label}: the winner is recorded`,
   );
   won.set(round.winner, (won.get(round.winner) ?? 0n) + round.payout);
+  fees += round.fee;
+}
+
+// The roulette: the closest number with a stake won, its top stakes split
+// half of the bets, and every bet gave its rent back.
+{
+  const label = roundLabel(spin);
+  const round = await fetchRound(spinAddress);
+  const board = (await fetchBoard(admin.rpc, spinAddress))!;
+  check(round.status === RoundStatus.Settled, `${label}: settled`);
+  const randomness = await computeRandomness({
+    entropy: round.entropy,
+    slotHash: round.slotHash,
+    slot: round.drawSlot,
+    round: spinAddress,
+  });
+  check(Buffer.from(randomness).equals(Buffer.from(round.randomness)), `${label}: the draw recomputes off-chain`);
+  check(
+    drawnNumber(randomness, round.maxNumber) === round.drawnNumber &&
+      closestStaked(board.top, round.drawnNumber) === round.winningNumber,
+    `${label}: the closest number with a stake won`,
+  );
+  const winners = round.winningNumber === 5 ? [alice, bob] : [carol];
+  check(board.winners === winners.length && board.claimed === winners.length, `${label}: every top stake was paid`);
+  // At a weekend the draw may hit the weekly pot.
+  const carry = carriesBefore[GameKind.Roulette]!;
+  const weekly = hitsWeekly(randomness, spin.period) ? weeklyFor(carry) / BigInt(winners.length) : 0n;
+  const each = prizeFor(staked, GameKind.Roulette) / BigInt(winners.length);
+  check(
+    round.payout === each + weekly && board.weekly === weekly && round.fee === feeFor(staked, round.feeBps),
+    `${label}: half of the bets to ${winners.length} winner(s), the fee to the house`,
+  );
+  const paid = BigInt(winners.length) * (each + weekly);
+  check(
+    (await fetchGame(GameKind.Roulette)).carry === carry + staked - paid - round.fee,
+    `${label}: the rest is in the weekly pot`,
+  );
+  check(
+    (await fetchBets(admin.rpc, { round: spinAddress }, PROGRAM_ADDRESS)).length === 0,
+    `${label}: every bet was closed`,
+  );
+  for (const player of players) {
+    const prize = winners.includes(player) ? round.payout : 0n;
+    won.set(player.address, (won.get(player.address) ?? 0n) + prize + betRents.get(player.address)!);
+  }
   fees += round.fee;
 }
 
@@ -246,7 +326,10 @@ if (forceHit) {
 
 for (const [i, player] of players.entries()) {
   const delta = (await balance(player.address)) - balancesBefore[i]!;
-  check(delta === (won.get(player.address) ?? 0n), `player ${i + 1} received exactly their prizes`);
+  check(
+    delta === (won.get(player.address) ?? 0n),
+    `player ${i + 1} received exactly their prizes and their bet's rent`,
+  );
 }
 check((await balance(treasury)) - treasuryBefore === fees, 'the treasury received the fees');
 
@@ -319,4 +402,36 @@ check(
   'baccarat: closing sends the take to the treasury and the rent to the opener',
 );
 
-log(`E2E passed: ${lotteries.map(roundLabel).join(', ')}, ${guessLabel} and a hand of baccarat.`);
+// 9. The weekly pot: the last round of a Sunday (UTC) always pays 90% of it
+// to its winner, and keeps 10%.
+const day = periodOf(GameKind.Daily, await clock());
+// Day 0 was a Thursday, so Sundays are the days 3, 10, 17…
+const sunday = day + ((3 - (day % 7) + 7) % 7 || 7);
+const last = { kind: GameKind.Roulette, period: (sunday + 1) * 1_440 - 1 };
+check(weekendMinutesLeft(last.period) === 1, `${roundLabel(last)} is the weekend's last round`);
+await timeTravel(last.period * MINUTE_MS + 1_000);
+await bet(alice, last.period, new Map([[42, minBet]]));
+const potBefore = (await fetchGame(GameKind.Roulette)).carry;
+const aliceAtBet = await balance(alice.address);
+const lastAddress = await roundPda(last.kind, last.period);
+const lastRent = (await fetchBets(admin.rpc, { round: lastAddress }, PROGRAM_ADDRESS))[0]!.lamports;
+await timeTravel((last.period + 1) * MINUTE_MS + 2_000);
+for (let pass = 0; ; pass++) {
+  if ((await settleRounds(admin)) === 0) break;
+  if (pass > 40) throw new Error('E2E failed: the last round of the weekend did not settle');
+  await Bun.sleep(1_000);
+}
+const lastRound = await fetchRound(lastAddress);
+const weekly = weeklyFor(potBefore);
+check(
+  lastRound.payout === prizeFor(minBet, GameKind.Roulette) + weekly &&
+    (await balance(alice.address)) - aliceAtBet === lastRound.payout + lastRent,
+  `${roundLabel(last)}: its winner took half of the bets and 90% of the weekly pot`,
+);
+check(
+  (await fetchGame(GameKind.Roulette)).carry ===
+    potBefore - weekly + minBet - prizeFor(minBet, GameKind.Roulette) - lastRound.fee,
+  `${roundLabel(last)}: 10% of the weekly pot stays, with what the round leaves`,
+);
+
+log(`E2E passed: ${[spin, ...lotteries, last].map(roundLabel).join(', ')}, ${guessLabel} and a hand of baccarat.`);

@@ -36,9 +36,12 @@ import {
   fetchRounds,
   findConfigPda,
   GAME_SLUGS,
+  GameKind,
   getBuyTicketInstructionAsync,
+  getPlaceBetsWithAccountsInstruction,
   isLottery,
   lamportsToSol,
+  maskOf,
   maxNumberFor,
   periodEnd,
   periodOf,
@@ -108,17 +111,31 @@ async function checkBuying(payer: Address) {
     const game = await fetchMaybeGame(rpc, await gamePda(kind));
     if (!game.exists) continue;
     const period = isLottery(kind) ? periodOf(kind, now) : game.data.currentRound;
-    const instruction = await getBuyTicketInstructionAsync(
-      {
-        buyer: createNoopSigner(payer),
-        kind,
-        period,
-        number: Math.floor(Math.random() * (maxNumberFor(kind, config.exists ? config.data.maxNumber : 0) + 1)),
-        country: countryToBytes(null),
-        maxPrice: game.data.ticketPrice,
-      },
-      { programAddress: PROGRAM_ADDRESS },
-    );
+    const buyer = createNoopSigner(payer);
+    const country = countryToBytes(null);
+    const instruction =
+      kind === GameKind.Roulette
+        ? // The roulette takes stakes: the minimum bet on one number.
+          await getPlaceBetsWithAccountsInstruction(
+            {
+              buyer,
+              period,
+              bets: [{ mask: maskOf([Math.floor(Math.random() * 100)]), stake: game.data.ticketPrice }],
+              country,
+            },
+            { programAddress: PROGRAM_ADDRESS },
+          )
+        : await getBuyTicketInstructionAsync(
+            {
+              buyer,
+              kind,
+              period,
+              number: Math.floor(Math.random() * (maxNumberFor(kind, config.exists ? config.data.maxNumber : 0) + 1)),
+              country,
+              maxPrice: game.data.ticketPrice,
+            },
+            { programAddress: PROGRAM_ADDRESS },
+          );
     const { value: blockhash } = await rpc.getLatestBlockhash({ commitment: 'confirmed' }).send();
     const message = pipe(
       createTransactionMessage({ version: 0 }),

@@ -23,7 +23,7 @@ export function settleRounds(client: SoluckyClient): Promise<number> {
   return settle(client, { programAddress: PROGRAM_ADDRESS, log, onDraw: reportDraw });
 }
 
-/** Prunes the roulette rounds settled over an hour ago; their rent goes back to the jackpot. */
+/** Prunes the roulette rounds settled over an hour ago; their rent goes back to the weekly pot. */
 export function pruneRounds(client: SoluckyClient): Promise<number> {
   return prune(client, { programAddress: PROGRAM_ADDRESS, log });
 }

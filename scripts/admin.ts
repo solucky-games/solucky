@@ -10,7 +10,7 @@
  * four games and baccarat at the same price and fee, with numbers from 0 to --max-number
  * (default: SOLUCKY_MAX_NUMBER; the roulette's wheel is always 0 to 99).
  * `game` opens a game, or changes its price or fee for the rounds it opens
- * next. The roulette's jackpot only grows with a fee below 20% (2000 bps).
+ * next. The roulette's weekly pot gets what the fee leaves of half of each round's bets.
  * Baccarat's price is its tables' minimum stake; a change applies to the
  * tables opened next. Queens' price is its entry (its matches stake 1, 5 or
  * 20 times that); a change applies to the matches opened next.
