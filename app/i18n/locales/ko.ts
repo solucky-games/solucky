@@ -1045,6 +1045,9 @@ const ko: Dict = {
     signIn: '로그인',
     save: '저장',
     later: '나중에',
+    minting: '{name} 민팅 중',
+    mintNote:
+      '먼저 지갑이 이 사용자 이름을 Solana에서 지갑 앞으로 민팅하는 트랜잭션을 승인해요. 계정 렌트와 네트워크 수수료는 직접 내요.',
     failed: '프로필을 저장하지 못했어요',
     /** In the wallet menu. */
     edit: '프로필 편집',

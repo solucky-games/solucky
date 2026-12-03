@@ -54,7 +54,10 @@ async function choose(wallet: (typeof wallets.value)[number]) {
   connecting.value = wallet.name;
   try {
     await connect(wallet);
-    if (attempt === attempts) open.value = false;
+    if (attempt !== attempts) return;
+    open.value = false;
+    // Its username signs in, or the form opens to claim one.
+    void profile.welcome();
   } catch (error) {
     if (attempt === attempts && (error as Error).name !== 'AbortError') {
       toast.add({

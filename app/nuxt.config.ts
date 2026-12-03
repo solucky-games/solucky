@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -70,6 +71,16 @@ const tableRedirects = Object.fromEntries(
   }),
 );
 
+/**
+ * Each production build names its JS files with a token of its own. Vite 8
+ * keeps a chunk's name when only the CSS it preloads has changed, and
+ * `/_nuxt/` is cached for a year (and by sw.js), so returning browsers kept
+ * old chunks that loaded the previous build's CSS over the new one. The cost:
+ * browsers fetch the JS again after every deploy. Drop this once Vite hashes
+ * preloaded CSS by its content.
+ */
+const chunkNames = `_nuxt/[hash]-${randomUUID().slice(0, 8)}.js`;
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2026-10-01',
@@ -95,8 +106,10 @@ export default defineNuxtConfig({
         { name: 'twitter:card', content: 'summary_large_image' },
       ],
       link: [
-        { rel: 'icon', type: 'image/png', href: '/favicon.png' },
-        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+        // ?v=: bump it here and in manifest.webmanifest with each new logo, so
+        // installed apps see their icon changed.
+        { rel: 'icon', type: 'image/png', href: '/favicon.png?v=2' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png?v=2' },
         { rel: 'manifest', href: '/manifest.webmanifest' },
       ],
     },
@@ -113,10 +126,16 @@ export default defineNuxtConfig({
     '/en/**': { redirect: { to: '/**', statusCode: 301 } },
   },
 
-  // Dev and HMR stay header-free; production responses carry the headers.
+  // Dev and HMR stay header-free; production responses carry the headers,
+  // and production JS files carry the build's token (`chunkNames`).
   $production: {
     routeRules: {
       '/**': { headers: securityHeaders },
+    },
+    vite: {
+      $client: {
+        build: { rolldownOptions: { output: { chunkFileNames: chunkNames, entryFileNames: chunkNames } } },
+      },
     },
   },
 

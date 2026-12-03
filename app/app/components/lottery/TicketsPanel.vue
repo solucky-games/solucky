@@ -137,8 +137,8 @@ const stubs = computed(() => {
         <!--
           The list scrolls in its well and never makes the panel taller: the
           well fills this box (its content cannot size it), which is 20rem high
-          below lg and, from lg, the height the play panel beside it leaves
-          (at least 18rem).
+          below lg and, from lg, the height its column leaves beside the game and
+          the past draws (at least 18rem).
         -->
         <div class="relative h-80 lg:h-auto lg:min-h-72 lg:flex-1">
           <div ref="well" class="well absolute inset-0 overflow-y-auto overscroll-contain p-2.5" data-ticket-well>

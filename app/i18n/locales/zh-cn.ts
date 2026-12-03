@@ -1019,6 +1019,8 @@ const zhcn: Dict = {
     signIn: '登录',
     save: '保存',
     later: '以后再说',
+    minting: '正在铸造 {name}',
+    mintNote: '你的钱包会先批准一笔交易，在 Solana 上把这个用户名铸造给它：账户租金和网络手续费由你支付。',
     failed: '你的个人资料未能保存',
     /** In the wallet menu. */
     edit: '编辑个人资料',

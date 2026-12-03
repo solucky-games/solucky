@@ -1050,6 +1050,9 @@ const fr: Dict = {
     signIn: 'Se connecter',
     save: 'Enregistrer',
     later: 'Plus tard',
+    minting: 'Création de {name}',
+    mintNote:
+      'Ton portefeuille approuve d’abord une transaction qui lui attribue ce nom d’utilisateur sur Solana : tu paies le loyer du compte et les frais de réseau.',
     failed: 'Ton profil n’a pas été enregistré',
     /** In the wallet menu. */
     edit: 'Modifier le profil',

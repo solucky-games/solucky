@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { findUsernamePda, getUsernameDecoder } from '@solucky/client';
 
-import { airdrop, createTestWallet, installTestWallet, spaced, watchForPageErrors } from './support';
+import { airdrop, createTestWallet, installTestWallet, rpc, spaced, watchForPageErrors } from './support';
 
 // Two players at the table. One watches; the other walks in and buys a
 // number. The watcher sees the newcomer join over the live socket, then the
@@ -68,6 +69,14 @@ test('a player signs up and the whole site hears it, by name', async ({ browser 
   await expect(page.getByRole('banner').getByText(`@${name}`)).toBeVisible();
   await expect(watcher.getByText(`@${name} just joined S☉Lucky`).first()).toBeVisible();
 
+  // The name is minted to the wallet on-chain.
+  const [minted] = await findUsernamePda({ name });
+  const account = await rpc<{ value: { data: [string, string] } | null }>('getAccountInfo', [
+    minted,
+    { encoding: 'base64', commitment: 'confirmed' },
+  ]);
+  expect(getUsernameDecoder().decode(Buffer.from(account.value!.data[0], 'base64')).owner).toBe(player.address);
+
   await page.keyboard.type(String(number));
   await page.getByRole('button', { name: `Buy ${spaced(number)} for ◎0.1` }).click();
   await expect(page.getByText(`Number ${spaced(number)} is yours. Good luck!`)).toBeVisible();
@@ -75,6 +84,16 @@ test('a player signs up and the whole site hears it, by name', async ({ browser 
 
   await page.reload();
   await expect(watcher.getByText(`@${name} logged in`).first()).toBeVisible();
+
+  // On another device, picking the wallet signs in as its name: no form.
+  const device = await (await browser.newContext()).newPage();
+  await installTestWallet(device, player, { signMessage: true });
+  await device.goto('/');
+  await device.getByRole('banner').getByRole('button', { name: 'Connect wallet' }).click();
+  await device.getByRole('dialog').getByRole('button', { name: 'Test Wallet' }).click();
+  await expect(device.getByRole('banner').getByText(`@${name}`)).toBeVisible();
+  await expect.poll(() => device.evaluate(() => !!localStorage.getItem('solucky:session'))).toBe(true);
+  await expect(device.getByRole('dialog')).toBeHidden();
 
   // The name is a page: the player, their address and their bet. The address leads there too.
   await page.goto(`/${player.address}`);

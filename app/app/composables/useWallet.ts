@@ -1,15 +1,13 @@
 import { type Address, address as toAddress, lamports } from '@solana/kit';
 import { isWalletWarmingUp, type WalletState } from '@solana/kit-plugin-wallet';
 
-import { connectionKey, visibleConnection, WALLET_STORAGE_KEY, walletToRestore } from '../utils/walletRestore';
+import { connectionKey, visibleConnection, WALLET_STORAGE_KEY } from '../utils/walletRestore';
 import { recommendedFirst } from '../utils/wallets';
 
 const state = shallowRef<WalletState | null>(null);
 const balance = ref<bigint | null>(null);
 let subscribed = false;
 let balanceTimer: ReturnType<typeof setInterval> | undefined;
-/** Set once the page restored a wallet itself, or the player picked or dropped one. */
-let restoreSettled = false;
 /**
  * The connection (wallet and account) the player disconnected but whose wallet
  * never confirmed it: a stuck extension never answers `standard:disconnect`,
@@ -21,23 +19,14 @@ const DISCONNECT_TIMEOUT_MS = 3_000;
 
 type Wallet = WalletState['wallets'][number];
 
-/** Reactive view of the browser wallet: discovery, connection and SOL balance. */
+/**
+ * Reactive view of the browser wallet: discovery, connection and SOL balance.
+ * The plugin reconnects the last wallet silently; a wallet it cannot (MetaMask
+ * registers two wallets with its name) waits for the player to pick it, as
+ * connecting it here opened its window unasked.
+ */
 export function useWallet() {
   const { client } = useSolana();
-
-  function restore() {
-    if (restoreSettled) return;
-    let saved: string | null;
-    try {
-      saved = localStorage.getItem(WALLET_STORAGE_KEY);
-    } catch {
-      return;
-    }
-    const wallet = walletToRestore(client.wallet.getState(), saved);
-    if (!wallet) return;
-    restoreSettled = true;
-    client.wallet.connect(wallet).catch(() => {});
-  }
 
   if (import.meta.client && !subscribed) {
     subscribed = true;
@@ -46,9 +35,7 @@ export function useWallet() {
       const previous = state.value?.connected?.account.address;
       state.value = client.wallet.getState();
       if (state.value.connected?.account.address !== previous) void refreshBalance();
-      restore();
     });
-    restore();
     balanceTimer ??= setInterval(() => void refreshBalance(), 20_000);
   }
 
@@ -85,12 +72,10 @@ export function useWallet() {
     canSignMessage: computed(() => !!connected.value?.account.features.includes('solana:signMessage')),
     signMessage: (message: Uint8Array) => client.wallet.signMessage(message),
     connect: (wallet: Wallet) => {
-      restoreSettled = true;
       dropped.value = null;
       return client.wallet.connect(wallet);
     },
     disconnect: async () => {
-      restoreSettled = true;
       const current = client.wallet.getState().connected;
       const finished = client.wallet.disconnect().then(
         () => true,

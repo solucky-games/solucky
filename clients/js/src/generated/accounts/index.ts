@@ -13,3 +13,4 @@ export * from './round';
 export * from './session';
 export * from './table';
 export * from './ticket';
+export * from './username';

@@ -27,11 +27,10 @@
   "migrations": [{ "tag": "v1-live-table", "new_sqlite_classes": ["$DurableObject"] }],
   // Draw notification subscriptions (server/utils/push.ts).
   "kv_namespaces": [{ "binding": "PUSH", "id": "3c4fd6f6f26a4a67be2df4868b7bb70d" }],
-  // Apex + www; Cloudflare manages DNS and certificates for these.
-  "routes": [
-    { "pattern": "solucky.me", "custom_domain": true },
-    { "pattern": "www.solucky.me", "custom_domain": true },
-  ],
+  // Apex + www (Cloudflare manages DNS and certificates for these) belong
+  // here. Until the program is on Mainnet they serve the Devnet site, in
+  // env.devnet's routes: move them back here before deploying Mainnet.
+  "routes": [],
   // Public settings read by the app at runtime (see app/.env.example).
   "vars": {
     "NUXT_PUBLIC_CLUSTER": "mainnet",
@@ -50,7 +49,12 @@
   "env": {
     "devnet": {
       "name": "solucky-devnet",
-      "routes": [{ "pattern": "devnet.solucky.me", "custom_domain": true }],
+      // solucky.me and www too, until the program is on Mainnet (see the top level).
+      "routes": [
+        { "pattern": "devnet.solucky.me", "custom_domain": true },
+        { "pattern": "solucky.me", "custom_domain": true },
+        { "pattern": "www.solucky.me", "custom_domain": true },
+      ],
       "durable_objects": {
         "bindings": [{ "name": "$DurableObject", "class_name": "$DurableObject" }],
       },
@@ -59,7 +63,8 @@
       "kv_namespaces": [{ "binding": "PUSH", "id": "22d9c5e7c5b54d78b070ab5a56a5b0a9" }],
       "vars": {
         "NUXT_PUBLIC_CLUSTER": "devnet",
-        "NUXT_PUBLIC_MAINNET_URL": "https://solucky.me",
+        // No Mainnet site to switch to yet: solucky.me is this one for now.
+        "NUXT_PUBLIC_MAINNET_URL": "",
         "NUXT_PUBLIC_TESTNET_URL": "",
         "NUXT_PUBLIC_SITE_URL": "https://devnet.solucky.me",
         "NUXT_PUBLIC_I18N_BASE_URL": "https://devnet.solucky.me",

@@ -122,4 +122,6 @@ pub enum SoluckyError {
     MatchNotSettled,
     #[msg("A match stays on-chain for an hour after it ends")]
     MatchCloseTooEarly,
+    #[msg("A username is 3 to 15 lowercase letters, digits or underscores")]
+    InvalidUsername,
 }

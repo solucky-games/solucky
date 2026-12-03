@@ -1046,6 +1046,9 @@ const nl: Dict = {
     signIn: 'Inloggen',
     save: 'Opslaan',
     later: 'Niet nu',
+    minting: '{name} wordt gemint',
+    mintNote:
+      'Je wallet keurt eerst een transactie goed die deze gebruikersnaam op Solana aan hem mint: jij betaalt de rent van het account en de netwerkkosten.',
     failed: 'Je profiel is niet opgeslagen',
     /** In the wallet menu. */
     edit: 'Profiel bewerken',
