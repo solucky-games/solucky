@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-use crate::state::{Outcome, Side};
+use crate::state::{Outcome, Side, Stake};
 
 #[event]
 pub struct ConfigUpdated {
@@ -64,7 +64,19 @@ pub struct FeeCollected {
     pub fee: u64,
 }
 
-/// A settled roulette round was closed; its rent went back to the jackpot.
+/// A player staked `staked` lamports in a roulette round, on the numbers
+/// of each entry.
+#[event]
+pub struct BetPlaced {
+    pub period: u32,
+    pub owner: Pubkey,
+    pub country: [u8; 2],
+    pub bets: Vec<Stake>,
+    pub staked: u64,
+    pub pot: u64,
+}
+
+/// A settled roulette round was closed; its rent went to the weekly pot.
 #[event]
 pub struct RoundPruned {
     pub kind: u8,
@@ -159,4 +171,51 @@ pub struct MatchEnded {
     pub plies: u16,
     pub payout: u64,
     pub fee: u64,
+}
+
+#[event]
+pub struct PokerOpened {
+    pub table: Pubkey,
+    pub creator: Pubkey,
+    pub terms: crate::state::PokerTerms,
+    pub fee_bps: u16,
+}
+
+/// A player bought chips: sitting down, or adding to their stack.
+#[event]
+pub struct PokerChipsBought {
+    pub table: Pubkey,
+    pub player: Pubkey,
+    pub seat: u8,
+    pub amount: u64,
+    pub pot: u64,
+}
+
+#[event]
+pub struct PokerLeft {
+    pub table: Pubkey,
+    pub player: Pubkey,
+    pub seat: u8,
+    pub amount: u64,
+}
+
+#[event]
+pub struct PokerStarted {
+    pub table: Pubkey,
+    pub started_at: i64,
+}
+
+#[event]
+pub struct PokerSettled {
+    pub table: Pubkey,
+    pub winners: [Pubkey; 3],
+    pub payouts: [u64; 3],
+    pub royalty: u64,
+    pub fee: u64,
+}
+
+#[event]
+pub struct PokerRefunded {
+    pub table: Pubkey,
+    pub pot: u64,
 }

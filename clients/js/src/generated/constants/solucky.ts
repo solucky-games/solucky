@@ -12,11 +12,15 @@ export const B_A_C_C_A_R_A_T: number = 4;
 
 export const BANKER_COMMISSION_BPS: number = 500;
 
+export const BET_SEED: ReadonlyUint8Array = new Uint8Array([98, 101, 116]);
+
 export const CONFIG_SEED: ReadonlyUint8Array = new Uint8Array([99, 111, 110, 102, 105, 103]);
 
 export const D_A_I_L_Y: number = 0;
 
 export const DAY_SECONDS: bigint = 86400n;
+
+export const DEALER_SEED: ReadonlyUint8Array = new Uint8Array([100, 101, 97, 108, 101, 114]);
 
 export const DRAW_DELAY_SLOTS: bigint = 8n;
 
@@ -30,13 +34,15 @@ export const H_O_U_R_L_Y: number = 1;
 
 export const HOUR_SECONDS: bigint = 3600n;
 
-export const JACKPOT_SHARE_BPS: number = 3000;
-
 export const MATCH_SEED: ReadonlyUint8Array = new Uint8Array([109, 97, 116, 99, 104]);
+
+export const MAX_BET_ENTRIES: number = 16;
 
 export const MAX_FEE_BPS: number = 2000;
 
 export const MAX_LOTTERY_TICKETS: number = 1000000;
+
+export const MAX_ROYALTY_BPS: number = 3000;
 
 export const MAX_SESSION_SECONDS: bigint = 2592000n;
 
@@ -49,6 +55,22 @@ export const MIN_USERNAME_LEN: number = 3;
 export const MINUTE_SECONDS: bigint = 60n;
 
 export const NO_CARD: number = 255;
+
+export const NO_SEAT: number = 255;
+
+export const P_O_K_E_R: number = 6;
+
+export const POKER_CHIP: bigint = 100000n;
+
+export const POKER_LIFE_SECONDS: bigint = 86400n;
+
+export const POKER_MAX_LATE_SECONDS: number = 21600;
+
+export const POKER_MAX_SEATS: number = 9;
+
+export const POKER_MIN_PRIZE: bigint = 1000000n;
+
+export const POKER_SEED: ReadonlyUint8Array = new Uint8Array([112, 111, 107, 101, 114]);
 
 export const PRUNE_DELAY_SECONDS: bigint = 3600n;
 
@@ -66,6 +88,8 @@ export const R_O_U_L_E_T_T_E: number = 3;
 
 export const ROULETTE_MAX_NUMBER: number = 99;
 
+export const ROULETTE_WINNER_SHARE_BPS: number = 5000;
+
 export const ROUND_SEED: ReadonlyUint8Array = new Uint8Array([114, 111, 117, 110, 100]);
 
 export const SESSION_SEED: ReadonlyUint8Array = new Uint8Array([115, 101, 115, 115, 105, 111, 110]);
@@ -75,5 +99,7 @@ export const TABLE_SEED: ReadonlyUint8Array = new Uint8Array([116, 97, 98, 108, 
 export const TICKET_SEED: ReadonlyUint8Array = new Uint8Array([116, 105, 99, 107, 101, 116]);
 
 export const USERNAME_SEED: ReadonlyUint8Array = new Uint8Array([117, 115, 101, 114, 110, 97, 109, 101]);
+
+export const WEEKLY_SHARE_BPS: number = 9000;
 
 export const WINNER_SHARE_BPS: number = 8000;

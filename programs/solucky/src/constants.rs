@@ -59,13 +59,29 @@ pub const MINUTE_SECONDS: i64 = 60;
 #[constant]
 pub const ROULETTE_MAX_NUMBER: u32 = 99;
 
-/// Share of the roulette's jackpot (its game's carry) that joins each round
-/// drawn: 30%. The rest stays for the next rounds.
+/// Pockets on the roulette's wheel.
+pub const POCKETS: usize = ROULETTE_MAX_NUMBER as usize + 1;
+
+/// Share of a roulette round's bets paid to its winners: 50%. The house fee
+/// comes out of the other half, and what is left joins the weekly pot (the
+/// game's carry).
 #[constant]
-pub const JACKPOT_SHARE_BPS: u16 = 3_000;
+pub const ROULETTE_WINNER_SHARE_BPS: u16 = 5_000;
+
+/// Share of the weekly pot a weekend round's winners take when the draw
+/// hits it: 90%. The rest stays for the next week.
+#[constant]
+pub const WEEKLY_SHARE_BPS: u16 = 9_000;
+
+/// Most entries in one `place_bets`.
+#[constant]
+pub const MAX_BET_ENTRIES: u8 = 16;
+
+#[constant]
+pub const BET_SEED: &[u8] = b"bet";
 
 /// A settled roulette round stays on-chain this long after it ends; then
-/// `prune_round` can close it and return its rent to the jackpot.
+/// `prune_round` can close it and return its rent to the weekly pot.
 #[constant]
 pub const PRUNE_DELAY_SECONDS: i64 = 3_600;
 
@@ -168,3 +184,46 @@ pub const QUEENS_WAIT_SLOTS: u64 = 225;
 /// A match that reaches this many moves is a draw.
 #[constant]
 pub const QUEENS_MAX_PLIES: u16 = 600;
+
+/// Poker, a tournament table of Texas Hold'em: a game only so `set_game` can
+/// set its lowest buy-in (the game's `ticket_price`) and its fee. Its tables
+/// are `PokerTable` accounts, never rounds. The cards are dealt off-chain,
+/// since nothing here can keep one hidden: the table holds the buy-ins and
+/// pays the places the dealer's key reports.
+#[constant]
+pub const POKER: u8 = 6;
+
+#[constant]
+pub const POKER_SEED: &[u8] = b"poker";
+
+#[constant]
+pub const DEALER_SEED: &[u8] = b"dealer";
+
+/// Lamports in one chip: buy-ins and blinds are whole chips.
+#[constant]
+pub const POKER_CHIP: u64 = 100_000;
+
+#[constant]
+pub const POKER_MAX_SEATS: u8 = 9;
+
+/// The most a table's creator takes of the chips sold: 30%.
+#[constant]
+pub const MAX_ROYALTY_BPS: u16 = 3_000;
+
+/// The longest late entry: six hours after the first hand.
+#[constant]
+pub const POKER_MAX_LATE_SECONDS: u32 = 21_600;
+
+/// A table not settled this long after it opened, or after its first hand,
+/// can be refunded by anyone: every buy-in back, in full.
+#[constant]
+pub const POKER_LIFE_SECONDS: i64 = DAY_SECONDS;
+
+/// The smallest prize a table may pay: above the rent-exempt minimum of an
+/// empty wallet, so paying a place can never fail.
+#[constant]
+pub const POKER_MIN_PRIZE: u64 = 1_000_000;
+
+/// A place nobody takes, in `settle_poker_table`.
+#[constant]
+pub const NO_SEAT: u8 = 255;

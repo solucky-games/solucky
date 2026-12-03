@@ -124,4 +124,46 @@ pub enum SoluckyError {
     MatchCloseTooEarly,
     #[msg("A username is 3 to 15 lowercase letters, digits or underscores")]
     InvalidUsername,
+    #[msg("A bet needs numbers from 0 to 99 and a stake on each")]
+    InvalidBet,
+    #[msg("The bet is below the table's minimum")]
+    BetTooLow,
+    #[msg("This is not a winning bet")]
+    NotWinningBet,
+    #[msg("This bet won: claim it instead")]
+    BetWon,
+    #[msg("These table terms are not allowed")]
+    InvalidTerms,
+    #[msg("The prizes of the smallest table would be too small to pay: raise the buy-in")]
+    PrizeTooSmall,
+    #[msg("The table changed: its terms are not the ones you accepted")]
+    PokerChanged,
+    #[msg("The table no longer sells chips")]
+    PokerBuyClosed,
+    #[msg("The buy-in is outside the table's range, or not whole chips")]
+    InvalidBuyIn,
+    #[msg("That seat is taken")]
+    SeatTaken,
+    #[msg("You already sit at this table")]
+    AlreadySeated,
+    #[msg("You do not sit at this table")]
+    NotSeated,
+    #[msg("The table has not started: it is still open")]
+    PokerNotPlaying,
+    #[msg("The table has started")]
+    PokerNotOpen,
+    #[msg("A table needs two players to start")]
+    PokerNeedsPlayers,
+    #[msg("Players sit at this table: they leave first")]
+    PokerNotEmpty,
+    #[msg("Only the dealer's key reports a table")]
+    NotDealer,
+    #[msg("The places must be the table's paid places, each a different seated player")]
+    InvalidPlaces,
+    #[msg("The table can still be settled: refunds open a day after it started")]
+    PokerRefundTooEarly,
+    #[msg("The table is not over")]
+    PokerNotOver,
+    #[msg("A table stays on-chain for an hour after it is paid")]
+    PokerCloseTooEarly,
 }

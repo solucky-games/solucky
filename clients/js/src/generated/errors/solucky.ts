@@ -137,21 +137,70 @@ export const SOLUCKY_ERROR__MATCH_NOT_SETTLED = 0x17aa; // 6058
 export const SOLUCKY_ERROR__MATCH_CLOSE_TOO_EARLY = 0x17ab; // 6059
 /** InvalidUsername: A username is 3 to 15 lowercase letters, digits or underscores */
 export const SOLUCKY_ERROR__INVALID_USERNAME = 0x17ac; // 6060
+/** InvalidBet: A bet needs numbers from 0 to 99 and a stake on each */
+export const SOLUCKY_ERROR__INVALID_BET = 0x17ad; // 6061
+/** BetTooLow: The bet is below the table's minimum */
+export const SOLUCKY_ERROR__BET_TOO_LOW = 0x17ae; // 6062
+/** NotWinningBet: This is not a winning bet */
+export const SOLUCKY_ERROR__NOT_WINNING_BET = 0x17af; // 6063
+/** BetWon: This bet won: claim it instead */
+export const SOLUCKY_ERROR__BET_WON = 0x17b0; // 6064
+/** InvalidTerms: These table terms are not allowed */
+export const SOLUCKY_ERROR__INVALID_TERMS = 0x17b1; // 6065
+/** PrizeTooSmall: The prizes of the smallest table would be too small to pay: raise the buy-in */
+export const SOLUCKY_ERROR__PRIZE_TOO_SMALL = 0x17b2; // 6066
+/** PokerChanged: The table changed: its terms are not the ones you accepted */
+export const SOLUCKY_ERROR__POKER_CHANGED = 0x17b3; // 6067
+/** PokerBuyClosed: The table no longer sells chips */
+export const SOLUCKY_ERROR__POKER_BUY_CLOSED = 0x17b4; // 6068
+/** InvalidBuyIn: The buy-in is outside the table's range, or not whole chips */
+export const SOLUCKY_ERROR__INVALID_BUY_IN = 0x17b5; // 6069
+/** SeatTaken: That seat is taken */
+export const SOLUCKY_ERROR__SEAT_TAKEN = 0x17b6; // 6070
+/** AlreadySeated: You already sit at this table */
+export const SOLUCKY_ERROR__ALREADY_SEATED = 0x17b7; // 6071
+/** NotSeated: You do not sit at this table */
+export const SOLUCKY_ERROR__NOT_SEATED = 0x17b8; // 6072
+/** PokerNotPlaying: The table has not started: it is still open */
+export const SOLUCKY_ERROR__POKER_NOT_PLAYING = 0x17b9; // 6073
+/** PokerNotOpen: The table has started */
+export const SOLUCKY_ERROR__POKER_NOT_OPEN = 0x17ba; // 6074
+/** PokerNeedsPlayers: A table needs two players to start */
+export const SOLUCKY_ERROR__POKER_NEEDS_PLAYERS = 0x17bb; // 6075
+/** PokerNotEmpty: Players sit at this table: they leave first */
+export const SOLUCKY_ERROR__POKER_NOT_EMPTY = 0x17bc; // 6076
+/** NotDealer: Only the dealer's key reports a table */
+export const SOLUCKY_ERROR__NOT_DEALER = 0x17bd; // 6077
+/** InvalidPlaces: The places must be the table's paid places, each a different seated player */
+export const SOLUCKY_ERROR__INVALID_PLACES = 0x17be; // 6078
+/** PokerRefundTooEarly: The table can still be settled: refunds open a day after it started */
+export const SOLUCKY_ERROR__POKER_REFUND_TOO_EARLY = 0x17bf; // 6079
+/** PokerNotOver: The table is not over */
+export const SOLUCKY_ERROR__POKER_NOT_OVER = 0x17c0; // 6080
+/** PokerCloseTooEarly: A table stays on-chain for an hour after it is paid */
+export const SOLUCKY_ERROR__POKER_CLOSE_TOO_EARLY = 0x17c1; // 6081
 
 export type SoluckyError =
   | typeof SOLUCKY_ERROR__ALL_TAKEN
+  | typeof SOLUCKY_ERROR__ALREADY_SEATED
   | typeof SOLUCKY_ERROR__BATCH_SEALED
+  | typeof SOLUCKY_ERROR__BET_TOO_LOW
+  | typeof SOLUCKY_ERROR__BET_WON
   | typeof SOLUCKY_ERROR__CLOCK_RUNNING
   | typeof SOLUCKY_ERROR__DRAW_STILL_POSSIBLE
   | typeof SOLUCKY_ERROR__FEE_ALREADY_COLLECTED
   | typeof SOLUCKY_ERROR__FEE_NOT_COLLECTED
   | typeof SOLUCKY_ERROR__FEE_TOO_HIGH
   | typeof SOLUCKY_ERROR__ILLEGAL_MOVE
+  | typeof SOLUCKY_ERROR__INVALID_BET
+  | typeof SOLUCKY_ERROR__INVALID_BUY_IN
   | typeof SOLUCKY_ERROR__INVALID_COUNTRY
   | typeof SOLUCKY_ERROR__INVALID_GAME
   | typeof SOLUCKY_ERROR__INVALID_MAX_NUMBER
   | typeof SOLUCKY_ERROR__INVALID_MODE
+  | typeof SOLUCKY_ERROR__INVALID_PLACES
   | typeof SOLUCKY_ERROR__INVALID_SESSION_EXPIRY
+  | typeof SOLUCKY_ERROR__INVALID_TERMS
   | typeof SOLUCKY_ERROR__INVALID_TICKET_PRICE
   | typeof SOLUCKY_ERROR__INVALID_USERNAME
   | typeof SOLUCKY_ERROR__MATCH_CHANGED
@@ -163,11 +212,14 @@ export type SoluckyError =
   | typeof SOLUCKY_ERROR__MATCH_NOT_SETTLED
   | typeof SOLUCKY_ERROR__MATCH_NOT_WAITING
   | typeof SOLUCKY_ERROR__MATCH_STILL_WAITING
+  | typeof SOLUCKY_ERROR__NOT_DEALER
   | typeof SOLUCKY_ERROR__NOTHING_TO_CHECK
   | typeof SOLUCKY_ERROR__NOT_IN_MATCH
   | typeof SOLUCKY_ERROR__NOT_INVITED
   | typeof SOLUCKY_ERROR__NOT_PRUNABLE
+  | typeof SOLUCKY_ERROR__NOT_SEATED
   | typeof SOLUCKY_ERROR__NOT_SESSION_KEY
+  | typeof SOLUCKY_ERROR__NOT_WINNING_BET
   | typeof SOLUCKY_ERROR__NOT_WINNING_TICKET
   | typeof SOLUCKY_ERROR__NOT_YOUR_TURN
   | typeof SOLUCKY_ERROR__NUMBER_OUT_OF_RANGE
@@ -176,7 +228,17 @@ export type SoluckyError =
   | typeof SOLUCKY_ERROR__OWN_MATCH
   | typeof SOLUCKY_ERROR__OWN_TABLE
   | typeof SOLUCKY_ERROR__PAUSED
+  | typeof SOLUCKY_ERROR__POKER_BUY_CLOSED
+  | typeof SOLUCKY_ERROR__POKER_CHANGED
+  | typeof SOLUCKY_ERROR__POKER_CLOSE_TOO_EARLY
+  | typeof SOLUCKY_ERROR__POKER_NEEDS_PLAYERS
+  | typeof SOLUCKY_ERROR__POKER_NOT_EMPTY
+  | typeof SOLUCKY_ERROR__POKER_NOT_OPEN
+  | typeof SOLUCKY_ERROR__POKER_NOT_OVER
+  | typeof SOLUCKY_ERROR__POKER_NOT_PLAYING
+  | typeof SOLUCKY_ERROR__POKER_REFUND_TOO_EARLY
   | typeof SOLUCKY_ERROR__PRICE_CHANGED
+  | typeof SOLUCKY_ERROR__PRIZE_TOO_SMALL
   | typeof SOLUCKY_ERROR__PRUNE_TOO_EARLY
   | typeof SOLUCKY_ERROR__RANDOMNESS_UNAVAILABLE
   | typeof SOLUCKY_ERROR__ROUND_ALREADY_DRAWN
@@ -186,6 +248,7 @@ export type SoluckyError =
   | typeof SOLUCKY_ERROR__ROUND_NOT_OPEN
   | typeof SOLUCKY_ERROR__ROUND_NOT_OVER
   | typeof SOLUCKY_ERROR__ROUND_NOT_SETTLED
+  | typeof SOLUCKY_ERROR__SEAT_TAKEN
   | typeof SOLUCKY_ERROR__SESSION_BUDGET_LOW
   | typeof SOLUCKY_ERROR__SESSION_EXPIRED
   | typeof SOLUCKY_ERROR__STAKE_TOO_LOW
@@ -205,18 +268,25 @@ let soluckyErrorMessages: Record<SoluckyError, string> | undefined;
 if (process.env['NODE_ENV'] !== 'production') {
   soluckyErrorMessages = {
     [SOLUCKY_ERROR__ALL_TAKEN]: `Every number was already taken`,
+    [SOLUCKY_ERROR__ALREADY_SEATED]: `You already sit at this table`,
     [SOLUCKY_ERROR__BATCH_SEALED]: `The latest guesses are being checked; try again in a few seconds`,
+    [SOLUCKY_ERROR__BET_TOO_LOW]: `The bet is below the table's minimum`,
+    [SOLUCKY_ERROR__BET_WON]: `This bet won: claim it instead`,
     [SOLUCKY_ERROR__CLOCK_RUNNING]: `The clock has not run out`,
     [SOLUCKY_ERROR__DRAW_STILL_POSSIBLE]: `The pinned slot can still be drawn`,
     [SOLUCKY_ERROR__FEE_ALREADY_COLLECTED]: `The fee of this round was already collected`,
     [SOLUCKY_ERROR__FEE_NOT_COLLECTED]: `The fee of this round has not been collected yet`,
     [SOLUCKY_ERROR__FEE_TOO_HIGH]: `The fee is above the 20% cap`,
     [SOLUCKY_ERROR__ILLEGAL_MOVE]: `That move is not allowed`,
+    [SOLUCKY_ERROR__INVALID_BET]: `A bet needs numbers from 0 to 99 and a stake on each`,
+    [SOLUCKY_ERROR__INVALID_BUY_IN]: `The buy-in is outside the table's range, or not whole chips`,
     [SOLUCKY_ERROR__INVALID_COUNTRY]: `The country must be an uppercase ISO 3166-1 alpha-2 code`,
     [SOLUCKY_ERROR__INVALID_GAME]: `Unknown game`,
     [SOLUCKY_ERROR__INVALID_MAX_NUMBER]: `The highest number must be greater than zero`,
     [SOLUCKY_ERROR__INVALID_MODE]: `Unknown stake or clock`,
+    [SOLUCKY_ERROR__INVALID_PLACES]: `The places must be the table's paid places, each a different seated player`,
     [SOLUCKY_ERROR__INVALID_SESSION_EXPIRY]: `A quick-buy session must end in the future, within 30 days`,
+    [SOLUCKY_ERROR__INVALID_TERMS]: `These table terms are not allowed`,
     [SOLUCKY_ERROR__INVALID_TICKET_PRICE]: `The ticket price must be at least 0.002 SOL`,
     [SOLUCKY_ERROR__INVALID_USERNAME]: `A username is 3 to 15 lowercase letters, digits or underscores`,
     [SOLUCKY_ERROR__MATCH_CHANGED]: `The match changed: its stake, fee or clock is not the one you accepted`,
@@ -228,11 +298,14 @@ if (process.env['NODE_ENV'] !== 'production') {
     [SOLUCKY_ERROR__MATCH_NOT_SETTLED]: `The match has not been paid`,
     [SOLUCKY_ERROR__MATCH_NOT_WAITING]: `The match is not waiting for a player`,
     [SOLUCKY_ERROR__MATCH_STILL_WAITING]: `The match is still waiting for a player`,
+    [SOLUCKY_ERROR__NOT_DEALER]: `Only the dealer's key reports a table`,
     [SOLUCKY_ERROR__NOTHING_TO_CHECK]: `There are no new guesses to check`,
     [SOLUCKY_ERROR__NOT_IN_MATCH]: `This key does not play in this match`,
     [SOLUCKY_ERROR__NOT_INVITED]: `This match is kept for another player`,
     [SOLUCKY_ERROR__NOT_PRUNABLE]: `Only roulette rounds can be pruned`,
+    [SOLUCKY_ERROR__NOT_SEATED]: `You do not sit at this table`,
     [SOLUCKY_ERROR__NOT_SESSION_KEY]: `This key cannot spend from this session`,
+    [SOLUCKY_ERROR__NOT_WINNING_BET]: `This is not a winning bet`,
     [SOLUCKY_ERROR__NOT_WINNING_TICKET]: `This is not the winning ticket`,
     [SOLUCKY_ERROR__NOT_YOUR_TURN]: `It is not your turn`,
     [SOLUCKY_ERROR__NUMBER_OUT_OF_RANGE]: `The number is out of range`,
@@ -241,7 +314,17 @@ if (process.env['NODE_ENV'] !== 'production') {
     [SOLUCKY_ERROR__OWN_MATCH]: `You cannot play against yourself`,
     [SOLUCKY_ERROR__OWN_TABLE]: `You cannot join your own table`,
     [SOLUCKY_ERROR__PAUSED]: `New rounds are paused`,
+    [SOLUCKY_ERROR__POKER_BUY_CLOSED]: `The table no longer sells chips`,
+    [SOLUCKY_ERROR__POKER_CHANGED]: `The table changed: its terms are not the ones you accepted`,
+    [SOLUCKY_ERROR__POKER_CLOSE_TOO_EARLY]: `A table stays on-chain for an hour after it is paid`,
+    [SOLUCKY_ERROR__POKER_NEEDS_PLAYERS]: `A table needs two players to start`,
+    [SOLUCKY_ERROR__POKER_NOT_EMPTY]: `Players sit at this table: they leave first`,
+    [SOLUCKY_ERROR__POKER_NOT_OPEN]: `The table has started`,
+    [SOLUCKY_ERROR__POKER_NOT_OVER]: `The table is not over`,
+    [SOLUCKY_ERROR__POKER_NOT_PLAYING]: `The table has not started: it is still open`,
+    [SOLUCKY_ERROR__POKER_REFUND_TOO_EARLY]: `The table can still be settled: refunds open a day after it started`,
     [SOLUCKY_ERROR__PRICE_CHANGED]: `The ticket price is higher than the price you accepted`,
+    [SOLUCKY_ERROR__PRIZE_TOO_SMALL]: `The prizes of the smallest table would be too small to pay: raise the buy-in`,
     [SOLUCKY_ERROR__PRUNE_TOO_EARLY]: `A round stays on-chain for an hour after it ends`,
     [SOLUCKY_ERROR__RANDOMNESS_UNAVAILABLE]: `The pinned slot's hash is not readable yet; try again shortly, or close the round again once it expired`,
     [SOLUCKY_ERROR__ROUND_ALREADY_DRAWN]: `The round was already drawn`,
@@ -251,6 +334,7 @@ if (process.env['NODE_ENV'] !== 'production') {
     [SOLUCKY_ERROR__ROUND_NOT_OPEN]: `The round is not open`,
     [SOLUCKY_ERROR__ROUND_NOT_OVER]: `The round has not ended yet`,
     [SOLUCKY_ERROR__ROUND_NOT_SETTLED]: `The round has not been settled`,
+    [SOLUCKY_ERROR__SEAT_TAKEN]: `That seat is taken`,
     [SOLUCKY_ERROR__SESSION_BUDGET_LOW]: `The quick-buy session has too little left for these tickets`,
     [SOLUCKY_ERROR__SESSION_EXPIRED]: `The quick-buy session has ended`,
     [SOLUCKY_ERROR__STAKE_TOO_LOW]: `The stake is below the table minimum`,

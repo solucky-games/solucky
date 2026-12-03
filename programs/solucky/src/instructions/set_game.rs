@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
 use crate::{
-    constants::{CONFIG_SEED, GAME_SEED, MAX_FEE_BPS, MIN_TICKET_PRICE, QUEENS},
+    constants::{CONFIG_SEED, GAME_SEED, MAX_FEE_BPS, MIN_TICKET_PRICE, POKER},
     error::SoluckyError,
     events::GameUpdated,
     state::{Config, Game},
@@ -30,14 +30,15 @@ pub struct SetGame<'info> {
 }
 
 /// Opens a game, or changes its price and fee for the rounds opened next.
-/// Baccarat's price is its tables' minimum stake, Queens' its entry.
+/// Baccarat's price is its tables' minimum stake, Queens' its entry, poker's
+/// its lowest buy-in.
 pub fn handle_set_game(
     ctx: Context<SetGame>,
     kind: u8,
     ticket_price: u64,
     fee_bps: u16,
 ) -> Result<()> {
-    require!(kind <= QUEENS, SoluckyError::InvalidGame);
+    require!(kind <= POKER, SoluckyError::InvalidGame);
     require!(
         ticket_price >= MIN_TICKET_PRICE,
         SoluckyError::InvalidTicketPrice

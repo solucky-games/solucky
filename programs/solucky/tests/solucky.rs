@@ -29,12 +29,15 @@ use {
     solana_transaction::{versioned::VersionedTransaction, InstructionError},
     solana_transaction_error::TransactionError,
     solucky::{
-        accounts, error::SoluckyError, instruction, utils::guess_outcome, Config, ConfigUpdate,
-        Game, Round, RoundStatus, Session, Ticket, Username, CONFIG_SEED, DAILY, DAY_SECONDS,
-        DRAW_DELAY_SLOTS, DRAW_WINDOW_SLOTS, GAME_SEED, GUESS, HOURLY, HOUR_SECONDS,
-        MAX_LOTTERY_TICKETS, MAX_SESSION_SECONDS, MINUTE_SECONDS, MIN_TICKET_PRICE, NO_COUNTRY,
-        PRUNE_DELAY_SECONDS, ROULETTE, ROULETTE_MAX_NUMBER, ROUND_SEED, SESSION_SEED,
-        SLOT_HASHES_ID, TICKET_SEED, USERNAME_SEED,
+        accounts,
+        error::SoluckyError,
+        instruction,
+        utils::{guess_outcome, Board, BOARD_LEN},
+        Bet, Config, ConfigUpdate, Game, Round, RoundStatus, Session, Stake, Ticket, Username,
+        BET_SEED, CONFIG_SEED, DAILY, DAY_SECONDS, DRAW_DELAY_SLOTS, DRAW_WINDOW_SLOTS, GAME_SEED,
+        GUESS, HOURLY, HOUR_SECONDS, MAX_LOTTERY_TICKETS, MAX_SESSION_SECONDS, MINUTE_SECONDS,
+        MIN_TICKET_PRICE, NO_COUNTRY, PRUNE_DELAY_SECONDS, ROULETTE, ROULETTE_MAX_NUMBER,
+        ROUND_SEED, SESSION_SEED, SLOT_HASHES_ID, TICKET_SEED, USERNAME_SEED,
     },
 };
 
@@ -115,9 +118,18 @@ fn fee_of(pot: u64, fee_bps: u16) -> u64 {
     pot * u64::from(fee_bps) / 10_000
 }
 
-/// The roulette's 30% of its jackpot that joins a round.
-fn jackpot_of(carry: u64) -> u64 {
-    carry * 3_000 / 10_000
+fn second_u64(bytes: &[u8; 32]) -> u64 {
+    u64::from_le_bytes(bytes[8..16].try_into().unwrap())
+}
+
+/// A roulette bet's mask: a bit for each of `numbers`.
+fn mask(numbers: impl IntoIterator<Item = u32>) -> u128 {
+    numbers.into_iter().fold(0, |mask, n| mask | 1 << n)
+}
+
+fn bet_pda(period: u32, owner: &Pubkey) -> Pubkey {
+    let round = round_pda(ROULETTE, period);
+    Pubkey::find_program_address(&[BET_SEED, round.as_ref(), owner.as_ref()], &solucky::ID).0
 }
 
 #[track_caller]
@@ -150,6 +162,8 @@ struct Env {
     treasury: Pubkey,
     /// `(kind, period, number)` of every ticket sold, to find Guess winners.
     sold: Vec<(u8, u32, u32)>,
+    /// `(period, owner)` of every roulette bet, to find the winners.
+    bettors: Vec<(u32, Pubkey)>,
 }
 
 impl Env {
@@ -186,6 +200,7 @@ impl Env {
             cranker,
             treasury,
             sold: Vec::new(),
+            bettors: Vec::new(),
         };
         env.set_time(i64::from(DAY) * DAY_SECONDS + HOUR_SECONDS);
         env.set_slot(START_SLOT, &[START_SLOT - 1]);
@@ -488,6 +503,117 @@ impl Env {
         result
     }
 
+    /// Places roulette bets, `(mask, stake)` each, paid by `buyer` or, with
+    /// `session`, by the session `buyer` is the key of.
+    fn bet(
+        &mut self,
+        buyer: &Keypair,
+        session: Option<Pubkey>,
+        period: u32,
+        bets: &[(u128, u64)],
+    ) -> TxResult {
+        let owner = session.map_or(buyer.pubkey(), |s| self.fetch::<Session>(&s).owner);
+        let result = self.send(
+            ix(
+                instruction::PlaceBets {
+                    period,
+                    bets: bets
+                        .iter()
+                        .map(|&(mask, stake)| Stake { mask, stake })
+                        .collect(),
+                    country: *b"PT",
+                },
+                accounts::PlaceBets {
+                    buyer: buyer.pubkey(),
+                    session,
+                    config: config_pda(),
+                    game: game_pda(ROULETTE),
+                    round: round_pda(ROULETTE, period),
+                    bet: bet_pda(period, &owner),
+                    system_program: system_program::ID,
+                },
+            ),
+            buyer,
+            &[],
+        );
+        if result.is_ok() && !self.bettors.contains(&(period, owner)) {
+            self.bettors.push((period, owner));
+        }
+        result
+    }
+
+    /// Stakes `stake` on one number of the roulette.
+    fn stake(&mut self, buyer: &Keypair, period: u32, number: u32, stake: u64) -> TxResult {
+        self.bet(buyer, None, period, &[(mask([number]), stake)])
+    }
+
+    fn board(&self, period: u32) -> Board<Vec<u8>> {
+        let account = self.svm.get_account(&round_pda(ROULETTE, period)).unwrap();
+        Board(account.data[8 + Round::INIT_SPACE..].to_vec())
+    }
+
+    fn bet_of(&self, period: u32, owner: &Pubkey) -> Bet {
+        self.fetch(&bet_pda(period, owner))
+    }
+
+    fn claim_bet(&mut self, period: u32, owner: Pubkey) -> TxResult {
+        self.crank(ix(
+            instruction::ClaimBet {},
+            accounts::ClaimBet {
+                round: round_pda(ROULETTE, period),
+                bet: bet_pda(period, &owner),
+                owner,
+            },
+        ))
+    }
+
+    fn close_bet(&mut self, period: u32, owner: Pubkey) -> TxResult {
+        self.crank(ix(
+            instruction::CloseBet {},
+            accounts::CloseBet {
+                round: round_pda(ROULETTE, period),
+                bet: bet_pda(period, &owner),
+                owner,
+            },
+        ))
+    }
+
+    /// Ends a roulette round, draws it from randomness whose first number
+    /// passes `wanted`, pays its winners, gives the other bets their rent
+    /// back and collects the fee. Returns the winners.
+    fn settle_roulette(&mut self, period: u32, wanted: impl Fn(u64) -> bool) -> Vec<Pubkey> {
+        self.settle_roulette_bytes(period, |bytes| wanted(first_u64(bytes)))
+    }
+
+    fn settle_roulette_bytes(
+        &mut self,
+        period: u32,
+        wanted: impl Fn(&[u8; 32]) -> bool,
+    ) -> Vec<Pubkey> {
+        self.end_of(ROULETTE, period);
+        assert_ok(self.close(ROULETTE, period));
+        assert_ok(self.draw_bytes_where(ROULETTE, period, wanted));
+        let number = self.round(ROULETTE, period).winning_number as usize;
+        let top = self.board(period).top(number);
+        let bettors: Vec<Pubkey> = self
+            .bettors
+            .iter()
+            .filter(|(p, _)| *p == period)
+            .map(|(_, owner)| *owner)
+            .collect();
+        let mut winners = Vec::new();
+        for owner in bettors {
+            if self.bet_of(period, &owner).stakes[number] == top {
+                assert_ok(self.claim_bet(period, owner));
+                winners.push(owner);
+            } else {
+                assert_ok(self.close_bet(period, owner));
+            }
+        }
+        assert_ok(self.collect(ROULETTE, period));
+        winners
+    }
+
     fn open_session(
         &mut self,
         owner: &Keypair,
@@ -587,18 +713,20 @@ impl Env {
     /// Draws a closed round from a slot hash picked so that the randomness
     /// passes `wanted`: the test plays the slot leader to force an outcome.
     fn draw_where(&mut self, kind: u8, period: u32, wanted: impl Fn(u64) -> bool) -> TxResult {
+        self.draw_bytes_where(kind, period, |bytes| wanted(first_u64(bytes)))
+    }
+
+    fn draw_bytes_where(
+        &mut self,
+        kind: u8,
+        period: u32,
+        wanted: impl Fn(&[u8; 32]) -> bool,
+    ) -> TxResult {
         let round = self.round(kind, period);
         let target = round.target_slot;
         let hash = (0u64..)
             .map(|salt| hashv(&[b"leader", &salt.to_le_bytes()]))
-            .find(|hash| {
-                wanted(first_u64(&randomness(
-                    &round,
-                    &round_pda(kind, period),
-                    target,
-                    hash,
-                )))
-            })
+            .find(|hash| wanted(&randomness(&round, &round_pda(kind, period), target, hash)))
             .unwrap();
         self.set_slot_hashes(target + 1, &[(target, hash)]);
         self.draw(kind, period)
@@ -1920,132 +2048,321 @@ fn a_batch_into_a_crowded_round_stays_cheap() {
 }
 
 #[test]
-fn the_roulette_spins_every_minute_on_a_wheel_of_100() {
+fn the_roulette_takes_stakes_every_minute_on_a_wheel_of_100() {
     let mut env = Env::new();
     let alice = env.player();
     let bob = env.player();
-    // The wheel keeps its 100 pockets, whatever the lotteries' range.
-    env.set_max_number(10);
+    // The roulette takes stakes, not tickets.
     assert_error(
-        env.buy(&alice, ROULETTE, MINUTE, ROULETTE_MAX_NUMBER + 1),
-        SoluckyError::NumberOutOfRange,
+        env.buy(&alice, ROULETTE, MINUTE, 10),
+        SoluckyError::InvalidGame,
     );
     assert_error(
-        env.buy(&alice, ROULETTE, MINUTE + 1, 10),
+        env.buy_many(&alice, None, ROULETTE, MINUTE, &[10]),
+        SoluckyError::InvalidGame,
+    );
+    assert_error(env.bet(&alice, None, MINUTE, &[]), SoluckyError::InvalidBet);
+    assert_error(
+        env.bet(&alice, None, MINUTE, &[(1 << 100, PRICE)]),
+        SoluckyError::InvalidBet,
+    );
+    assert_error(
+        env.bet(&alice, None, MINUTE, &[(0, PRICE)]),
+        SoluckyError::InvalidBet,
+    );
+    assert_error(
+        env.bet(&alice, None, MINUTE, &[(1, PRICE), (2, 0)]),
+        SoluckyError::InvalidBet,
+    );
+    assert_error(
+        env.stake(&alice, MINUTE, 10, PRICE - 1),
+        SoluckyError::BetTooLow,
+    );
+    assert_error(
+        env.stake(&alice, MINUTE + 1, 10, PRICE),
         SoluckyError::WrongRound,
     );
-    assert_ok(env.buy(&alice, ROULETTE, MINUTE, 10));
-    assert_ok(env.buy(&bob, ROULETTE, MINUTE, 80));
-    assert_eq!(env.round(ROULETTE, MINUTE).max_number, ROULETTE_MAX_NUMBER);
+
+    // The first bet pays the round's rent, board included, while the weekly
+    // pot is empty, and its own bet's rent, which comes back.
+    let round_rent = env.min_rent(8 + Round::INIT_SPACE + BOARD_LEN);
+    let bet_rent = env.min_rent(8 + Bet::INIT_SPACE);
+    let before = env.balance(&alice.pubkey());
+    assert_ok(env.stake(&alice, MINUTE, 10, PRICE));
+    assert_eq!(
+        before - env.balance(&alice.pubkey()),
+        PRICE + round_rent + bet_rent + TX_FEE
+    );
+    assert_ok(env.stake(&bob, MINUTE, 80, PRICE));
+    let round = env.round(ROULETTE, MINUTE);
+    assert_eq!(round.max_number, ROULETTE_MAX_NUMBER);
+    assert_eq!((round.pot, round.ticket_count), (2 * PRICE, 2));
+    let board = env.board(MINUTE);
+    assert_eq!((board.top(10), board.ties(10)), (PRICE, 1));
+    assert_eq!((board.top(11), board.ties(11)), (0, 0));
+    assert_eq!(env.bet_of(MINUTE, &bob.pubkey()).stakes[80], PRICE);
     assert_error(env.close(ROULETTE, MINUTE), SoluckyError::RoundNotOver);
+    assert_error(
+        env.close_bet(MINUTE, bob.pubkey()),
+        SoluckyError::RoundNotDrawn,
+    );
 
     // A minute later, the next round is on sale.
     env.end_of(ROULETTE, MINUTE);
     assert_error(
-        env.buy(&alice, ROULETTE, MINUTE, 20),
+        env.stake(&alice, MINUTE, 20, PRICE),
         SoluckyError::WrongRound,
     );
-    assert_ok(env.buy(&alice, ROULETTE, MINUTE + 1, 20));
+    assert_ok(env.stake(&alice, MINUTE + 1, 20, PRICE));
 
     // 98 is 12 steps from 10 past the top of the wheel, and 18 from 80: 10
-    // wins, where a number line would pick 80.
+    // wins. Its player takes half of the bets; the fee comes out of the
+    // other half and the rest starts the weekly pot.
     assert_ok(env.close(ROULETTE, MINUTE));
     assert_ok(env.draw_where(ROULETTE, MINUTE, |x| x % 100 == 98));
     let round = env.round(ROULETTE, MINUTE);
-    assert_eq!(round.drawn_number, 98);
-    assert_eq!(round.winning_number, 10);
-    assert_ok(env.claim(ROULETTE, MINUTE, 10));
-    assert_eq!(env.round(ROULETTE, MINUTE).winner, alice.pubkey());
+    assert_eq!((round.drawn_number, round.winning_number), (98, 10));
+    assert_eq!(round.payout, PRICE);
+    assert_eq!(round.fee, fee_of(2 * PRICE, FEE_BPS));
+    assert_eq!(env.board(MINUTE).winners(), 1);
+    assert_eq!(env.game(ROULETTE).carry, PRICE - round.fee);
+    env.assert_balanced(ROULETTE);
+
+    // Anyone sends the claim and the closes; the lamports go to the owners.
+    assert_error(
+        env.claim_bet(MINUTE, bob.pubkey()),
+        SoluckyError::NotWinningBet,
+    );
+    assert_error(env.close_bet(MINUTE, alice.pubkey()), SoluckyError::BetWon);
+    let before = env.balance(&bob.pubkey());
+    assert_ok(env.close_bet(MINUTE, bob.pubkey()));
+    assert_eq!(env.balance(&bob.pubkey()) - before, bet_rent);
+    let before = env.balance(&alice.pubkey());
+    assert_ok(env.claim_bet(MINUTE, alice.pubkey()));
+    assert_eq!(env.balance(&alice.pubkey()) - before, PRICE + bet_rent);
+    assert!(env.claim_bet(MINUTE, alice.pubkey()).is_err());
+    let round = env.round(ROULETTE, MINUTE);
+    assert_eq!(round.status, RoundStatus::Settled);
+    assert_eq!(
+        (round.winner, round.winner_country),
+        (alice.pubkey(), *b"PT")
+    );
+    assert_ok(env.collect(ROULETTE, MINUTE));
+    assert_eq!(env.balance(&round_pda(ROULETTE, MINUTE)), round_rent);
 }
 
 #[test]
-fn the_roulette_jackpot_fronts_the_rent_and_joins_30_percent_at_a_time() {
+fn the_highest_stake_takes_the_number_and_equal_stakes_split() {
     let mut env = Env::new();
     let alice = env.player();
     let bob = env.player();
     let carol = env.player();
-    let round_rent = env.min_rent(8 + Round::INIT_SPACE);
-    let number_rent = env.min_rent(8 + Round::INIT_SPACE + 4) - round_rent;
-    let ticket_rent = env.min_rent(8 + Ticket::INIT_SPACE);
+    let dave = env.player();
+    // Alice and Bob end level on 7, Bob in two bets; Carol is below them
+    // there, and her bigger stake on 50 is further from the draw.
+    assert_ok(env.stake(&alice, MINUTE, 7, 2 * PRICE + 1));
+    assert_ok(env.stake(&bob, MINUTE, 7, PRICE));
+    assert_ok(env.stake(&carol, MINUTE, 7, 2 * PRICE));
+    assert_ok(env.stake(&carol, MINUTE, 50, 5 * PRICE));
+    let board = env.board(MINUTE);
+    assert_eq!((board.top(7), board.ties(7)), (2 * PRICE + 1, 1));
+    assert_ok(env.stake(&bob, MINUTE, 7, PRICE + 1));
+    let board = env.board(MINUTE);
+    assert_eq!((board.top(7), board.ties(7)), (2 * PRICE + 1, 2));
+    // Dave outbids them, then they catch up.
+    assert_ok(env.stake(&dave, MINUTE, 7, 3 * PRICE));
+    assert_eq!(env.board(MINUTE).ties(7), 1);
+    assert_ok(env.stake(&alice, MINUTE, 7, PRICE));
+    assert_ok(env.stake(&bob, MINUTE, 7, PRICE));
+    assert_ok(env.stake(&dave, MINUTE, 7, 1 + PRICE));
+    assert_ok(env.stake(&alice, MINUTE, 7, PRICE));
+    assert_ok(env.stake(&bob, MINUTE, 7, PRICE));
+    let board = env.board(MINUTE);
+    assert_eq!((board.top(7), board.ties(7)), (4 * PRICE + 1, 3));
 
-    // An empty jackpot fronts nothing: the first bettor pays the round's rent.
-    let before = env.balance(&alice.pubkey());
-    assert_ok(env.buy(&alice, ROULETTE, MINUTE, 7));
-    assert_eq!(
-        before - env.balance(&alice.pubkey()),
-        PRICE + round_rent + number_rent + ticket_rent + TX_FEE
-    );
-    env.settle(ROULETTE, MINUTE);
-    let carry = PRICE - payout_of(PRICE) - fee_of(PRICE, FEE_BPS);
-    assert_eq!(env.game(ROULETTE).carry, carry);
+    env.end_of(ROULETTE, MINUTE);
+    assert_ok(env.close(ROULETTE, MINUTE));
+    assert_ok(env.draw_where(ROULETTE, MINUTE, |x| x % 100 == 8));
+    let round = env.round(ROULETTE, MINUTE);
+    let pot = 19 * PRICE + 3;
+    assert_eq!((round.winning_number, round.pot), (7, pot));
+    assert_eq!(env.board(MINUTE).winners(), 3);
+    let each = pot / 2 / 3;
+    assert_eq!(round.payout, each);
+    // What the split rounds off joins the weekly pot.
+    let fee = fee_of(pot, FEE_BPS);
+    assert_eq!(env.game(ROULETTE).carry, pot - 3 * each - fee);
     env.assert_balanced(ROULETTE);
 
-    // Now it pays the opener back: going first costs nothing more.
-    let next = MINUTE + 1;
+    assert_error(
+        env.claim_bet(MINUTE, carol.pubkey()),
+        SoluckyError::NotWinningBet,
+    );
+    assert_error(env.collect(ROULETTE, MINUTE), SoluckyError::RoundNotSettled);
+    let bet_rent = env.min_rent(8 + Bet::INIT_SPACE);
+    for (paid, winner) in [&alice, &bob, &dave].into_iter().enumerate() {
+        assert_eq!(env.round(ROULETTE, MINUTE).status, RoundStatus::Drawn);
+        assert_eq!(env.board(MINUTE).claimed(), paid as u32);
+        let before = env.balance(&winner.pubkey());
+        assert_ok(env.claim_bet(MINUTE, winner.pubkey()));
+        assert_eq!(env.balance(&winner.pubkey()) - before, each + bet_rent);
+    }
+    assert_eq!(env.round(ROULETTE, MINUTE).status, RoundStatus::Settled);
+    assert_ok(env.close_bet(MINUTE, carol.pubkey()));
+    assert_ok(env.collect(ROULETTE, MINUTE));
+    assert_eq!(
+        env.balance(&round_pda(ROULETTE, MINUTE)),
+        env.rent(&round_pda(ROULETTE, MINUTE))
+    );
+}
+
+#[test]
+fn a_colour_bet_puts_its_stake_on_each_of_its_numbers() {
+    let mut env = Env::new();
+    let alice = env.player();
+    let bob = env.player();
+    // Red is the 50 odd numbers: one entry, one transaction.
+    let red = mask((1..=ROULETTE_MAX_NUMBER).step_by(2));
+    let each = PRICE / 50;
     let before = env.balance(&bob.pubkey());
-    assert_ok(env.buy(&bob, ROULETTE, next, 30));
+    let meta = assert_ok(env.bet(&bob, None, MINUTE, &[(red, each), (mask([0]), each)]));
+    println!("bet on red: {} CU", meta.compute_units_consumed);
+    assert!(meta.compute_units_consumed < 200_000);
+    let rents = env.min_rent(8 + Round::INIT_SPACE + BOARD_LEN) + env.min_rent(8 + Bet::INIT_SPACE);
     assert_eq!(
         before - env.balance(&bob.pubkey()),
-        PRICE + number_rent + ticket_rent + TX_FEE
+        51 * each + rents + TX_FEE
     );
-    let carry = carry - round_rent;
+    let board = env.board(MINUTE);
+    assert_eq!(
+        (board.top(99), board.top(98), board.top(0)),
+        (each, 0, each)
+    );
+    assert_eq!(env.round(ROULETTE, MINUTE).pot, 51 * each);
+
+    // A stake on one number beats the colour there, and nowhere else.
+    assert_ok(env.stake(&alice, MINUTE, 3, PRICE));
+    let board = env.board(MINUTE);
+    assert_eq!((board.top(3), board.ties(3)), (PRICE, 1));
+    assert_eq!(
+        env.settle_roulette(MINUTE, |x| x % 100 == 4),
+        [alice.pubkey()]
+    );
+
+    let next = env.minute();
+    assert_ok(env.bet(&bob, None, next, &[(red, each)]));
+    assert_ok(env.stake(&alice, next, 3, PRICE));
+    assert_eq!(env.settle_roulette(next, |x| x % 100 == 6), [bob.pubkey()]);
+    env.assert_balanced(ROULETTE);
+}
+
+#[test]
+fn the_weekly_pot_grows_all_week_and_a_weekend_draw_pays_90_percent() {
+    let mut env = Env::new();
+    let alice = env.player();
+    let bob = env.player();
+    let round_rent = env.min_rent(8 + Round::INIT_SPACE + BOARD_LEN);
+    let bet_rent = env.min_rent(8 + Bet::INIT_SPACE);
+    let left = PRICE - PRICE / 2 - fee_of(PRICE, FEE_BPS);
+
+    // `DAY` is a Friday: the round leaves the pot what its winner and the
+    // fee don't take, even when the draw would hit at a weekend.
+    assert_ok(env.stake(&alice, MINUTE, 1, PRICE));
+    env.settle_roulette_bytes(MINUTE, |r| second_u64(r).is_multiple_of(2_880));
+    assert_eq!(env.round(ROULETTE, MINUTE).payout, PRICE / 2);
+    assert_eq!(env.board(MINUTE).weekly(), 0);
+    let mut carry = left;
+    assert_eq!(env.game(ROULETTE).carry, carry);
+
+    // The pot now pays the rent of the rounds it opens: going first costs
+    // nothing more.
+    let friday = env.minute();
+    let before = env.balance(&bob.pubkey());
+    assert_ok(env.stake(&bob, friday, 30, PRICE));
+    assert_eq!(
+        before - env.balance(&bob.pubkey()),
+        PRICE + bet_rent + TX_FEE
+    );
+    carry -= round_rent;
     assert_eq!(env.game(ROULETTE).carry, carry);
     env.assert_balanced(ROULETTE);
     // Only the opener.
-    assert_ok(env.buy(&carol, ROULETTE, next, 60));
+    assert_ok(env.stake(&alice, friday, 60, PRICE));
     assert_eq!(env.game(ROULETTE).carry, carry);
-    assert_error(
-        env.close_ticket(&carol, ROULETTE, next, 60),
-        SoluckyError::RoundNotSettled,
-    );
+    env.settle_roulette(friday, |_| true);
+    carry += 2 * left;
 
-    // 30% of the jackpot joins the round. The rest stays, and what the
-    // winner and the fee leave of the pot refills it.
-    let winner = env.close_and_draw(ROULETTE, next);
-    let joined = jackpot_of(carry);
-    let pot = 2 * PRICE + joined;
-    let round = env.round(ROULETTE, next);
-    assert_eq!(round.pot, pot);
-    assert_eq!(round.payout, payout_of(pot));
-    let carry = carry - joined + pot - payout_of(pot) - fee_of(pot, FEE_BPS);
+    // Saturday, 00:10 UTC: 2,870 minutes of weekend left. A draw that
+    // misses pays the round alone.
+    let saturday = (DAY + 1) * 1_440 + 10;
+    env.set_time(i64::from(saturday) * MINUTE_SECONDS);
+    assert_ok(env.stake(&alice, saturday, 1, PRICE));
+    env.settle_roulette_bytes(saturday, |r| second_u64(r) % 2_870 == 1);
+    assert_eq!(env.round(ROULETTE, saturday).payout, PRICE / 2);
+    carry += left - round_rent;
+    assert_eq!(env.game(ROULETTE).carry, carry);
+
+    // One that hits pays its winners 90% of the pot on top; 10% stays, with
+    // what the round leaves.
+    let saturday = saturday + 1;
+    assert_ok(env.stake(&alice, saturday, 1, PRICE));
+    assert_ok(env.stake(&bob, saturday, 1, PRICE));
+    carry -= round_rent;
+    let before = [&alice, &bob].map(|player| env.balance(&player.pubkey()));
+    let winners = env.settle_roulette_bytes(saturday, |r| second_u64(r).is_multiple_of(2_869));
+    assert_eq!(winners.len(), 2);
+    let weekly = carry * 9 / 10 / 2;
+    let round = env.round(ROULETTE, saturday);
+    assert_eq!(env.board(saturday).weekly(), weekly);
+    assert_eq!(round.payout, PRICE / 2 + weekly);
+    assert_eq!(round.pot, 2 * PRICE + 2 * weekly);
+    assert_eq!(round.fee, fee_of(2 * PRICE, FEE_BPS));
+    for (player, before) in [&alice, &bob].into_iter().zip(before) {
+        assert_eq!(
+            env.balance(&player.pubkey()) - before,
+            PRICE / 2 + weekly + bet_rent
+        );
+    }
+    carry = carry - 2 * weekly + 2 * left;
     assert_eq!(env.game(ROULETTE).carry, carry);
     env.assert_balanced(ROULETTE);
-    assert_ok(env.claim(ROULETTE, next, winner.number));
-    assert_ok(env.collect(ROULETTE, next));
-    let held = env.balance(&round_pda(ROULETTE, next));
-    assert_eq!(held, env.rent(&round_pda(ROULETTE, next)));
 
-    // The record stays an hour after the round ends; then its rent goes back
-    // to the jackpot.
-    let ends = i64::from(next + 1) * MINUTE_SECONDS;
+    // Sunday's last round always hits.
+    let sunday = (DAY + 3) * 1_440 - 1;
+    env.set_time(i64::from(sunday) * MINUTE_SECONDS);
+    assert_ok(env.stake(&bob, sunday, 99, PRICE));
+    carry -= round_rent;
+    env.settle_roulette(sunday, |_| true);
+    let weekly = carry * 9 / 10;
+    assert_eq!(env.round(ROULETTE, sunday).payout, PRICE / 2 + weekly);
+    carry = carry - weekly + left;
+    assert_eq!(env.game(ROULETTE).carry, carry);
+
+    // Monday's first one never does.
+    let monday = sunday + 1;
+    assert_ok(env.stake(&bob, monday, 99, PRICE));
+    env.settle_roulette_bytes(monday, |r| second_u64(r).is_multiple_of(2_880));
+    assert_eq!(env.round(ROULETTE, monday).payout, PRICE / 2);
+    env.assert_balanced(ROULETTE);
+
+    // The record stays an hour after the round ends; then its rent goes
+    // back to the pot.
+    let carry = env.game(ROULETTE).carry;
+    let ends = i64::from(monday + 1) * MINUTE_SECONDS;
     env.set_time(ends + PRUNE_DELAY_SECONDS - 1);
-    assert_error(env.prune(ROULETTE, next), SoluckyError::PruneTooEarly);
+    assert_error(env.prune(ROULETTE, monday), SoluckyError::PruneTooEarly);
     env.set_time(ends + PRUNE_DELAY_SECONDS);
-    assert_ok(env.prune(ROULETTE, next));
-    assert_eq!(env.balance(&round_pda(ROULETTE, next)), 0);
-    assert_eq!(env.game(ROULETTE).carry, carry + held);
+    assert_ok(env.prune(ROULETTE, monday));
+    assert_eq!(env.balance(&round_pda(ROULETTE, monday)), 0);
+    assert_eq!(env.game(ROULETTE).carry, carry + round_rent);
     env.assert_balanced(ROULETTE);
-
-    // Its tickets still give their rent back, even after someone sends
-    // lamports to the round's old address, and only to their owners.
-    let before = env.balance(&bob.pubkey());
-    assert_ok(env.close_ticket(&bob, ROULETTE, next, 30));
-    assert_eq!(env.balance(&bob.pubkey()) - before, ticket_rent - TX_FEE);
-    env.svm.airdrop(&round_pda(ROULETTE, next), SOL).unwrap();
-    let mallory = env.player();
-    assert_code(
-        env.close_ticket(&mallory, ROULETTE, next, 60),
-        u32::from(ErrorCode::ConstraintHasOne),
-    );
-    let before = env.balance(&carol.pubkey());
-    assert_ok(env.close_ticket(&carol, ROULETTE, next, 60));
-    assert_eq!(env.balance(&carol.pubkey()) - before, ticket_rent - TX_FEE);
 }
 
 #[test]
 fn only_settled_roulette_rounds_are_pruned() {
     let mut env = Env::new();
     let alice = env.player();
+    let bob = env.player();
     // The other games keep their records.
     assert_ok(env.buy(&alice, HOURLY, HOUR, 1));
     env.settle(HOURLY, HOUR);
@@ -2053,74 +2370,130 @@ fn only_settled_roulette_rounds_are_pruned() {
     assert_error(env.prune(HOURLY, HOUR), SoluckyError::NotPrunable);
 
     let minute = env.minute();
-    assert_ok(env.buy(&alice, ROULETTE, minute, 1));
+    assert_ok(env.stake(&alice, minute, 1, PRICE));
+    assert_ok(env.stake(&bob, minute, 1, 2 * PRICE));
     assert_error(env.prune(ROULETTE, minute), SoluckyError::RoundNotSettled);
-    env.close_and_draw(ROULETTE, minute);
+    env.end_of(ROULETTE, minute);
+    assert_ok(env.close(ROULETTE, minute));
+    let target = env.round(ROULETTE, minute).target_slot;
+    env.set_slot(target + 1, &[target, target - 1]);
+    assert_ok(env.draw(ROULETTE, minute));
     env.set_time(env.now() + 2 * PRUNE_DELAY_SECONDS);
     assert_error(env.prune(ROULETTE, minute), SoluckyError::RoundNotSettled);
-    assert_ok(env.claim(ROULETTE, minute, 1));
+    assert_ok(env.claim_bet(minute, bob.pubkey()));
     assert_error(env.prune(ROULETTE, minute), SoluckyError::FeeNotCollected);
     assert_ok(env.collect(ROULETTE, minute));
     assert_ok(env.prune(ROULETTE, minute));
     assert!(env.prune(ROULETTE, minute).is_err());
     env.assert_balanced(ROULETTE);
+
+    // A bet that lost still gives its rent back, even after someone sends
+    // lamports to the round's old address, and only to its owner.
+    env.svm.airdrop(&round_pda(ROULETTE, minute), SOL).unwrap();
+    let mut instruction = ix(
+        instruction::CloseBet {},
+        accounts::CloseBet {
+            round: round_pda(ROULETTE, minute),
+            bet: bet_pda(minute, &alice.pubkey()),
+            owner: bob.pubkey(),
+        },
+    );
+    assert!(env.crank(instruction.clone()).is_err());
+    instruction.accounts[2].pubkey = alice.pubkey();
+    let before = env.balance(&alice.pubkey());
+    assert_ok(env.crank(instruction));
+    assert_eq!(
+        env.balance(&alice.pubkey()) - before,
+        env.min_rent(8 + Bet::INIT_SPACE)
+    );
 }
 
 #[test]
-fn a_session_key_opening_a_roulette_round_is_paid_back_once() {
+fn a_session_key_bets_for_its_owner_and_only_spends_network_fees() {
     let mut env = Env::new();
     let alice = env.player();
-    // A first round fills the jackpot.
-    assert_ok(env.buy(&alice, ROULETTE, MINUTE, 1));
-    env.settle(ROULETTE, MINUTE);
-    let carry = env.game(ROULETTE).carry;
-    let round_rent = env.min_rent(8 + Round::INIT_SPACE);
-    assert!(carry >= round_rent);
+    let round_rent = env.min_rent(8 + Round::INIT_SPACE + BOARD_LEN);
+    let bet_rent = env.min_rent(8 + Bet::INIT_SPACE);
 
     let delegate = Keypair::new();
     env.svm.airdrop(&delegate.pubkey(), SOL / 100).unwrap();
     let session = session_pda(&alice.pubkey());
     let expires = env.now() + DAY_SECONDS;
     assert_ok(env.open_session(&alice, delegate.pubkey(), expires, SOL));
+
+    // An empty weekly pot: the session pays the round's rent, and pays the
+    // key back what it advanced.
     let budget = env.balance(&session);
     let key_before = env.balance(&delegate.pubkey());
-    let next = MINUTE + 1;
-    assert_ok(env.buy_many(&delegate, Some(session), ROULETTE, next, &[5, 50]));
-
-    // The jackpot paid the key back the round's rent, so the session only
-    // paid for the tickets.
+    assert_ok(env.bet(&delegate, Some(session), MINUTE, &[(mask([5, 50]), PRICE)]));
     assert_eq!(env.balance(&delegate.pubkey()), key_before - TX_FEE);
-    let numbers_rent = env.min_rent(8 + Round::INIT_SPACE + 8) - round_rent;
-    let tickets_rent = 2 * env.min_rent(8 + Ticket::INIT_SPACE);
     assert_eq!(
         budget - env.balance(&session),
-        2 * PRICE + numbers_rent + tickets_rent
+        2 * PRICE + round_rent + bet_rent
     );
+    let bet = env.bet_of(MINUTE, &alice.pubkey());
+    assert_eq!((bet.owner, bet.stakes[50]), (alice.pubkey(), PRICE));
+    // A second bet adds to the same account.
+    let budget = env.balance(&session);
+    assert_ok(env.bet(&delegate, Some(session), MINUTE, &[(mask([5]), PRICE)]));
+    assert_eq!(budget - env.balance(&session), PRICE);
+    assert_eq!(env.bet_of(MINUTE, &alice.pubkey()).stakes[5], 2 * PRICE);
+    assert_eq!(env.settle_roulette(MINUTE, |_| true), [alice.pubkey()]);
+
+    // With a weekly pot, the pot pays the round's rent instead.
+    let carry = env.game(ROULETTE).carry;
+    assert!(carry >= round_rent);
+    let next = env.minute();
+    let budget = env.balance(&session);
+    let key_before = env.balance(&delegate.pubkey());
+    assert_ok(env.bet(&delegate, Some(session), next, &[(mask([5]), PRICE)]));
+    assert_eq!(env.balance(&delegate.pubkey()), key_before - TX_FEE);
+    assert_eq!(budget - env.balance(&session), PRICE + bet_rent);
     assert_eq!(env.game(ROULETTE).carry, carry - round_rent);
     env.assert_balanced(ROULETTE);
+
+    // The key of another session cannot spend this one.
+    let mallory = env.player();
+    assert_error(
+        env.bet(&mallory, Some(session), next, &[(mask([5]), PRICE)]),
+        SoluckyError::NotSessionKey,
+    );
 }
 
 #[test]
-fn a_prefunded_roulette_round_still_opens_and_the_jackpot_breaks_even() {
+fn prefunded_roulette_addresses_still_open_and_the_pot_breaks_even() {
     let mut env = Env::new();
     let alice = env.player();
-    assert_ok(env.buy(&alice, ROULETTE, MINUTE, 1));
-    env.settle(ROULETTE, MINUTE);
+    assert_ok(env.stake(&alice, MINUTE, 1, PRICE));
+    env.settle_roulette(MINUTE, |_| true);
     let carry = env.game(ROULETTE).carry;
-    let round_rent = env.min_rent(8 + Round::INIT_SPACE);
+    let round_rent = env.min_rent(8 + Round::INIT_SPACE + BOARD_LEN);
+    let bet_rent = env.min_rent(8 + Bet::INIT_SPACE);
 
-    // Someone sends lamports to the next round's address before it opens.
-    // The jackpot fronts what opening the round costs, not what it held.
-    let next = MINUTE + 1;
+    // Someone sends lamports to the next round's address, and to a bet's,
+    // before they open. The pot fronts what opening the round costs, not
+    // what it held; the bet only needs the rest of its rent.
+    let next = env.minute();
     env.svm
         .airdrop(&round_pda(ROULETTE, next), round_rent / 2)
         .unwrap();
-    assert_ok(env.buy(&alice, ROULETTE, next, 2));
+    env.svm
+        .airdrop(&bet_pda(next, &alice.pubkey()), bet_rent / 2)
+        .unwrap();
+    let before = env.balance(&alice.pubkey());
+    assert_ok(env.stake(&alice, next, 2, PRICE));
+    // The opener is still paid back the rent of the round's fields, which
+    // the lamports already there covered.
+    let base_rent = env.min_rent(8 + Round::INIT_SPACE);
+    assert_eq!(
+        before - env.balance(&alice.pubkey()) + base_rent,
+        PRICE + bet_rent - bet_rent / 2 + TX_FEE
+    );
     assert_eq!(env.game(ROULETTE).carry, carry - round_rent);
     env.assert_balanced(ROULETTE);
 
-    // Pruning gives the jackpot back all the round holds.
-    env.settle(ROULETTE, next);
+    // Pruning gives the pot all the round holds.
+    env.settle_roulette(next, |_| true);
     env.set_time(env.now() + PRUNE_DELAY_SECONDS);
     let held = env.balance(&round_pda(ROULETTE, next));
     assert!(held >= round_rent);
@@ -2128,69 +2501,6 @@ fn a_prefunded_roulette_round_still_opens_and_the_jackpot_breaks_even() {
     assert_ok(env.prune(ROULETTE, next));
     assert_eq!(env.game(ROULETTE).carry, carry + held);
     env.assert_balanced(ROULETTE);
-}
-
-#[test]
-fn a_red_bet_covers_the_wheel_twenty_numbers_a_transaction() {
-    // The table's Red places the 50 odd numbers, 20 a transaction; the first
-    // also opens the round, the jackpot fronting its rent.
-    let mut env = Env::new();
-    let alice = env.player();
-    let bob = env.player();
-    assert_ok(env.buy(&alice, ROULETTE, MINUTE, 0));
-    env.settle(ROULETTE, MINUTE);
-    let carry = env.game(ROULETTE).carry;
-    let round_rent = env.min_rent(8 + Round::INIT_SPACE);
-
-    let next = MINUTE + 1;
-    let red: Vec<u32> = (1..=ROULETTE_MAX_NUMBER).step_by(2).collect();
-    assert_eq!(red.len(), 50);
-    for run in red.chunks(20) {
-        let meta = assert_ok(env.buy_many(&bob, None, ROULETTE, next, run));
-        println!(
-            "bet {} roulette numbers: {} CU",
-            run.len(),
-            meta.compute_units_consumed
-        );
-        assert!(meta.compute_units_consumed < 400_000);
-    }
-    assert_eq!(env.game(ROULETTE).carry, carry - round_rent);
-    assert_eq!(env.numbers(ROULETTE, next), red);
-    env.assert_balanced(ROULETTE);
-
-    env.settle(ROULETTE, next);
-    assert_eq!(env.round(ROULETTE, next).winner, bob.pubkey());
-    env.assert_balanced(ROULETTE);
-}
-
-#[test]
-fn a_buy_needs_the_game_writable() {
-    // Clients built before the roulette send the game read-only: they must
-    // be updated before the program is.
-    let mut env = Env::new();
-    let alice = env.player();
-    let mut instruction = ix(
-        instruction::BuyTicket {
-            kind: DAILY,
-            period: DAY,
-            number: 1,
-            country: *b"ES",
-            max_price: u64::MAX,
-        },
-        accounts::BuyTicket {
-            buyer: alice.pubkey(),
-            config: config_pda(),
-            game: game_pda(DAILY),
-            round: round_pda(DAILY, DAY),
-            ticket: ticket_pda(DAILY, DAY, 1),
-            system_program: system_program::ID,
-        },
-    );
-    instruction.accounts[2].is_writable = false;
-    assert_code(
-        env.send(instruction, &alice, &[]),
-        u32::from(ErrorCode::ConstraintMut),
-    );
 }
 
 /// Baccarat, one player against another: a table per hand.
@@ -3343,5 +3653,700 @@ mod queens_matches {
         let meta = assert_ok(env.play(&seats.alice_key, seats.game, 10, "h1h2"));
         println!("quiet move: {} CU", meta.compute_units_consumed);
         assert!(meta.compute_units_consumed < 100_000);
+    }
+}
+
+mod poker_tables {
+    use super::*;
+    use solucky::{
+        Dealer, PokerStatus, PokerTable, PokerTerms, DEALER_SEED, NO_SEAT, POKER, POKER_CHIP,
+        POKER_LIFE_SECONDS, POKER_SEED,
+    };
+
+    const BUY: u64 = SOL / 2;
+    const ROYALTY_BPS: u16 = 1_000;
+
+    fn table_pda(creator: &Pubkey, nonce: u64) -> Pubkey {
+        Pubkey::find_program_address(
+            &[POKER_SEED, creator.as_ref(), &nonce.to_le_bytes()],
+            &solucky::ID,
+        )
+        .0
+    }
+
+    fn dealer_pda() -> Pubkey {
+        Pubkey::find_program_address(&[DEALER_SEED], &solucky::ID).0
+    }
+
+    /// Six seats, 0.5 to 2 SOL, 10% to the creator, 60/30/10 to three places.
+    fn terms() -> PokerTerms {
+        PokerTerms {
+            seats: 6,
+            min_buy_in: BUY,
+            max_buy_in: 4 * BUY,
+            small_blind: 50 * POKER_CHIP,
+            level_seconds: 600,
+            late_seconds: 900,
+            royalty_bps: ROYALTY_BPS,
+            payout_bps: [6_000, 3_000, 1_000],
+        }
+    }
+
+    struct Poker {
+        env: Env,
+        dealer: Keypair,
+        creator: Keypair,
+        table: Pubkey,
+    }
+
+    impl Env {
+        fn poker_table(&self, address: &Pubkey) -> PokerTable {
+            self.fetch(address)
+        }
+
+        fn set_dealer(&mut self, authority: &Keypair, key: Pubkey) -> TxResult {
+            self.send(
+                ix(
+                    instruction::SetDealer { key },
+                    accounts::SetDealer {
+                        authority: authority.pubkey(),
+                        config: config_pda(),
+                        dealer: dealer_pda(),
+                        system_program: system_program::ID,
+                    },
+                ),
+                authority,
+                &[],
+            )
+        }
+
+        fn open_poker(&mut self, creator: &Keypair, nonce: u64, terms: PokerTerms) -> TxResult {
+            self.send(
+                ix(
+                    instruction::OpenPokerTable { nonce, terms },
+                    accounts::OpenPokerTable {
+                        creator: creator.pubkey(),
+                        config: config_pda(),
+                        game: game_pda(POKER),
+                        poker_table: table_pda(&creator.pubkey(), nonce),
+                        system_program: system_program::ID,
+                    },
+                ),
+                creator,
+                &[],
+            )
+        }
+
+        fn buy_chips_with(
+            &mut self,
+            buyer: &Keypair,
+            table: Pubkey,
+            seat: u8,
+            amount: u64,
+            terms: PokerTerms,
+        ) -> TxResult {
+            self.send(
+                ix(
+                    instruction::BuyPokerChips {
+                        seat,
+                        amount,
+                        terms,
+                    },
+                    accounts::BuyPokerChips {
+                        buyer: buyer.pubkey(),
+                        config: config_pda(),
+                        poker_table: table,
+                        system_program: system_program::ID,
+                    },
+                ),
+                buyer,
+                &[],
+            )
+        }
+
+        fn buy_chips(&mut self, buyer: &Keypair, table: Pubkey, seat: u8, amount: u64) -> TxResult {
+            let terms = self.poker_table(&table).terms;
+            self.buy_chips_with(buyer, table, seat, amount, terms)
+        }
+
+        fn leave_poker(&mut self, player: &Keypair, table: Pubkey) -> TxResult {
+            self.send(
+                ix(
+                    instruction::LeavePokerTable {},
+                    accounts::LeavePokerTable {
+                        player: player.pubkey(),
+                        poker_table: table,
+                    },
+                ),
+                player,
+                &[],
+            )
+        }
+
+        fn cancel_poker(&mut self, creator: &Keypair, table: Pubkey) -> TxResult {
+            self.send(
+                ix(
+                    instruction::CancelPokerTable {},
+                    accounts::CancelPokerTable {
+                        creator: creator.pubkey(),
+                        poker_table: table,
+                    },
+                ),
+                creator,
+                &[],
+            )
+        }
+
+        fn start_poker(&mut self, dealer: &Keypair, table: Pubkey) -> TxResult {
+            self.send(
+                ix(
+                    instruction::StartPokerTable {},
+                    accounts::StartPokerTable {
+                        signer: dealer.pubkey(),
+                        dealer: dealer_pda(),
+                        poker_table: table,
+                    },
+                ),
+                dealer,
+                &[],
+            )
+        }
+
+        /// Settles with `places`, paying the wallets of those seats.
+        fn settle_poker(&mut self, dealer: &Keypair, table: Pubkey, places: [u8; 3]) -> TxResult {
+            let seats = self.poker_table(&table).seats;
+            let wallets = places
+                .iter()
+                .filter(|seat| **seat != NO_SEAT)
+                .map(|seat| seats.get(usize::from(*seat)).copied().unwrap_or_default())
+                .collect::<Vec<_>>();
+            self.settle_poker_to(dealer, table, places, &wallets)
+        }
+
+        fn settle_poker_to(
+            &mut self,
+            dealer: &Keypair,
+            table: Pubkey,
+            places: [u8; 3],
+            wallets: &[Pubkey],
+        ) -> TxResult {
+            let mut instruction = ix(
+                instruction::SettlePokerTable { places },
+                accounts::SettlePokerTable {
+                    signer: dealer.pubkey(),
+                    dealer: dealer_pda(),
+                    poker_table: table,
+                    creator: self.poker_table(&table).creator,
+                },
+            );
+            instruction.accounts.extend(
+                wallets
+                    .iter()
+                    .map(|wallet| AccountMeta::new(*wallet, false)),
+            );
+            self.send(instruction, dealer, &[])
+        }
+
+        fn refund_poker(&mut self, table: Pubkey) -> TxResult {
+            let mut instruction = ix(
+                instruction::RefundPokerTable {},
+                accounts::RefundPokerTable { poker_table: table },
+            );
+            let seats = self.poker_table(&table).seats;
+            instruction.accounts.extend(
+                seats
+                    .iter()
+                    .filter(|seat| **seat != Pubkey::default())
+                    .map(|seat| AccountMeta::new(*seat, false)),
+            );
+            self.crank(instruction)
+        }
+
+        fn close_poker(&mut self, table: Pubkey) -> TxResult {
+            let creator = self.poker_table(&table).creator;
+            let treasury = self.treasury;
+            self.crank(ix(
+                instruction::ClosePokerTable {},
+                accounts::ClosePokerTable {
+                    config: config_pda(),
+                    poker_table: table,
+                    creator,
+                    treasury,
+                },
+            ))
+        }
+    }
+
+    impl Poker {
+        /// Poker open with `PRICE` as its lowest buy-in, a dealer, and a table with `terms`.
+        fn with(terms: PokerTerms) -> Self {
+            let mut env = Env::new();
+            let admin = env.admin.insecure_clone();
+            assert_ok(env.set_game(&admin, POKER, PRICE, FEE_BPS));
+            let dealer = env.player();
+            assert_ok(env.set_dealer(&admin, dealer.pubkey()));
+            let creator = env.player();
+            assert_ok(env.open_poker(&creator, 1, terms));
+            let table = table_pda(&creator.pubkey(), 1);
+            Self {
+                env,
+                dealer,
+                creator,
+                table,
+            }
+        }
+
+        fn new() -> Self {
+            Self::with(terms())
+        }
+
+        /// `count` players, each sat with one `BUY` from seat 0, and the table started.
+        fn playing(count: u8) -> (Self, Vec<Keypair>) {
+            let mut poker = Self::new();
+            let players = (0..count)
+                .map(|seat| {
+                    let player = poker.env.player();
+                    assert_ok(poker.env.buy_chips(&player, poker.table, seat, BUY));
+                    player
+                })
+                .collect();
+            let dealer = poker.dealer.insecure_clone();
+            assert_ok(poker.env.start_poker(&dealer, poker.table));
+            (poker, players)
+        }
+    }
+
+    #[test]
+    fn only_the_authority_names_the_dealer() {
+        let mut poker = Poker::new();
+        let mallory = poker.env.player();
+        assert_error(
+            poker.env.set_dealer(&mallory, mallory.pubkey()),
+            SoluckyError::Unauthorized,
+        );
+        let admin = poker.env.admin.insecure_clone();
+        assert_ok(poker.env.set_dealer(&admin, mallory.pubkey()));
+        assert_eq!(
+            poker.env.fetch::<Dealer>(&dealer_pda()).key,
+            mallory.pubkey()
+        );
+    }
+
+    #[test]
+    fn a_table_opens_with_its_terms_and_refuses_bad_ones() {
+        let mut poker = Poker::new();
+        let opened = poker.env.poker_table(&poker.table);
+        assert_eq!(opened.status, PokerStatus::Open);
+        assert_eq!(opened.creator, poker.creator.pubkey());
+        assert_eq!((opened.terms, opened.fee_bps), (terms(), FEE_BPS));
+        assert_eq!(
+            poker.env.balance(&poker.table),
+            poker.env.rent(&poker.table)
+        );
+
+        let creator = poker.creator.insecure_clone();
+        let bad = [
+            PokerTerms {
+                seats: 1,
+                ..terms()
+            },
+            PokerTerms {
+                seats: 10,
+                ..terms()
+            },
+            PokerTerms {
+                min_buy_in: PRICE - POKER_CHIP,
+                ..terms()
+            },
+            PokerTerms {
+                max_buy_in: BUY - POKER_CHIP,
+                ..terms()
+            },
+            PokerTerms {
+                min_buy_in: BUY + 1,
+                ..terms()
+            },
+            PokerTerms {
+                small_blind: 0,
+                ..terms()
+            },
+            PokerTerms {
+                small_blind: BUY,
+                ..terms()
+            },
+            PokerTerms {
+                late_seconds: 21_601,
+                ..terms()
+            },
+            PokerTerms {
+                royalty_bps: 3_001,
+                ..terms()
+            },
+            PokerTerms {
+                payout_bps: [5_000, 3_000, 1_000],
+                ..terms()
+            },
+            PokerTerms {
+                payout_bps: [4_000, 6_000, 0],
+                ..terms()
+            },
+            PokerTerms {
+                payout_bps: [0, 0, 10_000],
+                ..terms()
+            },
+        ];
+        for (nonce, terms) in bad.into_iter().enumerate() {
+            assert_error(
+                poker.env.open_poker(&creator, 10 + nonce as u64, terms),
+                SoluckyError::InvalidTerms,
+            );
+        }
+        // Two players at the lowest buy-in: 0.5% of their prize would not open a wallet.
+        let small = PokerTerms {
+            min_buy_in: PRICE,
+            small_blind: POKER_CHIP,
+            payout_bps: [9_900, 50, 50],
+            ..terms()
+        };
+        assert_error(
+            poker.env.open_poker(&creator, 30, small),
+            SoluckyError::PrizeTooSmall,
+        );
+        assert_ok(poker.env.open_poker(
+            &creator,
+            30,
+            PokerTerms {
+                royalty_bps: 3_000,
+                payout_bps: [10_000, 0, 0],
+                ..small
+            },
+        ));
+
+        poker.env.pause(true);
+        assert_error(
+            poker.env.open_poker(&creator, 31, terms()),
+            SoluckyError::Paused,
+        );
+    }
+
+    #[test]
+    fn players_buy_chips_within_the_range_one_seat_each() {
+        let mut poker = Poker::new();
+        let (table, rent) = (poker.table, poker.env.rent(&poker.table));
+        let alice = poker.env.player();
+        let bob = poker.env.player();
+
+        for amount in [BUY - POKER_CHIP, 4 * BUY + POKER_CHIP, BUY + 1] {
+            assert_error(
+                poker.env.buy_chips(&alice, table, 0, amount),
+                SoluckyError::InvalidBuyIn,
+            );
+        }
+        assert_error(
+            poker.env.buy_chips(&alice, table, 6, BUY),
+            SoluckyError::SeatTaken,
+        );
+        let other = PokerTerms {
+            royalty_bps: 3_000,
+            ..terms()
+        };
+        assert_error(
+            poker.env.buy_chips_with(&alice, table, 0, BUY, other),
+            SoluckyError::PokerChanged,
+        );
+
+        let start = poker.env.balance(&alice.pubkey());
+        assert_ok(poker.env.buy_chips(&alice, table, 2, BUY));
+        assert_eq!(poker.env.balance(&alice.pubkey()), start - BUY - TX_FEE);
+        assert_error(
+            poker.env.buy_chips(&bob, table, 2, BUY),
+            SoluckyError::SeatTaken,
+        );
+        assert_error(
+            poker.env.buy_chips(&alice, table, 3, BUY),
+            SoluckyError::AlreadySeated,
+        );
+        // More chips at their own seat.
+        assert_ok(poker.env.buy_chips(&alice, table, 2, 2 * BUY));
+        assert_ok(poker.env.buy_chips(&bob, table, 0, BUY));
+
+        let sold = poker.env.poker_table(&table);
+        assert_eq!(sold.seated, 2);
+        assert_eq!(
+            (sold.seats[2], sold.seats[0]),
+            (alice.pubkey(), bob.pubkey())
+        );
+        assert_eq!(
+            (sold.paid[2], sold.paid[0], sold.pot),
+            (3 * BUY, BUY, 4 * BUY)
+        );
+        assert_eq!(poker.env.balance(&table), rent + 4 * BUY);
+
+        poker.env.pause(true);
+        assert_error(
+            poker.env.buy_chips(&bob, table, 0, BUY),
+            SoluckyError::Paused,
+        );
+    }
+
+    #[test]
+    fn a_player_leaves_with_the_buy_in_before_the_first_hand_only() {
+        let mut poker = Poker::new();
+        let table = poker.table;
+        let (alice, bob, carol) = (poker.env.player(), poker.env.player(), poker.env.player());
+        let (creator, dealer) = (
+            poker.creator.insecure_clone(),
+            poker.dealer.insecure_clone(),
+        );
+        assert_ok(poker.env.buy_chips(&alice, table, 0, 2 * BUY));
+        assert_error(poker.env.leave_poker(&bob, table), SoluckyError::NotSeated);
+        assert_error(
+            poker.env.cancel_poker(&creator, table),
+            SoluckyError::PokerNotEmpty,
+        );
+        assert_error(
+            poker.env.start_poker(&dealer, table),
+            SoluckyError::PokerNeedsPlayers,
+        );
+
+        let before = poker.env.balance(&alice.pubkey());
+        assert_ok(poker.env.leave_poker(&alice, table));
+        assert_eq!(
+            poker.env.balance(&alice.pubkey()),
+            before + 2 * BUY - TX_FEE
+        );
+        let left = poker.env.poker_table(&table);
+        assert_eq!(
+            (left.seated, left.pot, left.seats[0]),
+            (0, 0, Pubkey::default())
+        );
+
+        assert_ok(poker.env.buy_chips(&alice, table, 0, BUY));
+        assert_ok(poker.env.buy_chips(&bob, table, 1, BUY));
+        assert_error(
+            poker.env.start_poker(&alice, table),
+            SoluckyError::NotDealer,
+        );
+        assert_ok(poker.env.start_poker(&dealer, table));
+        assert_eq!(poker.env.poker_table(&table).status, PokerStatus::Playing);
+        assert_error(
+            poker.env.leave_poker(&alice, table),
+            SoluckyError::PokerNotOpen,
+        );
+        assert_error(
+            poker.env.start_poker(&dealer, table),
+            SoluckyError::PokerNotOpen,
+        );
+
+        // Late entry: a new player sits, a seated one buys more, until it closes.
+        assert_ok(poker.env.buy_chips(&carol, table, 2, BUY));
+        let started = poker.env.poker_table(&table).started_at;
+        poker.env.set_time(started + 899);
+        assert_ok(poker.env.buy_chips(&alice, table, 0, BUY));
+        poker.env.set_time(started + 900);
+        assert_error(
+            poker.env.buy_chips(&alice, table, 0, BUY),
+            SoluckyError::PokerBuyClosed,
+        );
+    }
+
+    #[test]
+    fn the_creator_takes_back_the_rent_of_an_empty_table() {
+        let mut poker = Poker::new();
+        let table = poker.table;
+        let mallory = poker.env.player();
+        let creator = poker.creator.insecure_clone();
+        assert!(poker.env.cancel_poker(&mallory, table).is_err());
+        let rent = poker.env.rent(&table);
+        let before = poker.env.balance(&creator.pubkey());
+        assert_ok(poker.env.cancel_poker(&creator, table));
+        assert_eq!(poker.env.balance(&creator.pubkey()), before + rent - TX_FEE);
+    }
+
+    #[test]
+    fn three_places_are_paid_their_shares_and_the_creator_the_royalty() {
+        let (mut poker, players) = Poker::playing(4);
+        let table = poker.table;
+        let dealer = poker.dealer.insecure_clone();
+        let rent = poker.env.rent(&table);
+        // A gift to the table never changes what anyone gets.
+        poker.env.svm.airdrop(&table, 3 * SOL).unwrap();
+        assert_error(
+            poker.env.settle_poker(&players[0], table, [3, 1, 0]),
+            SoluckyError::NotDealer,
+        );
+        let before: Vec<u64> = players
+            .iter()
+            .map(|p| poker.env.balance(&p.pubkey()))
+            .collect();
+        let creator_before = poker.env.balance(&poker.creator.pubkey());
+
+        for places in [
+            [3, 1, NO_SEAT],
+            [3, 3, 1],
+            [3, 1, 5],
+            [3, 1, 9],
+            [NO_SEAT, 1, 0],
+        ] {
+            assert_error(
+                poker.env.settle_poker(&dealer, table, places),
+                SoluckyError::InvalidPlaces,
+            );
+        }
+        // The wallets paid are the seats' own.
+        let wallets = [players[3].pubkey(), players[1].pubkey(), dealer.pubkey()];
+        assert_error(
+            poker
+                .env
+                .settle_poker_to(&dealer, table, [3, 1, 0], &wallets),
+            SoluckyError::InvalidPlaces,
+        );
+
+        assert_ok(poker.env.settle_poker(&dealer, table, [3, 1, 0]));
+        let pot = 4 * BUY;
+        let fee = fee_of(pot, FEE_BPS);
+        let royalty = fee_of(pot, ROYALTY_BPS);
+        let prize = pot - fee - royalty;
+        let payouts = [prize * 6 / 10, prize * 3 / 10, prize / 10];
+        assert_eq!(payouts.iter().sum::<u64>(), prize);
+        let settled = poker.env.poker_table(&table);
+        assert_eq!(settled.status, PokerStatus::Settled);
+        assert_eq!(settled.payouts, payouts);
+        assert_eq!((settled.royalty, settled.fee), (royalty, fee));
+        assert_eq!(
+            settled.winners,
+            [
+                players[3].pubkey(),
+                players[1].pubkey(),
+                players[0].pubkey()
+            ]
+        );
+        assert_eq!(
+            poker.env.balance(&players[3].pubkey()),
+            before[3] + payouts[0]
+        );
+        assert_eq!(
+            poker.env.balance(&players[1].pubkey()),
+            before[1] + payouts[1]
+        );
+        assert_eq!(
+            poker.env.balance(&players[0].pubkey()),
+            before[0] + payouts[2]
+        );
+        assert_eq!(poker.env.balance(&players[2].pubkey()), before[2]);
+        assert_eq!(
+            poker.env.balance(&poker.creator.pubkey()),
+            creator_before + royalty
+        );
+        assert_eq!(poker.env.balance(&table), rent + fee + 3 * SOL);
+        assert_error(
+            poker.env.settle_poker(&dealer, table, [3, 1, 0]),
+            SoluckyError::PokerNotPlaying,
+        );
+        assert_error(poker.env.refund_poker(table), SoluckyError::PokerNotPlaying);
+
+        // The house's take waits an hour, then the rent (and the gift) go to the creator.
+        assert_error(
+            poker.env.close_poker(table),
+            SoluckyError::PokerCloseTooEarly,
+        );
+        poker.env.set_time(settled.settled_at + PRUNE_DELAY_SECONDS);
+        let treasury = poker.env.treasury;
+        let treasury_before = poker.env.balance(&treasury);
+        assert_ok(poker.env.close_poker(table));
+        assert_eq!(poker.env.balance(&treasury) - treasury_before, fee);
+        assert_eq!(
+            poker.env.balance(&poker.creator.pubkey()),
+            creator_before + royalty + rent + 3 * SOL
+        );
+    }
+
+    #[test]
+    fn two_players_at_a_table_of_three_prizes_give_the_third_share_to_the_first() {
+        let (mut poker, players) = Poker::playing(2);
+        let (table, dealer) = (poker.table, poker.dealer.insecure_clone());
+        let before = poker.env.balance(&players[1].pubkey());
+        assert_error(
+            poker
+                .env
+                .settle_poker(&dealer, table, [1, NO_SEAT, NO_SEAT]),
+            SoluckyError::InvalidPlaces,
+        );
+        assert_ok(poker.env.settle_poker(&dealer, table, [1, 0, NO_SEAT]));
+        let pot = 2 * BUY;
+        let prize = pot - fee_of(pot, FEE_BPS) - fee_of(pot, ROYALTY_BPS);
+        let settled = poker.env.poker_table(&table);
+        assert_eq!(settled.payouts, [prize * 7 / 10, prize * 3 / 10, 0]);
+        assert_eq!(
+            poker.env.balance(&players[1].pubkey()),
+            before + prize * 7 / 10
+        );
+    }
+
+    #[test]
+    fn one_winner_takes_the_whole_prize_and_no_royalty_means_none() {
+        let mut poker = Poker::with(PokerTerms {
+            royalty_bps: 0,
+            payout_bps: [10_000, 0, 0],
+            ..terms()
+        });
+        let (table, dealer) = (poker.table, poker.dealer.insecure_clone());
+        let (alice, bob) = (poker.env.player(), poker.env.player());
+        assert_ok(poker.env.buy_chips(&alice, table, 0, BUY));
+        assert_ok(poker.env.buy_chips(&bob, table, 1, 3 * BUY));
+        assert_ok(poker.env.start_poker(&dealer, table));
+        let before = poker.env.balance(&alice.pubkey());
+        let creator_before = poker.env.balance(&poker.creator.pubkey());
+        assert_ok(
+            poker
+                .env
+                .settle_poker(&dealer, table, [0, NO_SEAT, NO_SEAT]),
+        );
+        let pot = 4 * BUY;
+        assert_eq!(
+            poker.env.balance(&alice.pubkey()),
+            before + pot - fee_of(pot, FEE_BPS)
+        );
+        assert_eq!(poker.env.balance(&poker.creator.pubkey()), creator_before);
+    }
+
+    #[test]
+    fn a_table_nobody_settles_refunds_every_buy_in_after_a_day() {
+        let (mut poker, players) = Poker::playing(3);
+        let table = poker.table;
+        assert_ok(poker.env.buy_chips(&players[1], table, 1, 2 * BUY));
+        let rent = poker.env.rent(&table);
+        let before: Vec<u64> = players
+            .iter()
+            .map(|p| poker.env.balance(&p.pubkey()))
+            .collect();
+        let started = poker.env.poker_table(&table).started_at;
+
+        poker.env.set_time(started + POKER_LIFE_SECONDS - 1);
+        assert_error(
+            poker.env.refund_poker(table),
+            SoluckyError::PokerRefundTooEarly,
+        );
+        poker.env.set_time(started + POKER_LIFE_SECONDS);
+        assert_ok(poker.env.refund_poker(table));
+        assert_eq!(poker.env.balance(&players[0].pubkey()), before[0] + BUY);
+        assert_eq!(poker.env.balance(&players[1].pubkey()), before[1] + 3 * BUY);
+        assert_eq!(poker.env.balance(&players[2].pubkey()), before[2] + BUY);
+        assert_eq!(poker.env.balance(&table), rent);
+        let refunded = poker.env.poker_table(&table);
+        assert_eq!((refunded.status, refunded.fee), (PokerStatus::Refunded, 0));
+        let dealer = poker.dealer.insecure_clone();
+        assert_error(
+            poker.env.settle_poker(&dealer, table, [0, 1, 2]),
+            SoluckyError::PokerNotPlaying,
+        );
+
+        poker
+            .env
+            .set_time(refunded.settled_at + PRUNE_DELAY_SECONDS);
+        let treasury = poker.env.treasury;
+        let treasury_before = poker.env.balance(&treasury);
+        assert_ok(poker.env.close_poker(table));
+        assert_eq!(poker.env.balance(&treasury), treasury_before);
     }
 }

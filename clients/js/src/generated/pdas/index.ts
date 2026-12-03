@@ -6,8 +6,11 @@
  * @see https://github.com/codama-idl/codama
  */
 
+export * from './bet';
 export * from './config';
+export * from './dealer';
 export * from './game';
+export * from './pokerTable';
 export * from './queensMatch';
 export * from './round';
 export * from './session';

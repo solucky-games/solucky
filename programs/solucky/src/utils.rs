@@ -2,8 +2,8 @@ use anchor_lang::{prelude::*, solana_program::program_memory::sol_memmove};
 
 use crate::{
     constants::{
-        BPS_DENOMINATOR, DAILY, DAY_SECONDS, HOURLY, HOUR_SECONDS, JACKPOT_SHARE_BPS,
-        MINUTE_SECONDS, NO_COUNTRY, ROULETTE, WINNER_SHARE_BPS,
+        BPS_DENOMINATOR, DAILY, DAY_SECONDS, HOURLY, HOUR_SECONDS, MINUTE_SECONDS, NO_COUNTRY,
+        POCKETS, ROULETTE, ROULETTE_WINNER_SHARE_BPS, WEEKLY_SHARE_BPS, WINNER_SHARE_BPS,
     },
     error::SoluckyError,
 };
@@ -30,9 +30,18 @@ pub fn is_valid_country(country: &[u8; 2]) -> bool {
 }
 
 /// `bps` basis points of `amount`, rounded down.
-fn share(amount: u64, bps: u16) -> u64 {
+pub fn share(amount: u64, bps: u16) -> u64 {
     // bps <= 10_000, so the result always fits in a u64.
     (u128::from(amount) * u128::from(bps) / BPS_DENOMINATOR) as u64
+}
+
+/// What is left of a pot for the winners, after the house's fee and the
+/// creator's royalty.
+pub fn prize_of(pot: u64, fee_bps: u16, royalty_bps: u16) -> (u64, u64, u64) {
+    let fee = fee_for(pot, fee_bps);
+    let royalty = share(pot, royalty_bps);
+    // The fee is at most 20% and the royalty 30%: half the pot or more is left.
+    (pot - fee - royalty, royalty, fee)
 }
 
 /// House fee for a pot, rounded down.
@@ -45,9 +54,106 @@ pub fn payout_for(pot: u64) -> u64 {
     share(pot, WINNER_SHARE_BPS)
 }
 
-/// The roulette's 30% of its jackpot that joins a round's pot, rounded down.
-pub fn jackpot_for(carry: u64) -> u64 {
-    share(carry, JACKPOT_SHARE_BPS)
+/// The 50% of a roulette round's bets that its winners share, rounded down.
+pub fn roulette_payout_for(pot: u64) -> u64 {
+    share(pot, ROULETTE_WINNER_SHARE_BPS)
+}
+
+/// The 90% of the weekly pot a weekend draw pays when it hits, rounded down.
+pub fn weekly_for(carry: u64) -> u64 {
+    share(carry, WEEKLY_SHARE_BPS)
+}
+
+const DAY_MINUTES: u32 = 1_440;
+
+/// Roulette rounds (minutes since the epoch) left in the weekend, this one
+/// included, or `None` from Monday to Friday (UTC). A weekend draw hits the
+/// weekly pot with one chance in this many, so every minute of the weekend
+/// is as likely and Sunday's last one is certain.
+pub fn weekend_minutes_left(period: u32) -> Option<u32> {
+    let minute = period % DAY_MINUTES;
+    // Day 0 was a Thursday; 0 is Sunday here.
+    match (period / DAY_MINUTES + 4) % 7 {
+        6 => Some(2 * DAY_MINUTES - minute),
+        0 => Some(DAY_MINUTES - minute),
+        _ => None,
+    }
+}
+
+/// Bytes of a roulette round's board, after the round's fields.
+pub const BOARD_LEN: usize = POCKETS * 12 + 16;
+
+/// A roulette round's board: for each number, the highest stake a player has
+/// on it (u64 LE) and how many players have exactly that (u32 LE); then,
+/// set by the draw, the winners, how many of them were paid, and the share
+/// of the weekly pot each one gets.
+pub struct Board<T>(pub T);
+
+impl<T: AsRef<[u8]>> Board<T> {
+    fn u32_at(&self, at: usize) -> u32 {
+        u32::from_le_bytes(self.0.as_ref()[at..at + 4].try_into().unwrap())
+    }
+
+    fn u64_at(&self, at: usize) -> u64 {
+        u64::from_le_bytes(self.0.as_ref()[at..at + 8].try_into().unwrap())
+    }
+
+    pub fn top(&self, n: usize) -> u64 {
+        self.u64_at(n * 8)
+    }
+
+    pub fn ties(&self, n: usize) -> u32 {
+        self.u32_at(POCKETS * 8 + n * 4)
+    }
+
+    pub fn winners(&self) -> u32 {
+        self.u32_at(POCKETS * 12)
+    }
+
+    pub fn claimed(&self) -> u32 {
+        self.u32_at(POCKETS * 12 + 4)
+    }
+
+    pub fn weekly(&self) -> u64 {
+        self.u64_at(POCKETS * 12 + 8)
+    }
+
+    /// The number with a stake closest to `target` around the wheel; a tie
+    /// goes to the number before `target`. `None` on an empty board.
+    pub fn closest(&self, target: u32) -> Option<u32> {
+        let target = target as usize;
+        (0..=POCKETS / 2)
+            .flat_map(|d| [(target + POCKETS - d) % POCKETS, (target + d) % POCKETS])
+            .find(|&n| self.top(n) > 0)
+            .map(|n| n as u32)
+    }
+}
+
+impl<T: AsRef<[u8]> + AsMut<[u8]>> Board<T> {
+    fn put(&mut self, at: usize, bytes: &[u8]) {
+        self.0.as_mut()[at..at + bytes.len()].copy_from_slice(bytes);
+    }
+
+    /// A player's stake on `n` went up to `stake`.
+    pub fn raise(&mut self, n: usize, stake: u64) {
+        let top = self.top(n);
+        if stake > top {
+            self.put(n * 8, &stake.to_le_bytes());
+            self.put(POCKETS * 8 + n * 4, &1u32.to_le_bytes());
+        } else if stake == top {
+            let ties = self.ties(n) + 1;
+            self.put(POCKETS * 8 + n * 4, &ties.to_le_bytes());
+        }
+    }
+
+    pub fn set_winners(&mut self, winners: u32, weekly: u64) {
+        self.put(POCKETS * 12, &winners.to_le_bytes());
+        self.put(POCKETS * 12 + 8, &weekly.to_le_bytes());
+    }
+
+    pub fn set_claimed(&mut self, claimed: u32) {
+        self.put(POCKETS * 12 + 4, &claimed.to_le_bytes());
+    }
 }
 
 const NUMBER_LEN: usize = 4;
@@ -302,9 +408,10 @@ mod tests {
         assert_eq!(payout_for(1_000), 800);
         assert_eq!(payout_for(9), 7);
         assert_eq!(payout_for(u64::MAX), u64::MAX / 10 * 8 + 4);
-        assert_eq!(jackpot_for(1_000), 300);
-        assert_eq!(jackpot_for(9), 2);
-        assert_eq!(jackpot_for(0), 0);
+        assert_eq!(roulette_payout_for(1_001), 500);
+        assert_eq!(weekly_for(1_000), 900);
+        assert_eq!(weekly_for(9), 8);
+        assert_eq!(weekly_for(0), 0);
     }
 
     #[test]
@@ -350,5 +457,44 @@ mod tests {
         // The oldest recorded slot is newer than the target: gone for good.
         assert!(slot_hash_expired(&data, 100));
         assert_eq!(find_slot_hash(&data, 100), None);
+    }
+
+    #[test]
+    fn the_weekend_is_saturday_and_sunday_utc() {
+        // 2026-12-05 is a Saturday: day 20_792 since the epoch.
+        let saturday = 20_792 * DAY_MINUTES;
+        assert_eq!(weekend_minutes_left(saturday - 1), None);
+        assert_eq!(weekend_minutes_left(saturday), Some(2_880));
+        assert_eq!(weekend_minutes_left(saturday + DAY_MINUTES), Some(1_440));
+        assert_eq!(
+            weekend_minutes_left(saturday + 2 * DAY_MINUTES - 1),
+            Some(1)
+        );
+        assert_eq!(weekend_minutes_left(saturday + 2 * DAY_MINUTES), None);
+    }
+
+    #[test]
+    fn the_board_keeps_the_top_stake_and_its_ties() {
+        let mut board = Board(vec![0u8; BOARD_LEN]);
+        assert_eq!(board.closest(5), None);
+        board.raise(10, 5);
+        board.raise(10, 5);
+        board.raise(10, 3);
+        assert_eq!((board.top(10), board.ties(10)), (5, 2));
+        board.raise(10, 8);
+        assert_eq!((board.top(10), board.ties(10)), (8, 1));
+        board.raise(90, 1);
+        // Around the wheel: 0 is 10 from both, the one before it wins.
+        assert_eq!(board.closest(0), Some(90));
+        assert_eq!(board.closest(1), Some(10));
+        assert_eq!(board.closest(50), Some(10));
+        assert_eq!(board.closest(51), Some(90));
+        assert_eq!(board.closest(90), Some(90));
+        board.set_winners(2, 7);
+        board.set_claimed(1);
+        assert_eq!(
+            (board.winners(), board.claimed(), board.weekly()),
+            (2, 1, 7)
+        );
     }
 }

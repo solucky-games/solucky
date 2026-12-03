@@ -31,8 +31,9 @@ pub struct Game {
     pub fee_bps: u16,
     /// Lamports left over by the last draw, held by this account on top of
     /// its rent. They join the pot of the next round drawn. The roulette's is
-    /// a jackpot: 30% of it joins each round drawn, it pays back the rent of
-    /// the rounds it opens, and gets that rent back when they are pruned.
+    /// its weekly pot: every round leaves it what the winners and the fee
+    /// don't take, a weekend draw can pay 90% of it, it pays the rent of the
+    /// rounds it opens, and gets that rent back when they are pruned.
     pub carry: u64,
     /// Guess only: the number of the round on sale.
     pub current_round: u32,
@@ -56,10 +57,11 @@ pub enum RoundStatus {
 /// One round of a game. The account holds the pot itself, on top of its
 /// rent-exempt balance, and stays on-chain as the round's public record.
 ///
-/// Lottery rounds (`DAILY`, `HOURLY`, `ROULETTE`) are followed in the same
-/// account by the sorted list of their numbers, 4 bytes (u32 LE) each, so the
-/// draw can find the closest one. Settled roulette rounds are closed an hour
-/// after they end (`prune_round`).
+/// Daily and hourly rounds are followed in the same account by the sorted
+/// list of their numbers, 4 bytes (u32 LE) each, so the draw can find the
+/// closest one. A roulette round is followed by its board (`utils::Board`):
+/// the highest stake on each number. Settled roulette rounds are closed an
+/// hour after they end (`prune_round`).
 #[account]
 #[derive(InitSpace)]
 pub struct Round {
@@ -98,7 +100,8 @@ pub struct Round {
     pub winner: Pubkey,
     pub winner_country: [u8; 2],
     /// Set by the draw: the winner's 80% and the house fee. The rest of the
-    /// pot went to the game's carry.
+    /// pot went to the game's carry. Roulette: what each winner gets, its
+    /// share of the weekly pot included.
     pub payout: u64,
     pub fee: u64,
     pub fee_collected: bool,
@@ -129,6 +132,31 @@ pub struct Ticket {
     /// ISO 3166-1 alpha-2 code in uppercase ASCII, or `[0, 0]` if undisclosed.
     pub country: [u8; 2],
     pub created_at: i64,
+    pub bump: u8,
+}
+
+/// Roulette: `stake` lamports on each number whose bit is set in `mask`
+/// (bit `n` is number `n`). A number, a section and a colour are all one of
+/// these.
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Stake {
+    pub mask: u128,
+    pub stake: u64,
+}
+
+/// A player's stakes in one roulette round, by number. The closest number
+/// with a stake wins; on it, the highest stake takes the prize, and equal
+/// highest stakes split it. Closing it gives its rent back to its owner:
+/// `claim_bet` for a winner, `close_bet` for the others. `round` is at 8 and
+/// `owner` at 40, for filters.
+#[account]
+#[derive(InitSpace)]
+pub struct Bet {
+    pub round: Pubkey,
+    pub owner: Pubkey,
+    /// ISO 3166-1 alpha-2 code in uppercase ASCII, or `[0, 0]` if undisclosed.
+    pub country: [u8; 2],
+    pub stakes: [u64; 100],
     pub bump: u8,
 }
 
@@ -365,5 +393,96 @@ impl Match {
         self.reason = reason;
         self.status = MatchStatus::Over;
         self.ended_at = now;
+    }
+}
+
+/// The key that deals poker and reports each table's places. The config's
+/// authority sets it. It can start and settle tables, nothing else: it never
+/// holds a lamport of a table, and the shares it pays are the table's own.
+#[account]
+#[derive(InitSpace)]
+pub struct Dealer {
+    pub key: Pubkey,
+    pub bump: u8,
+}
+
+/// A poker table's terms, set by its creator when it opens and never changed.
+/// Amounts in lamports, whole chips.
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace, Debug)]
+pub struct PokerTerms {
+    /// Seats at the table: 2 to 9.
+    pub seats: u8,
+    /// The least and the most a player pays each time they buy chips.
+    pub min_buy_in: u64,
+    pub max_buy_in: u64,
+    /// The first small blind; the big blind is twice it.
+    pub small_blind: u64,
+    /// The blinds double every this many seconds; 0 keeps them.
+    pub level_seconds: u32,
+    /// Seconds after the first hand in which players may still buy chips.
+    pub late_seconds: u32,
+    /// The creator's share of the chips sold, at most 30%.
+    pub royalty_bps: u16,
+    /// The shares of the prize of the first, second and third place; they
+    /// add up to 100%, and a place with 0 is not paid.
+    pub payout_bps: [u16; 3],
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace, Debug)]
+pub enum PokerStatus {
+    /// Selling chips before the first hand: a player can still leave.
+    Open,
+    /// The dealer started it. It sells chips until late entry closes.
+    Playing,
+    /// The places were paid. The house's take waits for `close_poker_table`.
+    Settled,
+    /// Nobody settled it in time: every buy-in went back.
+    Refunded,
+}
+
+/// A poker table: the account holds every buy-in on top of its rent until
+/// the dealer reports the places, then the house's take until it closes.
+/// Its fields are in a fixed order (`status` at 8, `creator` at 9) for the
+/// lobby's filters; new fields only go at the end.
+#[account]
+#[derive(InitSpace)]
+pub struct PokerTable {
+    pub status: PokerStatus,
+    /// Who opened the table: paid its rent, and takes the royalty.
+    pub creator: Pubkey,
+    pub nonce: u64,
+    pub terms: PokerTerms,
+    /// House fee copied from the game when the table opened.
+    pub fee_bps: u16,
+    /// Seats taken.
+    pub seated: u8,
+    /// Each seat's player, or the default key if it is free.
+    pub seats: [Pubkey; 9],
+    /// Lamports each seat paid for chips, all its buys together.
+    pub paid: [u64; 9],
+    /// Every buy-in: what the prizes, the royalty and the fee are taken from.
+    pub pot: u64,
+    pub opened_at: i64,
+    pub started_at: i64,
+    /// The paid places, first place first, and what each was paid.
+    pub winners: [Pubkey; 3],
+    pub payouts: [u64; 3],
+    pub royalty: u64,
+    pub fee: u64,
+    pub settled_at: i64,
+    pub bump: u8,
+}
+
+impl PokerTable {
+    /// Paid places in the terms: 1 to 3.
+    pub fn paid_places(&self) -> usize {
+        self.terms.payout_bps.iter().filter(|bps| **bps > 0).count()
+    }
+
+    /// From this time on, anyone can refund a table that was not settled.
+    pub fn refundable_at(&self) -> i64 {
+        self.started_at
+            .max(self.opened_at)
+            .saturating_add(crate::constants::POKER_LIFE_SECONDS)
     }
 }

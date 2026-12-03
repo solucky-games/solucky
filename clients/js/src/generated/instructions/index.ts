@@ -6,14 +6,19 @@
  * @see https://github.com/codama-idl/codama
  */
 
+export * from './buyPokerChips';
 export * from './buyTicket';
 export * from './buyTickets';
 export * from './cancelMatch';
+export * from './cancelPokerTable';
 export * from './cancelTable';
+export * from './claimBet';
 export * from './claimPrize';
 export * from './claimTimeout';
 export * from './claimUsername';
+export * from './closeBet';
 export * from './closeMatch';
+export * from './closePokerTable';
 export * from './closeRound';
 export * from './closeSession';
 export * from './closeTable';
@@ -26,14 +31,21 @@ export * from './initialize';
 export * from './joinMatch';
 export * from './joinTable';
 export * from './keepMatch';
+export * from './leavePokerTable';
 export * from './offerDraw';
 export * from './openMatch';
+export * from './openPokerTable';
 export * from './openSession';
 export * from './openTable';
+export * from './placeBets';
 export * from './playMove';
 export * from './pruneRound';
+export * from './refundPokerTable';
 export * from './releaseUsername';
 export * from './resignMatch';
+export * from './setDealer';
 export * from './setGame';
 export * from './settleMatch';
+export * from './settlePokerTable';
+export * from './startPokerTable';
 export * from './updateConfig';
