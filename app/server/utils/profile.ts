@@ -2,18 +2,21 @@
  * Player profiles, kept by the live table's Durable Object (server/utils/durable.ts)
  * in its own storage, or in .data/profiles on Node. A player proves the
  * wallet is theirs with a signed sign-in message (a "proof"), and claims a
- * username no one else holds.
+ * username no one else holds: a new one must be minted to that wallet
+ * on-chain first (the program's `claim_username`, `mintedTo`).
  *
  * Keys: `a:<address>` the profile, `n:<lowercase name>` the address holding
  * that name, `i:<address>` an uploaded picture (a data URL).
  */
 import {
+  createSolanaRpc,
   address as toAddress,
   getPublicKeyFromAddress,
   isAddress,
   type SignatureBytes,
   verifySignature,
 } from '@solana/kit';
+import { fetchMaybeUsername, findUsernamePda, SOLUCKY_PROGRAM_ADDRESS } from '@solucky/client';
 
 import { COUNTRY_CODES } from '../../app/utils/countries';
 import {
@@ -25,6 +28,7 @@ import {
   signInMessage,
   type Who,
 } from '../../app/utils/profile';
+import { serverRpcUrl } from './rpc';
 
 /** A signed sign-in message: who, until when, and the wallet's signature (base64). */
 export interface Proof {
@@ -101,6 +105,23 @@ export function parseProfileInput(value: unknown): ProfileInput | null {
 }
 
 const profiles = () => useStorage('profiles');
+
+/** Whether `owner` holds `name` on-chain: the program's username account, lowercase. */
+export async function mintedTo(name: string, owner: string): Promise<boolean> {
+  const config = useRuntimeConfig();
+  const programAddress = config.public.programId ? toAddress(config.public.programId) : SOLUCKY_PROGRAM_ADDRESS;
+  const [pda] = await findUsernamePda({ name: name.toLowerCase() }, { programAddress });
+  try {
+    const account = await fetchMaybeUsername(createSolanaRpc(serverRpcUrl(config)), pda, { commitment: 'confirmed' });
+    return account.exists && account.data.owner === owner;
+  } catch (error) {
+    // ponytail: fails open when the server cannot reach the cluster (the public
+    // endpoints refuse Cloudflare Workers); the app mints first anyway. Strict
+    // once the Worker has NUXT_RPC_UPSTREAM.
+    console.warn('Username not checked on-chain: no RPC', error);
+    return true;
+  }
+}
 
 export function getProfile(address: string): Promise<Profile | null> {
   return profiles().getItem<Profile>(`a:${address}`);

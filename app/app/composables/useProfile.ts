@@ -1,4 +1,6 @@
-import { type Avatar, SESSION_DAYS, signInMessage } from '~/utils/profile';
+import { findUsernamePda, getClaimUsernameInstructionAsync, getReleaseUsernameInstruction } from '@solucky/client';
+
+import { type Avatar, isReservedName, SESSION_DAYS, signInMessage } from '~/utils/profile';
 
 /** A signed sign-in message, the device's session (server/utils/profile.ts checks it). */
 export interface Proof {
@@ -26,8 +28,8 @@ const session = shallowRef<Proof | null>(null);
 const me = ref<PublicProfile | null>(null);
 /** Whether the profile form is open. */
 const open = ref(false);
-/** Addresses that closed the form this visit: it does not open by itself again until the next one. */
-const skipped = new Set<string>();
+/** The connected wallet's profile, loading. */
+let loading: Promise<void> = Promise.resolve();
 let loaded = false;
 let watching = false;
 
@@ -62,13 +64,18 @@ function keepSession(proof: Proof | null) {
 /**
  * The player's profile (a unique username, a flag and a picture) and their
  * session: one signed message per device, valid for 30 days, which also
- * confirms they are 18 or older. The form (wallet/ProfileModal.vue) opens
- * after a wallet that can sign messages connects, until the player makes a
- * profile or closes it; they can play without one, as 🏴‍☠️ and their address.
+ * confirms they are 18 or older. A new username is minted to the wallet
+ * on-chain first (`mint`). When the player picks a wallet (`welcome`),
+ * a wallet with a username signs in, and one without opens the form
+ * (wallet/ProfileModal.vue) to claim one. A wallet the page reconnects by
+ * itself opens nothing. They can play without one, as 🏴‍☠️ and their address.
  */
 export function useProfile() {
   const { address, canSignMessage, signMessage } = useWallet();
   const { set: setCountry } = useCountry();
+  const { client, programAddress } = useSolana();
+  const { run } = useTransaction();
+  const { t } = useI18n();
   loadSession();
 
   const signedIn = computed(() => !!address.value && currentProof()?.address === address.value);
@@ -82,7 +89,6 @@ export function useProfile() {
     if (owner !== address.value) return;
     if (me.value) setCountry(me.value.cc);
     if (me.value && signedIn.value) announceSignIn();
-    else if (canSignMessage.value && !skipped.has(owner)) open.value = true;
   }
 
   if (import.meta.client && !watching) {
@@ -95,9 +101,10 @@ export function useProfile() {
           if (!owner) return;
           // Another wallet: this device's session was someone else's.
           if (session.value && session.value.address !== owner) keepSession(null);
-          void load(owner);
+          loading = load(owner);
         },
-        { immediate: true },
+        // Sync, so `welcome` right after a connect waits for this wallet's profile.
+        { immediate: true, flush: 'sync' },
       ),
     );
   }
@@ -114,8 +121,48 @@ export function useProfile() {
     return proof;
   }
 
-  /** Signs in (if needed) and saves the profile; a taken name rejects with a 409. */
+  /**
+   * Mints `name` (lowercase on-chain) to the wallet, unless it holds it
+   * already, and frees the name it minted before. A name someone else holds,
+   * on-chain or in a profile, or one of the site's pages, rejects with a 409;
+   * a transaction cancelled or failed (its toast says why) with an AbortError.
+   */
+  async function mint(name: string) {
+    const owner = address.value;
+    if (!owner) throw new Error('No wallet');
+    const key = name.toLowerCase();
+    const taken = createError({ statusCode: 409 });
+    if (isReservedName(key)) throw taken;
+    const usernames = client.solucky.accounts.username;
+    const [[pda], held] = await Promise.all([
+      findUsernamePda({ name: key }, { programAddress }),
+      $fetch<{ a: string }>(`/api/profile/${key}`).catch(() => null),
+    ]);
+    const minted = await usernames.fetchMaybe(pda, { commitment: 'confirmed' });
+    if (minted.exists && minted.data.owner === owner) return;
+    if (minted.exists || (held && held.a !== owner)) throw taken;
+
+    const before = me.value?.name.toLowerCase();
+    const [old] = before ? await findUsernamePda({ name: before }, { programAddress }) : [null];
+    const oldMinted = old ? await usernames.fetchMaybe(old, { commitment: 'confirmed' }) : null;
+    const release = old && oldMinted?.exists && oldMinted.data.owner === owner ? old : null;
+    const signature = await run(t('profile.minting', { name: `@${name}` }), async (config) =>
+      client.sendTransaction(
+        [
+          ...(release
+            ? [getReleaseUsernameInstruction({ owner: client.payer, username: release }, { programAddress })]
+            : []),
+          await getClaimUsernameInstructionAsync({ owner: client.payer, name: key }, { programAddress }),
+        ],
+        config,
+      ),
+    );
+    if (!signature) throw new DOMException('Not minted', 'AbortError');
+  }
+
+  /** Mints a new name, signs in (if needed) and saves the profile; a taken name rejects with a 409. */
   async function save(form: ProfileForm) {
+    if (me.value?.name.toLowerCase() !== form.name.toLowerCase()) await mint(form.name);
     const proof = await signIn();
     me.value = await $fetch<PublicProfile>('/api/profile', { method: 'PUT', body: { proof, ...form } });
     setCountry(me.value.cc);
@@ -130,8 +177,15 @@ export function useProfile() {
     open.value = false;
   }
 
+  /** After the player picks a wallet: signs in as its username, or opens the form to claim one. */
+  async function welcome() {
+    await loading;
+    if (!address.value || signedIn.value || !canSignMessage.value) return;
+    if (!me.value) open.value = true;
+    else await logIn().catch(() => (open.value = true));
+  }
+
   function close() {
-    if (address.value) skipped.add(address.value);
     open.value = false;
   }
 
@@ -142,6 +196,7 @@ export function useProfile() {
     canSignMessage,
     save,
     logIn,
+    welcome,
     close,
     /** Forgets this device's session (on disconnect). */
     signOut: () => keepSession(null),

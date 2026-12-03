@@ -1,10 +1,11 @@
 import { broadcast, forwardToDurable } from '../../utils/durable';
-import { parseProfileInput, parseProof, saveProfile, verifyProof } from '../../utils/profile';
+import { getProfile, mintedTo, parseProfileInput, parseProof, saveProfile, verifyProof } from '../../utils/profile';
 
 /**
  * Saves the signed-in player's profile: their username (409 when someone else
- * holds it), flag and picture. The first save tells the whole site a new
- * player joined. Runs in the Durable Object, where names are claimed.
+ * holds it, 403 when a new one is not minted to them on-chain), flag and
+ * picture. The first save tells the whole site a new player joined. Runs in
+ * the Durable Object, where names are claimed.
  */
 export default defineEventHandler(async (event) => {
   const forwarded = await forwardToDurable(event);
@@ -15,6 +16,10 @@ export default defineEventHandler(async (event) => {
   if (!proof || !(await verifyProof(proof, getRequestURL(event).host))) throw createError({ statusCode: 401 });
   const input = parseProfileInput(body);
   if (!input) throw createError({ statusCode: 400, statusMessage: 'Not a profile' });
+  // A name the profile already has stays; a new one is the wallet's on-chain.
+  const current = await getProfile(proof.address);
+  if (current?.name.toLowerCase() !== input.name.toLowerCase() && !(await mintedTo(input.name, proof.address)))
+    throw createError({ statusCode: 403, statusMessage: 'Name not minted' });
 
   const saved = await saveProfile(proof.address, input);
   if (saved === 'taken') throw createError({ statusCode: 409, statusMessage: 'Name taken' });

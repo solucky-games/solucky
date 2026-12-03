@@ -58,6 +58,8 @@ const selectedCountry = computed({
 });
 
 const nameValid = computed(() => NAME_PATTERN.test(name.value));
+/** A new name is minted on-chain when saved (useProfile's `mint`). */
+const minting = computed(() => mode.value !== 'signin' && me.value?.name.toLowerCase() !== name.value.toLowerCase());
 const canSubmit = computed(() =>
   mode.value === 'signin' ? adult.value : nameValid.value && (mode.value === 'edit' || adult.value),
 );
@@ -121,7 +123,9 @@ async function submit() {
     }
   } catch (error) {
     if ((error as { statusCode?: number }).statusCode === 409) nameError.value = t('profile.nameTaken');
-    else toast.add({ title: t('profile.failed'), description: friendlyError(error, t), color: 'error' });
+    // The transaction's own toast said why it was not minted.
+    else if ((error as Error).name !== 'AbortError')
+      toast.add({ title: t('profile.failed'), description: friendlyError(error, t), color: 'error' });
   } finally {
     busy.value = false;
   }
@@ -206,6 +210,7 @@ async function submit() {
         </template>
 
         <UCheckbox v-if="mode !== 'edit'" v-model="adult" :label="t('profile.adult')" required />
+        <p v-if="minting" class="text-xs text-muted">{{ t('profile.mintNote') }}</p>
         <p v-if="mode !== 'edit' || !signedIn" class="text-xs text-muted">{{ t('profile.signNote') }}</p>
 
         <div class="flex flex-wrap justify-end gap-2">
