@@ -29,7 +29,6 @@ const {
   ticketPrice,
   takenNumbers,
   maxNumber,
-  ring,
   numbersLeft,
   config,
   configMissing,
@@ -110,7 +109,7 @@ const chance = computed(() => {
   const n = fresh.value.length;
   if (!n) return null;
   if (!isLottery.value) return n / numbersLeft.value;
-  return winShare([...sorted.value, ...fresh.value], new Set(fresh.value), maxNumber.value, ring.value);
+  return winShare([...sorted.value, ...fresh.value], new Set(fresh.value), maxNumber.value);
 });
 const chanceShown = useTween(() => chance.value ?? 0, 500);
 

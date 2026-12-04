@@ -9,9 +9,11 @@
 import {
   combineCodec,
   containsBytes,
+  fixDecoderSize,
   fixEncoderSize,
   getAddressDecoder,
   getAddressEncoder,
+  getBytesDecoder,
   getBytesEncoder,
   getConstantDecoder,
   getConstantEncoder,
@@ -30,7 +32,6 @@ import {
   type HasAddress,
   type ReadonlyUint8Array,
 } from '@solana/kit';
-import { getSideDecoder, getSideEncoder, type Side, type SideArgs } from '../types';
 
 export const TABLE_OPENED_EVENT_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([32, 27, 47, 3, 173, 4, 220, 38]);
 
@@ -38,13 +39,21 @@ export function getTableOpenedEventDiscriminatorBytes(): ReadonlyUint8Array {
   return fixEncoderSize(getBytesEncoder(), 8).encode(TABLE_OPENED_EVENT_DISCRIMINATOR);
 }
 
-export type TableOpenedEvent = { table: Address; opener: Address; side: Side; stake: bigint; feeBps: number };
+export type TableOpenedEvent = {
+  table: Address;
+  creator: Address;
+  entry: bigint;
+  sides: ReadonlyUint8Array;
+  rounds: number;
+  feeBps: number;
+};
 
 export type TableOpenedEventArgs = {
   table: Address | HasAddress;
-  opener: Address | HasAddress;
-  side: SideArgs;
-  stake: number | bigint;
+  creator: Address | HasAddress;
+  entry: number | bigint;
+  sides: ReadonlyUint8Array;
+  rounds: number;
   feeBps: number;
 };
 
@@ -53,9 +62,10 @@ export function getTableOpenedEventEncoder(): FixedSizeEncoder<TableOpenedEventA
   return getHiddenPrefixEncoder(
     getStructEncoder([
       ['table', getAddressEncoder()],
-      ['opener', getAddressEncoder()],
-      ['side', getSideEncoder()],
-      ['stake', getU64Encoder()],
+      ['creator', getAddressEncoder()],
+      ['entry', getU64Encoder()],
+      ['sides', fixEncoderSize(getBytesEncoder(), 2)],
+      ['rounds', getU16Encoder()],
       ['feeBps', getU16Encoder()],
     ]),
     [getConstantEncoder(TABLE_OPENED_EVENT_DISCRIMINATOR)],
@@ -67,9 +77,10 @@ export function getTableOpenedEventDecoder(): FixedSizeDecoder<TableOpenedEvent>
   return getHiddenPrefixDecoder(
     getStructDecoder([
       ['table', getAddressDecoder()],
-      ['opener', getAddressDecoder()],
-      ['side', getSideDecoder()],
-      ['stake', getU64Decoder()],
+      ['creator', getAddressDecoder()],
+      ['entry', getU64Decoder()],
+      ['sides', fixDecoderSize(getBytesDecoder(), 2)],
+      ['rounds', getU16Decoder()],
       ['feeBps', getU16Decoder()],
     ]),
     [getConstantDecoder(TABLE_OPENED_EVENT_DISCRIMINATOR)],

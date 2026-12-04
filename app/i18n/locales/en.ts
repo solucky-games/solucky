@@ -16,7 +16,7 @@ const en = {
   meta: {
     title: 'S☉Lucky: lottery games on Solana',
     description:
-      'Spin the roulette every minute, pick a number in the daily or hourly lottery, or hunt down the hidden number. The winner takes 80% of the pot. Every ticket, pot and draw lives on Solana and can be checked by anyone.',
+      'Spin the roulette every minute, pick a number in the daily or hourly lottery, or hunt down the hidden number. Lottery winners take 80% of the pot; the roulette pays half of each round’s bets and fills a weekly pot. Every ticket, bet, pot and draw lives on Solana and can be checked by anyone.',
     ogImageAlt: 'S☉Lucky, lottery games on Solana',
   },
 
@@ -70,6 +70,13 @@ const en = {
     failed: 'Could not change notifications. Try again.',
     lottery: 'Round {round}: {drawn} was drawn. The closest ticket, {winning}, wins ◎{prize}.',
     guess: 'Round {round}: {winning} was the number. The guess that found it wins ◎{prize}.',
+    pokerOn: 'Notify me of my poker tables',
+    pokerOff: 'Stop poker notifications',
+    pokerEnabledHint: 'Poker: you will hear when it is your move, when a table starts and when a prize is paid.',
+    pokerSignIn: 'Sign in with your wallet first, so we know which tables are yours.',
+    pokerTurn: 'It is your move.',
+    pokerStart: 'Your table is starting: the first hand is being dealt.',
+    pokerWon: 'The table is over: ◎{prize} is in your wallet.',
   },
 
   header: {
@@ -110,7 +117,7 @@ const en = {
   },
 
   home: {
-    lead: 'A roulette that spins every minute, a draw every day, a draw every hour, and a hidden number to hunt down. The winner takes 80% of the pot, and the rest carries over to the next round. Every ticket, every lamport and every draw lives on Solana, where anyone can check it.',
+    lead: 'A roulette that spins every minute, a draw every day, a draw every hour, and a hidden number to hunt down. Lottery winners take 80% of the pot, and the rest carries over to the next round; the roulette pays half of each round’s bets and fills a weekly pot. Every ticket, every lamport and every draw lives on Solana, where anyone can check it.',
     playNow: 'Play now',
     howItWorks: 'How it works',
 
@@ -127,7 +134,7 @@ const en = {
         locked: {
           title: 'The pot is locked in the program',
           description:
-            'Ticket money goes straight to the round’s account. The program only ever pays 80% of it to the winning ticket’s owner, the fee to the treasury, and the rest to the game’s next round. The operator cannot withdraw it.',
+            'Ticket and bet money goes straight to the round’s account. The program only ever pays the winners their share of it (80% in the lotteries, 50% on the roulette), the fee to the treasury, and the rest to the game’s next round or, on the roulette, to its weekly pot. The operator cannot withdraw it.',
         },
         draw: {
           title: 'A draw nobody can predict',
@@ -147,7 +154,7 @@ const en = {
         limits: {
           title: 'Hard limits on the house',
           description:
-            'The program always pays the winner 80% of the pot and caps the fee at 20%. Price and fee changes only apply to rounds opened afterwards, and a buyer never pays more than the price they were shown.',
+            'The program always pays the winner 80% of a lottery pot, or the winners 50% of a roulette round’s bets, and caps the fee at 20%. Price and fee changes only apply to rounds opened afterwards, and a buyer never pays more than the price they were shown.',
         },
         guessDraw: {
           title: 'A check nobody can predict',
@@ -174,11 +181,11 @@ const en = {
       items: {
         what: {
           q: 'What is S☉Lucky?',
-          a: 'S☉Lucky is a set of four lottery games on Solana, made by Nexow, Inc.: a roulette, a daily lottery, an hourly lottery and Guess the number. Every ticket, pot and draw is an account of an open-source Solana program, so anyone can check it. The winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the game’s next round (on the roulette, to its jackpot).',
+          a: 'S☉Lucky is a set of four lottery games on Solana, made by Nexow, Inc.: a roulette, a daily lottery, an hourly lottery and Guess the number. Every ticket, bet, pot and draw is an account of an open-source Solana program, so anyone can check it. In the lotteries and Guess the number, the winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the game’s next round. On the roulette, the winners take 50% of the round’s bets; the house fee comes out of the other half, and what is left goes to its weekly pot.',
         },
         roulette: {
           q: 'How does the roulette work?',
-          a: 'A new round opens every minute (UTC), on a wheel of the numbers 0 to 99 in order, where 99 sits next to 0. Each number can be held by one ticket per round. Seconds after the minute ends, a number is drawn at random, and the ticket closest to it around the wheel wins; a tie goes to the number before the drawn one. The pot is the round’s tickets plus 30% of the roulette’s jackpot: the winner takes 80% of it, the house fee comes out of the rest, and what is left goes back to the jackpot. When the jackpot holds enough, it also pays back the rent of the round’s account to the player who opens the round; an hour after the round ends, that account is closed and its rent returns to the jackpot.',
+          a: 'A new round opens every minute (UTC), on a wheel of the numbers 0 to 99 in order, where 99 sits next to 0. You choose how much to stake on each number; a bet on a section or a colour puts the same stake on every number it covers, and several players can bet on the same number. Seconds after the minute ends, a number is drawn at random, and the number with a bet closest to it around the wheel wins; a tie goes to the number before the drawn one. On the winning number, the highest stake takes 50% of the round’s bets, and equal highest stakes split it. The house fee comes out of the other half, and what is left goes to the weekly pot. On Saturday and Sunday (UTC), each draw has one chance in the minutes the weekend has left to hit the weekly pot, so the last round of Sunday always does: that round’s winners also take 90% of it, and 10% stays for the next week. When the weekly pot holds enough, it pays the rent of the round’s account for the player who opens the round; an hour after the round ends, that account is closed and its rent returns to the weekly pot.',
         },
         guess: {
           q: 'How does Guess the number work?',
@@ -191,11 +198,11 @@ const en = {
         },
         price: {
           q: 'How much does a ticket cost?',
-          a: 'Each game’s price is set on-chain and shown on its Play page. Besides the price, a ticket account holds a small rent deposit that you get back by closing the ticket once the round is paid. The first ticket of a round also pays the rent of the round’s account, which stays on-chain as its public record; on the roulette, the jackpot pays that rent back when it holds enough, and the account is closed an hour after the round ends. In the lotteries and the roulette, each ticket also pays for the 4 bytes its number takes there.',
+          a: 'Each game’s price is set on-chain and shown on its Play page; on the roulette it is the minimum bet, and you choose your stakes above it. Besides the price, a ticket account holds a small rent deposit that you get back by closing the ticket once the round is paid; a roulette bet’s deposit is returned to you once its round is drawn. The first ticket of a round also pays the rent of the round’s account, which stays on-chain as its public record; on the roulette, the weekly pot pays that rent when it holds enough, and the account is closed an hour after the round ends. In the lotteries, each ticket also pays for the 4 bytes its number takes there.',
         },
         odds: {
           q: 'How are my odds calculated?',
-          a: 'In the lotteries and the roulette, the ticket closest to the drawn number wins, so your chance is the share of the number range that lies closer to your numbers than to anyone else’s: a number far from the other tickets covers more of it. Around the roulette’s wheel the distance wraps, so 99 is next to 0. In Guess the number, each check finds the number with odds of the new guesses over the numbers not tried yet.',
+          a: 'In the lotteries, the ticket closest to the drawn number wins, so your chance is the share of the number range that lies closer to your numbers than to anyone else’s: a number far from the other tickets covers more of it. On the roulette, the number with a bet closest to the drawn one wins, around a wheel where 99 is next to 0, and on that number the highest stake wins: your chance is the share of the wheel that lies closest to the numbers where your stake is the highest. In Guess the number, each check finds the number with odds of the new guesses over the numbers not tried yet.',
         },
         draw: {
           q: 'What if nobody draws the round?',
@@ -219,7 +226,10 @@ const en = {
 
     split: {
       title: 'of every pot goes to the winner',
+      rouletteTitle: 'of every round’s bets goes to the winners',
       lead: 'The program pays it to the winning ticket’s owner when the round is settled. The house fee comes out of the other {rest}, and what is left carries over to the game’s next round.',
+      rouletteLead:
+        'The program pays it to the highest stake on the winning number, shared between equal highest stakes, when the round is settled. The house fee comes out of the other {rest}, and what is left goes to the weekly pot.',
       winner: 'Winner',
       fee: 'House fee',
       carry: 'Next round',
@@ -373,7 +383,7 @@ const en = {
       kicker: 'Roulette · a spin every minute',
       title: 'Pick a number.',
       titleEnd: 'Win every minute.',
-      lead: 'A new round every minute (UTC), on a wheel of the numbers 0 to 99. Pick free numbers: seconds after the minute ends, a number is drawn at random, and the ticket closest to it around the wheel wins 80% of the pot. Every round, 30% of the jackpot joins the pot.',
+      lead: 'A new round every minute (UTC), on a wheel of the numbers 0 to 99. Stake what you choose on numbers, sections or colours: seconds after the minute ends, a number is drawn at random, and the highest stake on the number closest to it around the wheel wins 50% of the round’s bets. The rest, less the house fee, fills a weekly pot that a weekend draw pays.',
       how: {
         title: 'Four steps, one spin a minute',
         description:
@@ -389,19 +399,19 @@ const en = {
         number: {
           title: 'Pick your numbers',
           description:
-            'Any free number from 0 to 99 on the wheel. Each number can be held by one ticket per round; hold several to cover more of the wheel.',
+            'Pick a chip and tap numbers, sections or colours of the wheel, from 0 to 99. Several players can bet on the same number: the highest stake on it leads.',
           when: 'Until the minute ends',
         },
         pot: {
-          title: 'The jackpot joins in',
+          title: 'The weekly pot grows',
           description:
-            'Every ticket adds its price to the pot, and at the draw 30% of the roulette’s jackpot joins it. When the jackpot holds enough, it also pays back the rent of the round’s account to whoever opens the round.',
+            'Every stake goes into the round’s pot. Half of it is for the winners; the other half, less the house fee, goes to the weekly pot. When that pot holds enough, it also pays the rent of the round’s account for whoever opens the round.',
           when: 'All minute',
         },
         win: {
           title: 'Win when the wheel stops',
           description:
-            'A random number is drawn, and the ticket closest to it around the wheel wins 80% of the pot. The house fee comes out of the rest, and what is left goes back to the jackpot.',
+            'A random number is drawn, and the highest stake on the number closest to it around the wheel wins 50% of the round’s bets; equal highest stakes split it. On Saturday and Sunday (UTC), a draw can also pay 90% of the weekly pot.',
           when: 'Seconds after the minute',
         },
       },
@@ -429,10 +439,12 @@ const en = {
   /** Short labels over the numbers in the panels. */
   stat: {
     tickets: 'Tickets',
+    bets: 'Bets',
     players: 'Players',
     countries: 'Countries',
     ticket: 'Ticket',
     yourTickets: 'Your tickets',
+    yourBets: 'Your bets',
     winChance: 'Win chance',
     chance: 'Chance',
     todaysPot: 'Pot',
@@ -571,8 +583,8 @@ const en = {
   pot: {
     title: 'SOLPOT',
     carried: 'Includes ◎{carry} carried over from the last round',
-    jackpot: 'Includes ◎{carry} at the draw: 30% of the ◎{jackpot} jackpot',
     split: '80% to the winner · {fee} house fee · the rest to the next round',
+    splitRoulette: '50% to the winners · {fee} house fee · the rest to the weekly pot',
     inPlay: 'Numbers in play',
     empty: 'No tickets yet',
     beFirst: 'Be the first to pick a number in this round.',
@@ -586,7 +598,7 @@ const en = {
     tag: 'Games',
     title: 'Four ways to play',
     description:
-      'Numbers from 0 to {max} in the lotteries and Guess the number, and from 0 to 99 on the roulette’s wheel. The winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the next round.',
+      'Numbers from 0 to {max} in the lotteries and Guess the number, and from 0 to 99 on the roulette’s wheel. In the lotteries and Guess the number, the winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the next round. The roulette pays its winners half of each round’s bets and fills a weekly pot.',
     /** On a game's page, over the cards of the three others. */
     others: 'Three more ways to play',
     discover: 'Discover',
@@ -598,19 +610,20 @@ const en = {
     poker: {
       name: 'Poker',
       short: 'Poker',
-      description: 'Poker is coming to S☉Lucky. It is not open yet.',
+      description:
+        'Texas Hold’em tournament tables on Solana: open one with your own buy-in, blinds and prizes, or take a seat. The winners are paid to their wallets.',
     },
     blackjack: {
       name: 'Blackjack',
       short: 'Blackjack',
       description:
-        'Blackjack head to head: play another player live, taking turns to get closest to 21. Free play, with no SOL at stake.',
+        'Blackjack between two sides of 1 to 3 players, live: open a table or take a seat for its entry in SOL, and the side that wins its hands takes the pot. Anyone can watch.',
     },
     baccarat: {
       name: 'Baccarat',
       short: 'Baccarat',
       description:
-        'Baccarat, one player against another: back the Player or the Banker for SOL, someone takes the other side, and a slot neither of you can know deals the cards.',
+        'Baccarat at live tables of 1 to 4 seats a side: pay a table’s entry in SOL to sit with the Player or the Banker, a slot nobody can know deals the cards, and the winning side shares the pot. Anyone can watch.',
     },
     queens: {
       name: 'Queens',
@@ -622,7 +635,7 @@ const en = {
       name: 'Roulette',
       short: 'Roulette',
       description:
-        'A draw every minute on a wheel of 100 numbers. The ticket closest to the drawn number around the wheel wins, and 30% of the jackpot joins every pot.',
+        'A draw every minute on a wheel of 100 numbers. Stake what you choose: the highest stake on the number closest to the draw wins half of the round’s bets, and the rest, less the house fee, fills a weekly pot paid at the weekend.',
     },
     daily: {
       name: 'Daily lottery',
@@ -658,34 +671,58 @@ const en = {
     perGuess: 'Each guess: 1 in {n} at the next check',
   },
 
-  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  /** The roulette's casino table on its play page: the wheel, the felt, your chips and the weekly pot. */
   roulette: {
-    /** The croupier's calls over the wheel. */
     placeBets: 'Place your bets',
     noMoreBets: 'No more bets',
     spinning: 'Spinning…',
     last: 'Last spin',
     landed: 'The ball stopped on {number}',
-    closestWins: 'The closest bet, {number}, takes ◎{prize}',
-    /** The felt: one button per number, named for screen readers. */
+    closestWins:
+      'Closest bet: {number}. Its top stake takes ◎{prize} | Closest bet: {number}. {n} top stakes take ◎{prize} each',
+    weeklyWon: 'Including ◎{amount} from the weekly pot',
     table: 'Roulette table, numbers 0 to {max}',
-    free: '{number}, free',
-    taken: '{number}, bet by {who}',
-    mine: '{number}, your bet',
-    selected: '{number}, in your chips',
-    /** Your chips, before they are placed. */
+    free: '{number}, no bets',
+    taken: '{number}, top stake ◎{stake} by {who}',
+    mine: '{number}, your ◎{stake} leads',
+    tied: '{number}, your ◎{stake} shares the lead',
+    outbid: '{number}, your ◎{mine} is behind ◎{stake}',
+    selected: '{number}, ◎{stake} in your chips',
     slip: 'Your chips',
-    hint: 'Tap free numbers on the table to stack your chips, then place them all at once. Each number takes one bet per round, and the bet closest to the ball, around the wheel, wins.',
-    place: 'Place {n} bet for ◎{price} | Place {n} bets for ◎{price}',
+    hint: 'Pick a chip, then tap numbers, a section or a colour: each tap adds the chip to every number it covers. The number with a bet closest to the ball, around the wheel, wins. On it, the highest stake takes the prize, and equal highest stakes split it.',
+    place: 'Place ◎{price}',
+    minimum: 'Minimum bet: ◎{price}',
+    tooMany: 'Too many different stakes: use fewer chip sizes',
+    placing: 'Placing ◎{amount} at the roulette',
+    placed: 'Your ◎{amount} is on the table.',
     clear: 'Clear',
-    /** The outside bets under the numbers: each chips every free number of its area. */
+    undo: 'Undo',
+    chips: 'Chip',
+    chip: '◎{amount} chip',
+    custom: 'Other amount (SOL)',
+    onNumbers: '◎{total} on {n} number | ◎{total} on {n} numbers',
+    deposit: 'Includes a ◎{rent} deposit for your bet, returned after the draw.',
+    leading: 'Leading',
+    sharing: 'Sharing the lead',
+    behind: 'Behind',
+    noBets: 'No bets yet this minute. Be the first.',
+    yourNone: 'Your stakes of this round show here, number by number.',
+    numbers: '{n} number | {n} numbers',
     outside: 'Outside bets',
     red: 'Red',
     black: 'Black',
     even: 'Even',
     odd: 'Odd',
-    /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Every minute',
+    /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    weekly: {
+      title: 'Weekly pot',
+      grows: 'Half of every round, less the house fee, goes in. A draw on Saturday or Sunday (UTC) pays 90% of it.',
+      opens: 'The weekend starts in',
+      live: 'This round: 1 chance in {n} to pay ◎{prize} on top',
+      sure: 'The weekend’s last round: its winners take ◎{prize} on top',
+      split: '90% to that round’s winners · 10% stays for next week',
+    },
   },
 
   /** The card games’ playing cards (poker, blackjack, baccarat), named for screen readers. */
@@ -711,53 +748,273 @@ const en = {
     suits: { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' },
   },
 
-  /** Poker’s table, a mock-up before the game opens: six seats, the board, the pot and the moves. */
+  /**
+   * Poker, a tournament table of Texas Hold’em (usePoker): the table, the
+   * moves, the list of tables, opening one, buying chips, the chat and the
+   * toasts. `{amount}` and `{pot}` are SOL, `{chips}`, `{sb}` and `{bb}` chips.
+   */
   poker: {
     table: 'Poker table, Texas Hold’em',
+    tag: 'Texas Hold’em · tournament tables',
+    intro:
+      'Open a table with your own terms, or take a seat at one. Chips are bought with SOL; the chips sold are the prize, paid to the winners’ wallets when the table ends.',
     you: 'You',
-    seat: 'Seat {n}',
     dealer: 'Dealer',
     board: 'Board',
     pot: 'Pot',
     fold: 'Fold',
     check: 'Check',
+    call: 'Call {chips}',
     raise: 'Raise',
+    raiseTo: 'Raise to {chips}',
+    betOf: 'Bet {chips}',
+    allIn: 'All in',
+    allInFor: 'All in, {chips}',
+    min: 'Min',
+    halfPot: '½ pot',
+    fullPot: 'Pot',
+    amount: 'Amount, in chips',
+    sit: 'Sit',
+    sitAt: 'Sit at seat {n}',
+    empty: 'Free seat',
+    folded: 'Folded',
+    away: 'Away',
+    out: 'Out',
+    yourTurn: 'Your move',
+    theirTurn: '{name} to move',
+    hand: 'Hand {n}',
+    blinds: 'Blinds {sb}/{bb}',
+    blindsUp: 'Blinds double in {time}',
+    lateEntry: 'Late entry: {time} left',
+    lateClosed: 'Late entry closed',
+    waiting: 'Waiting for players: the first hand is dealt once two sit.',
+    starting: 'First hand in {n}s',
+    nextHand: 'Next hand coming…',
+    wins: '{name} wins {chips}',
+    winsWith: '{name} wins {chips} with {hand}',
+    hands: {
+      high: 'a high card',
+      pair: 'a pair',
+      twoPair: 'two pair',
+      trips: 'three of a kind',
+      straight: 'a straight',
+      flush: 'a flush',
+      fullHouse: 'a full house',
+      quads: 'four of a kind',
+      straightFlush: 'a straight flush',
+    },
+    over: 'The table is over',
+    place: '{n}. {name}',
+    paying: 'The prizes are on their way to the winners’ wallets…',
+    back: 'All tables',
+    gone: 'This table is closed, or was never opened.',
+    loading: 'Reading the table…',
+    offline: 'Connecting to the table…',
+    signIn: 'Sign in to play',
+    signInHint: 'Sign in with your wallet so the table knows this seat is yours.',
+    leave: 'Leave with my buy-in',
+    cancel: 'Close the table',
+    moreChips: 'Buy more chips',
+    rules:
+      'The site’s server shuffles and deals: no card is ever on-chain. The table’s account holds every buy-in and pays the places the server reports; a table not settled a day after it starts refunds every buy-in in full.',
+    connect: 'Connect a wallet to play. Anyone can watch.',
+    notSetUp: 'Poker is not open on this network yet.',
+    paused: 'New tables and buy-ins are paused.',
+    lobby: {
+      title: 'Tables',
+      empty: 'No tables yet. Open the first one.',
+      open: 'Open a table',
+      players: '{n}/{seats} players',
+      buyIn: '◎{min} – ◎{max}',
+      buyInOne: '◎{min}',
+      prize: '◎{pot} in chips sold',
+      by: 'by {name}',
+      statusOpen: 'Open',
+      statusLate: 'Late entry',
+      statusPlaying: 'Playing',
+      statusOver: 'Over',
+    },
+    terms: {
+      title: 'Open a table',
+      hint: 'Your terms are fixed once the table opens. You pay the rent of its account, back when it closes.',
+      seats: 'Seats',
+      minBuy: 'Lowest buy-in (SOL)',
+      maxBuy: 'Highest buy-in (SOL)',
+      buyHint: 'At least ◎{min}. One chip is ◎0.0001.',
+      smallBlind: 'Small blind (chips)',
+      smallBlindHint: 'The big blind is twice it: {bb} chips.',
+      level: 'Blinds double every (minutes)',
+      levelHint: '0 keeps the blinds as they are.',
+      late: 'Late entry (minutes)',
+      lateHint:
+        'After the first hand, players can still sit or buy more chips for this long. Then a player out of chips is out.',
+      royalty: 'Your royalty',
+      royaltyHint: '{percent}% of the chips sold goes to your wallet when the table is paid. At most 30%.',
+      winners: 'Paid places',
+      share: 'Place {n} (%)',
+      sum: 'The shares must add up to 100%, first place the highest.',
+      tooSmall:
+        'With two players at the lowest buy-in, the last prize would be too small to pay. Raise the buy-in or pay fewer places.',
+      blindTooBig: 'The big blind cannot be more than the lowest buy-in.',
+      split: 'Of the chips sold: {fee}% house, {royalty}% you, {prize}% prizes.',
+      submit: 'Open the table',
+    },
+    buy: {
+      title: 'Buy chips',
+      amount: 'Buy-in (SOL)',
+      range: 'Between ◎{min} and ◎{max}.',
+      gets: 'You get {chips} chips.',
+      split: 'The chips sold are the prize: {places}. The house keeps {fee}%, the table’s creator {royalty}%.',
+      placeShare: 'place {n} {percent}%',
+      submit: 'Buy in for ◎{amount}',
+      closed: 'This table no longer sells chips.',
+    },
+    chat: {
+      title: 'Chat',
+      viewers: 'Viewers',
+      players: 'Players',
+      placeholder: 'Say something…',
+      send: 'Send',
+      empty: 'Nothing said yet.',
+      signIn: 'Sign in to write.',
+      playersOnly: 'Only the players at the table write here.',
+    },
+    history: {
+      title: 'Hands played',
+      empty: 'No hand has ended yet.',
+    },
+    news: {
+      sat: '{name} sat down',
+      left: '{name} left the table',
+      bust: '{name} is out',
+      blinds: 'Blinds are now {sb}/{bb}',
+      over: 'The table is over',
+      paid: '{name} wins ◎{amount}',
+      youPaid: 'You won ◎{amount}: it is in your wallet',
+      yourTurn: 'Your move at the poker table',
+    },
+    tx: {
+      opening: 'Opening a table',
+      opened: 'Your table is open',
+      buying: 'Buying chips',
+      bought: 'Chips bought',
+      leaving: 'Leaving the table',
+      left: 'You left, your buy-in is back',
+      cancelling: 'Closing the table',
+      cancelled: 'Table closed, its rent is back',
+    },
   },
 
-  /** Blackjack head to head: two players at a table, live, free play (useBlackjack). */
+  /** Blackjack between two sides, live, for SOL: the room, its tables and a table (pages/blackjack, useBlackjack). */
   blackjack: {
-    table: 'Blackjack table, head to head',
-    /** The page’s tag: nothing is staked. */
-    free: 'Free play',
+    table: 'Blackjack table',
+    /** The page’s tag. */
+    tag: 'Live tables',
+    intro:
+      'Tables anyone can watch. Take a free seat for the table’s entry, challenge a player in the room, or open your own table.',
     rules:
-      'Two players, a fresh deck each hand. Take turns to hit or stand: the closest to 21 wins, going over loses at once, and a blackjack beats any other 21. {s} seconds a move, then you stand.',
+      'Two sides of 1 to 3 players and no dealer, a fresh deck each hand. Take turns to hit or stand: the side holding the hand closest to 21 wins it, going over 21 is out, a blackjack beats any other 21, and equal hands are played again. {s} seconds a move, then you stand. The first side to win the table’s hands takes its pot.',
+    /** How a pot is paid, under the rules: each a percentage. */
+    split:
+      '{winners}% of the pot goes to the winning side, shared equally, {creator}% to who opened the table and {house}% to the house. A table not paid within an hour gives every entry back.',
     you: 'You',
-    opponent: 'Opponent',
-    yourHand: 'Your hand',
-    theirHand: 'Their hand',
-    idle: 'Play a hand against another player',
-    connecting: 'Connecting to the table…',
-    waiting: 'Waiting for an opponent…',
-    yourTurn: 'Your move',
-    theirTurn: 'Their move',
-    /** The move’s clock. */
-    seconds: '{n} s',
-    win: 'You win',
-    lose: 'You lose',
-    push: 'Push',
-    /** Beside a total over 21. */
+    /** The two sides of a table. */
+    sideA: 'Side A',
+    sideB: 'Side B',
+    /** A table’s players on each side, as in “2 v 1”. */
+    versus: '{a} v {b}',
+    hand: 'Hand {n}',
+    firstTo: 'First to {n}',
+    pot: 'Pot ◎{sol}',
+    entry: 'Entry ◎{sol}',
+    /** Under a seat. */
+    stood: 'Stands',
     bust: 'Bust',
-    gone: 'Your opponent left',
-    againWait: 'Waiting for your opponent…',
-    againThem: 'Your opponent wants another hand',
-    /** Hands won at this table: yours, then the opponent’s. */
-    score: 'Score {you}–{them}',
-    find: 'Find an opponent',
-    cancel: 'Cancel',
+    empty: 'Free seat',
+    sit: 'Sit',
+    sitAt: 'Sit at seat {n} for ◎{sol}',
+    /** What is happening at the table. */
+    waiting: 'Waiting for players: {n} of {seats}',
+    starting: 'Every seat is taken: dealing…',
+    yourTurn: 'Your move',
+    theirTurn: '{name} to move',
+    handWon: '{side} wins the hand',
+    push: 'Push: the hand is played again',
+    over: '{side} wins the table',
+    paying: 'Paying the winners…',
+    paid: '◎{sol} to each winner',
     hit: 'Hit',
     stand: 'Stand',
-    again: 'Play again',
-    leave: 'Leave',
+    rematch: 'Rematch',
+    back: 'All tables',
+    gone: 'This table is gone',
+    loading: 'Loading the table…',
+    offline: 'Connecting to the room…',
+    signIn: 'Sign in to play',
+    signInHint: 'Sign with your wallet so the table knows this seat is yours. Nothing is spent.',
+    connect: 'Connect a wallet to sit at a table',
+    pickSeat: 'Pick a free seat to play',
+    watching: 'You are watching this table',
+    leave: 'Leave with my entry',
+    cancel: 'Close the table',
+    notSetUp: 'Blackjack is not open on this network yet',
+    paused: 'The games are paused: no table can open or fill now',
+    lobby: {
+      title: 'Tables',
+      empty: 'No table is open. Open the first one.',
+      open: 'Open a table',
+      /** Seats taken, of the table’s. */
+      players: '{n}/{seats}',
+      by: 'by {name}',
+      statusOpen: 'Open',
+      statusPlaying: 'Playing',
+      statusOver: 'Over',
+    },
+    floor: {
+      title: 'The floor',
+      watch: 'The table of {name}',
+    },
+    people: {
+      title: 'In the room',
+      empty: 'Nobody has signed in here yet',
+      signIn: 'Sign in to be seen here',
+      challenge: 'Challenge',
+      invite: 'Invite',
+    },
+    open: {
+      title: 'Open a table',
+      /** The title when it is opened to challenge a player. */
+      challenge: 'Challenge {name}',
+      hint: 'You take the first seat and pay the entry with it. Until the first hand you can leave with it.',
+      entry: 'Entry (SOL)',
+      entryHint: 'At least ◎{min}. Every seat pays it.',
+      format: 'Players',
+      target: 'Hands to win',
+      split:
+        'With every seat taken the pot is ◎{pot}: ◎{each} to each winner on your side, ◎{other} on the other, ◎{creator} to you for the table and ◎{house} to the house.',
+      submit: 'Open and sit for ◎{sol}',
+    },
+    invite: {
+      toast: '{name} invites you to a table: {format}, entry ◎{sol}',
+      join: 'See the table',
+      sent: 'Invitation sent to {name}',
+    },
+    news: {
+      sat: '{name} sat down',
+      left: '{name} left the table',
+      youWon: 'You won ◎{sol}',
+      yourTurn: 'Your move at the blackjack table',
+    },
+    tx: {
+      opening: 'Opening the table',
+      opened: 'Table open, you are seated',
+      joining: 'Taking the seat',
+      joined: 'You are seated',
+      leaving: 'Leaving the table',
+      left: 'You left, your entry is back',
+      cancelling: 'Closing the table',
+      cancelled: 'Table closed, its rent is back',
+    },
   },
 
   /** Baccarat, one player against another, for SOL (pages/baccarat.vue, useBaccarat). */
@@ -866,48 +1123,112 @@ const en = {
 
   baccarat: {
     /** The page’s tag. */
-    tag: 'One against another',
+    tag: 'Live tables',
     table: 'Baccarat table',
     player: 'Player',
     banker: 'Banker',
     /** Beside a hand’s total, for screen readers. */
     total: 'Total {n}',
+    /** Beside a hand of eight or nine with two cards. */
+    natural: 'Natural',
     you: 'You',
-    /** Over the table: each player’s stake. */
-    stakes: '◎{amount} each',
+    /** What a seat costs each hand. */
+    entry: '◎{amount} a seat',
+    pot: 'Pot ◎{amount}',
+    /** Which hand a table is at: of the hands it plays, or with no limit. */
+    round: 'Hand {n} of {of}',
+    roundOpen: 'Hand {n}',
+    /** A table’s creator. */
+    by: 'Table by {name}',
+    back: 'All tables',
     playerWins: 'Player wins',
     bankerWins: 'Banker wins',
     tie: 'Tie',
     youWon: 'You won ◎{amount}',
     youLost: 'You lost ◎{amount}',
     push: 'A tie: your ◎{amount} is back',
-    waiting: 'Waiting for a player to take the other side',
-    waitingSlot: 'Both stakes are in. The cards come from slot {slot}, a few seconds away.',
+    waiting: 'Waiting for players',
+    dealing: 'The seats are paid. The cards come in a few seconds.',
     deal: 'Deal the cards',
-    open: 'Open a table',
-    stake: 'Stake (SOL)',
-    minStake: 'At least ◎{amount}',
-    side: 'Your side',
-    openFor: 'Open for ◎{amount}',
-    rules:
-      'The other player stakes the same on the other side. The winner takes both stakes less the {fee}% house fee, and a Banker win also pays a {commission}% commission on the stake. A tie gives both stakes back.',
-    lobby: 'Open tables',
-    emptyLobby: 'No open tables. Open one and wait for a player.',
-    /** A table in the lobby: the side left to take, and who opened it. */
-    takeSide: 'Play {side} against {who}',
-    join: 'Join',
-    yourTable: 'Your table, waiting for a player',
-    cancel: 'Cancel',
+    /** A player’s own card, face down, waiting to be turned. */
+    tapToTurn: 'Tap your card to turn it',
+    /** A free seat’s button: the side and the entry. */
+    joinSide: 'Sit with {side} for ◎{amount}',
+    freeSeat: 'Free seat',
+    /** The creator’s button to deal before every seat is taken, and why it is not there yet. */
+    start: 'Deal now',
+    startHint: 'You can deal once each side has a player.',
+    leave: 'Leave the table',
+    cancel: 'End the table',
+    nextHand: 'Take a seat to open the next hand.',
+    over: 'This table played its hands.',
+    /** Under a table and in the form of a new one: where a pot goes. */
+    split:
+      'The winning side shares {prize}% of the pot, the table’s creator takes {royalty}% and the house {fee}%. A tie gives every entry back.',
+    loading: 'Looking for the table…',
+    offline: 'Not connected. The table comes back with the connection.',
+    gone: 'This table is closed.',
     connect: 'Connect a wallet to play.',
     notSetUp: 'Baccarat is not open on this network yet.',
-    paused: 'New tables are paused.',
+    paused: 'New tables and seats are paused.',
+    /** The room’s tables, seen from above. */
+    floor: {
+      title: 'Tables',
+      empty: 'No table is open. Open the first one.',
+      openOne: 'Open a table',
+      /** Between the seats of the two sides: 2 vs 2. */
+      vs: 'vs',
+      open: 'Seats on sale',
+      dealing: 'Dealing',
+      over: 'Played',
+    },
+    /** The form of a new table. */
+    terms: {
+      title: 'Open a table',
+      entry: 'Entry of a seat (SOL)',
+      minEntry: 'At least ◎{amount}',
+      format: 'Seats: Player vs Banker',
+      playerSeats: 'Player’s seats',
+      bankerSeats: 'Banker’s seats',
+      rounds: 'Hands',
+      one: 'One hand',
+      many: 'Several',
+      noLimit: 'No limit',
+      seat: 'Your seat',
+      hostOnly: 'Only host',
+      submit: 'Open the table',
+      submitFor: 'Open and sit for ◎{amount}',
+    },
+    /** The signed-in players in the room. */
+    people: {
+      title: 'In the room',
+      empty: 'Nobody signed in yet.',
+      invite: 'Invite',
+      invited: 'Invited',
+      signIn: 'Sign in to be seen here.',
+    },
+    /** An invitation to a table, as a toast. */
+    invite: {
+      title: '{name} invites you to a table',
+      terms: '{player} vs {banker}, ◎{amount} a seat',
+      go: 'See the table',
+    },
+    /** The hands a table played, a bead each. */
+    road: {
+      title: 'Hands played',
+      empty: 'No hand yet.',
+    },
     tx: {
       opening: 'Opening a table',
-      opened: 'Your table is open, waiting for a player',
-      joining: 'Joining the table',
-      joined: 'You joined. The cards come in a few seconds',
-      cancelling: 'Cancelling the table',
-      cancelled: 'Table cancelled, your stake is back',
+      opened: 'Your table is open',
+      joining: 'Taking a seat',
+      joined: 'You are seated',
+      leaving: 'Leaving the table',
+      left: 'Your entry is back',
+      starting: 'Starting the hand',
+      started: 'The cards come in a few seconds',
+      cancelling: 'Ending the table',
+      cancelled: 'Table ended, the entries are back',
       dealing: 'Dealing the cards',
       dealt: 'The cards are on the table',
     },
@@ -1095,7 +1416,7 @@ const en = {
       'This is not a round of this game. Daily rounds are named YYYY-MM-DD, hourly rounds YYYY-MM-DDTHH, roulette rounds YYYY-MM-DDTHH:MM, and Guess rounds by their number.',
     pruned: 'This round is no longer on-chain',
     prunedHint:
-      'A roulette round’s account is closed an hour after the round ends, and its rent goes back to the jackpot; a round nobody played never had one. Its draw stays in the program’s transaction history.',
+      'A roulette round’s account is closed an hour after the round ends, and its rent goes to the weekly pot; a round nobody played never had one. Its draw stays in the program’s transaction history.',
     kicker: 'Round',
     nobody: 'Nobody played this round',
     beFirst: 'Be the first to buy a ticket in this round.',
@@ -1109,6 +1430,7 @@ const en = {
     settle: 'Settle this round',
     sold: 'Tickets sold',
     price: 'Ticket price',
+    minBet: 'Minimum bet',
     fee: 'House fee',
     slot: 'Pinned slot',
     check: 'Check the draw',
@@ -1119,6 +1441,7 @@ const en = {
     randomness: 'Randomness',
     winning: 'Winning ticket',
     winningFormula: 'first 8 bytes as u64 mod {count} = {drawn}; the closest ticket holds {number}',
+    winningFormulaRoulette: 'first 8 bytes as u64 mod {count} = {drawn}; the closest number with a bet is {number}',
     guessFormula:
       'first 8 bytes as u64 mod {left} (numbers not tried yet) = {r}, below {batch} (guesses in the check): purchase #{index} found the number',
     ok: 'The draw checks out.',
@@ -1209,8 +1532,15 @@ const en = {
       notPrunable: 'Only roulette rounds can be pruned.',
       feeNotCollected: 'The fee of this round has not been collected yet.',
       pruneTooEarly: 'A round stays on-chain for an hour after it ends.',
+      invalidBet: 'A bet needs numbers from 0 to 99 and a stake on each.',
+      betTooLow: 'The bet is below the table’s minimum.',
+      notWinningBet: 'This is not a winning bet.',
+      betWon: 'This bet won: it is paid, not closed.',
       stakeTooLow: 'The stake is below the table minimum.',
       tableNotOpen: 'This table is no longer open.',
+      seatTaken: 'That seat was just taken. Pick another one.',
+      tableStarted: 'The table has started: its seats are closed.',
+      alreadySeated: 'You already sit at this table.',
       tableNotJoined: 'This table is not waiting for its deal.',
       tableNotDealt: 'This table has not been dealt.',
       ownTable: 'You cannot join your own table.',
@@ -1325,9 +1655,9 @@ const en = {
           'A ticket is one number, from 0 to the highest number set in the program’s configuration, or from 0 to 99 on the roulette. Each number can be held by one ticket per round.',
         price:
           'Each game has its own ticket price and house fee. They are copied, with the highest number, when a round opens, and stay fixed for that round. The fee can never be more than 20% of the pot. When you buy, you never pay more than the price you were shown.',
-        pot: 'Every ticket’s price goes into the round’s pot, held by the round’s own account on Solana. In the lotteries, a random number from 0 to the highest number is drawn and the ticket closest to it wins; a tie goes to the lower number. On the roulette, a random number from 0 to 99 is drawn and the ticket closest to it around the wheel wins, where 99 is next to 0; a tie goes to the number before the drawn one, and 30% of the roulette’s jackpot joins the pot at the draw. In Guess the number, new guesses are checked in batches: a batch holds the number with odds of its guesses over the numbers not tried yet, the same odds as for a number hidden when the round opened.',
-        draw: 'Once a lottery round has ended, or as soon as new guesses wait for a check, anyone can close the round, draw it and pay it. The winning ticket’s owner receives 80% of the pot, the house fee goes to the treasury, and the rest stays in the program for the game’s next round to be drawn (on the roulette, in its jackpot).',
-        rent: 'A ticket account also holds a small rent deposit, which you get back by closing the ticket once its round is paid. The first ticket of a round also pays the rent of the round’s account, which stays on Solana as the round’s public record. On the roulette, the jackpot pays that rent back to the round’s first buyer when it holds enough, and once the round is paid, its account can be closed an hour after it ends, its rent going back to the jackpot. In the lotteries and on the roulette, each ticket also pays the rent of the 4 bytes its number takes in that account, which is not returned to the buyer.',
+        pot: 'Every ticket’s price goes into the round’s pot, held by the round’s own account on Solana. In the lotteries, a random number from 0 to the highest number is drawn and the ticket closest to it wins; a tie goes to the lower number. On the roulette, players stake the amounts they choose on the numbers 0 to 99, and several players can bet on the same number; a random number from 0 to 99 is drawn and the number with a bet closest to it around the wheel wins, where 99 is next to 0; a tie goes to the number before the drawn one. On the winning number the highest stake wins, and equal highest stakes share the prize equally. In Guess the number, new guesses are checked in batches: a batch holds the number with odds of its guesses over the numbers not tried yet, the same odds as for a number hidden when the round opened.',
+        draw: 'Once a lottery round has ended, or as soon as new guesses wait for a check, anyone can close the round, draw it and pay it. The winning ticket’s owner receives 80% of the pot, the house fee goes to the treasury, and the rest stays in the program for the game’s next round to be drawn. On the roulette, the winners receive 50% of the round’s bets, the house fee goes to the treasury, and the rest goes to the roulette’s weekly pot, held by the program. On Saturdays and Sundays (UTC), each roulette draw hits the weekly pot with one chance in the number of minutes left in the weekend, that round’s minute included; the winners of a round that hits it also receive 90% of the weekly pot, and 10% stays in it.',
+        rent: 'A ticket account also holds a small rent deposit, which you get back by closing the ticket once its round is paid. The first ticket of a round also pays the rent of the round’s account, which stays on Solana as the round’s public record. On the roulette, a player’s bet account holds a rent deposit that is returned to the player once the round is drawn; the weekly pot pays the rent of the round’s account when it holds enough (otherwise the round’s first player pays it, and it is not returned), and once the round is paid, its account can be closed an hour after it ends, its rent going to the weekly pot. In the lotteries, each ticket also pays the rent of the 4 bytes its number takes in that account, which is not returned to the buyer.',
         queens:
           'Queens is played between two players, not in rounds. Both stake the same entry, held by the match’s own account on Solana. The program deals each player a king, one to three queens and a wildcard from a block hash nobody knows when the second player joins, checks every move and both clocks, and pays: the winner receives both entries minus the house fee, and a draw returns each entry with no fee. A player whose clock runs out loses, unless the other player has no queen, rook or pawn left, which is a draw. A match nobody joined returns its entry to the player who opened it.',
       },
@@ -1533,9 +1863,9 @@ const en = {
       },
       odds: {
         title: 'Know the odds',
-        same: 'In the lotteries, the ticket closest to a random number wins: your chance is the share of the number range that lies closer to your numbers than to anyone else’s. In Guess the number, each check finds the number with odds of the new guesses over the numbers not tried yet.',
+        same: 'In the lotteries, the ticket closest to a random number wins: your chance is the share of the number range that lies closer to your numbers than to anyone else’s. On the roulette, the highest stake on the number closest to a random number wins: your chance is the share of the wheel closest to the numbers where your stake is the highest, and a higher stake from another player takes a number from you. In Guess the number, each check finds the number with odds of the new guesses over the numbers not tried yet.',
         label: 'No number is luckier than another: the drawn number is equally likely to be any number in the range.',
-        fee: 'The winner receives 80% of the pot. The house fee, which the program caps at 20%, comes out of the rest, and what is left goes to the game’s next round. So, taken over all players, tickets pay back the money spent on them minus that fee: on average, a ticket returns less than it costs.',
+        fee: 'The winner receives 80% of the pot. The house fee, which the program caps at 20%, comes out of the rest, and what is left goes to the game’s next round. On the roulette, the winners receive 50% of a round’s bets, and what the fee leaves of the other half goes to the weekly pot, paid to the winners of a weekend round. So, taken over all players, tickets and bets pay back the money spent on them minus that fee: on average, a ticket or a bet returns less than it costs.',
         nothing: 'Nothing on the site changes these odds.',
       },
       final: {

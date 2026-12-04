@@ -49,7 +49,7 @@ export type CloseTableInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
   TAccountConfig extends string | AccountMeta<string> = string,
   TAccountTable extends string | AccountMeta<string> = string,
-  TAccountOpener extends string | AccountMeta<string> = string,
+  TAccountCreator extends string | AccountMeta<string> = string,
   TAccountTreasury extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
@@ -58,7 +58,7 @@ export type CloseTableInstruction<
     [
       TAccountConfig extends string ? ReadonlyAccount<TAccountConfig> : TAccountConfig,
       TAccountTable extends string ? WritableAccount<TAccountTable> : TAccountTable,
-      TAccountOpener extends string ? WritableAccount<TAccountOpener> : TAccountOpener,
+      TAccountCreator extends string ? WritableAccount<TAccountCreator> : TAccountCreator,
       TAccountTreasury extends string ? WritableAccount<TAccountTreasury> : TAccountTreasury,
       ...TRemainingAccounts,
     ]
@@ -89,30 +89,30 @@ export function getCloseTableInstructionDataCodec(): FixedSizeCodec<
 export type CloseTableAsyncInput<
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountTable extends InstructionAccountInput = InstructionAccountInput,
-  TAccountOpener extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCreator extends InstructionAccountInput = InstructionAccountInput,
   TAccountTreasury extends InstructionAccountInput = InstructionAccountInput,
 > = {
   config?: TAccountConfig;
   table: TAccountTable;
-  opener: TAccountOpener;
+  creator: TAccountCreator;
   treasury: TAccountTreasury;
 };
 
 export async function getCloseTableInstructionAsync<
   TAccountConfig extends InstructionAccountInput,
   TAccountTable extends InstructionAccountInput,
-  TAccountOpener extends InstructionAccountInput,
+  TAccountCreator extends InstructionAccountInput,
   TAccountTreasury extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: CloseTableAsyncInput<TAccountConfig, TAccountTable, TAccountOpener, TAccountTreasury>,
+  input: CloseTableAsyncInput<TAccountConfig, TAccountTable, TAccountCreator, TAccountTreasury>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): Promise<
   CloseTableInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
-    ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
+    ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
     ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
   >
 > {
@@ -127,7 +127,7 @@ export async function getCloseTableInstructionAsync<
   const originalAccounts = {
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
     table: { value: input.table ?? null, isSigner: false, isWritable: true },
-    opener: { value: input.opener ?? null, isSigner: false, isWritable: true },
+    creator: { value: input.creator ?? null, isSigner: false, isWritable: true },
     treasury: { value: input.treasury ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
@@ -141,7 +141,7 @@ export async function getCloseTableInstructionAsync<
     accounts: [
       getAccountMeta('config', accounts.config),
       getAccountMeta('table', accounts.table),
-      getAccountMeta('opener', accounts.opener),
+      getAccountMeta('creator', accounts.creator),
       getAccountMeta('treasury', accounts.treasury),
     ],
     data: getCloseTableInstructionDataEncoder().encode({}),
@@ -150,7 +150,7 @@ export async function getCloseTableInstructionAsync<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
-    ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
+    ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
     ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
   >);
 }
@@ -158,29 +158,29 @@ export async function getCloseTableInstructionAsync<
 export type CloseTableInput<
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountTable extends InstructionAccountInput = InstructionAccountInput,
-  TAccountOpener extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCreator extends InstructionAccountInput = InstructionAccountInput,
   TAccountTreasury extends InstructionAccountInput = InstructionAccountInput,
 > = {
   config: TAccountConfig;
   table: TAccountTable;
-  opener: TAccountOpener;
+  creator: TAccountCreator;
   treasury: TAccountTreasury;
 };
 
 export function getCloseTableInstruction<
   TAccountConfig extends InstructionAccountInput,
   TAccountTable extends InstructionAccountInput,
-  TAccountOpener extends InstructionAccountInput,
+  TAccountCreator extends InstructionAccountInput,
   TAccountTreasury extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: CloseTableInput<TAccountConfig, TAccountTable, TAccountOpener, TAccountTreasury>,
+  input: CloseTableInput<TAccountConfig, TAccountTable, TAccountCreator, TAccountTreasury>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): CloseTableInstruction<
   TProgramAddress,
   ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
   ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
-  ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
+  ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
   ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
 > {
   // Program address.
@@ -194,7 +194,7 @@ export function getCloseTableInstruction<
   const originalAccounts = {
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
     table: { value: input.table ?? null, isSigner: false, isWritable: true },
-    opener: { value: input.opener ?? null, isSigner: false, isWritable: true },
+    creator: { value: input.creator ?? null, isSigner: false, isWritable: true },
     treasury: { value: input.treasury ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
@@ -203,7 +203,7 @@ export function getCloseTableInstruction<
     accounts: [
       getAccountMeta('config', accounts.config),
       getAccountMeta('table', accounts.table),
-      getAccountMeta('opener', accounts.opener),
+      getAccountMeta('creator', accounts.creator),
       getAccountMeta('treasury', accounts.treasury),
     ],
     data: getCloseTableInstructionDataEncoder().encode({}),
@@ -212,7 +212,7 @@ export function getCloseTableInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
-    ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
+    ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
     ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
   >);
 }
@@ -225,7 +225,7 @@ export type ParsedCloseTableInstruction<
   accounts: {
     config: TAccountMetas[0];
     table: TAccountMetas[1];
-    opener: TAccountMetas[2];
+    creator: TAccountMetas[2];
     treasury: TAccountMetas[3];
   };
   data: CloseTableInstructionData;
@@ -251,7 +251,7 @@ export function parseCloseTableInstruction<TProgram extends string, TAccountMeta
     accounts: {
       config: getNextAccount(),
       table: getNextAccount(),
-      opener: getNextAccount(),
+      creator: getNextAccount(),
       treasury: getNextAccount(),
     },
     data: getCloseTableInstructionDataDecoder().decode(instruction.data),

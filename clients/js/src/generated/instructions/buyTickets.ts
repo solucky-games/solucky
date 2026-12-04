@@ -75,7 +75,7 @@ export type BuyTicketsInstruction<
         : TAccountBuyer,
       TAccountSession extends string ? WritableAccount<TAccountSession> : TAccountSession,
       TAccountConfig extends string ? ReadonlyAccount<TAccountConfig> : TAccountConfig,
-      TAccountGame extends string ? WritableAccount<TAccountGame> : TAccountGame,
+      TAccountGame extends string ? ReadonlyAccount<TAccountGame> : TAccountGame,
       TAccountRound extends string ? WritableAccount<TAccountRound> : TAccountRound,
       TAccountSystemProgram extends string ? ReadonlyAccount<TAccountSystemProgram> : TAccountSystemProgram,
       ...TRemainingAccounts,
@@ -147,7 +147,6 @@ export type BuyTicketsAsyncInput<
    */
   session?: TAccountSession;
   config?: TAccountConfig;
-  /** See `BuyTicket::game`. */
   game?: TAccountGame;
   /** See `BuyTicket::round`. */
   round?: TAccountRound;
@@ -200,7 +199,7 @@ export async function getBuyTicketsInstructionAsync<
     buyer: { value: input.buyer ?? null, isSigner: true, isWritable: true },
     session: { value: input.session ?? null, isSigner: false, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
-    game: { value: input.game ?? null, isSigner: false, isWritable: true },
+    game: { value: input.game ?? null, isSigner: false, isWritable: false },
     round: { value: input.round ?? null, isSigner: false, isWritable: true },
     systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
   };
@@ -273,7 +272,6 @@ export type BuyTicketsInput<
    */
   session?: TAccountSession;
   config: TAccountConfig;
-  /** See `BuyTicket::game`. */
   game: TAccountGame;
   /** See `BuyTicket::round`. */
   round: TAccountRound;
@@ -324,7 +322,7 @@ export function getBuyTicketsInstruction<
     buyer: { value: input.buyer ?? null, isSigner: true, isWritable: true },
     session: { value: input.session ?? null, isSigner: false, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
-    game: { value: input.game ?? null, isSigner: false, isWritable: true },
+    game: { value: input.game ?? null, isSigner: false, isWritable: false },
     round: { value: input.round ?? null, isSigner: false, isWritable: true },
     systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
   };
@@ -377,7 +375,6 @@ export type ParsedBuyTicketsInstruction<
      */
     session?: TAccountMetas[1] | undefined;
     config: TAccountMetas[2];
-    /** See `BuyTicket::game`. */
     game: TAccountMetas[3];
     /** See `BuyTicket::round`. */
     round: TAccountMetas[4];

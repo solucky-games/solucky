@@ -1,5 +1,3 @@
-import { closestNumber } from '@solucky/client';
-
 /**
  * The lottery's number line: every ticket owns the numbers closer to it than
  * to any other ticket (a tie goes to the lower number, like the program), and
@@ -135,43 +133,4 @@ export function density(sorted: readonly number[], max: number, bins: number): n
   const counts = Array.from({ length: bins }, () => 0);
   for (const n of sorted) counts[Math.min(bins - 1, Math.floor((n / (max + 1)) * bins))]!++;
   return counts;
-}
-
-/**
- * On the roulette's wheel of `ring` pockets, where the distance wraps: the
- * arc `n` would win on if it joined the round, from `lo` round to `hi` (past
- * the top, `lo` is above `hi`), and its share of the draw. A wheel has few
- * pockets, so each one is asked who it goes to, by the program's own rule.
- */
-export function ringTerritory(
-  sorted: readonly number[],
-  n: number,
-  ring: number,
-): { lo: number; hi: number; share: number } {
-  const all = [...sorted.filter((x) => x !== n), n];
-  const wins = (pocket: number) => closestNumber(all, pocket, ring) === n;
-  let back = 0;
-  while (back < ring - 1 && wins((n - back - 1 + ring) % ring)) back++;
-  let ahead = 0;
-  while (back + ahead < ring - 1 && wins((n + ahead + 1) % ring)) ahead++;
-  // The whole wheel reads 0 to the last pocket, not from just past `n` round to it.
-  if (back + ahead + 1 === ring) return { lo: 0, hi: ring - 1, share: 1 };
-  return { lo: (n - back + ring) % ring, hi: (n + ahead) % ring, share: (back + ahead + 1) / ring };
-}
-
-/** On the roulette's wheel: the free pocket that would win the largest arc right now, or `null` when nobody holds one. */
-export function ringBestSpot(sorted: readonly number[], ring: number): number | null {
-  if (!sorted.length) return null;
-  const taken = new Set(sorted);
-  let best: number | null = null;
-  let bestShare = -1;
-  for (let pocket = 0; pocket < ring; pocket++) {
-    if (taken.has(pocket)) continue;
-    const { share } = ringTerritory(sorted, pocket, ring);
-    if (share > bestShare) {
-      best = pocket;
-      bestShare = share;
-    }
-  }
-  return best;
 }

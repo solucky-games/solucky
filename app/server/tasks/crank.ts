@@ -10,6 +10,8 @@ import {
   type Round,
   settleRounds,
   settleMatches,
+  settleBlackjackTables,
+  settlePokerTables,
   settleTables,
   SOLUCKY_PROGRAM_ADDRESS,
   soluckyProgram,
@@ -81,6 +83,10 @@ export default defineTask({
     await settleTables(client, { programAddress, log }).catch(failed('baccarat'));
     // Queens too: its players' pages deal, claim and pay their own matches.
     await settleMatches(client, { programAddress, log }).catch(failed('queens'));
+    // Poker: its places are reported by the dealer (server/utils/pokerRoom.ts); this refunds and closes.
+    await settlePokerTables(client, { programAddress, log }).catch(failed('poker'));
+    // Blackjack, the same: the dealer reports the side that won (server/utils/blackjackRoom.ts).
+    await settleBlackjackTables(client, { programAddress, log }).catch(failed('blackjack'));
 
     const deadline = Date.now() + RUN_MS;
     let passes = 0;

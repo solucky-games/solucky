@@ -37,6 +37,56 @@ export const inDurable = (event: H3Event) => !!cloudflareOf(event)?.durable;
 /** The live sockets of this process, on Node; on Cloudflare the Durable Object lists its own. */
 export const localPeers = new Set<Socket>();
 
+/** What the Durable Object's state gives: its sockets, asleep or not, and its one alarm. */
+interface DurableState {
+  getWebSockets(): (Socket & { deserializeAttachment(): { i?: string } | null })[];
+  storage: { getAlarm(): Promise<number | null>; setAlarm(at: number): Promise<void> };
+}
+
+let durable: DurableState | null = null;
+
+/** The running Durable Object's state (server/plugins/durable.ts sets it each time the object starts). */
+export function useDurableState(state: unknown) {
+  durable = state as DurableState;
+}
+
+/** Every open live socket by its peer id, whether or not its connection slept since the object woke. */
+export function liveSockets(): Map<string, Socket> {
+  if (durable)
+    return new Map(durable.getWebSockets().map((socket) => [socket.deserializeAttachment()?.i ?? '', socket]));
+  return new Map([...localPeers].map((peer) => [(peer as Socket & { id: string }).id, peer]));
+}
+
+let timer: ReturnType<typeof setTimeout> | undefined;
+let timerAt = Infinity;
+/** Everyone who asked to be woken: the one timer wakes them all, as the object's one alarm does. */
+const wakers = new Set<() => unknown>();
+
+/**
+ * Asks to be woken by `at` (ms), or sooner if something earlier is already
+ * set: the Durable Object's alarm on Cloudflare, which wakes a sleeping
+ * object and calls the `cloudflare:durable:alarm` hook, and a timer that
+ * calls every `run` it was given on Node.
+ */
+export async function wakeBy(at: number, run: () => unknown) {
+  if (durable) {
+    const set = await durable.storage.getAlarm();
+    if (set === null || at < set) await durable.storage.setAlarm(at);
+    return;
+  }
+  wakers.add(run);
+  if (at >= timerAt) return;
+  clearTimeout(timer);
+  timerAt = at;
+  timer = setTimeout(
+    () => {
+      timerAt = Infinity;
+      for (const wake of wakers) void wake();
+    },
+    Math.max(0, at - Date.now()),
+  );
+}
+
 /**
  * On Cloudflare's Worker, sends the request on to the Durable Object and
  * returns its answer; elsewhere returns undefined, and the route runs here.

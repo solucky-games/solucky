@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+import { TEST_DEALER } from './e2e/support';
+
 /**
  * Browser tests against a production build of the app on a local Surfpool:
  *
@@ -34,6 +36,8 @@ export default defineConfig({
       NUXT_PUBLIC_RPC_URL: RPC_URL,
       // Bun passes app/.env along: its upstream would send the server's reads to another cluster.
       NUXT_RPC_UPSTREAM: '',
+      // Poker's dealer on the local chain (e2e/poker.spec.ts makes it one).
+      NUXT_DEALER_KEYPAIR: JSON.stringify(TEST_DEALER.bytes),
     },
   },
 });

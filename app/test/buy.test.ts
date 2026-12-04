@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { type BuyState, buyBlock, CLOSING_MS, FEE_ALLOWANCE, purchaseCost } from '../app/utils/buy';
+import { betCost, type BuyState, buyBlock, CLOSING_MS, FEE_ALLOWANCE, purchaseCost } from '../app/utils/buy';
 
 const ready: BuyState = {
   price: 100_000_000n,
@@ -79,5 +79,14 @@ describe('purchaseCost', () => {
     expect(purchaseCost({ ...base, lottery: false, roundExists: true })).toBe(
       100_000_000n + 1_524_240n + FEE_ALLOWANCE,
     );
+  });
+});
+
+describe('betCost', () => {
+  it("adds the bet's rent once and the round's only when it opens it", () => {
+    const base = { staked: 1_000n, transactions: 1, betSize: 72, roundSize: 872, rentPerByte: 10n };
+    expect(betCost({ ...base, betExists: true, roundExists: true })).toBe(1_000n + FEE_ALLOWANCE);
+    expect(betCost({ ...base, betExists: false, roundExists: true })).toBe(1_000n + 2_000n + FEE_ALLOWANCE);
+    expect(betCost({ ...base, betExists: false, roundExists: false, transactions: 0 })).toBe(1_000n + 2_000n + 10_000n);
   });
 });

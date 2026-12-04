@@ -47,8 +47,7 @@ export function getDealTableDiscriminatorBytes(): ReadonlyUint8Array {
 export type DealTableInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
   TAccountTable extends string | AccountMeta<string> = string,
-  TAccountOpener extends string | AccountMeta<string> = string,
-  TAccountJoiner extends string | AccountMeta<string> = string,
+  TAccountCreator extends string | AccountMeta<string> = string,
   TAccountSlotHashes extends string | AccountMeta<string> = 'SysvarS1otHashes111111111111111111111111111',
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
@@ -56,8 +55,7 @@ export type DealTableInstruction<
   InstructionWithAccounts<
     [
       TAccountTable extends string ? WritableAccount<TAccountTable> : TAccountTable,
-      TAccountOpener extends string ? WritableAccount<TAccountOpener> : TAccountOpener,
-      TAccountJoiner extends string ? WritableAccount<TAccountJoiner> : TAccountJoiner,
+      TAccountCreator extends string ? WritableAccount<TAccountCreator> : TAccountCreator,
       TAccountSlotHashes extends string ? ReadonlyAccount<TAccountSlotHashes> : TAccountSlotHashes,
       ...TRemainingAccounts,
     ]
@@ -87,31 +85,27 @@ export function getDealTableInstructionDataCodec(): FixedSizeCodec<
 
 export type DealTableInput<
   TAccountTable extends InstructionAccountInput = InstructionAccountInput,
-  TAccountOpener extends InstructionAccountInput = InstructionAccountInput,
-  TAccountJoiner extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCreator extends InstructionAccountInput = InstructionAccountInput,
   TAccountSlotHashes extends InstructionAccountInput = InstructionAccountInput,
 > = {
   table: TAccountTable;
-  opener: TAccountOpener;
-  joiner: TAccountJoiner;
+  creator: TAccountCreator;
   /** deserialize on-chain. */
   slotHashes?: TAccountSlotHashes;
 };
 
 export function getDealTableInstruction<
   TAccountTable extends InstructionAccountInput,
-  TAccountOpener extends InstructionAccountInput,
-  TAccountJoiner extends InstructionAccountInput,
+  TAccountCreator extends InstructionAccountInput,
   TAccountSlotHashes extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: DealTableInput<TAccountTable, TAccountOpener, TAccountJoiner, TAccountSlotHashes>,
+  input: DealTableInput<TAccountTable, TAccountCreator, TAccountSlotHashes>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): DealTableInstruction<
   TProgramAddress,
   ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
-  ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
-  ResolvedInstructionAccountMeta<TAccountJoiner, InstructionAccountInputAddress<TAccountJoiner>>,
+  ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
   ResolvedInstructionAccountMeta<TAccountSlotHashes, InstructionAccountInputAddress<TAccountSlotHashes>>
 > {
   // Program address.
@@ -124,8 +118,7 @@ export function getDealTableInstruction<
   // Original accounts.
   const originalAccounts = {
     table: { value: input.table ?? null, isSigner: false, isWritable: true },
-    opener: { value: input.opener ?? null, isSigner: false, isWritable: true },
-    joiner: { value: input.joiner ?? null, isSigner: false, isWritable: true },
+    creator: { value: input.creator ?? null, isSigner: false, isWritable: true },
     slotHashes: { value: input.slotHashes ?? null, isSigner: false, isWritable: false },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
@@ -139,8 +132,7 @@ export function getDealTableInstruction<
   return Object.freeze({
     accounts: [
       getAccountMeta('table', accounts.table),
-      getAccountMeta('opener', accounts.opener),
-      getAccountMeta('joiner', accounts.joiner),
+      getAccountMeta('creator', accounts.creator),
       getAccountMeta('slotHashes', accounts.slotHashes),
     ],
     data: getDealTableInstructionDataEncoder().encode({}),
@@ -148,8 +140,7 @@ export function getDealTableInstruction<
   } as DealTableInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
-    ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
-    ResolvedInstructionAccountMeta<TAccountJoiner, InstructionAccountInputAddress<TAccountJoiner>>,
+    ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
     ResolvedInstructionAccountMeta<TAccountSlotHashes, InstructionAccountInputAddress<TAccountSlotHashes>>
   >);
 }
@@ -161,10 +152,9 @@ export type ParsedDealTableInstruction<
   programAddress: Address<TProgram>;
   accounts: {
     table: TAccountMetas[0];
-    opener: TAccountMetas[1];
-    joiner: TAccountMetas[2];
+    creator: TAccountMetas[1];
     /** deserialize on-chain. */
-    slotHashes: TAccountMetas[3];
+    slotHashes: TAccountMetas[2];
   };
   data: DealTableInstructionData;
 };
@@ -172,10 +162,10 @@ export type ParsedDealTableInstruction<
 export function parseDealTableInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
   instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedDealTableInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 4) {
+  if (instruction.accounts.length < 3) {
     throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, {
       actualAccountMetas: instruction.accounts.length,
-      expectedAccountMetas: 4,
+      expectedAccountMetas: 3,
     });
   }
   let accountIndex = 0;
@@ -186,12 +176,7 @@ export function parseDealTableInstruction<TProgram extends string, TAccountMetas
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: {
-      table: getNextAccount(),
-      opener: getNextAccount(),
-      joiner: getNextAccount(),
-      slotHashes: getNextAccount(),
-    },
+    accounts: { table: getNextAccount(), creator: getNextAccount(), slotHashes: getNextAccount() },
     data: getDealTableInstructionDataDecoder().decode(instruction.data),
   };
 }

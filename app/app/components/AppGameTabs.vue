@@ -74,7 +74,9 @@ const tabs = computed<Tab[]>(() => {
     gameTab(HOME_KIND),
     ...SOON_GAMES.map((slug): Tab => {
       const to = localePath(`/${slug}`);
-      const current = baseName(route) === slug;
+      // A game's own pages too (`/poker/<table>`, `/queens/<match>`).
+      const name = String(baseName(route) ?? '');
+      const current = name === slug || name.startsWith(`${slug}-`);
       return {
         key: slug,
         label: t(`games.${slug}.short`),

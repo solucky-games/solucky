@@ -17,6 +17,8 @@ import {
   fixEncoderSize,
   getAddressDecoder,
   getAddressEncoder,
+  getArrayDecoder,
+  getArrayEncoder,
   getBytesDecoder,
   getBytesEncoder,
   getI64Decoder,
@@ -49,14 +51,10 @@ import {
 import {
   getOutcomeDecoder,
   getOutcomeEncoder,
-  getSideDecoder,
-  getSideEncoder,
   getTableStatusDecoder,
   getTableStatusEncoder,
   type Outcome,
   type OutcomeArgs,
-  type Side,
-  type SideArgs,
   type TableStatus,
   type TableStatusArgs,
 } from '../types';
@@ -69,23 +67,30 @@ export function getTableDiscriminatorBytes(): ReadonlyUint8Array {
 
 export type Table = {
   discriminator: ReadonlyUint8Array;
-  opener: Address;
-  /** The second player, or the default key until someone joins. */
-  joiner: Address;
   status: TableStatus;
-  openerSide: Side;
-  /** Each player's stake, in lamports. */
-  stake: bigint;
-  /** The opener's own number for the table's address. */
+  creator: Address;
+  /** What a seat costs each hand, in lamports. */
+  entry: bigint;
+  /** The creator's own number for the table's address. */
   nonce: bigint;
   /** The game's fee when the table opened. */
   feeBps: number;
-  openedAt: bigint;
-  /** Slot pinned by `join_table`; the deal uses it or the next produced slot. */
+  /** Seats of Player and of Banker, 1 to `TABLE_MAX_SIDE` each. */
+  sides: ReadonlyUint8Array;
+  /**
+   * Player's seats from 0, Banker's from `TABLE_MAX_SIDE`; the default
+   * key is a free seat. After a deal they stay as that hand's players.
+   */
+  seats: Array<Address>;
+  /** Hands the table plays, 0 for no limit. */
+  rounds: number;
+  /** Hands dealt so far. */
+  round: number;
+  /** Slot pinned when the hand starts; the deal uses it or the next produced slot. */
   targetSlot: bigint;
   /**
    * Slot whose hash the deal used, that hash, and
-   * `sha256(slot_hash || draw_slot || table)`.
+   * `sha256(slot_hash || draw_slot || table || round)`.
    */
   drawSlot: bigint;
   slotHash: ReadonlyUint8Array;
@@ -97,32 +102,43 @@ export type Table = {
   playerCards: ReadonlyUint8Array;
   bankerCards: ReadonlyUint8Array;
   outcome: Outcome;
-  /** The winner's amount, or each player's stake back on a tie. */
+  /** The last hand's entries. */
+  pot: bigint;
+  /** What each winner of the last hand got, or the entry back on a tie. */
   payout: bigint;
-  /** The house's take: the fee, plus the commission on a Banker win. */
+  /** The house's take of every hand, waiting for the close. */
   fee: bigint;
+  /** Royalties that could not open the creator's wallet: the close sends them. */
+  royalty: bigint;
   dealtAt: bigint;
   bump: number;
 };
 
 export type TableArgs = {
-  opener: Address | HasAddress;
-  /** The second player, or the default key until someone joins. */
-  joiner: Address | HasAddress;
   status: TableStatusArgs;
-  openerSide: SideArgs;
-  /** Each player's stake, in lamports. */
-  stake: number | bigint;
-  /** The opener's own number for the table's address. */
+  creator: Address | HasAddress;
+  /** What a seat costs each hand, in lamports. */
+  entry: number | bigint;
+  /** The creator's own number for the table's address. */
   nonce: number | bigint;
   /** The game's fee when the table opened. */
   feeBps: number;
-  openedAt: number | bigint;
-  /** Slot pinned by `join_table`; the deal uses it or the next produced slot. */
+  /** Seats of Player and of Banker, 1 to `TABLE_MAX_SIDE` each. */
+  sides: ReadonlyUint8Array;
+  /**
+   * Player's seats from 0, Banker's from `TABLE_MAX_SIDE`; the default
+   * key is a free seat. After a deal they stay as that hand's players.
+   */
+  seats: Array<Address | HasAddress>;
+  /** Hands the table plays, 0 for no limit. */
+  rounds: number;
+  /** Hands dealt so far. */
+  round: number;
+  /** Slot pinned when the hand starts; the deal uses it or the next produced slot. */
   targetSlot: number | bigint;
   /**
    * Slot whose hash the deal used, that hash, and
-   * `sha256(slot_hash || draw_slot || table)`.
+   * `sha256(slot_hash || draw_slot || table || round)`.
    */
   drawSlot: number | bigint;
   slotHash: ReadonlyUint8Array;
@@ -134,10 +150,14 @@ export type TableArgs = {
   playerCards: ReadonlyUint8Array;
   bankerCards: ReadonlyUint8Array;
   outcome: OutcomeArgs;
-  /** The winner's amount, or each player's stake back on a tie. */
+  /** The last hand's entries. */
+  pot: number | bigint;
+  /** What each winner of the last hand got, or the entry back on a tie. */
   payout: number | bigint;
-  /** The house's take: the fee, plus the commission on a Banker win. */
+  /** The house's take of every hand, waiting for the close. */
   fee: number | bigint;
+  /** Royalties that could not open the creator's wallet: the close sends them. */
+  royalty: number | bigint;
   dealtAt: number | bigint;
   bump: number;
 };
@@ -147,14 +167,15 @@ export function getTableEncoder(): FixedSizeEncoder<TableArgs> {
   return transformEncoder(
     getStructEncoder([
       ['discriminator', fixEncoderSize(getBytesEncoder(), 8)],
-      ['opener', getAddressEncoder()],
-      ['joiner', getAddressEncoder()],
       ['status', getTableStatusEncoder()],
-      ['openerSide', getSideEncoder()],
-      ['stake', getU64Encoder()],
+      ['creator', getAddressEncoder()],
+      ['entry', getU64Encoder()],
       ['nonce', getU64Encoder()],
       ['feeBps', getU16Encoder()],
-      ['openedAt', getI64Encoder()],
+      ['sides', fixEncoderSize(getBytesEncoder(), 2)],
+      ['seats', getArrayEncoder(getAddressEncoder(), { size: 8 })],
+      ['rounds', getU16Encoder()],
+      ['round', getU16Encoder()],
       ['targetSlot', getU64Encoder()],
       ['drawSlot', getU64Encoder()],
       ['slotHash', fixEncoderSize(getBytesEncoder(), 32)],
@@ -162,8 +183,10 @@ export function getTableEncoder(): FixedSizeEncoder<TableArgs> {
       ['playerCards', fixEncoderSize(getBytesEncoder(), 3)],
       ['bankerCards', fixEncoderSize(getBytesEncoder(), 3)],
       ['outcome', getOutcomeEncoder()],
+      ['pot', getU64Encoder()],
       ['payout', getU64Encoder()],
       ['fee', getU64Encoder()],
+      ['royalty', getU64Encoder()],
       ['dealtAt', getI64Encoder()],
       ['bump', getU8Encoder()],
     ]),
@@ -175,14 +198,15 @@ export function getTableEncoder(): FixedSizeEncoder<TableArgs> {
 export function getTableDecoder(): FixedSizeDecoder<Table> {
   return getStructDecoder([
     ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
-    ['opener', getAddressDecoder()],
-    ['joiner', getAddressDecoder()],
     ['status', getTableStatusDecoder()],
-    ['openerSide', getSideDecoder()],
-    ['stake', getU64Decoder()],
+    ['creator', getAddressDecoder()],
+    ['entry', getU64Decoder()],
     ['nonce', getU64Decoder()],
     ['feeBps', getU16Decoder()],
-    ['openedAt', getI64Decoder()],
+    ['sides', fixDecoderSize(getBytesDecoder(), 2)],
+    ['seats', getArrayDecoder(getAddressDecoder(), { size: 8 })],
+    ['rounds', getU16Decoder()],
+    ['round', getU16Decoder()],
     ['targetSlot', getU64Decoder()],
     ['drawSlot', getU64Decoder()],
     ['slotHash', fixDecoderSize(getBytesDecoder(), 32)],
@@ -190,8 +214,10 @@ export function getTableDecoder(): FixedSizeDecoder<Table> {
     ['playerCards', fixDecoderSize(getBytesDecoder(), 3)],
     ['bankerCards', fixDecoderSize(getBytesDecoder(), 3)],
     ['outcome', getOutcomeDecoder()],
+    ['pot', getU64Decoder()],
     ['payout', getU64Decoder()],
     ['fee', getU64Decoder()],
+    ['royalty', getU64Decoder()],
     ['dealtAt', getI64Decoder()],
     ['bump', getU8Decoder()],
   ]);
@@ -261,5 +287,5 @@ export async function fetchAllMaybeTable(
 }
 
 export function getTableSize(): number {
-  return 212;
+  return 449;
 }

@@ -10,7 +10,14 @@
 import { parseArgs } from 'node:util';
 
 import { createSoluckyClient, log, PROGRAM_ADDRESS, RPC_URL } from './lib';
-import { pruneRounds, settleMatches, settleRounds, settleTables } from './settle';
+import {
+  pruneRounds,
+  settleBlackjackTables,
+  settleMatches,
+  settlePokerTables,
+  settleRounds,
+  settleTables,
+} from './settle';
 
 const { values: args } = parseArgs({
   options: {
@@ -29,6 +36,8 @@ for (;;) {
   await pruneRounds(client).catch((error: unknown) => log(`pruning failed: ${String(error)}`));
   await settleTables(client).catch((error: unknown) => log(`baccarat failed: ${String(error)}`));
   await settleMatches(client).catch((error: unknown) => log(`queens failed: ${String(error)}`));
+  await settlePokerTables(client).catch((error: unknown) => log(`poker failed: ${String(error)}`));
+  await settleBlackjackTables(client).catch((error: unknown) => log(`blackjack failed: ${String(error)}`));
   // A pass the RPC refuses (a rate limit, a timeout) is tried again after the
   // interval, like the site's crank does, rather than hammering the endpoint.
   const pending = await settleRounds(client).catch((error: unknown) => {

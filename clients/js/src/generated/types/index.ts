@@ -6,10 +6,14 @@
  * @see https://github.com/codama-idl/codama
  */
 
+export * from './blackjackStatus';
 export * from './endReason';
 export * from './matchResult';
 export * from './matchStatus';
 export * from './outcome';
+export * from './pokerStatus';
+export * from './pokerTerms';
 export * from './roundStatus';
 export * from './side';
+export * from './stake';
 export * from './tableStatus';

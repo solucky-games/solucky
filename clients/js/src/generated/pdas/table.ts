@@ -17,7 +17,7 @@ import {
 } from '@solana/kit';
 
 export type TableSeeds = {
-  opener: Address | HasAddress;
+  creator: Address | HasAddress;
   nonce: number | bigint;
 };
 
@@ -34,7 +34,7 @@ export async function findTablePda(
     programAddress,
     seeds: [
       getBytesEncoder().encode(new Uint8Array([116, 97, 98, 108, 101])),
-      getAddressEncoder().encode(seeds.opener),
+      getAddressEncoder().encode(seeds.creator),
       getU64Encoder().encode(seeds.nonce),
     ],
   });

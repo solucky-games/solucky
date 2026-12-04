@@ -5,7 +5,7 @@ const es: Dict = {
   meta: {
     title: 'S☉Lucky: juegos de lotería en Solana',
     description:
-      'Gira la ruleta cada minuto, elige un número en la lotería diaria o en la horaria, o da con el número oculto. El ganador se lleva el 80 % del pozo. Cada boleto, cada pozo y cada sorteo vive en Solana, y cualquiera puede comprobarlo.',
+      'Gira la ruleta cada minuto, elige un número en la lotería diaria o en la horaria, o da con el número oculto. En las loterías, el ganador se lleva el 80 % del pozo; la ruleta paga la mitad de las apuestas de cada ronda y llena un pozo semanal. Cada boleto, cada apuesta, cada pozo y cada sorteo vive en Solana, y cualquiera puede comprobarlo.',
     ogImageAlt: 'S☉Lucky, juegos de lotería en Solana',
   },
 
@@ -59,6 +59,13 @@ const es: Dict = {
     failed: 'No se pudieron cambiar las notificaciones. Vuelve a intentarlo.',
     lottery: 'Ronda {round}: salió el {drawn}. El boleto más cercano, el {winning}, gana ◎{prize}.',
     guess: 'Ronda {round}: el número era el {winning}. El intento que lo encontró gana ◎{prize}.',
+    pokerOn: 'Avísame de mis mesas de póker',
+    pokerOff: 'Desactivar las notificaciones de póker',
+    pokerEnabledHint: 'Póker: te avisaremos cuando te toque, cuando empiece una mesa y cuando se pague un premio.',
+    pokerSignIn: 'Primero inicia sesión con tu billetera, para que sepamos qué mesas son tuyas.',
+    pokerTurn: 'Te toca.',
+    pokerStart: 'Tu mesa empieza: se está repartiendo la primera mano.',
+    pokerWon: 'La mesa ha terminado: tienes ◎{prize} en tu billetera.',
   },
 
   header: {
@@ -99,7 +106,7 @@ const es: Dict = {
   },
 
   home: {
-    lead: 'Una ruleta que gira cada minuto, un sorteo cada día, un sorteo cada hora y un número oculto por descubrir. El ganador se lleva el 80 % del pozo, y el resto pasa a la siguiente ronda. Cada boleto, cada lamport y cada sorteo vive en Solana, donde cualquiera puede comprobarlo.',
+    lead: 'Una ruleta que gira cada minuto, un sorteo cada día, un sorteo cada hora y un número oculto por descubrir. En las loterías, el ganador se lleva el 80 % del pozo, y el resto pasa a la siguiente ronda; la ruleta paga la mitad de las apuestas de cada ronda y llena un pozo semanal. Cada boleto, cada lamport y cada sorteo vive en Solana, donde cualquiera puede comprobarlo.',
     playNow: 'Jugar ahora',
     howItWorks: 'Cómo funciona',
 
@@ -116,7 +123,7 @@ const es: Dict = {
         locked: {
           title: 'El pozo está bloqueado en el programa',
           description:
-            'El dinero de los boletos va directo a la cuenta de la ronda. El programa solo paga el 80 % al dueño del boleto ganador, la comisión a la tesorería y el resto a la siguiente ronda del juego. El operador no puede retirarlo.',
+            'El dinero de los boletos y de las apuestas va directo a la cuenta de la ronda. El programa solo paga a los ganadores su parte (el 80 % en las loterías, el 50 % en la ruleta), la comisión a la tesorería y el resto a la siguiente ronda del juego o, en la ruleta, a su pozo semanal. El operador no puede retirarlo.',
         },
         draw: {
           title: 'Un sorteo que nadie puede predecir',
@@ -136,7 +143,7 @@ const es: Dict = {
         limits: {
           title: 'Límites estrictos para la casa',
           description:
-            'El programa siempre paga al ganador el 80 % del pozo y limita la comisión al 20 %. Los cambios de precio y de comisión solo se aplican a las rondas que se abran después, y un comprador nunca paga más que el precio que se le mostró.',
+            'El programa siempre paga al ganador el 80 % del pozo de una lotería, o a los ganadores el 50 % de las apuestas de una ronda de la ruleta, y limita la comisión al 20 %. Los cambios de precio y de comisión solo se aplican a las rondas que se abran después, y un comprador nunca paga más que el precio que se le mostró.',
         },
         guessDraw: {
           title: 'Una comprobación que nadie puede predecir',
@@ -163,11 +170,11 @@ const es: Dict = {
       items: {
         what: {
           q: '¿Qué es S☉Lucky?',
-          a: 'S☉Lucky son cuatro juegos de lotería en Solana, creados por Nexow, Inc.: una ruleta, una lotería diaria, una lotería horaria y Adivina el número. Cada boleto, cada pozo y cada sorteo es una cuenta de un programa de Solana de código abierto, así que cualquiera puede comprobarlos. El ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda del juego (en la ruleta, a su jackpot).',
+          a: 'S☉Lucky son cuatro juegos de lotería en Solana, creados por Nexow, Inc.: una ruleta, una lotería diaria, una lotería horaria y Adivina el número. Cada boleto, cada apuesta, cada pozo y cada sorteo es una cuenta de un programa de Solana de código abierto, así que cualquiera puede comprobarlos. En las loterías y en Adivina el número, el ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda del juego. En la ruleta, los ganadores se llevan el 50 % de las apuestas de la ronda; la comisión de la casa sale de la otra mitad, y lo que queda va a su pozo semanal.',
         },
         roulette: {
           q: '¿Cómo funciona la ruleta?',
-          a: 'Cada minuto (UTC) abre una nueva ronda, en una rueda con los números del 0 al 99 en orden, donde el 99 está junto al 0. Cada número solo puede tenerlo un boleto por ronda. Segundos después de que termine el minuto se sortea un número al azar, y gana el boleto más cercano a él en la rueda; en caso de empate, gana el número anterior al sorteado. El pozo son los boletos de la ronda más el 30 % del jackpot de la ruleta: el ganador se lleva el 80 % de él, la comisión de la casa sale del resto, y lo que queda vuelve al jackpot. Cuando el jackpot tiene suficiente, también le devuelve la renta de la cuenta de la ronda al jugador que abre la ronda; una hora después de que termine la ronda, esa cuenta se cierra y su renta vuelve al jackpot.',
+          a: 'Cada minuto (UTC) abre una nueva ronda, en una rueda con los números del 0 al 99 en orden, donde el 99 está junto al 0. Tú eliges cuánto apostar a cada número; una apuesta a una sección o a un color pone el mismo importe en cada número que cubre, y varios jugadores pueden apostar al mismo número. Segundos después de que termine el minuto se sortea un número al azar, y gana el número con apuestas más cercano a él en la rueda; en caso de empate, gana el número anterior al sorteado. En el número ganador, la apuesta más alta se lleva el 50 % de las apuestas de la ronda, y las apuestas más altas iguales se lo reparten. La comisión de la casa sale de la otra mitad, y lo que queda va al pozo semanal. El sábado y el domingo (UTC), cada sorteo tiene una probabilidad entre los minutos que le quedan al fin de semana de dar con el pozo semanal, así que la última ronda del domingo siempre lo hace: los ganadores de esa ronda se llevan además el 90 % de él, y el 10 % queda para la semana siguiente. Cuando el pozo semanal tiene suficiente, paga la renta de la cuenta de la ronda por el jugador que abre la ronda; una hora después de que termine la ronda, esa cuenta se cierra y su renta vuelve al pozo semanal.',
         },
         guess: {
           q: '¿Cómo funciona Adivina el número?',
@@ -180,11 +187,11 @@ const es: Dict = {
         },
         price: {
           q: '¿Cuánto cuesta un boleto?',
-          a: 'El precio de cada juego se fija on-chain y se muestra en su página Jugar. Además del precio, la cuenta de un boleto guarda un pequeño depósito de renta que recuperas al cerrar el boleto una vez pagada la ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda on-chain como su registro público; en la ruleta, el jackpot devuelve esa renta cuando tiene suficiente, y la cuenta se cierra una hora después de que termine la ronda. En las loterías y en la ruleta, cada boleto paga además los 4 bytes que su número ocupa allí.',
+          a: 'El precio de cada juego se fija on-chain y se muestra en su página Jugar; en la ruleta es la apuesta mínima, y tú eliges tus apuestas por encima de ella. Además del precio, la cuenta de un boleto guarda un pequeño depósito de renta que recuperas al cerrar el boleto una vez pagada la ronda; el depósito de una apuesta de la ruleta se te devuelve una vez sorteada su ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda on-chain como su registro público; en la ruleta, el pozo semanal paga esa renta cuando tiene suficiente, y la cuenta se cierra una hora después de que termine la ronda. En las loterías, cada boleto paga además los 4 bytes que su número ocupa allí.',
         },
         odds: {
           q: '¿Cómo se calculan mis probabilidades?',
-          a: 'En las loterías y en la ruleta gana el boleto más cercano al número sorteado, así que tu probabilidad es la parte del rango de números que queda más cerca de tus números que de los de cualquier otra persona: un número alejado de los demás boletos cubre una parte mayor. En la rueda de la ruleta la distancia da la vuelta, así que el 99 está junto al 0. En Adivina el número, cada comprobación encuentra el número con una probabilidad igual a los nuevos intentos divididos entre los números que aún no se han probado.',
+          a: 'En las loterías gana el boleto más cercano al número sorteado, así que tu probabilidad es la parte del rango de números que queda más cerca de tus números que de los de cualquier otra persona: un número alejado de los demás boletos cubre una parte mayor. En la ruleta gana el número con apuestas más cercano al sorteado, en una rueda donde el 99 está junto al 0, y en ese número gana la apuesta más alta: tu probabilidad es la parte de la rueda que queda más cerca de los números donde tu apuesta es la más alta. En Adivina el número, cada comprobación encuentra el número con una probabilidad igual a los nuevos intentos divididos entre los números que aún no se han probado.',
         },
         draw: {
           q: '¿Y si nadie sortea la ronda?',
@@ -208,7 +215,10 @@ const es: Dict = {
 
     split: {
       title: 'de cada pozo es para el ganador',
+      rouletteTitle: 'de las apuestas de cada ronda es para los ganadores',
       lead: 'El programa lo paga al dueño del boleto ganador cuando se liquida la ronda. La comisión de la casa sale del {rest} restante, y lo que queda pasa a la siguiente ronda del juego.',
+      rouletteLead:
+        'El programa lo paga a la apuesta más alta al número ganador, repartido entre las apuestas más altas iguales, cuando se liquida la ronda. La comisión de la casa sale del {rest} restante, y lo que queda va al pozo semanal.',
       winner: 'Ganador',
       fee: 'Comisión de la casa',
       carry: 'Siguiente ronda',
@@ -364,7 +374,7 @@ const es: Dict = {
       kicker: 'Ruleta · un giro cada minuto',
       title: 'Elige un número.',
       titleEnd: 'Gana cada minuto.',
-      lead: 'Una nueva ronda cada minuto (UTC), en una rueda con los números del 0 al 99. Elige números libres: segundos después de que termine el minuto se sortea un número al azar, y el boleto más cercano a él en la rueda gana el 80 % del pozo. En cada ronda, el 30 % del jackpot se suma al pozo.',
+      lead: 'Una nueva ronda cada minuto (UTC), en una rueda con los números del 0 al 99. Apuesta lo que quieras a números, secciones o colores: segundos después de que termine el minuto se sortea un número al azar, y la apuesta más alta al número más cercano a él en la rueda gana el 50 % de las apuestas de la ronda. El resto, menos la comisión de la casa, llena un pozo semanal que paga un sorteo del fin de semana.',
       how: {
         title: 'Cuatro pasos, un giro por minuto',
         description:
@@ -380,19 +390,19 @@ const es: Dict = {
         number: {
           title: 'Elige tus números',
           description:
-            'Cualquier número libre del 0 al 99 en la rueda. Cada número solo puede tenerlo un boleto por ronda; ten varios para cubrir más de la rueda.',
+            'Elige una ficha y toca números, secciones o colores de la rueda, del 0 al 99. Varios jugadores pueden apostar al mismo número: la apuesta más alta a ese número va en cabeza.',
           when: 'Hasta que termine el minuto',
         },
         pot: {
-          title: 'El jackpot se suma',
+          title: 'El pozo semanal crece',
           description:
-            'Cada boleto suma su precio al pozo, y en el sorteo se le suma el 30 % del jackpot de la ruleta. Cuando el jackpot tiene suficiente, también le devuelve la renta de la cuenta de la ronda a quien abre la ronda.',
+            'Cada apuesta va al pozo de la ronda. La mitad es para los ganadores; la otra mitad, menos la comisión de la casa, va al pozo semanal. Cuando ese pozo tiene suficiente, también paga la renta de la cuenta de la ronda por quien abre la ronda.',
           when: 'Todo el minuto',
         },
         win: {
           title: 'Gana cuando la rueda se detiene',
           description:
-            'Se sortea un número al azar, y el boleto más cercano a él en la rueda gana el 80 % del pozo. La comisión de la casa sale del resto, y lo que queda vuelve al jackpot.',
+            'Se sortea un número al azar, y la apuesta más alta al número más cercano a él en la rueda gana el 50 % de las apuestas de la ronda; las apuestas más altas iguales se lo reparten. El sábado y el domingo (UTC), un sorteo puede pagar además el 90 % del pozo semanal.',
           when: 'Segundos después del minuto',
         },
       },
@@ -420,10 +430,12 @@ const es: Dict = {
   /** Short labels over the numbers in the panels. */
   stat: {
     tickets: 'Boletos',
+    bets: 'Apuestas',
     players: 'Jugadores',
     countries: 'Países',
     ticket: 'Boleto',
     yourTickets: 'Tus boletos',
+    yourBets: 'Tus apuestas',
     winChance: 'Probabilidad',
     chance: 'Prob.',
     todaysPot: 'Pozo',
@@ -563,8 +575,8 @@ const es: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Incluye ◎{carry} que pasaron de la ronda anterior',
-    jackpot: 'Incluye ◎{carry} en el sorteo: el 30 % del jackpot de ◎{jackpot}',
     split: '80 % al ganador · {fee} de comisión de la casa · el resto a la siguiente ronda',
+    splitRoulette: '50 % a los ganadores · {fee} de comisión de la casa · el resto al pozo semanal',
     inPlay: 'Números en juego',
     empty: 'Aún no hay boletos',
     beFirst: 'Elige el primer número de esta ronda.',
@@ -578,7 +590,7 @@ const es: Dict = {
     tag: 'Juegos',
     title: 'Cuatro formas de jugar',
     description:
-      'Números del 0 al {max} en las loterías y en Adivina el número, y del 0 al 99 en la rueda de la ruleta. El ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda.',
+      'Números del 0 al {max} en las loterías y en Adivina el número, y del 0 al 99 en la rueda de la ruleta. En las loterías y en Adivina el número, el ganador se lleva el 80 % del pozo; la comisión de la casa sale del resto, y lo que queda pasa a la siguiente ronda. La ruleta paga a sus ganadores la mitad de las apuestas de cada ronda y llena un pozo semanal.',
     /** On a game's page, over the cards of the three others. */
     others: 'Tres formas más de jugar',
     discover: 'Descubrir',
@@ -587,19 +599,20 @@ const es: Dict = {
     poker: {
       name: 'Póker',
       short: 'Póker',
-      description: 'El póker llega a S☉Lucky. Todavía no está abierto.',
+      description:
+        'Mesas de torneo de Texas Hold’em en Solana: abre una con tu propio buy-in, tus ciegas y tus premios, o siéntate en una. Los ganadores cobran en sus billeteras.',
     },
     blackjack: {
       name: 'Blackjack',
       short: 'Blackjack',
       description:
-        'Blackjack cara a cara: juega en directo contra otro jugador, por turnos, para acercarte lo más posible a 21. Juego gratis, sin SOL en juego.',
+        'Blackjack en directo entre dos bandos de 1 a 3 jugadores: abre una mesa u ocupa un asiento pagando su entrada en SOL, y el bando que gana sus manos se lleva el bote. Cualquiera puede mirar.',
     },
     baccarat: {
       name: 'Bacará',
       short: 'Bacará',
       description:
-        'Bacará entre dos jugadores: apuesta SOL al Jugador o a la Banca, otra persona toma el lado contrario y un slot que ninguno de los dos puede conocer reparte las cartas.',
+        'Bacará en mesas en directo de 1 a 4 asientos por lado: paga la entrada de una mesa en SOL para sentarte con el Jugador o con la Banca, un slot que nadie puede conocer reparte las cartas y el lado ganador se reparte el bote. Cualquiera puede mirar.',
     },
     queens: {
       name: 'Queens',
@@ -611,7 +624,7 @@ const es: Dict = {
       name: 'Ruleta',
       short: 'Ruleta',
       description:
-        'Un sorteo cada minuto en una rueda de 100 números. Gana el boleto más cercano al número sorteado en la rueda, y el 30 % del jackpot se suma a cada pozo.',
+        'Un sorteo cada minuto en una rueda de 100 números. Apuesta lo que quieras: la apuesta más alta al número más cercano al sorteado gana la mitad de las apuestas de la ronda, y el resto, menos la comisión de la casa, llena un pozo semanal que se paga el fin de semana.',
     },
     daily: {
       name: 'Lotería diaria',
@@ -648,33 +661,59 @@ const es: Dict = {
     perGuess: 'Cada intento: 1 entre {n} en la próxima comprobación',
   },
 
-  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  /** The roulette's casino table on its play page: the wheel, the felt, your chips and the weekly pot. */
   roulette: {
-    /** The croupier's calls over the wheel. */
     placeBets: 'Hagan sus apuestas',
     noMoreBets: 'No va más',
     spinning: 'Girando…',
     last: 'Último giro',
     landed: 'La bola se detuvo en el {number}',
-    closestWins: 'La apuesta más cercana, el {number}, se lleva ◎{prize}',
-    /** The felt: one button per number, named for screen readers. */
+    closestWins:
+      'Apuesta más cercana: el {number}. Su apuesta más alta se lleva ◎{prize} | Apuesta más cercana: el {number}. Sus {n} apuestas más altas se llevan ◎{prize} cada una',
+    weeklyWon: 'Incluye ◎{amount} del pozo semanal',
     table: 'Mesa de ruleta, números del 0 al {max}',
-    free: '{number}, libre',
-    taken: '{number}, apostado por {who}',
-    mine: '{number}, tu apuesta',
-    selected: '{number}, en tus fichas',
-    /** Your chips, before they are placed. */
+    free: '{number}, sin apuestas',
+    taken: '{number}, apuesta más alta de ◎{stake}, de {who}',
+    mine: '{number}, tus ◎{stake} van en cabeza',
+    tied: '{number}, tus ◎{stake} comparten la cabeza',
+    outbid: '{number}, tus ◎{mine} van por detrás de ◎{stake}',
+    selected: '{number}, ◎{stake} en tus fichas',
     slip: 'Tus fichas',
-    hint: 'Toca números libres en la mesa para apilar tus fichas y luego colócalas todas a la vez. Cada número admite una apuesta por ronda, y gana la apuesta más cercana a la bola, alrededor de la rueda.',
-    place: 'Hacer {n} apuesta por ◎{price} | Hacer {n} apuestas por ◎{price}',
+    hint: 'Elige una ficha y luego toca números, una sección o un color: cada toque añade la ficha a cada número que cubre. Gana el número con apuestas más cercano a la bola, alrededor de la rueda. En él, la apuesta más alta se lleva el premio, y las apuestas más altas iguales se lo reparten.',
+    place: 'Apostar ◎{price}',
+    minimum: 'Apuesta mínima: ◎{price}',
+    tooMany: 'Demasiados importes distintos: usa menos tamaños de ficha',
+    placing: 'Apostando ◎{amount} en la ruleta',
+    placed: 'Tus ◎{amount} están en la mesa.',
     clear: 'Borrar',
+    undo: 'Deshacer',
+    chips: 'Ficha',
+    chip: 'Ficha de ◎{amount}',
+    custom: 'Otro importe (SOL)',
+    onNumbers: '◎{total} en {n} número | ◎{total} en {n} números',
+    deposit: 'Incluye un depósito de ◎{rent} por tu apuesta, que se devuelve tras el sorteo.',
+    leading: 'En cabeza',
+    sharing: 'Cabeza compartida',
+    behind: 'Por detrás',
+    noBets: 'Aún no hay apuestas en este minuto. Haz la primera.',
+    yourNone: 'Tus apuestas de esta ronda aparecen aquí, número por número.',
+    numbers: '{n} número | {n} números',
     outside: 'Apuestas exteriores',
     red: 'Rojo',
     black: 'Negro',
     even: 'Par',
     odd: 'Impar',
-    /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Cada minuto',
+    /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    weekly: {
+      title: 'Pozo semanal',
+      grows:
+        'La mitad de cada ronda, menos la comisión de la casa, entra aquí. Un sorteo del sábado o del domingo (UTC) paga el 90 % de él.',
+      opens: 'El fin de semana empieza en',
+      live: 'Esta ronda: 1 probabilidad entre {n} de pagar ◎{prize} más',
+      sure: 'La última ronda del fin de semana: sus ganadores se llevan ◎{prize} más',
+      split: '90 % para los ganadores de esa ronda · el 10 % queda para la semana siguiente',
+    },
   },
 
   cards: {
@@ -699,46 +738,260 @@ const es: Dict = {
   },
 
   poker: {
-    table: 'Mesa de póquer, Texas Hold’em',
+    table: 'Mesa de póker, Texas Hold’em',
+    tag: 'Texas Hold’em · mesas de torneo',
+    intro:
+      'Abre una mesa con tus propias condiciones, o siéntate en una. Las fichas se compran con SOL; las fichas vendidas son el premio, que se paga a las billeteras de los ganadores cuando la mesa termina.',
     you: 'Tú',
-    seat: 'Asiento {n}',
     dealer: 'Repartidor',
     board: 'Cartas comunitarias',
     pot: 'Bote',
     fold: 'Retirarse',
     check: 'Pasar',
+    call: 'Igualar {chips}',
     raise: 'Subir',
+    raiseTo: 'Subir a {chips}',
+    betOf: 'Apostar {chips}',
+    allIn: 'All in',
+    allInFor: 'All in, {chips}',
+    min: 'Mín.',
+    halfPot: '½ bote',
+    fullPot: 'Bote',
+    amount: 'Cantidad, en fichas',
+    sit: 'Sentarse',
+    sitAt: 'Sentarse en el asiento {n}',
+    empty: 'Asiento libre',
+    folded: 'Retirado',
+    away: 'Ausente',
+    out: 'Eliminado',
+    yourTurn: 'Te toca',
+    theirTurn: 'Le toca a {name}',
+    hand: 'Mano {n}',
+    blinds: 'Ciegas {sb}/{bb}',
+    blindsUp: 'Las ciegas se doblan en {time}',
+    lateEntry: 'Entrada tardía: quedan {time}',
+    lateClosed: 'Entrada tardía cerrada',
+    waiting: 'Esperando jugadores: la primera mano se reparte cuando se sienten dos.',
+    starting: 'Primera mano en {n} s',
+    nextHand: 'Llega la siguiente mano…',
+    wins: '{name} gana {chips}',
+    winsWith: '{name} gana {chips} con {hand}',
+    hands: {
+      high: 'carta alta',
+      pair: 'una pareja',
+      twoPair: 'dobles parejas',
+      trips: 'un trío',
+      straight: 'una escalera',
+      flush: 'un color',
+      fullHouse: 'un full',
+      quads: 'un póker',
+      straightFlush: 'una escalera de color',
+    },
+    over: 'La mesa ha terminado',
+    place: '{n}. {name}',
+    paying: 'Los premios van de camino a las billeteras de los ganadores…',
+    back: 'Todas las mesas',
+    gone: 'Esta mesa está cerrada, o nunca se abrió.',
+    loading: 'Leyendo la mesa…',
+    offline: 'Conectando con la mesa…',
+    signIn: 'Inicia sesión para jugar',
+    signInHint: 'Inicia sesión con tu billetera para que la mesa sepa que este asiento es tuyo.',
+    leave: 'Salir con mi buy-in',
+    cancel: 'Cerrar la mesa',
+    moreChips: 'Comprar más fichas',
+    rules:
+      'El servidor del sitio baraja y reparte: ninguna carta está nunca on-chain. La cuenta de la mesa guarda todos los buy-ins y paga los puestos que comunica el servidor; una mesa que no se haya liquidado un día después de empezar devuelve íntegros todos los buy-ins.',
+    connect: 'Conecta una billetera para jugar. Cualquiera puede mirar.',
+    notSetUp: 'El póker aún no está abierto en esta red.',
+    paused: 'Las mesas nuevas y los buy-ins están en pausa.',
+    lobby: {
+      title: 'Mesas',
+      empty: 'Aún no hay mesas. Abre la primera.',
+      open: 'Abrir una mesa',
+      players: '{n}/{seats} jugadores',
+      buyIn: '◎{min} – ◎{max}',
+      buyInOne: '◎{min}',
+      prize: '◎{pot} en fichas vendidas',
+      by: 'de {name}',
+      statusOpen: 'Abierta',
+      statusLate: 'Entrada tardía',
+      statusPlaying: 'En juego',
+      statusOver: 'Terminada',
+    },
+    terms: {
+      title: 'Abrir una mesa',
+      hint: 'Tus condiciones quedan fijadas cuando la mesa se abre. Pagas la renta de su cuenta, que recuperas cuando se cierra.',
+      seats: 'Asientos',
+      minBuy: 'Buy-in mínimo (SOL)',
+      maxBuy: 'Buy-in máximo (SOL)',
+      buyHint: 'Al menos ◎{min}. Una ficha vale ◎0.0001.',
+      smallBlind: 'Ciega pequeña (fichas)',
+      smallBlindHint: 'La ciega grande es el doble: {bb} fichas.',
+      level: 'Las ciegas se doblan cada (minutos)',
+      levelHint: '0 deja las ciegas como están.',
+      late: 'Entrada tardía (minutos)',
+      lateHint:
+        'Después de la primera mano, los jugadores aún pueden sentarse o comprar más fichas durante este tiempo. Después, un jugador sin fichas queda eliminado.',
+      royalty: 'Tu regalía',
+      royaltyHint:
+        'El {percent} % de las fichas vendidas va a tu billetera cuando se paga la mesa. Como máximo, el 30 %.',
+      winners: 'Puestos premiados',
+      share: 'Puesto {n} (%)',
+      sum: 'Los porcentajes deben sumar 100 %, y el del primer puesto ser el más alto.',
+      tooSmall:
+        'Con dos jugadores al buy-in mínimo, el último premio sería demasiado pequeño para pagarlo. Sube el buy-in o paga menos puestos.',
+      blindTooBig: 'La ciega grande no puede ser mayor que el buy-in mínimo.',
+      split: 'De las fichas vendidas: {fee} % la casa, {royalty} % tú, {prize} % premios.',
+      submit: 'Abrir la mesa',
+    },
+    buy: {
+      title: 'Comprar fichas',
+      amount: 'Buy-in (SOL)',
+      range: 'Entre ◎{min} y ◎{max}.',
+      gets: 'Recibes {chips} fichas.',
+      split:
+        'Las fichas vendidas son el premio: {places}. La casa se queda con el {fee} %, el creador de la mesa el {royalty} %.',
+      placeShare: 'puesto {n} {percent} %',
+      submit: 'Entrar por ◎{amount}',
+      closed: 'Esta mesa ya no vende fichas.',
+    },
+    chat: {
+      title: 'Chat',
+      viewers: 'Espectadores',
+      players: 'Jugadores',
+      placeholder: 'Di algo…',
+      send: 'Enviar',
+      empty: 'Aún no se ha dicho nada.',
+      signIn: 'Inicia sesión para escribir.',
+      playersOnly: 'Aquí solo escriben los jugadores de la mesa.',
+    },
+    history: {
+      title: 'Manos jugadas',
+      empty: 'Aún no ha terminado ninguna mano.',
+    },
+    news: {
+      sat: '{name} se ha sentado',
+      left: '{name} ha dejado la mesa',
+      bust: '{name} queda fuera',
+      blinds: 'Las ciegas son ahora {sb}/{bb}',
+      over: 'La mesa ha terminado',
+      paid: '{name} gana ◎{amount}',
+      youPaid: 'Has ganado ◎{amount}: está en tu billetera',
+      yourTurn: 'Te toca en la mesa de póker',
+    },
+    tx: {
+      opening: 'Abriendo una mesa',
+      opened: 'Tu mesa está abierta',
+      buying: 'Comprando fichas',
+      bought: 'Fichas compradas',
+      leaving: 'Saliendo de la mesa',
+      left: 'Has salido, recuperas tu buy-in',
+      cancelling: 'Cerrando la mesa',
+      cancelled: 'Mesa cerrada, recuperas su renta',
+    },
   },
 
   blackjack: {
-    table: 'Mesa de blackjack, cara a cara',
-    free: 'Juego gratis',
+    table: 'Mesa de blackjack',
+    tag: 'Mesas en directo',
+    intro:
+      'Mesas que cualquiera puede mirar. Ocupa un asiento libre pagando la entrada de la mesa, reta a un jugador de la sala o abre tu propia mesa.',
     rules:
-      'Dos jugadores y una baraja nueva en cada mano. Por turnos, pide carta o plántate: gana quien más se acerque a 21, pasarse pierde al instante y un blackjack gana a cualquier otro 21. {s} segundos por jugada; después te plantas.',
+      'Dos bandos de 1 a 3 jugadores y sin crupier, una baraja nueva en cada mano. Por turnos, pide carta o plántate: gana la mano el bando que más se acerque a 21, pasarse de 21 te deja fuera, un blackjack gana a cualquier otro 21 y las manos iguales se vuelven a jugar. {s} segundos por jugada; después te plantas. El primer bando que gane las manos de la mesa se lleva su bote.',
+    split:
+      'El {winners}% del bote va al bando ganador, a partes iguales, el {creator}% a quien abrió la mesa y el {house}% a la casa. Una mesa que no se paga en una hora devuelve todas las entradas.',
     you: 'Tú',
-    opponent: 'Rival',
-    yourHand: 'Tu mano',
-    theirHand: 'La mano del rival',
-    idle: 'Juega una mano contra otro jugador',
-    connecting: 'Conectando con la mesa…',
-    waiting: 'Esperando a un rival…',
-    yourTurn: 'Te toca',
-    theirTurn: 'Le toca al rival',
-    seconds: '{n} s',
-    win: 'Ganas',
-    lose: 'Pierdes',
-    push: 'Empate',
+    sideA: 'Bando A',
+    sideB: 'Bando B',
+    versus: '{a} contra {b}',
+    hand: 'Mano {n}',
+    firstTo: 'Gana quien llegue a {n}',
+    pot: 'Bote ◎{sol}',
+    entry: 'Entrada ◎{sol}',
+    stood: 'Se planta',
     bust: 'Pasado',
-    gone: 'Tu rival se ha ido',
-    againWait: 'Esperando a tu rival…',
-    againThem: 'Tu rival quiere otra mano',
-    score: 'Marcador {you}–{them}',
-    find: 'Buscar rival',
-    cancel: 'Cancelar',
+    empty: 'Asiento libre',
+    sit: 'Sentarse',
+    sitAt: 'Sentarse en el asiento {n} por ◎{sol}',
+    waiting: 'Esperando jugadores: {n} de {seats}',
+    starting: 'Todos los asientos ocupados: repartiendo…',
+    yourTurn: 'Te toca',
+    theirTurn: 'Le toca a {name}',
+    handWon: '{side} gana la mano',
+    push: 'Empate: la mano se vuelve a jugar',
+    over: '{side} gana la mesa',
+    paying: 'Pagando a los ganadores…',
+    paid: '◎{sol} para cada ganador',
     hit: 'Pedir carta',
     stand: 'Plantarse',
-    again: 'Otra mano',
-    leave: 'Salir',
+    rematch: 'Revancha',
+    back: 'Todas las mesas',
+    gone: 'Esta mesa ya no existe',
+    loading: 'Cargando la mesa…',
+    offline: 'Conectando con la sala…',
+    signIn: 'Inicia sesión para jugar',
+    signInHint: 'Firma con tu billetera para que la mesa sepa que este asiento es tuyo. No se gasta nada.',
+    connect: 'Conecta una billetera para sentarte en una mesa',
+    pickSeat: 'Elige un asiento libre para jugar',
+    watching: 'Estás mirando esta mesa',
+    leave: 'Salir con mi entrada',
+    cancel: 'Cerrar la mesa',
+    notSetUp: 'El blackjack aún no está abierto en esta red',
+    paused: 'Los juegos están en pausa: ahora no se puede abrir ni llenar ninguna mesa',
+    lobby: {
+      title: 'Mesas',
+      empty: 'No hay ninguna mesa abierta. Abre la primera.',
+      open: 'Abrir una mesa',
+      players: '{n}/{seats}',
+      by: 'de {name}',
+      statusOpen: 'Abierta',
+      statusPlaying: 'En juego',
+      statusOver: 'Terminada',
+    },
+    floor: {
+      title: 'La sala',
+      watch: 'La mesa de {name}',
+    },
+    people: {
+      title: 'En la sala',
+      empty: 'Aún no ha iniciado sesión nadie aquí',
+      signIn: 'Inicia sesión para aparecer aquí',
+      challenge: 'Retar',
+      invite: 'Invitar',
+    },
+    open: {
+      title: 'Abrir una mesa',
+      challenge: 'Retar a {name}',
+      hint: 'Ocupas el primer asiento y pagas la entrada con él. Hasta la primera mano puedes salir con ella.',
+      entry: 'Entrada (SOL)',
+      entryHint: 'Como mínimo ◎{min}. Cada asiento la paga.',
+      format: 'Jugadores',
+      target: 'Manos para ganar',
+      split:
+        'Con todos los asientos ocupados el bote es de ◎{pot}: ◎{each} para cada ganador de tu bando, ◎{other} en el otro, ◎{creator} para ti por la mesa y ◎{house} para la casa.',
+      submit: 'Abrir y sentarse por ◎{sol}',
+    },
+    invite: {
+      toast: '{name} te invita a una mesa: {format}, entrada ◎{sol}',
+      join: 'Ver la mesa',
+      sent: 'Invitación enviada a {name}',
+    },
+    news: {
+      sat: '{name} se ha sentado',
+      left: '{name} ha dejado la mesa',
+      youWon: 'Has ganado ◎{sol}',
+      yourTurn: 'Te toca en la mesa de blackjack',
+    },
+    tx: {
+      opening: 'Abriendo la mesa',
+      opened: 'Mesa abierta, ya estás sentado',
+      joining: 'Ocupando el asiento',
+      joined: 'Ya estás sentado',
+      leaving: 'Saliendo de la mesa',
+      left: 'Has salido, recuperas tu entrada',
+      cancelling: 'Cerrando la mesa',
+      cancelled: 'Mesa cerrada, recuperas su renta',
+    },
   },
 
   queens: {
@@ -837,48 +1090,112 @@ const es: Dict = {
   },
   baccarat: {
     /** The page’s tag. */
-    tag: 'Uno contra otro',
+    tag: 'Mesas en directo',
     table: 'Mesa de bacará',
     player: 'Jugador',
     banker: 'Banca',
     /** Beside a hand’s total, for screen readers. */
     total: 'Total {n}',
+    /** Beside a hand of eight or nine with two cards. */
+    natural: 'Natural',
     you: 'Tú',
-    /** Over the table: each player’s stake. */
-    stakes: '◎{amount} cada uno',
+    /** What a seat costs each hand. */
+    entry: '◎{amount} por asiento',
+    pot: 'Bote ◎{amount}',
+    /** Which hand a table is at: of the hands it plays, or with no limit. */
+    round: 'Mano {n} de {of}',
+    roundOpen: 'Mano {n}',
+    /** A table’s creator. */
+    by: 'Mesa de {name}',
+    back: 'Todas las mesas',
     playerWins: 'Gana el Jugador',
     bankerWins: 'Gana la Banca',
     tie: 'Empate',
     youWon: 'Has ganado ◎{amount}',
     youLost: 'Has perdido ◎{amount}',
     push: 'Empate: recuperas tus ◎{amount}',
-    waiting: 'Esperando a que un jugador tome el lado contrario',
-    waitingSlot: 'Las dos apuestas están dentro. Las cartas salen del slot {slot}, a unos segundos.',
+    waiting: 'Esperando jugadores',
+    dealing: 'Los asientos están pagados. Las cartas llegan en unos segundos.',
     deal: 'Repartir las cartas',
-    open: 'Abrir una mesa',
-    stake: 'Apuesta (SOL)',
-    minStake: 'Al menos ◎{amount}',
-    side: 'Tu lado',
-    openFor: 'Abrir por ◎{amount}',
-    rules:
-      'El otro jugador apuesta lo mismo en el lado contrario. Quien gana se lleva las dos apuestas menos la comisión de la casa del {fee} %, y una victoria de la Banca paga además una comisión del {commission} % sobre la apuesta. Un empate devuelve las dos apuestas.',
-    lobby: 'Mesas abiertas',
-    emptyLobby: 'No hay mesas abiertas. Abre una y espera a un jugador.',
-    /** A table in the lobby: the side left to take, and who opened it. */
-    takeSide: 'Apuesta a {side} contra {who}',
-    join: 'Unirse',
-    yourTable: 'Tu mesa, esperando a un jugador',
-    cancel: 'Cancelar',
+    /** A player’s own card, face down, waiting to be turned. */
+    tapToTurn: 'Toca tu carta para darle la vuelta',
+    /** A free seat’s button: the side and the entry. */
+    joinSide: 'Siéntate con {side} por ◎{amount}',
+    freeSeat: 'Asiento libre',
+    /** The creator’s button to deal before every seat is taken, and why it is not there yet. */
+    start: 'Repartir ya',
+    startHint: 'Puedes repartir cuando cada lado tenga un jugador.',
+    leave: 'Dejar la mesa',
+    cancel: 'Terminar la mesa',
+    nextHand: 'Ocupa un asiento para abrir la siguiente mano.',
+    over: 'Esta mesa ya jugó sus manos.',
+    /** Under a table and in the form of a new one: where a pot goes. */
+    split:
+      'El lado ganador se reparte el {prize} % del bote, quien creó la mesa se lleva el {royalty} % y la casa el {fee} %. Un empate devuelve todas las entradas.',
+    loading: 'Buscando la mesa…',
+    offline: 'Sin conexión. La mesa vuelve con la conexión.',
+    gone: 'Esta mesa está cerrada.',
     connect: 'Conecta una billetera para jugar.',
     notSetUp: 'El bacará aún no está abierto en esta red.',
-    paused: 'Las mesas nuevas están en pausa.',
+    paused: 'Las mesas y los asientos nuevos están en pausa.',
+    /** The room’s tables, seen from above. */
+    floor: {
+      title: 'Mesas',
+      empty: 'No hay ninguna mesa abierta. Abre la primera.',
+      openOne: 'Abrir una mesa',
+      /** Between the seats of the two sides: 2 vs 2. */
+      vs: 'contra',
+      open: 'Asientos a la venta',
+      dealing: 'Repartiendo',
+      over: 'Jugada',
+    },
+    /** The form of a new table. */
+    terms: {
+      title: 'Abrir una mesa',
+      entry: 'Entrada por asiento (SOL)',
+      minEntry: 'Al menos ◎{amount}',
+      format: 'Asientos: Jugador contra Banca',
+      playerSeats: 'Asientos del Jugador',
+      bankerSeats: 'Asientos de la Banca',
+      rounds: 'Manos',
+      one: 'Una mano',
+      many: 'Varias',
+      noLimit: 'Sin límite',
+      seat: 'Tu asiento',
+      hostOnly: 'Solo anfitrión',
+      submit: 'Abrir la mesa',
+      submitFor: 'Abrir y sentarte por ◎{amount}',
+    },
+    /** The signed-in players in the room. */
+    people: {
+      title: 'En la sala',
+      empty: 'Aún no ha entrado nadie.',
+      invite: 'Invitar',
+      invited: 'Invitado',
+      signIn: 'Inicia sesión para que te vean aquí.',
+    },
+    /** An invitation to a table, as a toast. */
+    invite: {
+      title: '{name} te invita a una mesa',
+      terms: '{player} contra {banker}, ◎{amount} por asiento',
+      go: 'Ver la mesa',
+    },
+    /** The hands a table played, a bead each. */
+    road: {
+      title: 'Manos jugadas',
+      empty: 'Aún no hay manos.',
+    },
     tx: {
       opening: 'Abriendo una mesa',
-      opened: 'Tu mesa está abierta, esperando a un jugador',
-      joining: 'Uniéndote a la mesa',
-      joined: 'Te has unido. Las cartas llegan en unos segundos',
-      cancelling: 'Cancelando la mesa',
-      cancelled: 'Mesa cancelada, recuperas tu apuesta',
+      opened: 'Tu mesa está abierta',
+      joining: 'Ocupando un asiento',
+      joined: 'Ya estás sentado',
+      leaving: 'Dejando la mesa',
+      left: 'Recuperas tu entrada',
+      starting: 'Empezando la mano',
+      started: 'Las cartas llegan en unos segundos',
+      cancelling: 'Terminando la mesa',
+      cancelled: 'Mesa terminada, las entradas se devuelven',
       dealing: 'Repartiendo las cartas',
       dealt: 'Las cartas están sobre la mesa',
     },
@@ -1063,7 +1380,7 @@ const es: Dict = {
       'Esto no es una ronda de este juego. Las rondas diarias se nombran YYYY-MM-DD, las horarias YYYY-MM-DDTHH, las de la ruleta YYYY-MM-DDTHH:MM y las de Adivina el número por su número.',
     pruned: 'Esta ronda ya no está on-chain',
     prunedHint:
-      'La cuenta de una ronda de la ruleta se cierra una hora después de que termine la ronda, y su renta vuelve al jackpot; una ronda en la que nadie jugó nunca tuvo cuenta. Su sorteo queda en el historial de transacciones del programa.',
+      'La cuenta de una ronda de la ruleta se cierra una hora después de que termine la ronda, y su renta va al pozo semanal; una ronda en la que nadie jugó nunca tuvo cuenta. Su sorteo queda en el historial de transacciones del programa.',
     kicker: 'Ronda',
     nobody: 'Nadie jugó en esta ronda',
     beFirst: 'Compra el primer boleto de esta ronda.',
@@ -1077,6 +1394,7 @@ const es: Dict = {
     settle: 'Liquidar esta ronda',
     sold: 'Boletos vendidos',
     price: 'Precio del boleto',
+    minBet: 'Apuesta mínima',
     fee: 'Comisión de la casa',
     slot: 'Slot fijado',
     check: 'Verificar el sorteo',
@@ -1087,6 +1405,8 @@ const es: Dict = {
     randomness: 'Aleatoriedad',
     winning: 'Boleto ganador',
     winningFormula: 'primeros 8 bytes como u64 mod {count} = {drawn}; el boleto más cercano tiene el {number}',
+    winningFormulaRoulette:
+      'primeros 8 bytes como u64 mod {count} = {drawn}; el número con apuestas más cercano es el {number}',
     guessFormula:
       'primeros 8 bytes como u64 mod {left} (números aún no probados) = {r}, menor que {batch} (intentos de la comprobación): la compra #{index} encontró el número',
     ok: 'El sorteo es correcto.',
@@ -1180,8 +1500,15 @@ const es: Dict = {
       notPrunable: 'Solo se pueden eliminar las rondas de la ruleta.',
       feeNotCollected: 'La comisión de esta ronda aún no se cobró.',
       pruneTooEarly: 'Una ronda se queda on-chain durante una hora después de terminar.',
+      invalidBet: 'Una apuesta necesita números del 0 al 99 y un importe en cada uno.',
+      betTooLow: 'La apuesta está por debajo del mínimo de la mesa.',
+      notWinningBet: 'Esta no es una apuesta ganadora.',
+      betWon: 'Esta apuesta ganó: se paga, no se cierra.',
       stakeTooLow: 'La apuesta está por debajo del mínimo de la mesa.',
       tableNotOpen: 'Esta mesa ya no está abierta.',
+      seatTaken: 'Ese asiento acaba de ocuparse. Elige otro.',
+      tableStarted: 'La mesa ya ha empezado: sus asientos están cerrados.',
+      alreadySeated: 'Ya estás sentado en esta mesa.',
       tableNotJoined: 'Esta mesa no está esperando su reparto.',
       tableNotDealt: 'En esta mesa aún no se han repartido las cartas.',
       ownTable: 'No puedes unirte a tu propia mesa.',
@@ -1296,9 +1623,9 @@ const es: Dict = {
           'Un boleto es un número, del 0 al número más alto fijado en la configuración del programa, o del 0 al 99 en la ruleta. Cada número solo puede tenerlo un boleto por ronda.',
         price:
           'Cada juego tiene su propio precio de boleto y su propia comisión de la casa. Se copian, junto con el número más alto, cuando abre una ronda, y se mantienen fijos durante esa ronda. La comisión nunca puede superar el 20 % del pozo. Al comprar, nunca pagas más que el precio que se te mostró.',
-        pot: 'El precio de cada boleto va al pozo de la ronda, que guarda la propia cuenta de la ronda en Solana. En las loterías se sortea un número al azar del 0 al número más alto y gana el boleto más cercano a él; en caso de empate, gana el número más bajo. En la ruleta se sortea un número al azar del 0 al 99 y gana el boleto más cercano a él en la rueda, donde el 99 está junto al 0; en caso de empate gana el número anterior al sorteado, y el 30 % del jackpot de la ruleta se suma al pozo en el sorteo. En Adivina el número, los nuevos intentos se comprueban por lotes: un lote contiene el número con una probabilidad igual a sus intentos divididos entre los números aún no probados, la misma que tendría un número oculto al abrir la ronda.',
-        draw: 'Cuando una ronda de lotería ha terminado, o en cuanto hay nuevos intentos esperando una comprobación, cualquiera puede cerrar la ronda, sortearla y pagarla. El dueño del boleto ganador recibe el 80 % del pozo, la comisión de la casa va a la tesorería y el resto queda en el programa para sortearse en la siguiente ronda del juego (en la ruleta, en su jackpot).',
-        rent: 'La cuenta de un boleto también guarda un pequeño depósito de renta, que recuperas al cerrar el boleto una vez pagada su ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda en Solana como registro público de la ronda. En la ruleta, el jackpot le devuelve esa renta al primer comprador de la ronda cuando tiene suficiente, y una vez pagada la ronda, su cuenta puede cerrarse una hora después de que termine, y su renta vuelve al jackpot. En las loterías y en la ruleta, cada boleto paga además la renta de los 4 bytes que su número ocupa en esa cuenta, que no se le devuelve al comprador.',
+        pot: 'El precio de cada boleto va al pozo de la ronda, que guarda la propia cuenta de la ronda en Solana. En las loterías se sortea un número al azar del 0 al número más alto y gana el boleto más cercano a él; en caso de empate, gana el número más bajo. En la ruleta, los jugadores apuestan los importes que eligen a los números del 0 al 99, y varios jugadores pueden apostar al mismo número; se sortea un número al azar del 0 al 99 y gana el número con apuestas más cercano a él en la rueda, donde el 99 está junto al 0; en caso de empate gana el número anterior al sorteado. En el número ganador gana la apuesta más alta, y las apuestas más altas iguales se reparten el premio a partes iguales. En Adivina el número, los nuevos intentos se comprueban por lotes: un lote contiene el número con una probabilidad igual a sus intentos divididos entre los números aún no probados, la misma que tendría un número oculto al abrir la ronda.',
+        draw: 'Cuando una ronda de lotería ha terminado, o en cuanto hay nuevos intentos esperando una comprobación, cualquiera puede cerrar la ronda, sortearla y pagarla. El dueño del boleto ganador recibe el 80 % del pozo, la comisión de la casa va a la tesorería y el resto queda en el programa para sortearse en la siguiente ronda del juego. En la ruleta, los ganadores reciben el 50 % de las apuestas de la ronda, la comisión de la casa va a la tesorería y el resto va al pozo semanal de la ruleta, que guarda el programa. Los sábados y domingos (UTC), cada sorteo de la ruleta da con el pozo semanal con una probabilidad entre el número de minutos que le quedan al fin de semana, incluido el minuto de esa ronda; los ganadores de una ronda que da con él reciben además el 90 % del pozo semanal, y el 10 % queda en él.',
+        rent: 'La cuenta de un boleto también guarda un pequeño depósito de renta, que recuperas al cerrar el boleto una vez pagada su ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda en Solana como registro público de la ronda. En la ruleta, la cuenta de la apuesta de un jugador guarda un depósito de renta que se le devuelve al jugador una vez sorteada la ronda; el pozo semanal paga la renta de la cuenta de la ronda cuando tiene suficiente (si no, la paga el primer jugador de la ronda, y no se le devuelve), y una vez pagada la ronda, su cuenta puede cerrarse una hora después de que termine, y su renta va al pozo semanal. En las loterías, cada boleto paga además la renta de los 4 bytes que su número ocupa en esa cuenta, que no se le devuelve al comprador.',
         queens:
           'Queens se juega entre dos jugadores, no por rondas. Ambos ponen la misma apuesta, que guarda la cuenta propia de la partida en Solana. El programa reparte a cada jugador un rey, de una a tres damas y un comodín a partir de un hash de bloque que nadie conoce cuando se une el segundo jugador, comprueba cada movimiento y ambos relojes, y paga: quien gana recibe las dos apuestas menos la comisión de la casa, y unas tablas devuelven cada apuesta sin comisión. Un jugador al que se le agota el reloj pierde, salvo que al otro jugador no le quede dama, torre ni peón, en cuyo caso son tablas. Una partida a la que nadie se unió devuelve su apuesta al jugador que la abrió.',
       },
@@ -1508,10 +1835,10 @@ const es: Dict = {
       },
       odds: {
         title: 'Conoce las probabilidades',
-        same: 'En las loterías gana el boleto más cercano a un número al azar: tu probabilidad es la parte del rango de números que queda más cerca de tus números que de los de cualquier otra persona. En Adivina el número, cada comprobación encuentra el número con una probabilidad igual a los nuevos intentos divididos entre los números que aún no se han probado.',
+        same: 'En las loterías gana el boleto más cercano a un número al azar: tu probabilidad es la parte del rango de números que queda más cerca de tus números que de los de cualquier otra persona. En la ruleta gana la apuesta más alta al número más cercano a un número al azar: tu probabilidad es la parte de la rueda más cercana a los números donde tu apuesta es la más alta, y una apuesta más alta de otro jugador te quita un número. En Adivina el número, cada comprobación encuentra el número con una probabilidad igual a los nuevos intentos divididos entre los números que aún no se han probado.',
         label:
           'Ningún número da más suerte que otro: el número sorteado tiene la misma probabilidad de ser cualquier número del rango.',
-        fee: 'El ganador recibe el 80 % del pozo. La comisión de la casa, que el programa limita al 20 %, sale del resto, y lo que queda va a la siguiente ronda del juego. Así que, tomando a todos los jugadores en conjunto, los boletos devuelven el dinero gastado en ellos menos esa comisión: en promedio, un boleto devuelve menos de lo que cuesta.',
+        fee: 'El ganador recibe el 80 % del pozo. La comisión de la casa, que el programa limita al 20 %, sale del resto, y lo que queda va a la siguiente ronda del juego. En la ruleta, los ganadores reciben el 50 % de las apuestas de una ronda, y lo que la comisión deja de la otra mitad va al pozo semanal, que se paga a los ganadores de una ronda del fin de semana. Así que, tomando a todos los jugadores en conjunto, los boletos y las apuestas devuelven el dinero gastado en ellos menos esa comisión: en promedio, un boleto o una apuesta devuelve menos de lo que cuesta.',
         nothing: 'Nada en el sitio cambia estas probabilidades.',
       },
       final: {

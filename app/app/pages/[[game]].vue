@@ -126,7 +126,8 @@ let leftAt = 0;
         <LotteryPlayPanel v-else class="enter lg:col-span-2" style="--i: 2" />
         <div class="flex min-w-0 flex-col gap-7 lg:col-start-3 lg:row-span-2 lg:row-start-1">
           <LotteryLiveBar class="enter" style="--i: 3" :feed="feed" />
-          <LotteryTicketsPanel class="enter lg:flex-1" style="--i: 4" />
+          <RouletteBetsPanel v-if="game === GameKind.Roulette" class="enter lg:flex-1" style="--i: 4" />
+          <LotteryTicketsPanel v-else class="enter lg:flex-1" style="--i: 4" />
         </div>
         <LotteryHistoryPanel class="enter lg:col-span-2" style="--i: 5" />
       </div>

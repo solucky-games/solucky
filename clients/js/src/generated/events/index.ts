@@ -6,6 +6,13 @@
  * @see https://github.com/codama-idl/codama
  */
 
+export * from './betPlaced';
+export * from './blackjackJoined';
+export * from './blackjackLeft';
+export * from './blackjackOpened';
+export * from './blackjackRefunded';
+export * from './blackjackSettled';
+export * from './blackjackStarted';
 export * from './configUpdated';
 export * from './feeCollected';
 export * from './gameUpdated';
@@ -13,6 +20,12 @@ export * from './matchDealt';
 export * from './matchEnded';
 export * from './matchJoined';
 export * from './matchOpened';
+export * from './pokerChipsBought';
+export * from './pokerLeft';
+export * from './pokerOpened';
+export * from './pokerRefunded';
+export * from './pokerSettled';
+export * from './pokerStarted';
 export * from './prizeClaimed';
 export * from './roundClosed';
 export * from './roundDrawn';
@@ -21,5 +34,7 @@ export * from './tableCancelled';
 export * from './tableClosed';
 export * from './tableDealt';
 export * from './tableJoined';
+export * from './tableLeft';
 export * from './tableOpened';
+export * from './tableStarted';
 export * from './ticketPurchased';

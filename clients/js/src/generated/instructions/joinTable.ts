@@ -14,6 +14,8 @@ import {
   getBytesEncoder,
   getStructDecoder,
   getStructEncoder,
+  getU16Decoder,
+  getU16Encoder,
   getU64Decoder,
   getU64Encoder,
   SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
@@ -53,7 +55,7 @@ export function getJoinTableDiscriminatorBytes(): ReadonlyUint8Array {
 
 export type JoinTableInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
-  TAccountJoiner extends string | AccountMeta<string> = string,
+  TAccountPlayer extends string | AccountMeta<string> = string,
   TAccountConfig extends string | AccountMeta<string> = string,
   TAccountTable extends string | AccountMeta<string> = string,
   TAccountSystemProgram extends string | AccountMeta<string> = '11111111111111111111111111111111',
@@ -62,9 +64,9 @@ export type JoinTableInstruction<
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
-      TAccountJoiner extends string
-        ? WritableSignerAccount<TAccountJoiner> & AccountSignerMeta<TAccountJoiner>
-        : TAccountJoiner,
+      TAccountPlayer extends string
+        ? WritableSignerAccount<TAccountPlayer> & AccountSignerMeta<TAccountPlayer>
+        : TAccountPlayer,
       TAccountConfig extends string ? ReadonlyAccount<TAccountConfig> : TAccountConfig,
       TAccountTable extends string ? WritableAccount<TAccountTable> : TAccountTable,
       TAccountSystemProgram extends string ? ReadonlyAccount<TAccountSystemProgram> : TAccountSystemProgram,
@@ -72,16 +74,17 @@ export type JoinTableInstruction<
     ]
   >;
 
-export type JoinTableInstructionData = { discriminator: ReadonlyUint8Array; stake: bigint; side: Side };
+export type JoinTableInstructionData = { discriminator: ReadonlyUint8Array; side: Side; entry: bigint; feeBps: number };
 
-export type JoinTableInstructionDataArgs = { stake: number | bigint; side: SideArgs };
+export type JoinTableInstructionDataArgs = { side: SideArgs; entry: number | bigint; feeBps: number };
 
 export function getJoinTableInstructionDataEncoder(): FixedSizeEncoder<JoinTableInstructionDataArgs> {
   return transformEncoder(
     getStructEncoder([
       ['discriminator', fixEncoderSize(getBytesEncoder(), 8)],
-      ['stake', getU64Encoder()],
       ['side', getSideEncoder()],
+      ['entry', getU64Encoder()],
+      ['feeBps', getU16Encoder()],
     ]),
     (value) => ({ ...value, discriminator: JOIN_TABLE_DISCRIMINATOR }),
   );
@@ -90,8 +93,9 @@ export function getJoinTableInstructionDataEncoder(): FixedSizeEncoder<JoinTable
 export function getJoinTableInstructionDataDecoder(): FixedSizeDecoder<JoinTableInstructionData> {
   return getStructDecoder([
     ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
-    ['stake', getU64Decoder()],
     ['side', getSideDecoder()],
+    ['entry', getU64Decoder()],
+    ['feeBps', getU16Decoder()],
   ]);
 }
 
@@ -103,32 +107,33 @@ export function getJoinTableInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type JoinTableAsyncInput<
-  TAccountJoiner extends InstructionSignerInput = InstructionSignerInput,
+  TAccountPlayer extends InstructionSignerInput = InstructionSignerInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountTable extends InstructionAccountInput = InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  joiner: TAccountJoiner;
+  player: TAccountPlayer;
   config?: TAccountConfig;
   table: TAccountTable;
   systemProgram?: TAccountSystemProgram;
-  stake: JoinTableInstructionDataArgs['stake'];
   side: JoinTableInstructionDataArgs['side'];
+  entry: JoinTableInstructionDataArgs['entry'];
+  feeBps: JoinTableInstructionDataArgs['feeBps'];
 };
 
 export async function getJoinTableInstructionAsync<
-  TAccountJoiner extends InstructionSignerInput,
+  TAccountPlayer extends InstructionSignerInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountTable extends InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: JoinTableAsyncInput<TAccountJoiner, TAccountConfig, TAccountTable, TAccountSystemProgram>,
+  input: JoinTableAsyncInput<TAccountPlayer, TAccountConfig, TAccountTable, TAccountSystemProgram>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): Promise<
   JoinTableInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountJoiner, InstructionAccountInputAddress<TAccountJoiner>>,
+    ResolvedInstructionAccountMeta<TAccountPlayer, InstructionAccountInputAddress<TAccountPlayer>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
     ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
@@ -143,7 +148,7 @@ export async function getJoinTableInstructionAsync<
 
   // Original accounts.
   const originalAccounts = {
-    joiner: { value: input.joiner ?? null, isSigner: true, isWritable: true },
+    player: { value: input.player ?? null, isSigner: true, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
     table: { value: input.table ?? null, isSigner: false, isWritable: true },
     systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
@@ -163,7 +168,7 @@ export async function getJoinTableInstructionAsync<
 
   return Object.freeze({
     accounts: [
-      getAccountMeta('joiner', accounts.joiner),
+      getAccountMeta('player', accounts.player),
       getAccountMeta('config', accounts.config),
       getAccountMeta('table', accounts.table),
       getAccountMeta('systemProgram', accounts.systemProgram),
@@ -172,7 +177,7 @@ export async function getJoinTableInstructionAsync<
     programAddress,
   } as JoinTableInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountJoiner, InstructionAccountInputAddress<TAccountJoiner>>,
+    ResolvedInstructionAccountMeta<TAccountPlayer, InstructionAccountInputAddress<TAccountPlayer>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
     ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
@@ -180,31 +185,32 @@ export async function getJoinTableInstructionAsync<
 }
 
 export type JoinTableInput<
-  TAccountJoiner extends InstructionSignerInput = InstructionSignerInput,
+  TAccountPlayer extends InstructionSignerInput = InstructionSignerInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountTable extends InstructionAccountInput = InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  joiner: TAccountJoiner;
+  player: TAccountPlayer;
   config: TAccountConfig;
   table: TAccountTable;
   systemProgram?: TAccountSystemProgram;
-  stake: JoinTableInstructionDataArgs['stake'];
   side: JoinTableInstructionDataArgs['side'];
+  entry: JoinTableInstructionDataArgs['entry'];
+  feeBps: JoinTableInstructionDataArgs['feeBps'];
 };
 
 export function getJoinTableInstruction<
-  TAccountJoiner extends InstructionSignerInput,
+  TAccountPlayer extends InstructionSignerInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountTable extends InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: JoinTableInput<TAccountJoiner, TAccountConfig, TAccountTable, TAccountSystemProgram>,
+  input: JoinTableInput<TAccountPlayer, TAccountConfig, TAccountTable, TAccountSystemProgram>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): JoinTableInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<TAccountJoiner, InstructionAccountInputAddress<TAccountJoiner>>,
+  ResolvedInstructionAccountMeta<TAccountPlayer, InstructionAccountInputAddress<TAccountPlayer>>,
   ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
   ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
   ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
@@ -218,7 +224,7 @@ export function getJoinTableInstruction<
 
   // Original accounts.
   const originalAccounts = {
-    joiner: { value: input.joiner ?? null, isSigner: true, isWritable: true },
+    player: { value: input.player ?? null, isSigner: true, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
     table: { value: input.table ?? null, isSigner: false, isWritable: true },
     systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
@@ -235,7 +241,7 @@ export function getJoinTableInstruction<
 
   return Object.freeze({
     accounts: [
-      getAccountMeta('joiner', accounts.joiner),
+      getAccountMeta('player', accounts.player),
       getAccountMeta('config', accounts.config),
       getAccountMeta('table', accounts.table),
       getAccountMeta('systemProgram', accounts.systemProgram),
@@ -244,7 +250,7 @@ export function getJoinTableInstruction<
     programAddress,
   } as JoinTableInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountJoiner, InstructionAccountInputAddress<TAccountJoiner>>,
+    ResolvedInstructionAccountMeta<TAccountPlayer, InstructionAccountInputAddress<TAccountPlayer>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
     ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
@@ -257,7 +263,7 @@ export type ParsedJoinTableInstruction<
 > = {
   programAddress: Address<TProgram>;
   accounts: {
-    joiner: TAccountMetas[0];
+    player: TAccountMetas[0];
     config: TAccountMetas[1];
     table: TAccountMetas[2];
     systemProgram: TAccountMetas[3];
@@ -283,7 +289,7 @@ export function parseJoinTableInstruction<TProgram extends string, TAccountMetas
   return {
     programAddress: instruction.programAddress,
     accounts: {
-      joiner: getNextAccount(),
+      player: getNextAccount(),
       config: getNextAccount(),
       table: getNextAccount(),
       systemProgram: getNextAccount(),
