@@ -12,8 +12,12 @@ import {
   fixEncoderSize,
   getBytesDecoder,
   getBytesEncoder,
+  getOptionDecoder,
+  getOptionEncoder,
   getStructDecoder,
   getStructEncoder,
+  getU16Decoder,
+  getU16Encoder,
   getU64Decoder,
   getU64Encoder,
   SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
@@ -22,12 +26,14 @@ import {
   type AccountMeta,
   type AccountSignerMeta,
   type Address,
-  type FixedSizeCodec,
-  type FixedSizeDecoder,
-  type FixedSizeEncoder,
+  type Codec,
+  type Decoder,
+  type Encoder,
   type Instruction,
   type InstructionWithAccounts,
   type InstructionWithData,
+  type Option,
+  type OptionOrNullable,
   type ReadonlyAccount,
   type ReadonlyUint8Array,
   type WritableAccount,
@@ -55,7 +61,7 @@ export function getOpenTableDiscriminatorBytes(): ReadonlyUint8Array {
 
 export type OpenTableInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
-  TAccountOpener extends string | AccountMeta<string> = string,
+  TAccountCreator extends string | AccountMeta<string> = string,
   TAccountConfig extends string | AccountMeta<string> = string,
   TAccountGame extends string | AccountMeta<string> = string,
   TAccountTable extends string | AccountMeta<string> = string,
@@ -65,9 +71,9 @@ export type OpenTableInstruction<
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
-      TAccountOpener extends string
-        ? WritableSignerAccount<TAccountOpener> & AccountSignerMeta<TAccountOpener>
-        : TAccountOpener,
+      TAccountCreator extends string
+        ? WritableSignerAccount<TAccountCreator> & AccountSignerMeta<TAccountCreator>
+        : TAccountCreator,
       TAccountConfig extends string ? ReadonlyAccount<TAccountConfig> : TAccountConfig,
       TAccountGame extends string ? ReadonlyAccount<TAccountGame> : TAccountGame,
       TAccountTable extends string ? WritableAccount<TAccountTable> : TAccountTable,
@@ -76,69 +82,85 @@ export type OpenTableInstruction<
     ]
   >;
 
-export type OpenTableInstructionData = { discriminator: ReadonlyUint8Array; nonce: bigint; stake: bigint; side: Side };
+export type OpenTableInstructionData = {
+  discriminator: ReadonlyUint8Array;
+  nonce: bigint;
+  entry: bigint;
+  sides: ReadonlyUint8Array;
+  rounds: number;
+  side: Option<Side>;
+};
 
-export type OpenTableInstructionDataArgs = { nonce: number | bigint; stake: number | bigint; side: SideArgs };
+export type OpenTableInstructionDataArgs = {
+  nonce: number | bigint;
+  entry: number | bigint;
+  sides: ReadonlyUint8Array;
+  rounds: number;
+  side: OptionOrNullable<SideArgs>;
+};
 
-export function getOpenTableInstructionDataEncoder(): FixedSizeEncoder<OpenTableInstructionDataArgs> {
+export function getOpenTableInstructionDataEncoder(): Encoder<OpenTableInstructionDataArgs> {
   return transformEncoder(
     getStructEncoder([
       ['discriminator', fixEncoderSize(getBytesEncoder(), 8)],
       ['nonce', getU64Encoder()],
-      ['stake', getU64Encoder()],
-      ['side', getSideEncoder()],
+      ['entry', getU64Encoder()],
+      ['sides', fixEncoderSize(getBytesEncoder(), 2)],
+      ['rounds', getU16Encoder()],
+      ['side', getOptionEncoder(getSideEncoder())],
     ]),
     (value) => ({ ...value, discriminator: OPEN_TABLE_DISCRIMINATOR }),
   );
 }
 
-export function getOpenTableInstructionDataDecoder(): FixedSizeDecoder<OpenTableInstructionData> {
+export function getOpenTableInstructionDataDecoder(): Decoder<OpenTableInstructionData> {
   return getStructDecoder([
     ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
     ['nonce', getU64Decoder()],
-    ['stake', getU64Decoder()],
-    ['side', getSideDecoder()],
+    ['entry', getU64Decoder()],
+    ['sides', fixDecoderSize(getBytesDecoder(), 2)],
+    ['rounds', getU16Decoder()],
+    ['side', getOptionDecoder(getSideDecoder())],
   ]);
 }
 
-export function getOpenTableInstructionDataCodec(): FixedSizeCodec<
-  OpenTableInstructionDataArgs,
-  OpenTableInstructionData
-> {
+export function getOpenTableInstructionDataCodec(): Codec<OpenTableInstructionDataArgs, OpenTableInstructionData> {
   return combineCodec(getOpenTableInstructionDataEncoder(), getOpenTableInstructionDataDecoder());
 }
 
 export type OpenTableAsyncInput<
-  TAccountOpener extends InstructionSignerInput = InstructionSignerInput,
+  TAccountCreator extends InstructionSignerInput = InstructionSignerInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountGame extends InstructionAccountInput = InstructionAccountInput,
   TAccountTable extends InstructionAccountInput = InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  opener: TAccountOpener;
+  creator: TAccountCreator;
   config?: TAccountConfig;
   game: TAccountGame;
   table?: TAccountTable;
   systemProgram?: TAccountSystemProgram;
   nonce: OpenTableInstructionDataArgs['nonce'];
-  stake: OpenTableInstructionDataArgs['stake'];
+  entry: OpenTableInstructionDataArgs['entry'];
+  sides: OpenTableInstructionDataArgs['sides'];
+  rounds: OpenTableInstructionDataArgs['rounds'];
   side: OpenTableInstructionDataArgs['side'];
 };
 
 export async function getOpenTableInstructionAsync<
-  TAccountOpener extends InstructionSignerInput,
+  TAccountCreator extends InstructionSignerInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountGame extends InstructionAccountInput,
   TAccountTable extends InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: OpenTableAsyncInput<TAccountOpener, TAccountConfig, TAccountGame, TAccountTable, TAccountSystemProgram>,
+  input: OpenTableAsyncInput<TAccountCreator, TAccountConfig, TAccountGame, TAccountTable, TAccountSystemProgram>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): Promise<
   OpenTableInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
+    ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
     ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
@@ -154,7 +176,7 @@ export async function getOpenTableInstructionAsync<
 
   // Original accounts.
   const originalAccounts = {
-    opener: { value: input.opener ?? null, isSigner: true, isWritable: true },
+    creator: { value: input.creator ?? null, isSigner: true, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
     game: { value: input.game ?? null, isSigner: false, isWritable: false },
     table: { value: input.table ?? null, isSigner: false, isWritable: true },
@@ -172,7 +194,7 @@ export async function getOpenTableInstructionAsync<
   if (!accounts.table.value) {
     accounts.table.value = await findTablePda(
       {
-        opener: getAddressFromResolvedInstructionAccount('opener', accounts.opener.value),
+        creator: getAddressFromResolvedInstructionAccount('creator', accounts.creator.value),
         nonce: getNonNullResolvedInstructionInput('nonce', args.nonce),
       },
       { programAddress },
@@ -184,7 +206,7 @@ export async function getOpenTableInstructionAsync<
 
   return Object.freeze({
     accounts: [
-      getAccountMeta('opener', accounts.opener),
+      getAccountMeta('creator', accounts.creator),
       getAccountMeta('config', accounts.config),
       getAccountMeta('game', accounts.game),
       getAccountMeta('table', accounts.table),
@@ -194,7 +216,7 @@ export async function getOpenTableInstructionAsync<
     programAddress,
   } as OpenTableInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
+    ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
     ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
@@ -203,35 +225,37 @@ export async function getOpenTableInstructionAsync<
 }
 
 export type OpenTableInput<
-  TAccountOpener extends InstructionSignerInput = InstructionSignerInput,
+  TAccountCreator extends InstructionSignerInput = InstructionSignerInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountGame extends InstructionAccountInput = InstructionAccountInput,
   TAccountTable extends InstructionAccountInput = InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  opener: TAccountOpener;
+  creator: TAccountCreator;
   config: TAccountConfig;
   game: TAccountGame;
   table: TAccountTable;
   systemProgram?: TAccountSystemProgram;
   nonce: OpenTableInstructionDataArgs['nonce'];
-  stake: OpenTableInstructionDataArgs['stake'];
+  entry: OpenTableInstructionDataArgs['entry'];
+  sides: OpenTableInstructionDataArgs['sides'];
+  rounds: OpenTableInstructionDataArgs['rounds'];
   side: OpenTableInstructionDataArgs['side'];
 };
 
 export function getOpenTableInstruction<
-  TAccountOpener extends InstructionSignerInput,
+  TAccountCreator extends InstructionSignerInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountGame extends InstructionAccountInput,
   TAccountTable extends InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: OpenTableInput<TAccountOpener, TAccountConfig, TAccountGame, TAccountTable, TAccountSystemProgram>,
+  input: OpenTableInput<TAccountCreator, TAccountConfig, TAccountGame, TAccountTable, TAccountSystemProgram>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): OpenTableInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
+  ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
   ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
   ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
   ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
@@ -246,7 +270,7 @@ export function getOpenTableInstruction<
 
   // Original accounts.
   const originalAccounts = {
-    opener: { value: input.opener ?? null, isSigner: true, isWritable: true },
+    creator: { value: input.creator ?? null, isSigner: true, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
     game: { value: input.game ?? null, isSigner: false, isWritable: false },
     table: { value: input.table ?? null, isSigner: false, isWritable: true },
@@ -264,7 +288,7 @@ export function getOpenTableInstruction<
 
   return Object.freeze({
     accounts: [
-      getAccountMeta('opener', accounts.opener),
+      getAccountMeta('creator', accounts.creator),
       getAccountMeta('config', accounts.config),
       getAccountMeta('game', accounts.game),
       getAccountMeta('table', accounts.table),
@@ -274,7 +298,7 @@ export function getOpenTableInstruction<
     programAddress,
   } as OpenTableInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
+    ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
     ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
@@ -288,7 +312,7 @@ export type ParsedOpenTableInstruction<
 > = {
   programAddress: Address<TProgram>;
   accounts: {
-    opener: TAccountMetas[0];
+    creator: TAccountMetas[0];
     config: TAccountMetas[1];
     game: TAccountMetas[2];
     table: TAccountMetas[3];
@@ -315,7 +339,7 @@ export function parseOpenTableInstruction<TProgram extends string, TAccountMetas
   return {
     programAddress: instruction.programAddress,
     accounts: {
-      opener: getNextAccount(),
+      creator: getNextAccount(),
       config: getNextAccount(),
       game: getNextAccount(),
       table: getNextAccount(),

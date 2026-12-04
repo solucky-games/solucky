@@ -90,8 +90,9 @@ export type DrawRoundInput<
 > = {
   round: TAccountRound;
   /**
-   * Hands its carry to the round when a winner is found (the roulette 30%
-   * of it), and keeps what the winner and the fee leave of the pot.
+   * Hands its carry to the round when a winner is found (the roulette 90%
+   * of it, when a weekend draw hits its weekly pot), and keeps what the
+   * winner and the fee leave of the pot.
    */
   game: TAccountGame;
   /** deserialize on-chain. */
@@ -157,8 +158,9 @@ export type ParsedDrawRoundInstruction<
   accounts: {
     round: TAccountMetas[0];
     /**
-     * Hands its carry to the round when a winner is found (the roulette 30%
-     * of it), and keeps what the winner and the fee leave of the pot.
+     * Hands its carry to the round when a winner is found (the roulette 90%
+     * of it, when a weekend draw hits its weekly pot), and keeps what the
+     * winner and the fee leave of the pot.
      */
     game: TAccountMetas[1];
     /** deserialize on-chain. */

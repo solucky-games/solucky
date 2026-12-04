@@ -1,21 +1,29 @@
 //! S☉Lucky: four lottery games and baccarat on Solana.
 //!
-//! Players buy numbered tickets at a fixed price; a number can only be held by
-//! one ticket per round. In the daily and hourly lotteries and the roulette,
-//! once the period is over anyone can close the round and draw a random
-//! number: the closest held number wins (around the roulette's wheel of 0 to
-//! 99, the distance wraps). In Guess the number, guesses are checked in
-//! batches until one finds the round's number. The winner gets 80% of the
-//! pot, the house fee comes out of the rest, and what is left carries over to
-//! the game's next round. The roulette's carry is a jackpot instead: 30% of it
-//! joins each round, it pays back the rent of each round's opener, and gets
-//! it back when an old round is pruned. Every step after a purchase is
+//! In the daily and hourly lotteries, players buy numbered tickets at a fixed
+//! price; a number can only be held by one ticket per round. Once the period
+//! is over anyone can close the round and draw a random number: the closest
+//! held number wins. In Guess the number, guesses are checked in batches
+//! until one finds the round's number. The winner gets 80% of the pot, the
+//! house fee comes out of the rest, and what is left carries over to the
+//! game's next round.
+//!
+//! In the roulette, a round every minute, players stake what they choose on
+//! the numbers 0 to 99 of a wheel. The closest number with a stake wins,
+//! the distance wrapping around the wheel; on it, the highest stake takes
+//! 50% of the round's bets, and equal highest stakes split it. The house fee
+//! comes out of the other half and the rest joins the weekly pot. On
+//! Saturday and Sunday (UTC) each draw hits the weekly pot with one chance
+//! in the minutes the weekend has left: the round's winners then take 90% of
+//! it. The weekly pot also pays the rent of the rounds it opens, and gets it
+//! back when an old round is pruned. Every step after a purchase is
 //! permissionless.
 //!
-//! Baccarat is played one against another: a player opens a table with a
-//! stake on Player or Banker, a second player takes the other side, and a
-//! slot pinned at that moment deals the hand; anyone can deal it, and the
-//! deal pays the players (`baccarat.rs` holds the rules).
+//! Baccarat is played one side against the other: a creator opens a table
+//! with an entry and the seats of Player and of Banker, players pay the
+//! entry for a seat, and a slot pinned when the hand starts deals it; anyone
+//! can deal it, and the deal pays the winning side, the creator's royalty
+//! and the house's fee (`baccarat.rs` holds the rules).
 //!
 //! Copyright (c) 2022-2026 Nexow, Inc. (https://nexow.studio). MIT License.
 
@@ -143,35 +151,76 @@ pub mod solucky {
         instructions::close_ticket::handle_close_ticket(ctx)
     }
 
+    /// Roulette: stakes lamports on numbers of the round on sale, opening
+    /// the round if needed. Each entry puts its stake on every number of its
+    /// mask. With a quick-buy session, its key signs, the session pays and
+    /// the bet belongs to the session's owner.
+    pub fn place_bets(
+        ctx: Context<PlaceBets>,
+        period: u32,
+        bets: Vec<Stake>,
+        country: [u8; 2],
+    ) -> Result<()> {
+        instructions::place_bets::handle_place_bets(ctx, period, bets, country)
+    }
+
+    /// Roulette: pays a winning bet and gives its rent back.
+    pub fn claim_bet(ctx: Context<ClaimBet>) -> Result<()> {
+        instructions::claim_bet::handle_claim_bet(ctx)
+    }
+
+    /// Roulette: gives back the rent of a bet that did not win.
+    pub fn close_bet(ctx: Context<CloseBet>) -> Result<()> {
+        instructions::close_bet::handle_close_bet(ctx)
+    }
+
     /// Closes a settled roulette round an hour after it ends; its rent goes
-    /// back to the jackpot.
+    /// to the weekly pot.
     pub fn prune_round(ctx: Context<PruneRound>) -> Result<()> {
         instructions::prune_round::handle_prune_round(ctx)
     }
 
-    /// Opens a baccarat table: `stake` on `side`, waiting for a second player.
-    pub fn open_table(ctx: Context<OpenTable>, nonce: u64, stake: u64, side: Side) -> Result<()> {
-        instructions::open_table::handle_open_table(ctx, nonce, stake, side)
+    /// Opens a baccarat table with its terms; with a `side`, its creator
+    /// takes a seat.
+    pub fn open_table(
+        ctx: Context<OpenTable>,
+        nonce: u64,
+        entry: u64,
+        sides: [u8; 2],
+        rounds: u16,
+        side: Option<Side>,
+    ) -> Result<()> {
+        instructions::open_table::handle_open_table(ctx, nonce, entry, sides, rounds, side)
     }
 
-    /// Takes the other side of an open table with the same stake, and pins
-    /// the slot that will deal the hand.
-    pub fn join_table(ctx: Context<JoinTable>, stake: u64, side: Side) -> Result<()> {
-        instructions::join_table::handle_join_table(ctx, stake, side)
+    /// Pays the entry for a seat on a side; the last seat pins the slot
+    /// that deals the hand.
+    pub fn join_table(ctx: Context<JoinTable>, side: Side, entry: u64, fee_bps: u16) -> Result<()> {
+        instructions::join_table::handle_join_table(ctx, side, entry, fee_bps)
     }
 
-    /// Gives an open table's stake and rent back to its opener.
-    pub fn cancel_table(ctx: Context<CancelTable>) -> Result<()> {
+    /// Gives a seated player's entry back before the hand starts.
+    pub fn leave_table(ctx: Context<LeaveTable>) -> Result<()> {
+        instructions::leave_table::handle_leave_table(ctx)
+    }
+
+    /// The creator starts a hand before the table is full.
+    pub fn start_table(ctx: Context<StartTable>) -> Result<()> {
+        instructions::leave_table::handle_start_table(ctx)
+    }
+
+    /// The creator ends a table between hands: entries back, rent back.
+    pub fn cancel_table<'info>(ctx: Context<'info, CancelTable<'info>>) -> Result<()> {
         instructions::cancel_table::handle_cancel_table(ctx)
     }
 
-    /// Deals a joined table from the pinned slot's hash and pays the players.
-    pub fn deal_table(ctx: Context<DealTable>) -> Result<()> {
+    /// Deals a table from the pinned slot's hash and pays the winning side.
+    pub fn deal_table<'info>(ctx: Context<'info, DealTable<'info>>) -> Result<()> {
         instructions::deal_table::handle_deal_table(ctx)
     }
 
-    /// Closes a dealt table an hour later: the house's take to the treasury,
-    /// the rent back to the opener.
+    /// Closes a table an hour after its last deal: the house's take to the
+    /// treasury, the rent back to the creator.
     pub fn close_table(ctx: Context<CloseTable>) -> Result<()> {
         instructions::close_table::handle_close_table(ctx)
     }
@@ -250,5 +299,126 @@ pub mod solucky {
     /// the rent back to the opener.
     pub fn close_match(ctx: Context<CloseMatch>) -> Result<()> {
         instructions::queens_match::handle_close_match(ctx)
+    }
+
+    /// Sets the key that deals poker and reports its tables.
+    pub fn set_dealer(ctx: Context<SetDealer>, key: Pubkey) -> Result<()> {
+        instructions::poker_table::handle_set_dealer(ctx, key)
+    }
+
+    /// Opens a poker table with its creator's terms.
+    pub fn open_poker_table(
+        ctx: Context<OpenPokerTable>,
+        nonce: u64,
+        terms: PokerTerms,
+    ) -> Result<()> {
+        instructions::poker_table::handle_open_poker_table(ctx, nonce, terms)
+    }
+
+    /// Buys chips at a poker table: takes a free seat, or adds to the
+    /// buyer's own. `terms` are the ones the buyer accepted.
+    pub fn buy_poker_chips(
+        ctx: Context<BuyPokerChips>,
+        seat: u8,
+        amount: u64,
+        terms: PokerTerms,
+    ) -> Result<()> {
+        instructions::poker_table::handle_buy_poker_chips(ctx, seat, amount, terms)
+    }
+
+    /// Leaves a poker table before its first hand, with the buy-in back.
+    pub fn leave_poker_table(ctx: Context<LeavePokerTable>) -> Result<()> {
+        instructions::poker_table::handle_leave_poker_table(ctx)
+    }
+
+    /// Gives the rent of a poker table nobody sits at back to its creator.
+    pub fn cancel_poker_table(ctx: Context<CancelPokerTable>) -> Result<()> {
+        instructions::poker_table::handle_cancel_poker_table(ctx)
+    }
+
+    /// The dealer starts a poker table with two players or more.
+    pub fn start_poker_table(ctx: Context<StartPokerTable>) -> Result<()> {
+        instructions::poker_table::handle_start_poker_table(ctx)
+    }
+
+    /// The dealer reports a poker table's places, first place first: the
+    /// prizes go to their wallets, the royalty to the creator.
+    pub fn settle_poker_table<'info>(
+        ctx: Context<'info, SettlePokerTable<'info>>,
+        places: [u8; 3],
+    ) -> Result<()> {
+        instructions::poker_table::handle_settle_poker_table(ctx, places)
+    }
+
+    /// Sends every buy-in of a poker table back, a day after it started
+    /// without being settled.
+    pub fn refund_poker_table<'info>(ctx: Context<'info, RefundPokerTable<'info>>) -> Result<()> {
+        instructions::poker_table::handle_refund_poker_table(ctx)
+    }
+
+    /// Closes a paid or refunded poker table an hour later: the house's
+    /// take to the treasury, the rent back to the creator.
+    pub fn close_poker_table(ctx: Context<ClosePokerTable>) -> Result<()> {
+        instructions::poker_table::handle_close_poker_table(ctx)
+    }
+
+    /// Opens a blackjack table: the entry, the players on each side and the
+    /// hands a side must win.
+    pub fn open_blackjack_table(
+        ctx: Context<OpenBlackjackTable>,
+        nonce: u64,
+        entry: u64,
+        sides: [u8; 2],
+        target: u8,
+    ) -> Result<()> {
+        instructions::blackjack_table::handle_open_blackjack_table(ctx, nonce, entry, sides, target)
+    }
+
+    /// Takes a free seat at a blackjack table for its entry. `entry` is the
+    /// one the player accepted.
+    pub fn join_blackjack_table(
+        ctx: Context<JoinBlackjackTable>,
+        seat: u8,
+        entry: u64,
+    ) -> Result<()> {
+        instructions::blackjack_table::handle_join_blackjack_table(ctx, seat, entry)
+    }
+
+    /// Leaves a blackjack table before its first hand, with the entry back.
+    pub fn leave_blackjack_table(ctx: Context<LeaveBlackjackTable>) -> Result<()> {
+        instructions::blackjack_table::handle_leave_blackjack_table(ctx)
+    }
+
+    /// Gives the rent of a blackjack table nobody sits at back to its creator.
+    pub fn cancel_blackjack_table(ctx: Context<CancelBlackjackTable>) -> Result<()> {
+        instructions::blackjack_table::handle_cancel_blackjack_table(ctx)
+    }
+
+    /// The dealer starts a blackjack table whose seats are all taken.
+    pub fn start_blackjack_table(ctx: Context<StartBlackjackTable>) -> Result<()> {
+        instructions::blackjack_table::handle_start_blackjack_table(ctx)
+    }
+
+    /// The dealer reports the side that won a blackjack table: its players
+    /// share the prize, a tenth of the pot goes to the creator.
+    pub fn settle_blackjack_table<'info>(
+        ctx: Context<'info, SettleBlackjackTable<'info>>,
+        side: u8,
+    ) -> Result<()> {
+        instructions::blackjack_table::handle_settle_blackjack_table(ctx, side)
+    }
+
+    /// Sends every entry of a blackjack table back, an hour after it started
+    /// without being settled.
+    pub fn refund_blackjack_table<'info>(
+        ctx: Context<'info, RefundBlackjackTable<'info>>,
+    ) -> Result<()> {
+        instructions::blackjack_table::handle_refund_blackjack_table(ctx)
+    }
+
+    /// Closes a paid or refunded blackjack table an hour later: the house's
+    /// take to the treasury, the rent back to the creator.
+    pub fn close_blackjack_table(ctx: Context<CloseBlackjackTable>) -> Result<()> {
+        instructions::blackjack_table::handle_close_blackjack_table(ctx)
     }
 }

@@ -1,26 +1,32 @@
 <script setup lang="ts">
 import {
-  closestNumber,
-  getRoundSize,
-  getTicketSize,
+  type Board,
+  closestStaked,
+  fetchBoard,
+  GameKind,
+  getBetSize,
+  leadShare,
   type LotteryKind,
-  MAX_TICKETS_PER_TRANSACTION,
+  MAX_BET_ENTRIES,
   msUntilClose,
+  POCKETS,
   prizeFor,
+  raised,
   RoundStatus,
-  winShare,
+  stakeEntries,
 } from '@solucky/client';
 
 /**
- * The roulette's casino table: the wheel, the felt and your bets. While the
- * minute runs, the croupier calls for bets and the wheel turns slowly; tap
- * free numbers on the felt to stack your chips, then place them all at once
- * from your wallet (or quick buy). Every wallet's chips land on the felt as
- * their purchases confirm, read from the chain, with a nudge over the live
- * socket so they show at once. In the minute's last seconds bets close and
- * the ball is launched; seconds after the minute, once the round is drawn
- * on-chain, it drops into the drawn number, and the bet closest to it
- * around the wheel takes the pot.
+ * The roulette's casino table: the weekly pot, the wheel, the felt and your
+ * chips. While the minute runs, the croupier calls for bets and the wheel
+ * turns slowly; pick a chip and tap numbers, sections or colors on the felt
+ * to stack your stakes, then place them all at once from your wallet (or
+ * quick buy). Every wallet's stakes show on the felt as they confirm, read
+ * from the chain, with a nudge over the live socket so they show at once. In
+ * the minute's last seconds bets close and the ball is launched; seconds
+ * after the minute, once the round is drawn on-chain, it drops into the
+ * drawn number, and the highest stake on the number closest to it around
+ * the wheel takes half of the bets.
  */
 const { t } = useI18n();
 const lottery = useLottery();
@@ -30,12 +36,11 @@ const {
   pot,
   round,
   rounds,
-  tickets,
-  myTickets,
+  board,
+  bets,
+  myBet,
+  myStakes,
   ticketPrice,
-  takenNumbers,
-  maxNumber,
-  ring,
   config,
   configMissing,
   busy,
@@ -43,6 +48,7 @@ const {
   error,
 } = lottery;
 const { connected, balance, address } = useWallet();
+const { client } = useSolana();
 const { country } = useCountry();
 const live = useLive();
 const sound = useSound();
@@ -51,21 +57,11 @@ const toast = useToast();
 const quick = useQuickBuy();
 const { rentPerByte } = useRent();
 
-const pockets = computed(() => ring.value ?? maxNumber.value + 1);
 const left = computed(() =>
   period.value === null ? 0 : msUntilClose(kind.value as LotteryKind, period.value, now.value),
 );
 /** The last seconds of the minute: no more bets. */
 const closing = computed(() => left.value < CLOSING_MS);
-
-// Your chips, before they are placed. They go with the minute, and drop any number someone else takes first.
-const selected = ref(new Set<number>());
-watch(period, () => (selected.value = new Set()));
-watch(takenNumbers, (taken) => {
-  if ([...selected.value].some((n) => taken.has(n))) {
-    selected.value = new Set([...selected.value].filter((n) => !taken.has(n)));
-  }
-});
 
 // The pause only stops a new round from opening.
 const paused = computed(() => (config.value?.data.paused ?? false) && !round.value);
@@ -75,70 +71,51 @@ const roundOpen = computed(() => {
 });
 const open = computed(() => !closing.value && roundOpen.value && !configMissing.value && !paused.value);
 
-function toggle(n: number) {
-  if (busy.value) return;
+// The chip in hand: one of the rack's, or an amount typed in. The table's minimum bet until one is picked.
+const rack = computed(() => (ticketPrice.value === null ? [] : chipRack(ticketPrice.value)));
+const picked = ref<bigint | null>(null);
+const typed = ref<number | null>(null);
+const chip = computed(() => picked.value ?? ticketPrice.value ?? 0n);
+function pick(amount: bigint) {
+  picked.value = amount;
+  typed.value = null;
+  sound.play('click');
+}
+watch(typed, (sol) => {
+  if (sol !== null && sol > 0) picked.value = BigInt(Math.round(sol * 1e9));
+});
+
+// Your chips, before they are placed: each tap adds the chip in hand to its numbers. They go with the minute.
+const taps = ref<{ numbers: number[]; stake: bigint }[]>([]);
+watch(period, () => (taps.value = []));
+const slip = computed(() => slipOf(taps.value));
+const total = computed(() => [...slip.value.values()].reduce((a, b) => a + b, 0n));
+
+function add(numbers: number[]) {
+  if (busy.value || chip.value <= 0n) return;
   live.touchKeypad();
-  const next = new Set(selected.value);
-  if (next.has(n)) next.delete(n);
-  else next.add(n);
-  selected.value = next;
+  taps.value = [...taps.value, { numbers, stake: chip.value }];
   sound.play('click');
 }
 
-/** An outside bet's free numbers: all of them join your chips, or leave them if they are all in. */
-function toggleArea(numbers: number[]) {
-  if (busy.value) return;
-  live.touchKeypad();
-  const next = new Set(selected.value);
-  const all = numbers.every((n) => next.has(n));
-  for (const n of numbers) {
-    if (all) next.delete(n);
-    else next.add(n);
-  }
-  selected.value = next;
+function undo() {
+  taps.value = taps.value.slice(0, -1);
   sound.play('click');
 }
 
 function clear() {
-  selected.value = new Set();
+  taps.value = [];
   sound.play('click');
 }
 
-/** Adds a random free number to your chips. */
-function luckyDip() {
-  const free = Array.from({ length: pockets.value }, (_, n) => n).filter(
-    (n) => !takenNumbers.value.has(n) && !selected.value.has(n),
-  );
-  const pick = free[Math.floor(Math.random() * free.length)];
-  if (pick === undefined) return;
-  toggle(pick);
-}
-
-/** Adds the free number that would win the widest arc of the wheel now. */
-function bestPick() {
-  const spot = ringBestSpot(sortNumbers([...takenNumbers.value, ...selected.value]), pockets.value);
-  if (spot === null) luckyDip();
-  else toggle(spot);
-}
-
 // What placing them costs and what they would win.
-const count = computed(() => selected.value.size);
-const mine = computed(() => myTickets.value.map((ticket) => ticket.data.number));
-const cost = computed(() =>
-  ticketPrice.value === null || rentPerByte.value === null || count.value === 0
-    ? null
-    : batchCost({
-        price: ticketPrice.value,
-        count: count.value,
-        transactions: Math.ceil(count.value / MAX_TICKETS_PER_TRANSACTION),
-        lottery: true,
-        roundExists: !!round.value,
-        ticketSize: getTicketSize(),
-        roundSize: getRoundSize(),
-        rentPerByte: rentPerByte.value,
-      }),
-);
-const quickPays = computed(() => count.value > 0 && quick.covers(lottery.sessionCost(count.value)));
+/** Your stakes by number once your chips are placed, and the board then. */
+const after = computed(() => myStakes.value.map((stake, n) => stake + (slip.value.get(n) ?? 0n)));
+const boardAfter = computed(() => raised(board.value, myStakes.value, after.value));
+const tooMany = computed(() => stakeEntries(slip.value).length > MAX_BET_ENTRIES);
+const tooLow = computed(() => ticketPrice.value !== null && total.value > 0n && total.value < ticketPrice.value);
+const cost = computed(() => (total.value === 0n ? null : lottery.stakeCost(total.value)));
+const quickPays = computed(() => total.value > 0n && quick.covers(lottery.stakeCost(total.value, 0)));
 const block = computed(() =>
   buyBlock({
     price: ticketPrice.value,
@@ -164,52 +141,49 @@ const placeLabel = computed(() => {
   if (block.value === 'notEnough') return t('pick.notEnough');
   if (block.value === 'loading') return t('pick.loading');
   if (block.value === 'over') return t('pick.over');
-  const price = ticketPrice.value === null ? '…' : formatSol(ticketPrice.value * BigInt(Math.max(1, count.value)));
-  return t('roulette.place', { n: count.value, price }, count.value);
+  if (tooMany.value) return t('roulette.tooMany');
+  if (ticketPrice.value === null) return t('pick.loading');
+  if (tooLow.value || total.value === 0n) return t('roulette.minimum', { price: formatSol(ticketPrice.value) });
+  return t('roulette.place', { price: formatSol(total.value) });
 });
-/** Your bets' share of the wheel, with the chips about to be placed. */
-const chance = computed(() => {
-  const yours = new Set([...mine.value, ...selected.value]);
-  if (!yours.size) return null;
-  return winShare([...takenNumbers.value, ...selected.value], yours, pockets.value - 1, pockets.value);
-});
+const canPlace = computed(
+  () => total.value > 0n && !tooMany.value && !tooLow.value && (block.value === null || block.value === 'busy'),
+);
+/** The share of the wheel closest to the numbers you lead, with the chips about to be placed. */
+const chance = computed(() =>
+  after.value.some((stake) => stake > 0n) ? leadShare(boardAfter.value.top, after.value) : null,
+);
 const chanceShown = useTween(() => chance.value ?? 0, 500);
-/** The pockets your bets would win, lit on the wheel's rim. */
+/** The pockets that go to a number you lead, lit on the wheel's rim. */
 const covered = computed(() => {
-  const yours = new Set([...mine.value, ...selected.value]);
-  if (!yours.size) return new Set<number>();
-  const all = [...takenNumbers.value, ...selected.value];
   const won = new Set<number>();
-  for (let pocket = 0; pocket < pockets.value; pocket++) {
-    const winner = closestNumber(all, pocket, pockets.value);
-    if (winner !== null && yours.has(winner)) won.add(pocket);
+  for (let pocket = 0; pocket < POCKETS; pocket++) {
+    const n = closestStaked(boardAfter.value.top, pocket);
+    if (n !== null && after.value[n]! > 0n && after.value[n] === boardAfter.value.top[n]) won.add(pocket);
   }
   return won;
 });
-// If you win, the pot grows by your chips.
-const prizeIfYouWin = computed(() =>
-  prizeFor(pot.value + (ticketPrice.value ?? 0n) * BigInt(Math.max(1, count.value))),
-);
+// If you win alone, with your chips in the pot.
+const prizeIfYouWin = computed(() => prizeFor(pot.value + total.value, GameKind.Roulette));
 const prizeShown = useTween(() => Number(prizeIfYouWin.value));
+/** The numbers your chips are on, with what each gets. */
+const stacks = computed(() => [...slip.value].sort(([a], [b]) => a - b));
 
 const burst = useTemplateRef<{ fire: (count?: number, fly?: boolean) => void }>('burst');
 
 async function place() {
-  if (block.value !== null || count.value === 0) {
+  if (!canPlace.value || block.value !== null) {
     sound.play('wrong');
     return;
   }
   sound.play('commit');
   // A code the picker doesn't know (the host may report one) stays private.
   const code = country.value && COUNTRY_CODES.includes(country.value) ? country.value : null;
-  const signature = await lottery.buyMany(
-    [...selected.value].sort((a, b) => a - b),
-    code,
-  );
+  const signature = await lottery.placeBets(slip.value, code);
   sound.play(signature ? 'committed' : 'wrong');
   if (signature) {
     burst.value?.fire();
-    selected.value = new Set();
+    taps.value = [];
   }
 }
 
@@ -229,7 +203,7 @@ const justEnded = computed(() =>
 const spinning = computed(() => {
   const ended = justEnded.value?.data.status;
   if (ended === RoundStatus.Open || ended === RoundStatus.Closed) return true;
-  return closing.value && tickets.value.length > 0;
+  return closing.value && bets.value.length > 0;
 });
 const result = computed(() =>
   lastDrawn.value ? { key: lastDrawn.value.address, number: lastDrawn.value.data.drawnNumber } : null,
@@ -248,21 +222,45 @@ const shown = computed(() => (lastDrawn.value && lastDrawn.value.address === lan
 /** The ball is coming to rest on a new draw (the next minute's bets are already open). */
 const landing = computed(() => !!result.value && landedKey.value !== null && result.value.key !== landedKey.value);
 
+// The last spin's board: how many top stakes shared the prize, and what the weekly pot added to each.
+const shownBoard = shallowRef<{ key: string; board: Board } | null>(null);
+watch(
+  () => shown.value?.address,
+  async (key) => {
+    if (!key) return;
+    const read = await fetchBoard(client.rpc, key).catch(() => null);
+    if (read && shown.value?.address === key) shownBoard.value = { key, board: read };
+  },
+  { immediate: true },
+);
+const outcome = computed(() =>
+  shown.value && shownBoard.value?.key === shown.value.address ? shownBoard.value.board : null,
+);
+
+// Your stakes of each round, kept while the page is open: bets are closed once a round is paid.
+const staked = new Map<number, readonly bigint[]>();
+watch([period, myBet], ([p, bet]) => {
+  if (p !== null && bet) staked.set(p, bet.data.stakes);
+});
+
 const cheered = new Set<string>();
 function onLanded() {
   if (!lastDrawn.value) return;
   landedKey.value = lastDrawn.value.address;
   sound.play('commit');
 }
-// Once the ball has stopped on a round you won, and it is paid: the table celebrates.
-watch(shown, (r) => {
-  if (!r || r.data.status !== RoundStatus.Settled || cheered.has(r.address)) return;
+// Once the ball has stopped on a round where you held the top stake of the winning number: the table celebrates.
+watch([shown, outcome], ([r, result]) => {
+  if (!r || !result || cheered.has(r.address)) return;
   cheered.add(r.address);
-  if (r.data.winner !== address.value) return;
+  const n = r.data.winningNumber;
+  const mine = staked.get(r.data.period)?.[n] ?? 0n;
+  if (!address.value || mine === 0n || mine !== result.top[n]) return;
   sound.play('pot');
   burst.value?.fire(40, false);
   toast.add({
     title: t('reveal.youWon', { amount: formatSol(r.data.payout, 3) }),
+    description: result.weekly > 0n ? t('roulette.weeklyWon', { amount: formatSol(result.weekly, 3) }) : undefined,
     icon: 'i-lucide-trophy',
     color: 'success',
   });
@@ -278,6 +276,8 @@ const call = computed(() => {
 <template>
   <LotterySurface hero>
     <div class="grid grid-cols-1 gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-9">
+      <RouletteWeeklyPot class="lg:col-span-2" />
+
       <!-- The wheel, the croupier's call over it, and the last spin under it. -->
       <div class="flex min-w-0 flex-col items-center gap-5">
         <p class="kicker flex items-center gap-3 rounded-full px-5 py-2 text-sm text-highlighted shadow-(--neu-in-sm)">
@@ -288,8 +288,8 @@ const call = computed(() => {
           />
           {{ call }}
         </p>
-        <RouletteWheel :ring="pockets" :spinning="spinning" :result="result" :covered="covered" @landed="onLanded" />
-        <div class="min-h-[3.5rem] text-center" aria-live="polite">
+        <RouletteWheel :ring="POCKETS" :spinning="spinning" :result="result" :covered="covered" @landed="onLanded" />
+        <div class="min-h-[4.5rem] text-center" aria-live="polite">
           <p v-if="spinning || landing" class="kicker text-secondary">{{ t('roulette.spinning') }}</p>
           <template v-else-if="shown">
             <p class="kicker text-[0.6rem]">
@@ -300,11 +300,19 @@ const call = computed(() => {
             </p>
             <p class="text-sm text-muted">
               {{
-                t('roulette.closestWins', {
-                  number: formatNumber(shown.data.winningNumber),
-                  prize: formatSol(shown.data.payout, 3),
-                })
+                t(
+                  'roulette.closestWins',
+                  {
+                    number: formatNumber(shown.data.winningNumber),
+                    prize: formatSol(shown.data.payout, 3),
+                    n: outcome?.winners ?? 1,
+                  },
+                  outcome?.winners ?? 1,
+                )
               }}
+            </p>
+            <p v-if="outcome && outcome.weekly > 0n" class="text-sm text-secondary">
+              {{ t('roulette.weeklyWon', { amount: formatSol(outcome.weekly, 3) }) }}
             </p>
           </template>
         </div>
@@ -329,16 +337,47 @@ const call = computed(() => {
           </p>
         </header>
 
+        <!-- The rack: the chip each tap on the felt adds. -->
+        <div class="flex flex-wrap items-center gap-2" role="group" :aria-label="t('roulette.chips')">
+          <span class="kicker text-[0.65rem]">{{ t('roulette.chips') }}</span>
+          <UButton
+            v-for="amount in rack"
+            :key="String(amount)"
+            :label="`◎${formatSol(amount)}`"
+            size="sm"
+            color="neutral"
+            :variant="chip === amount && typed === null ? 'solid' : 'soft'"
+            class="rounded-full font-mono"
+            :class="chip === amount && typed === null ? 'shadow-(--neu-in-sm)' : 'shadow-(--neu-xs)'"
+            :aria-label="t('roulette.chip', { amount: formatSol(amount) })"
+            :aria-pressed="chip === amount && typed === null"
+            dir="ltr"
+            @click="pick(amount)"
+          />
+          <UInputNumber
+            v-model="typed"
+            :min="0"
+            :step="0.01"
+            :format-options="{ maximumFractionDigits: 6 }"
+            size="sm"
+            orientation="vertical"
+            class="w-44"
+            :placeholder="t('roulette.custom')"
+            :aria-label="t('roulette.custom')"
+          />
+        </div>
+
         <RouletteFelt
-          :ring="pockets"
-          :tickets="tickets"
+          :ring="POCKETS"
+          :board="board"
+          :bets="bets"
           :wallet="address"
-          :selected="selected"
+          :mine="myStakes"
+          :slip="slip"
           :open="open && !busy"
           :drawn="shown?.data.drawnNumber ?? null"
           :winning="shown?.data.winningNumber ?? null"
-          @toggle="toggle"
-          @area="toggleArea"
+          @add="add"
         />
 
         <UAlert
@@ -354,31 +393,40 @@ const call = computed(() => {
         <div class="space-y-3 rounded-[1.5rem] p-4 shadow-(--neu-in-sm)">
           <div class="flex items-center justify-between gap-3">
             <span class="kicker text-[0.65rem]">{{ t('roulette.slip') }}</span>
-            <UButton
-              v-if="count"
-              :label="t('roulette.clear')"
-              icon="i-lucide-x"
-              size="xs"
-              color="neutral"
-              variant="ghost"
-              @click="clear"
-            />
-          </div>
-          <p v-if="!count" class="text-xs text-pretty text-muted">{{ t('roulette.hint') }}</p>
-          <ul v-else class="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto" dir="ltr">
-            <li v-for="n in [...selected].sort((a, b) => a - b)" :key="n">
+            <span v-if="taps.length" class="flex gap-1">
               <UButton
-                :label="formatNumber(n)"
-                trailing-icon="i-lucide-x"
+                :label="t('roulette.undo')"
+                icon="i-lucide-undo-2"
                 size="xs"
                 color="neutral"
-                variant="soft"
-                class="rounded-full font-mono"
-                :aria-label="t('roulette.selected', { number: formatNumber(n) })"
-                @click="toggle(n)"
+                variant="ghost"
+                @click="undo"
               />
-            </li>
-          </ul>
+              <UButton
+                :label="t('roulette.clear')"
+                icon="i-lucide-x"
+                size="xs"
+                color="neutral"
+                variant="ghost"
+                @click="clear"
+              />
+            </span>
+          </div>
+          <p v-if="!taps.length" class="text-xs text-pretty text-muted">{{ t('roulette.hint') }}</p>
+          <template v-else>
+            <p class="font-mono text-sm text-highlighted tabular-nums">
+              {{ t('roulette.onNumbers', { total: formatSol(total), n: stacks.length }, stacks.length) }}
+            </p>
+            <ul class="flex max-h-24 flex-wrap gap-1.5 overflow-y-auto" dir="ltr">
+              <li
+                v-for="[n, stake] in stacks"
+                :key="n"
+                class="rounded-full px-2 py-0.5 font-mono text-xs text-toned tabular-nums shadow-(--neu-xs)"
+              >
+                {{ formatNumber(n) }} · ◎{{ formatSol(stake) }}
+              </li>
+            </ul>
+          </template>
           <div class="flex items-baseline justify-between gap-3">
             <span class="kicker text-[0.65rem]">{{ t('batch.share') }}</span>
             <LotteryPercent :ratio="chance === null ? null : chanceShown" class="font-mono text-lg tabular-nums" />
@@ -390,28 +438,6 @@ const call = computed(() => {
           >
             <i />
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <UButton
-              icon="i-lucide-dices"
-              :label="t('pick.dip')"
-              color="secondary"
-              variant="outline"
-              block
-              :disabled="!open"
-              @click="luckyDip"
-            />
-            <UTooltip :text="t('pick.bestHint')">
-              <UButton
-                icon="i-lucide-crosshair"
-                :label="t('pick.best')"
-                color="primary"
-                variant="outline"
-                block
-                :disabled="!open"
-                @click="bestPick"
-              />
-            </UTooltip>
-          </div>
         </div>
 
         <ClientOnly>
@@ -421,7 +447,7 @@ const call = computed(() => {
               size="xl"
               block
               :loading="busy"
-              :disabled="count === 0 || (block !== null && block !== 'busy')"
+              :disabled="!canPlace"
               class="bg-lucky rounded-2xl py-4 text-base font-medium text-white shadow-(--neu-accent) hover:opacity-95 active:shadow-(--neu-in-sm) disabled:opacity-50"
               icon="i-lucide-coins"
               @click="place"
@@ -435,7 +461,9 @@ const call = computed(() => {
         </ClientOnly>
         <p v-if="cost !== null && rentPerByte !== null" class="text-center text-xs text-muted">
           {{ t('batch.total', { sol: formatSol(cost, 4) }) }}
-          {{ t('pick.rent', { rent: formatSol((128n + BigInt(getTicketSize())) * rentPerByte, 5) }) }}
+          <template v-if="!myBet">
+            {{ t('roulette.deposit', { rent: formatSol((128n + BigInt(getBetSize())) * rentPerByte, 4) }) }}
+          </template>
         </p>
       </div>
     </div>

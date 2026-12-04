@@ -5,7 +5,7 @@ const tr: Dict = {
   meta: {
     title: 'S☉Lucky: Solana’da piyango oyunları',
     description:
-      'Her dakika ruleti çevirin, günlük ya da saatlik piyangoda bir sayı seçin veya gizli sayının peşine düşün. Kazanan, havuzun %80’ini alır. Her bilet, havuz ve çekiliş Solana’da yer alır ve herkes tarafından kontrol edilebilir.',
+      'Her dakika ruleti çevirin, günlük ya da saatlik piyangoda bir sayı seçin veya gizli sayının peşine düşün. Piyangoları kazananlar havuzun %80’ini alır; rulet ise her turun bahislerinin yarısını öder ve haftalık bir havuzu doldurur. Her bilet, bahis, havuz ve çekiliş Solana’da yer alır ve herkes tarafından kontrol edilebilir.',
     ogImageAlt: 'S☉Lucky, Solana’da piyango oyunları',
   },
 
@@ -58,6 +58,13 @@ const tr: Dict = {
     failed: 'Bildirimler değiştirilemedi. Yeniden deneyin.',
     lottery: 'Tur {round}: {drawn} çekildi. En yakın bilet, {winning}, ◎{prize} kazanıyor.',
     guess: 'Tur {round}: Sayı {winning} idi. Onu bulan tahmin ◎{prize} kazanıyor.',
+    pokerOn: 'Poker masalarım hakkında bana haber ver',
+    pokerOff: 'Poker bildirimlerini kapat',
+    pokerEnabledHint: 'Poker: Sıra size geldiğinde, bir masa başladığında ve bir ödül ödendiğinde haberiniz olur.',
+    pokerSignIn: 'Hangi masaların sizin olduğunu bilmemiz için önce cüzdanınızla giriş yapın.',
+    pokerTurn: 'Sıra sizde.',
+    pokerStart: 'Masanız başlıyor: İlk el dağıtılıyor.',
+    pokerWon: 'Masa bitti: ◎{prize} cüzdanınızda.',
   },
 
   header: {
@@ -98,7 +105,7 @@ const tr: Dict = {
   },
 
   home: {
-    lead: 'Her dakika dönen bir rulet, her gün bir çekiliş, her saat bir çekiliş ve bulunmayı bekleyen gizli bir sayı. Kazanan, havuzun %80’ini alır; kalanı bir sonraki tura aktarılır. Her bilet, her lamport ve her çekiliş Solana’da yer alır; orada herkes kontrol edebilir.',
+    lead: 'Her dakika dönen bir rulet, her gün bir çekiliş, her saat bir çekiliş ve bulunmayı bekleyen gizli bir sayı. Piyangoları kazananlar havuzun %80’ini alır, kalanı bir sonraki tura aktarılır; rulet ise her turun bahislerinin yarısını öder ve haftalık bir havuzu doldurur. Her bilet, her lamport ve her çekiliş Solana’da yer alır; orada herkes kontrol edebilir.',
     playNow: 'Hemen oynayın',
     howItWorks: 'Nasıl çalışır',
 
@@ -114,7 +121,7 @@ const tr: Dict = {
         locked: {
           title: 'Havuz programda kilitli',
           description:
-            'Bilet ücretleri doğrudan turun hesabına gider. Program bu paranın yalnızca %80’ini kazanan biletin sahibine, kasa payını hazineye, kalanını da oyunun bir sonraki turuna öder. Operatör onu çekemez.',
+            'Bilet ve bahis paraları doğrudan turun hesabına gider. Program bu paradan yalnızca kazananlara paylarını (piyangolarda %80, rulette %50), kasa payını hazineye, kalanını da oyunun bir sonraki turuna ya da rulette haftalık havuza öder. Operatör onu çekemez.',
         },
         draw: {
           title: 'Kimsenin tahmin edemeyeceği bir çekiliş',
@@ -134,7 +141,7 @@ const tr: Dict = {
         limits: {
           title: 'Kasaya kesin sınırlar',
           description:
-            'Program kazanana her zaman havuzun %80’ini öder ve kasa payını %20 ile sınırlar. Fiyat ve pay değişiklikleri yalnızca sonradan açılan turlarda geçerli olur ve bir alıcı, kendisine gösterilen fiyattan asla fazlasını ödemez.',
+            'Program her zaman kazanana bir piyango havuzunun %80’ini ya da kazananlara bir rulet turunun bahislerinin %50’sini öder ve kasa payını %20 ile sınırlar. Fiyat ve pay değişiklikleri yalnızca sonradan açılan turlarda geçerli olur ve bir alıcı, kendisine gösterilen fiyattan asla fazlasını ödemez.',
         },
         guessDraw: {
           title: 'Kimsenin tahmin edemeyeceği bir kontrol',
@@ -161,11 +168,11 @@ const tr: Dict = {
       items: {
         what: {
           q: 'S☉Lucky nedir?',
-          a: 'S☉Lucky, Nexow, Inc. tarafından geliştirilen ve Solana üzerinde çalışan dört piyango oyunudur: rulet, günlük piyango, saatlik piyango ve Sayıyı Tahmin Et. Her bilet, her havuz ve her çekiliş açık kaynaklı bir Solana programının hesabıdır; bu yüzden herkes kontrol edebilir. Kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da oyunun bir sonraki turuna (rulette ise jackpot’una) aktarılır.',
+          a: 'S☉Lucky, Nexow, Inc. tarafından geliştirilen ve Solana üzerinde çalışan dört piyango oyunudur: rulet, günlük piyango, saatlik piyango ve Sayıyı Tahmin Et. Her bilet, her bahis, her havuz ve her çekiliş açık kaynaklı bir Solana programının hesabıdır; bu yüzden herkes kontrol edebilir. Piyangolarda ve Sayıyı Tahmin Et oyununda kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da oyunun bir sonraki turuna aktarılır. Rulette kazananlar turun bahislerinin %50’sini alır; kasa payı diğer yarıdan düşülür, geriye kalan da ruletin haftalık havuzuna gider.',
         },
         roulette: {
           q: 'Rulet nasıl işler?',
-          a: 'Her dakika (UTC) yeni bir tur açılır; çarkta 0 ile 99 arasındaki sayılar sırayla dizilidir ve 99, 0’ın yanındadır. Her sayı, tur başına yalnızca bir bilete ait olabilir. Dakika bittikten birkaç saniye sonra rastgele bir sayı çekilir ve çark üzerinde ona en yakın bilet kazanır; eşitlik durumunda çekilen sayıdan önceki sayı kazanır. Havuz, turun biletleri ile ruletin jackpot’unun %30’undan oluşur: kazanan bunun %80’ini alır, kasa payı kalandan düşülür, geriye kalan da jackpot’a geri döner. Jackpot, yeterli bakiyesi olduğunda turun hesabının kirasını da turu açan oyuncuya geri öder; tur bittikten bir saat sonra bu hesap kapatılır ve kirası jackpot’a geri döner.',
+          a: 'Her dakika (UTC) yeni bir tur açılır; çarkta 0 ile 99 arasındaki sayılar sırayla dizilidir ve 99, 0’ın yanındadır. Her sayıya ne kadar bahis koyacağınızı siz seçersiniz; bir bölüme ya da renge yapılan bahis, kapsadığı her sayıya aynı tutarı koyar ve birkaç oyuncu aynı sayıya bahis yapabilir. Dakika bittikten birkaç saniye sonra rastgele bir sayı çekilir ve çark üzerinde ona en yakın, üzerinde bahis bulunan sayı kazanır; eşitlik durumunda çekilen sayıdan önceki sayı kazanır. Kazanan sayıda en yüksek bahis, turun bahislerinin %50’sini alır; eşit en yüksek bahisler bunu paylaşır. Kasa payı diğer yarıdan düşülür, geriye kalan da haftalık havuza gider. Cumartesi ve pazar günleri (UTC) her çekilişin haftalık havuzu vurma şansı, hafta sonundan kalan dakika sayısında birdir; bu yüzden pazar gününün son turu onu her zaman vurur: o turun kazananları ayrıca haftalık havuzun %90’ını alır, %10’u da sonraki haftaya kalır. Haftalık havuz, yeterli bakiyesi olduğunda turun hesabının kirasını turu açan oyuncu adına öder; tur bittikten bir saat sonra bu hesap kapatılır ve kirası haftalık havuza geri döner.',
         },
         guess: {
           q: 'Sayıyı Tahmin Et nasıl işler?',
@@ -178,11 +185,11 @@ const tr: Dict = {
         },
         price: {
           q: 'Bir bilet ne kadar?',
-          a: 'Her oyunun fiyatı zincir üstünde belirlenir ve o oyunun Oyna sayfasında gösterilir. Bilet hesabı, fiyatın yanı sıra küçük bir kira depozitosu da tutar; tur ödendikten sonra bileti kapatarak bunu geri alırsınız. Bir turun ilk bileti ayrıca turun hesabının kirasını da öder; bu hesap, turun herkese açık kaydı olarak zincir üstünde kalır. Rulette jackpot, yeterli bakiyesi olduğunda bu kirayı geri öder ve hesap, tur bittikten bir saat sonra kapatılır. Piyangolarda ve rulette her bilet, sayısının orada kapladığı 4 baytın bedelini de öder.',
+          a: 'Her oyunun fiyatı zincir üstünde belirlenir ve o oyunun Oyna sayfasında gösterilir; rulette bu fiyat minimum bahistir ve bahislerinizi bunun üzerinde siz seçersiniz. Bilet hesabı, fiyatın yanı sıra küçük bir kira depozitosu da tutar; tur ödendikten sonra bileti kapatarak bunu geri alırsınız. Bir rulet bahsinin depozitosu ise turu çekildikten sonra size iade edilir. Bir turun ilk bileti ayrıca turun hesabının kirasını da öder; bu hesap, turun herkese açık kaydı olarak zincir üstünde kalır. Rulette haftalık havuz, yeterli bakiyesi olduğunda bu kirayı öder ve hesap, tur bittikten bir saat sonra kapatılır. Piyangolarda her bilet, sayısının orada kapladığı 4 baytın bedelini de öder.',
         },
         odds: {
           q: 'Kazanma şansım nasıl hesaplanır?',
-          a: 'Piyangolarda ve rulette çekilen sayıya en yakın bilet kazanır; bu yüzden şansınız, sayı aralığının sizin sayılarınıza başkalarınınkinden daha yakın olan payıdır: diğer biletlerden uzak bir sayı bu aralığın daha büyük bir kısmını kapsar. Ruletin çarkında mesafe çember boyunca ölçülür, yani 99, 0’ın yanındadır. Sayıyı Tahmin Et oyununda her kontrol, sayıyı yeni tahminlerin henüz denenmemiş sayılara oranı kadar bir olasılıkla bulur.',
+          a: 'Piyangolarda çekilen sayıya en yakın bilet kazanır; bu yüzden şansınız, sayı aralığının sizin sayılarınıza başkalarınınkinden daha yakın olan payıdır: diğer biletlerden uzak bir sayı bu aralığın daha büyük bir kısmını kapsar. Rulette, 99’un 0’ın yanında olduğu çark üzerinde çekilen sayıya en yakın, üzerinde bahis bulunan sayı kazanır ve o sayıda en yüksek bahis kazanır: şansınız, çarkın, bahsinizin en yüksek olduğu sayılara en yakın olan payıdır. Sayıyı Tahmin Et oyununda her kontrol, sayıyı yeni tahminlerin henüz denenmemiş sayılara oranı kadar bir olasılıkla bulur.',
         },
         draw: {
           q: 'Turun çekilişini kimse yapmazsa ne olur?',
@@ -206,7 +213,10 @@ const tr: Dict = {
 
     split: {
       title: 'her havuzdan kazanana gider',
+      rouletteTitle: 'her turun bahislerinden kazananlara gider',
       lead: 'Program bunu, tur sonuçlandığında kazanan biletin sahibine öder. Kasa payı kalan {rest} içinden düşülür, geriye kalan da oyunun bir sonraki turuna aktarılır.',
+      rouletteLead:
+        'Program bunu, tur sonuçlandığında kazanan sayıdaki en yüksek bahse öder; eşit en yüksek bahisler bunu paylaşır. Kasa payı kalan {rest} içinden düşülür, geriye kalan da haftalık havuza gider.',
       winner: 'Kazanan',
       fee: 'Kasa payı',
       carry: 'Sonraki tur',
@@ -360,7 +370,7 @@ const tr: Dict = {
       kicker: 'Rulet · her dakika bir dönüş',
       title: 'Bir sayı seçin.',
       titleEnd: 'Her dakika kazanın.',
-      lead: 'Her dakika yeni bir tur (UTC), 0 ile 99 arasındaki sayılardan oluşan bir çarkta. Boştaki sayıları seçin: dakika bittikten birkaç saniye sonra rastgele bir sayı çekilir ve çark üzerinde ona en yakın bilet havuzun %80’ini kazanır. Her turda jackpot’un %30’u havuza katılır.',
+      lead: 'Her dakika yeni bir tur (UTC), 0 ile 99 arasındaki sayılardan oluşan bir çarkta. Sayılara, bölümlere ya da renklere dilediğiniz kadar bahis koyun: dakika bittikten birkaç saniye sonra rastgele bir sayı çekilir ve çark üzerinde ona en yakın sayıdaki en yüksek bahis, turun bahislerinin %50’sini kazanır. Kalanı, kasa payı düşüldükten sonra, hafta sonundaki bir çekilişin ödediği haftalık havuzu doldurur.',
       how: {
         title: 'Dört adım, dakikada bir dönüş',
         description:
@@ -376,19 +386,19 @@ const tr: Dict = {
         number: {
           title: 'Sayılarınızı seçin',
           description:
-            'Çarkta 0 ile 99 arasındaki boştaki herhangi bir sayı. Her sayı, tur başına yalnızca bir bilete ait olabilir; çarkın daha büyük bir kısmını kapsamak için birkaç sayı alın.',
+            'Bir jeton seçin ve çarkın 0 ile 99 arasındaki sayılarına, bölümlerine ya da renklerine dokunun. Birkaç oyuncu aynı sayıya bahis yapabilir: o sayıdaki en yüksek bahis önde olur.',
           when: 'Dakika bitene kadar',
         },
         pot: {
-          title: 'Jackpot da katılır',
+          title: 'Haftalık havuz büyür',
           description:
-            'Her bilet, fiyatını havuza ekler ve çekilişte ruletin jackpot’unun %30’u da havuza katılır. Jackpot, yeterli bakiyesi olduğunda turun hesabının kirasını da turu açan kişiye geri öder.',
+            'Her bahis turun havuzuna girer. Yarısı kazananlarındır; diğer yarısı, kasa payı düşüldükten sonra haftalık havuza gider. Bu havuz, yeterli bakiyesi olduğunda turun hesabının kirasını da turu açan kişi adına öder.',
           when: 'Dakika boyunca',
         },
         win: {
           title: 'Çark durunca kazanın',
           description:
-            'Rastgele bir sayı çekilir ve çark üzerinde ona en yakın bilet havuzun %80’ini kazanır. Kasa payı kalandan düşülür; geriye kalan da jackpot’a geri döner.',
+            'Rastgele bir sayı çekilir ve çark üzerinde ona en yakın sayıdaki en yüksek bahis, turun bahislerinin %50’sini kazanır; eşit en yüksek bahisler bunu paylaşır. Cumartesi ve pazar günleri (UTC) bir çekiliş, haftalık havuzun %90’ını da ödeyebilir.',
           when: 'Dakika bittikten saniyeler sonra',
         },
       },
@@ -416,10 +426,12 @@ const tr: Dict = {
   /** Short labels over the numbers in the panels. */
   stat: {
     tickets: 'Biletler',
+    bets: 'Bahisler',
     players: 'Oyuncular',
     countries: 'Ülkeler',
     ticket: 'Bilet',
     yourTickets: 'Biletleriniz',
+    yourBets: 'Bahisleriniz',
     winChance: 'Kazanma şansı',
     chance: 'Şans',
     todaysPot: 'Havuz',
@@ -557,8 +569,8 @@ const tr: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Önceki turdan aktarılan ◎{carry} dahil',
-    jackpot: 'Çekilişte eklenen ◎{carry} dahil: ◎{jackpot} tutarındaki jackpot’un %30’u',
     split: 'Kazanana %80 · {fee} kasa payı · kalanı bir sonraki tura',
+    splitRoulette: 'Kazananlara %50 · {fee} kasa payı · kalanı haftalık havuza',
     inPlay: 'Oyundaki sayılar',
     empty: 'Henüz bilet yok',
     beFirst: 'Bu turda bir sayı seçen ilk kişi siz olun.',
@@ -572,7 +584,7 @@ const tr: Dict = {
     tag: 'Oyunlar',
     title: 'Oynamanın dört yolu',
     description:
-      'Piyangolarda ve Sayıyı Tahmin Et oyununda 0 ile {max} arası, ruletin çarkında ise 0 ile 99 arası sayılar. Kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da bir sonraki tura aktarılır.',
+      'Piyangolarda ve Sayıyı Tahmin Et oyununda 0 ile {max} arası, ruletin çarkında ise 0 ile 99 arası sayılar. Piyangolarda ve Sayıyı Tahmin Et oyununda kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da bir sonraki tura aktarılır. Rulet, kazananlarına her turun bahislerinin yarısını öder ve haftalık bir havuzu doldurur.',
     /** On a game's page, over the cards of the three others. */
     others: 'Oynamanın üç yolu daha',
     discover: 'Keşfedin',
@@ -581,19 +593,20 @@ const tr: Dict = {
     poker: {
       name: 'Poker',
       short: 'Poker',
-      description: 'Poker S☉Lucky’ye geliyor. Henüz açık değil.',
+      description:
+        'Solana’da Texas Hold’em turnuva masaları: Kendi giriş ücretiniz, blind’larınız ve ödüllerinizle bir masa açın ya da bir masaya oturun. Kazananların ödülleri cüzdanlarına ödenir.',
     },
     blackjack: {
       name: 'Blackjack',
       short: 'Blackjack',
       description:
-        'Bire bir blackjack: başka bir oyuncuya karşı canlı ve sırayla oynayın, 21’e olabildiğince yaklaşın. Ücretsiz oyun, SOL bahsi yok.',
+        'Canlı blackjack, 1 ila 3 oyunculu iki taraf arasında: bir masa açın ya da SOL cinsinden giriş ücretini ödeyip bir koltuğa oturun; ellerini kazanan taraf potu alır. Herkes izleyebilir.',
     },
     baccarat: {
       name: 'Bakara',
       short: 'Bakara',
       description:
-        'Bire bir bakara: Oyuncu’ya ya da Bankacı’ya SOL yatırın, karşı tarafı başka biri alır ve kartları ikinizin de önceden bilemeyeceği bir slot dağıtır.',
+        'Her tarafında 1 ila 4 koltuk bulunan canlı masalarda bakara: masanın SOL cinsinden giriş ücretini ödeyip Oyuncu’nun ya da Bankacı’nın yanına oturun; kartları kimsenin önceden bilemeyeceği bir slot dağıtır ve kazanan taraf potu paylaşır. Herkes izleyebilir.',
     },
     queens: {
       name: 'Queens',
@@ -605,7 +618,7 @@ const tr: Dict = {
       name: 'Rulet',
       short: 'Rulet',
       description:
-        'Her dakika 100 sayılık bir çarkta bir çekiliş. Çark üzerinde çekilen sayıya en yakın bilet kazanır ve jackpot’un %30’u her havuza katılır.',
+        'Her dakika 100 sayılık bir çarkta bir çekiliş. Dilediğiniz kadar bahis koyun: çekilen sayıya en yakın sayıdaki en yüksek bahis, turun bahislerinin yarısını kazanır; kalanı da kasa payı düşüldükten sonra hafta sonu ödenen haftalık havuzu doldurur.',
     },
     daily: {
       name: 'Günlük piyango',
@@ -642,36 +655,64 @@ const tr: Dict = {
     perGuess: 'Her tahmin: sonraki kontrolde {n} ihtimalde 1',
   },
 
-  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  /** The roulette's casino table on its play page: the wheel, the felt, your chips and the weekly pot. */
   roulette: {
-    /** The croupier's calls over the wheel. */
     placeBets: 'Bahislerinizi yapın',
     noMoreBets: 'Bahisler kapandı',
     spinning: 'Dönüyor…',
     last: 'Son dönüş',
     landed: 'Top {number} sayısında durdu',
-    closestWins: 'En yakın bahis, {number}, ◎{prize} kazanıyor',
-    /** The felt: one button per number, named for screen readers. */
+    closestWins:
+      'En yakın bahis: {number}. En yüksek bahis ◎{prize} alıyor | En yakın bahis: {number}. En yüksek {n} bahsin her biri ◎{prize} alıyor',
+    weeklyWon: 'Haftalık havuzdan gelen ◎{amount} dahil',
     table: 'Rulet masası, 0 ile {max} arası sayılar',
-    free: '{number}, boş',
-    taken: '{number}, {who} bahis yaptı',
-    mine: '{number}, sizin bahsiniz',
-    selected: '{number}, jetonlarınızda',
-    /** Your chips, before they are placed. */
+    free: '{number}, bahis yok',
+    taken: '{number}, en yüksek bahis ◎{stake}, {who}',
+    mine: '{number}, ◎{stake} tutarındaki bahsiniz önde',
+    tied: '{number}, ◎{stake} tutarındaki bahsiniz liderliği paylaşıyor',
+    outbid: '{number}, ◎{mine} tutarındaki bahsiniz ◎{stake} tutarının gerisinde',
+    selected: '{number}, jetonlarınızda ◎{stake}',
     slip: 'Jetonlarınız',
-    hint: 'Jetonlarınızı dizmek için masadaki boş sayılara dokunun, ardından hepsini tek seferde koyun. Her sayıya tur başına bir bahis yapılabilir ve çarkın çevresinde topa en yakın bahis kazanır.',
-    place: '◎{price} karşılığında {n} bahis yapın | ◎{price} karşılığında {n} bahis yapın',
+    hint: 'Bir jeton seçin, ardından sayılara, bir bölüme ya da bir renge dokunun: her dokunuş, jetonu kapsanan her sayıya ekler. Çarkın çevresinde topa en yakın, üzerinde bahis bulunan sayı kazanır. O sayıda en yüksek bahis ödülü alır; eşit en yüksek bahisler ödülü paylaşır.',
+    place: '◎{price} koyun',
+    minimum: 'Minimum bahis: ◎{price}',
+    tooMany: 'Çok fazla farklı bahis tutarı var: daha az jeton değeri kullanın',
+    placing: 'Rulete ◎{amount} konuyor',
+    placed: '◎{amount} tutarındaki bahsiniz masada.',
     clear: 'Temizle',
+    undo: 'Geri al',
+    chips: 'Jeton',
+    chip: '◎{amount} jeton',
+    custom: 'Başka tutar (SOL)',
+    onNumbers: '{n} sayıda ◎{total} | {n} sayıda ◎{total}',
+    deposit: 'Bahsiniz için, çekilişten sonra iade edilen ◎{rent} tutarında bir depozito içerir.',
+    leading: 'Önde',
+    sharing: 'Liderliği paylaşıyor',
+    behind: 'Geride',
+    noBets: 'Bu dakika henüz bahis yok. İlk siz olun.',
+    yourNone: 'Bu turdaki bahisleriniz burada sayı sayı görünür.',
+    numbers: '{n} sayı | {n} sayı',
     outside: 'Dış bahisler',
     red: 'Kırmızı',
     black: 'Siyah',
     even: 'Çift',
     odd: 'Tek',
-    /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Her dakika',
+    /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    weekly: {
+      title: 'Haftalık havuz',
+      grows:
+        'Her turun yarısı, kasa payı düşüldükten sonra buraya girer. Cumartesi ya da pazar günü (UTC) yapılan bir çekiliş bunun %90’ını öder.',
+      opens: 'Hafta sonunun başlamasına kalan süre',
+      live: 'Bu tur: fazladan ◎{prize} ödeme şansı 1/{n}',
+      sure: 'Hafta sonunun son turu: kazananları fazladan ◎{prize} alır',
+      split: '%90 o turun kazananlarına · %10 sonraki haftaya kalır',
+    },
   },
 
+  /** The card games’ playing cards (poker, blackjack, baccarat), named for screen readers. */
   cards: {
+    /** One card face up: its rank (Ace, King…) and its suit (spades, hearts…). */
     card: '{suit} {rank}',
     down: 'Kapalı kart',
     ranks: {
@@ -694,45 +735,257 @@ const tr: Dict = {
 
   poker: {
     table: 'Poker masası, Texas Hold’em',
+    tag: 'Texas Hold’em · turnuva masaları',
+    intro:
+      'Kendi koşullarınızla bir masa açın ya da bir masaya oturun. Jetonlar SOL ile satın alınır; satılan jetonlar ödüldür ve masa bittiğinde kazananların cüzdanlarına ödenir.',
     you: 'Siz',
-    seat: 'Koltuk {n}',
     dealer: 'Krupiye',
     board: 'Ortak kartlar',
     pot: 'Pot',
-    fold: 'Pas',
+    fold: 'Çekil',
     check: 'Kontrol',
+    call: 'Gör {chips}',
     raise: 'Yükselt',
+    raiseTo: 'Yükselt: {chips}',
+    betOf: 'Bahis {chips}',
+    allIn: 'Rest',
+    allInFor: 'Rest, {chips}',
+    min: 'Min',
+    halfPot: '½ pot',
+    fullPot: 'Pot',
+    amount: 'Tutar, jeton olarak',
+    sit: 'Otur',
+    sitAt: '{n}. koltuğa otur',
+    empty: 'Boş koltuk',
+    folded: 'Çekildi',
+    away: 'Uzakta',
+    out: 'Elendi',
+    yourTurn: 'Sıra sizde',
+    theirTurn: 'Sıra {name} oyuncusunda',
+    hand: 'El {n}',
+    blinds: 'Blind’lar {sb}/{bb}',
+    blindsUp: 'Blind’lar {time} sonra ikiye katlanır',
+    lateEntry: 'Geç katılım: {time} kaldı',
+    lateClosed: 'Geç katılım kapandı',
+    waiting: 'Oyuncular bekleniyor: İki kişi oturduğunda ilk el dağıtılır.',
+    starting: 'İlk el {n} sn sonra',
+    nextHand: 'Sıradaki el geliyor…',
+    wins: '{name} {chips} kazanıyor',
+    winsWith: '{name}, {hand} ile {chips} kazanıyor',
+    hands: {
+      high: 'yüksek kart',
+      pair: 'per',
+      twoPair: 'döper',
+      trips: 'üçlü',
+      straight: 'kent',
+      flush: 'floş',
+      fullHouse: 'ful',
+      quads: 'kare',
+      straightFlush: 'kent floş',
+    },
+    over: 'Masa bitti',
+    place: '{n}. {name}',
+    paying: 'Ödüller kazananların cüzdanlarına doğru yolda…',
+    back: 'Tüm masalar',
+    gone: 'Bu masa kapalı ya da hiç açılmadı.',
+    loading: 'Masa okunuyor…',
+    offline: 'Masaya bağlanılıyor…',
+    signIn: 'Oynamak için giriş yapın',
+    signInHint: 'Masanın bu koltuğun sizin olduğunu bilmesi için cüzdanınızla giriş yapın.',
+    leave: 'Giriş ücretimle ayrıl',
+    cancel: 'Masayı kapat',
+    moreChips: 'Daha fazla jeton al',
+    rules:
+      'Kartları sitenin sunucusu karıştırır ve dağıtır: Hiçbir kart asla zincir üstünde yer almaz. Masanın hesabı tüm giriş ücretlerini tutar ve sunucunun bildirdiği sıralamaya göre ödeme yapar; başladıktan bir gün sonra hâlâ sonuçlandırılmamış bir masa, her giriş ücretini eksiksiz iade eder.',
+    connect: 'Oynamak için bir cüzdan bağlayın. Herkes izleyebilir.',
+    notSetUp: 'Poker bu ağda henüz açık değil.',
+    paused: 'Yeni masa açma ve jeton satın alma duraklatıldı.',
+    lobby: {
+      title: 'Masalar',
+      empty: 'Henüz masa yok. İlkini siz açın.',
+      open: 'Masa aç',
+      players: '{n}/{seats} oyuncu',
+      buyIn: '◎{min} – ◎{max}',
+      buyInOne: '◎{min}',
+      prize: 'Satılan jetonlar: ◎{pot}',
+      by: 'Açan: {name}',
+      statusOpen: 'Açık',
+      statusLate: 'Geç katılım',
+      statusPlaying: 'Oynanıyor',
+      statusOver: 'Bitti',
+    },
+    terms: {
+      title: 'Masa aç',
+      hint: 'Masa açıldıktan sonra koşullarınız değişmez. Masanın hesabının kirasını siz ödersiniz; masa kapandığında geri alırsınız.',
+      seats: 'Koltuk',
+      minBuy: 'En düşük giriş ücreti (SOL)',
+      maxBuy: 'En yüksek giriş ücreti (SOL)',
+      buyHint: 'En az ◎{min}. Bir jeton ◎0.0001 eder.',
+      smallBlind: 'Küçük blind (jeton)',
+      smallBlindHint: 'Büyük blind bunun iki katıdır: {bb} jeton.',
+      level: 'Blind’ların ikiye katlanma aralığı (dakika)',
+      levelHint: '0 girilirse blind’lar olduğu gibi kalır.',
+      late: 'Geç katılım (dakika)',
+      lateHint:
+        'İlk elden sonra oyuncular bu süre boyunca hâlâ oturabilir veya daha fazla jeton alabilir. Sonrasında jetonu biten oyuncu elenir.',
+      royalty: 'Sizin payınız',
+      royaltyHint: 'Masa ödendiğinde satılan jetonların %{percent} kadarı cüzdanınıza gider. En fazla %30.',
+      winners: 'Ödül alan sıralar',
+      share: '{n}. sıra (%)',
+      sum: 'Payların toplamı %100 olmalı ve en yüksek pay birinciye ait olmalıdır.',
+      tooSmall:
+        'En düşük giriş ücretiyle iki oyuncu olduğunda son ödül, ödenemeyecek kadar küçük kalır. Giriş ücretini yükseltin ya da daha az sıraya ödül verin.',
+      blindTooBig: 'Büyük blind, en düşük giriş ücretinden fazla olamaz.',
+      split: 'Satılan jetonlardan: %{fee} kasa, %{royalty} siz, %{prize} ödüller.',
+      submit: 'Masayı aç',
+    },
+    buy: {
+      title: 'Jeton al',
+      amount: 'Giriş ücreti (SOL)',
+      range: '◎{min} ile ◎{max} arasında.',
+      gets: '{chips} jeton alırsınız.',
+      split: 'Satılan jetonlar ödüldür: {places}. Kasa %{fee}, masayı açan %{royalty} alır.',
+      placeShare: '{n}. sıra %{percent}',
+      submit: '◎{amount} ile masaya gir',
+      closed: 'Bu masa artık jeton satmıyor.',
+    },
+    chat: {
+      title: 'Sohbet',
+      viewers: 'İzleyiciler',
+      players: 'Oyuncular',
+      placeholder: 'Bir şeyler yazın…',
+      send: 'Gönder',
+      empty: 'Henüz bir şey yazılmadı.',
+      signIn: 'Yazmak için giriş yapın.',
+      playersOnly: 'Buraya yalnızca masadaki oyuncular yazar.',
+    },
+    history: {
+      title: 'Oynanan eller',
+      empty: 'Henüz hiçbir el bitmedi.',
+    },
+    news: {
+      sat: '{name} masaya oturdu',
+      left: '{name} masadan ayrıldı',
+      bust: '{name} elendi',
+      blinds: 'Blind’lar artık {sb}/{bb}',
+      over: 'Masa bitti',
+      paid: '{name} ◎{amount} kazanıyor',
+      youPaid: '◎{amount} kazandınız: Cüzdanınızda',
+      yourTurn: 'Poker masasında sıra sizde',
+    },
+    tx: {
+      opening: 'Masa açılıyor',
+      opened: 'Masanız açık',
+      buying: 'Jeton alınıyor',
+      bought: 'Jeton alındı',
+      leaving: 'Masadan ayrılınıyor',
+      left: 'Ayrıldınız, giriş ücretiniz iade edildi',
+      cancelling: 'Masa kapatılıyor',
+      cancelled: 'Masa kapatıldı, kirası iade edildi',
+    },
   },
 
   blackjack: {
-    table: 'Blackjack masası, bire bir',
-    free: 'Ücretsiz oyun',
+    table: 'Blackjack masası',
+    tag: 'Canlı masalar',
+    intro:
+      'Herkesin izleyebildiği masalar. Masanın giriş ücretini ödeyip boş bir koltuğa oturun, salondaki bir oyuncuya meydan okuyun ya da kendi masanızı açın.',
     rules:
-      'İki oyuncu, her elde yeni bir deste. Sırayla kart çekin ya da durun: 21’e en çok yaklaşan kazanır, 21’i geçen hemen kaybeder ve blackjack diğer her 21’i yener. Hamle başına {s} saniye; süre dolunca durursunuz.',
+      '1 ila 3 oyunculu iki taraf, krupiye yok; her elde yeni bir deste. Sırayla kart çekin ya da durun: eli 21’e en yakın olan taraf eli kazanır, 21’i geçen elenir, blackjack diğer her 21’i yener ve eşit eller yeniden oynanır. Hamle başına {s} saniye; süre dolunca durursunuz. Masanın el sayısını ilk kazanan taraf potu alır.',
+    split:
+      'Potun %{winners} kadarı kazanan tarafa gider ve eşit paylaşılır; %{creator} masayı açana, %{house} kasaya gider. Bir saat içinde ödenmeyen masa tüm giriş ücretlerini iade eder.',
     you: 'Siz',
-    opponent: 'Rakip',
-    yourHand: 'Eliniz',
-    theirHand: 'Rakibin eli',
-    idle: 'Başka bir oyuncuya karşı bir el oynayın',
-    connecting: 'Masaya bağlanılıyor…',
-    waiting: 'Rakip bekleniyor…',
-    yourTurn: 'Sıra sizde',
-    theirTurn: 'Sıra rakipte',
-    seconds: '{n} sn',
-    win: 'Kazandınız',
-    lose: 'Kaybettiniz',
-    push: 'Berabere',
+    sideA: 'A tarafı',
+    sideB: 'B tarafı',
+    versus: '{a} - {b}',
+    hand: '{n}. el',
+    firstTo: '{n} el alan kazanır',
+    pot: 'Pot ◎{sol}',
+    entry: 'Giriş ◎{sol}',
+    stood: 'Durdu',
     bust: 'Battı',
-    gone: 'Rakibiniz ayrıldı',
-    againWait: 'Rakibiniz bekleniyor…',
-    againThem: 'Rakibiniz bir el daha istiyor',
-    score: 'Skor {you}–{them}',
-    find: 'Rakip bul',
-    cancel: 'İptal',
+    empty: 'Boş koltuk',
+    sit: 'Otur',
+    sitAt: '◎{sol} karşılığında {n}. koltuğa otur',
+    waiting: 'Oyuncular bekleniyor: {n}/{seats}',
+    starting: 'Tüm koltuklar doldu: kartlar dağıtılıyor…',
+    yourTurn: 'Sıra sizde',
+    theirTurn: 'Sıra {name} oyuncusunda',
+    handWon: 'Eli {side} kazandı',
+    push: 'Berabere: el yeniden oynanıyor',
+    over: 'Masayı {side} kazandı',
+    paying: 'Kazananlara ödeme yapılıyor…',
+    paid: 'Her kazanana ◎{sol}',
     hit: 'Kart çek',
     stand: 'Dur',
-    again: 'Bir el daha',
-    leave: 'Ayrıl',
+    rematch: 'Rövanş',
+    back: 'Tüm masalar',
+    gone: 'Bu masa artık yok',
+    loading: 'Masa yükleniyor…',
+    offline: 'Salona bağlanılıyor…',
+    signIn: 'Oynamak için giriş yapın',
+    signInHint: 'Masanın bu koltuğun sizin olduğunu bilmesi için cüzdanınızla imzalayın. Hiçbir şey harcanmaz.',
+    connect: 'Bir masaya oturmak için cüzdan bağlayın',
+    pickSeat: 'Oynamak için boş bir koltuk seçin',
+    watching: 'Bu masayı izliyorsunuz',
+    leave: 'Giriş ücretimle ayrıl',
+    cancel: 'Masayı kapat',
+    notSetUp: 'Blackjack bu ağda henüz açık değil',
+    paused: 'Oyunlar duraklatıldı: şu anda masa açılamaz ve dolamaz',
+    lobby: {
+      title: 'Masalar',
+      empty: 'Açık masa yok. İlkini siz açın.',
+      open: 'Masa aç',
+      players: '{n}/{seats}',
+      by: 'açan: {name}',
+      statusOpen: 'Açık',
+      statusPlaying: 'Oynanıyor',
+      statusOver: 'Bitti',
+    },
+    floor: {
+      title: 'Oyun salonu',
+      watch: '{name} oyuncusunun masası',
+    },
+    people: {
+      title: 'Salonda',
+      empty: 'Burada henüz kimse giriş yapmadı',
+      signIn: 'Burada görünmek için giriş yapın',
+      challenge: 'Meydan oku',
+      invite: 'Davet et',
+    },
+    open: {
+      title: 'Masa aç',
+      challenge: '{name} oyuncusuna meydan oku',
+      hint: 'İlk koltuğa siz oturur ve giriş ücretini ödersiniz. İlk ele kadar ücretinizi alıp ayrılabilirsiniz.',
+      entry: 'Giriş ücreti (SOL)',
+      entryHint: 'En az ◎{min}. Her koltuk bu ücreti öder.',
+      format: 'Oyuncular',
+      target: 'Kazanmak için el sayısı',
+      split:
+        'Tüm koltuklar dolduğunda pot ◎{pot} olur: sizin tarafınızdaki her kazanana ◎{each}, diğer taraftakine ◎{other}, masa için size ◎{creator} ve kasaya ◎{house}.',
+      submit: '◎{sol} ile aç ve otur',
+    },
+    invite: {
+      toast: '{name} sizi bir masaya davet ediyor: {format}, giriş ücreti ◎{sol}',
+      join: 'Masayı gör',
+      sent: '{name} oyuncusuna davet gönderildi',
+    },
+    news: {
+      sat: '{name} masaya oturdu',
+      left: '{name} masadan ayrıldı',
+      youWon: '◎{sol} kazandınız',
+      yourTurn: 'Blackjack masasında sıra sizde',
+    },
+    tx: {
+      opening: 'Masa açılıyor',
+      opened: 'Masa açık, oturdunuz',
+      joining: 'Koltuğa oturuluyor',
+      joined: 'Oturdunuz',
+      leaving: 'Masadan ayrılınıyor',
+      left: 'Ayrıldınız, giriş ücretiniz iade edildi',
+      cancelling: 'Masa kapatılıyor',
+      cancelled: 'Masa kapatıldı, kirası iade edildi',
+    },
   },
 
   queens: {
@@ -829,50 +1082,115 @@ const tr: Dict = {
       lost: '{label}: zincire ulaşmadı. Yeniden deneyin.',
     },
   },
+
   baccarat: {
     /** The page’s tag. */
-    tag: 'Bire bir',
+    tag: 'Canlı masalar',
     table: 'Bakara masası',
     player: 'Oyuncu',
     banker: 'Bankacı',
     /** Beside a hand’s total, for screen readers. */
     total: 'Toplam {n}',
+    /** Beside a hand of eight or nine with two cards. */
+    natural: 'Doğal',
     you: 'Siz',
-    /** Over the table: each player’s stake. */
-    stakes: 'Kişi başı ◎{amount}',
+    /** What a seat costs each hand. */
+    entry: 'Koltuk başı ◎{amount}',
+    pot: 'Pot ◎{amount}',
+    /** Which hand a table is at: of the hands it plays, or with no limit. */
+    round: '{n}. el / {of}',
+    roundOpen: '{n}. el',
+    /** A table’s creator. */
+    by: 'Masayı açan: {name}',
+    back: 'Tüm masalar',
     playerWins: 'Oyuncu kazandı',
     bankerWins: 'Bankacı kazandı',
     tie: 'Beraberlik',
     youWon: '◎{amount} kazandınız',
     youLost: '◎{amount} kaybettiniz',
     push: 'Beraberlik: ◎{amount} size geri döndü',
-    waiting: 'Karşı tarafı alacak bir oyuncu bekleniyor',
-    waitingSlot: 'İki bahis de yatırıldı. Kartlar birkaç saniye sonraki {slot} slotundan gelecek.',
+    waiting: 'Oyuncular bekleniyor',
+    dealing: 'Koltukların ücreti ödendi. Kartlar birkaç saniye içinde gelecek.',
     deal: 'Kartları dağıt',
-    open: 'Masa aç',
-    stake: 'Bahis (SOL)',
-    minStake: 'En az ◎{amount}',
-    side: 'Tarafınız',
-    openFor: '◎{amount} ile aç',
-    rules:
-      'Diğer oyuncu karşı tarafa aynı miktarı yatırır. Kazanan, %{fee} kasa payı düşülerek iki bahsi de alır; Bankacı kazanırsa bahis üzerinden ayrıca %{commission} komisyon ödenir. Beraberlikte iki bahis de geri verilir.',
-    lobby: 'Açık masalar',
-    emptyLobby: 'Açık masa yok. Bir masa açın ve bir oyuncu bekleyin.',
-    /** A table in the lobby: the side left to take, and who opened it. */
-    takeSide: '{who} karşısında {side} olarak oynayın',
-    join: 'Katıl',
-    yourTable: 'Masanız, bir oyuncu bekleniyor',
-    cancel: 'İptal',
+    /** A player’s own card, face down, waiting to be turned. */
+    tapToTurn: 'Çevirmek için kartınıza dokunun',
+    /** A free seat’s button: the side and the entry. */
+    joinSide: '◎{amount} karşılığında {side} tarafına otur',
+    freeSeat: 'Boş koltuk',
+    /** The creator’s button to deal before every seat is taken, and why it is not there yet. */
+    start: 'Şimdi dağıt',
+    startHint: 'Her tarafta bir oyuncu olduğunda kartları dağıtabilirsiniz.',
+    leave: 'Masadan ayrıl',
+    cancel: 'Masayı sonlandır',
+    nextHand: 'Sonraki eli açmak için bir koltuğa oturun.',
+    over: 'Bu masa ellerini oynadı.',
+    /** Under a table and in the form of a new one: where a pot goes. */
+    split:
+      'Kazanan taraf potun %{prize} kadarını paylaşır; masayı açan %{royalty}, kasa %{fee} alır. Beraberlikte tüm giriş ücretleri geri verilir.',
+    loading: 'Masa aranıyor…',
+    offline: 'Bağlantı yok. Bağlantı gelince masa geri döner.',
+    gone: 'Bu masa kapandı.',
     connect: 'Oynamak için bir cüzdan bağlayın.',
     notSetUp: 'Bakara bu ağda henüz açık değil.',
-    paused: 'Yeni masa açma duraklatıldı.',
+    paused: 'Yeni masa açma ve koltuk alma duraklatıldı.',
+    /** The room’s tables, seen from above. */
+    floor: {
+      title: 'Masalar',
+      empty: 'Açık masa yok. İlkini siz açın.',
+      openOne: 'Masa aç',
+      /** Between the seats of the two sides: 2 vs 2. */
+      vs: '-',
+      open: 'Koltuklar satışta',
+      dealing: 'Dağıtılıyor',
+      over: 'Oynandı',
+    },
+    /** The form of a new table. */
+    terms: {
+      title: 'Masa aç',
+      entry: 'Koltuk giriş ücreti (SOL)',
+      minEntry: 'En az ◎{amount}',
+      format: 'Koltuklar: Oyuncu - Bankacı',
+      playerSeats: 'Oyuncu koltukları',
+      bankerSeats: 'Bankacı koltukları',
+      rounds: 'El sayısı',
+      one: 'Tek el',
+      many: 'Birkaç el',
+      noLimit: 'Sınırsız',
+      seat: 'Koltuğunuz',
+      hostOnly: 'Yalnızca ev sahibi',
+      submit: 'Masayı aç',
+      submitFor: '◎{amount} ile aç ve otur',
+    },
+    /** The signed-in players in the room. */
+    people: {
+      title: 'Salonda',
+      empty: 'Henüz kimse giriş yapmadı.',
+      invite: 'Davet et',
+      invited: 'Davet edildi',
+      signIn: 'Burada görünmek için giriş yapın.',
+    },
+    /** An invitation to a table, as a toast. */
+    invite: {
+      title: '{name} sizi bir masaya davet ediyor',
+      terms: '{player} - {banker}, koltuk başı ◎{amount}',
+      go: 'Masayı gör',
+    },
+    /** The hands a table played, a bead each. */
+    road: {
+      title: 'Oynanan eller',
+      empty: 'Henüz el yok.',
+    },
     tx: {
       opening: 'Masa açılıyor',
-      opened: 'Masanız açık, bir oyuncu bekleniyor',
-      joining: 'Masaya katılınıyor',
-      joined: 'Masaya katıldınız. Kartlar birkaç saniye içinde gelecek',
-      cancelling: 'Masa iptal ediliyor',
-      cancelled: 'Masa iptal edildi, bahsiniz geri döndü',
+      opened: 'Masanız açık',
+      joining: 'Koltuğa oturuluyor',
+      joined: 'Oturdunuz',
+      leaving: 'Masadan ayrılınıyor',
+      left: 'Giriş ücretiniz iade edildi',
+      starting: 'El başlatılıyor',
+      started: 'Kartlar birkaç saniye içinde gelecek',
+      cancelling: 'Masa sonlandırılıyor',
+      cancelled: 'Masa sonlandırıldı, giriş ücretleri iade edildi',
       dealing: 'Kartlar dağıtılıyor',
       dealt: 'Kartlar masada',
     },
@@ -1056,7 +1374,7 @@ const tr: Dict = {
       'Bu, bu oyunun bir turu değil. Günlük turlar YYYY-MM-DD, saatlik turlar YYYY-MM-DDTHH, rulet turları YYYY-MM-DDTHH:MM biçiminde, Sayıyı Tahmin Et turları ise numaralarıyla adlandırılır.',
     pruned: 'Bu tur artık zincir üstünde değil',
     prunedHint:
-      'Bir rulet turunun hesabı, tur bittikten bir saat sonra kapatılır ve kirası jackpot’a geri döner; kimsenin oynamadığı bir turun ise hiç hesabı olmadı. Turun çekilişi, programın işlem geçmişinde kalır.',
+      'Bir rulet turunun hesabı, tur bittikten bir saat sonra kapatılır ve kirası haftalık havuza gider; kimsenin oynamadığı bir turun ise hiç hesabı olmadı. Turun çekilişi, programın işlem geçmişinde kalır.',
     kicker: 'Tur',
     nobody: 'Bu turda kimse oynamadı',
     beFirst: 'Bu turda bilet alan ilk kişi siz olun.',
@@ -1070,6 +1388,7 @@ const tr: Dict = {
     settle: 'Bu turu sonuçlandırın',
     sold: 'Satılan biletler',
     price: 'Bilet fiyatı',
+    minBet: 'Minimum bahis',
     fee: 'Kasa payı',
     slot: 'Sabitlenen slot',
     check: 'Çekilişi kontrol edin',
@@ -1080,6 +1399,8 @@ const tr: Dict = {
     randomness: 'Rastgelelik',
     winning: 'Kazanan bilet',
     winningFormula: 'ilk 8 bayt u64 olarak mod {count} = {drawn}; en yakın biletin sayısı {number}',
+    winningFormulaRoulette:
+      'ilk 8 bayt u64 olarak mod {count} = {drawn}; üzerinde bahis bulunan en yakın sayı {number}',
     guessFormula:
       'ilk 8 bayt u64 olarak mod {left} (henüz denenmemiş sayılar) = {r}, {batch} değerinin altında (kontroldeki tahminler): #{index} numaralı satın alma sayıyı buldu',
     ok: 'Çekiliş doğrulandı.',
@@ -1171,8 +1492,15 @@ const tr: Dict = {
       notPrunable: 'Yalnızca rulet turları temizlenebilir.',
       feeNotCollected: 'Bu turun kasa payı henüz tahsil edilmedi.',
       pruneTooEarly: 'Bir tur, bittikten sonra bir saat boyunca zincir üstünde kalır.',
+      invalidBet: 'Bir bahis için 0 ile 99 arasında sayılar ve her birine bir tutar gerekir.',
+      betTooLow: 'Bahis, masanın alt sınırının altında.',
+      notWinningBet: 'Bu, kazanan bir bahis değil.',
+      betWon: 'Bu bahis kazandı: kapatılmaz, ödenir.',
       stakeTooLow: 'Bahis, masanın alt sınırının altında.',
       tableNotOpen: 'Bu masa artık açık değil.',
+      seatTaken: 'Bu koltuk az önce alındı. Başka birini seç.',
+      tableStarted: 'Masa başladı: koltukları kapandı.',
+      alreadySeated: 'Bu masada zaten oturuyorsun.',
       tableNotJoined: 'Bu masa kart dağıtımını beklemiyor.',
       tableNotDealt: 'Bu masada henüz kart dağıtılmadı.',
       ownTable: 'Kendi masanıza katılamazsınız.',
@@ -1289,9 +1617,9 @@ const tr: Dict = {
           'Bir bilet, 0 ile programın yapılandırmasında belirlenen en yüksek sayı arasındaki, rulette ise 0 ile 99 arasındaki tek bir sayıdır. Her sayı, tur başına yalnızca bir bilete ait olabilir.',
         price:
           'Her oyunun kendi bilet fiyatı ve kasa payı vardır. Bunlar, bir tur açıldığında en yüksek sayıyla birlikte kopyalanır ve o tur boyunca sabit kalır. Kasa payı hiçbir zaman havuzun %20’sinden fazla olamaz. Satın alırken, size gösterilen fiyattan asla fazlasını ödemezsiniz.',
-        pot: 'Her biletin fiyatı, turun Solana’daki kendi hesabında tutulan tur havuzuna girer. Piyangolarda 0 ile en yüksek sayı arasında rastgele bir sayı çekilir ve ona en yakın bilet kazanır; eşitlik durumunda küçük sayı kazanır. Rulette 0 ile 99 arasında rastgele bir sayı çekilir ve 99’un 0’ın yanında olduğu çark üzerinde ona en yakın bilet kazanır; eşitlik durumunda çekilen sayıdan önceki sayı kazanır ve çekilişte ruletin jackpot’unun %30’u havuza katılır. Sayıyı Tahmin Et oyununda yeni tahminler gruplar hâlinde kontrol edilir: bir grubun sayıyı içerme olasılığı, tahminlerinin henüz denenmemiş sayılara oranıdır; bu, tur açılırken gizlenmiş bir sayı için geçerli olasılığın aynısıdır.',
-        draw: 'Bir piyango turu sona erdiğinde ya da yeni tahminler kontrol beklemeye başlar başlamaz, herkes turu kapatabilir, çekilişini yapabilir ve ödemesini gerçekleştirebilir. Kazanan biletin sahibi havuzun %80’ini alır, kasa payı hazineye gider ve kalanı, oyunun çekilecek bir sonraki turu için programda kalır (rulette ise jackpot’ta).',
-        rent: 'Bir bilet hesabı ayrıca küçük bir kira depozitosu tutar; bileti, turu ödendikten sonra kapatarak bunu geri alırsınız. Bir turun ilk bileti, turun hesabının kirasını da öder; bu hesap, turun herkese açık kaydı olarak Solana’da kalır. Rulette jackpot, yeterli bakiyesi olduğunda bu kirayı turun ilk alıcısına geri öder; tur ödendikten sonra da turun hesabı, tur bittikten bir saat sonra kapatılabilir ve kirası jackpot’a geri döner. Piyangolarda ve rulette her bilet, sayısının bu hesapta kapladığı 4 baytın kirasını da öder; bu kira alıcıya iade edilmez.',
+        pot: 'Her biletin fiyatı, turun Solana’daki kendi hesabında tutulan tur havuzuna girer. Piyangolarda 0 ile en yüksek sayı arasında rastgele bir sayı çekilir ve ona en yakın bilet kazanır; eşitlik durumunda küçük sayı kazanır. Rulette oyuncular 0 ile 99 arasındaki sayılara kendi seçtikleri tutarlarda bahis koyar ve birkaç oyuncu aynı sayıya bahis yapabilir; 0 ile 99 arasında rastgele bir sayı çekilir ve 99’un 0’ın yanında olduğu çark üzerinde ona en yakın, üzerinde bahis bulunan sayı kazanır; eşitlik durumunda çekilen sayıdan önceki sayı kazanır. Kazanan sayıda en yüksek bahis kazanır ve eşit en yüksek bahisler ödülü eşit olarak paylaşır. Sayıyı Tahmin Et oyununda yeni tahminler gruplar hâlinde kontrol edilir: bir grubun sayıyı içerme olasılığı, tahminlerinin henüz denenmemiş sayılara oranıdır; bu, tur açılırken gizlenmiş bir sayı için geçerli olasılığın aynısıdır.',
+        draw: 'Bir piyango turu sona erdiğinde ya da yeni tahminler kontrol beklemeye başlar başlamaz, herkes turu kapatabilir, çekilişini yapabilir ve ödemesini gerçekleştirebilir. Kazanan biletin sahibi havuzun %80’ini alır, kasa payı hazineye gider ve kalanı, oyunun çekilecek bir sonraki turu için programda kalır. Rulette kazananlar turun bahislerinin %50’sini alır, kasa payı hazineye gider ve kalanı, program tarafından tutulan ruletin haftalık havuzuna gider. Cumartesi ve pazar günleri (UTC) her rulet çekilişi, o turun dakikası dahil hafta sonundan kalan dakika sayısında bir şansla haftalık havuzu vurur; onu vuran bir turun kazananları ayrıca haftalık havuzun %90’ını alır ve %10’u havuzda kalır.',
+        rent: 'Bir bilet hesabı ayrıca küçük bir kira depozitosu tutar; bileti, turu ödendikten sonra kapatarak bunu geri alırsınız. Bir turun ilk bileti, turun hesabının kirasını da öder; bu hesap, turun herkese açık kaydı olarak Solana’da kalır. Rulette bir oyuncunun bahis hesabı, tur çekildikten sonra oyuncuya iade edilen bir kira depozitosu tutar; haftalık havuz, yeterli bakiyesi olduğunda turun hesabının kirasını öder (aksi hâlde turun ilk oyuncusu öder ve bu kira iade edilmez); tur ödendikten sonra da turun hesabı, tur bittikten bir saat sonra kapatılabilir ve kirası haftalık havuza gider. Piyangolarda her bilet, sayısının bu hesapta kapladığı 4 baytın kirasını da öder; bu kira alıcıya iade edilmez.',
         queens:
           'Queens turlar hâlinde değil, iki oyuncu arasında oynanır. İkisi de aynı giriş ücretini yatırır; bu ücret Solana’da maçın kendi hesabında tutulur. Program, ikinci oyuncu katıldığında kimsenin bilmediği bir blok hash’inden her oyuncuya bir şah, bir ila üç vezir ve bir joker dağıtır, her hamleyi ve iki saati denetler ve ödemeyi yapar: kazanan, kasa payı düşülerek iki giriş ücretini de alır; beraberlikte herkesin giriş ücreti kesintisiz geri verilir. Saati biten oyuncu kaybeder; ancak diğer oyuncunun veziri, kalesi ya da piyonu kalmamışsa sonuç beraberliktir. Kimsenin katılmadığı bir maç, giriş ücretini maçı açan oyuncuya geri verir.',
       },
@@ -1500,10 +1828,10 @@ const tr: Dict = {
       },
       odds: {
         title: 'Şansınızı bilin',
-        same: 'Piyangolarda rastgele bir sayıya en yakın bilet kazanır: şansınız, sayı aralığının sizin sayılarınıza başkalarınınkinden daha yakın olan payıdır. Sayıyı Tahmin Et oyununda her kontrol, sayıyı yeni tahminlerin henüz denenmemiş sayılara oranı kadar bir olasılıkla bulur.',
+        same: 'Piyangolarda rastgele bir sayıya en yakın bilet kazanır: şansınız, sayı aralığının sizin sayılarınıza başkalarınınkinden daha yakın olan payıdır. Rulette rastgele bir sayıya en yakın sayıdaki en yüksek bahis kazanır: şansınız, çarkın, bahsinizin en yüksek olduğu sayılara en yakın olan payıdır ve başka bir oyuncunun daha yüksek bahsi bir sayıyı sizden alır. Sayıyı Tahmin Et oyununda her kontrol, sayıyı yeni tahminlerin henüz denenmemiş sayılara oranı kadar bir olasılıkla bulur.',
         label:
           'Hiçbir sayı diğerinden daha şanslı değildir: çekilen sayının aralıktaki herhangi bir sayı olma olasılığı eşittir.',
-        fee: 'Kazanan, havuzun %80’ini alır. Program tarafından %20 ile sınırlanan kasa payı kalandan düşülür; geriye kalan da oyunun bir sonraki turuna gider. Yani tüm oyuncular birlikte ele alındığında biletler, onlara harcanan parayı bu pay düşülmüş olarak geri öder: ortalamada bir bilet, maliyetinden daha azını geri getirir.',
+        fee: 'Kazanan, havuzun %80’ini alır. Program tarafından %20 ile sınırlanan kasa payı kalandan düşülür; geriye kalan da oyunun bir sonraki turuna gider. Rulette kazananlar bir turun bahislerinin %50’sini alır; diğer yarıdan kasa payı düşüldükten sonra kalan da bir hafta sonu turunun kazananlarına ödenen haftalık havuza gider. Yani tüm oyuncular birlikte ele alındığında biletler ve bahisler, onlara harcanan parayı bu pay düşülmüş olarak geri öder: ortalamada bir bilet ya da bir bahis, maliyetinden daha azını geri getirir.',
         nothing: 'Sitedeki hiçbir şey bu şansı değiştirmez.',
       },
       final: {

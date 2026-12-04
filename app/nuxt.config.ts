@@ -149,6 +149,12 @@ export default defineNuxtConfig({
      * micro-lamports per compute unit.
      */
     crankKeypair: '',
+    /**
+     * Poker's dealer (server/utils/pokerRoom.ts): the byte array of the key
+     * that starts tables and reports their places, the one `admin dealer`
+     * named on-chain (a secret). Empty falls back on the crank's key.
+     */
+    dealerKeypair: '',
     crankPriorityFee: 0,
     /**
      * Where the site's RPC proxy (server/api/rpc.post.ts) and its crank send

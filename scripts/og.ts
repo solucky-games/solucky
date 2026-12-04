@@ -4,8 +4,8 @@
  * home game's (the roulette's) is the site's own card, app/public/og.png;
  * the others are og-daily.png, og-hourly.png and og-guess.png
  * (`shareImagePath`). Retake them when a hero changes. Blackjack's,
- * og-blackjack.png, is its table with a hand dealt: two pages sit down at
- * it, so the site's live socket must be up.
+ * og-blackjack.png, is a table with a hand dealt: the first one on the
+ * room's floor, so one must be playing on that site.
  *
  *   bun run og                               the app on http://127.0.0.1:3000
  *   bun run og https://solucky.me            the live site
@@ -17,7 +17,7 @@
  * hero by its `data-hero*` marks in app/app/pages/[[game]].vue and the dial's
  * core by its `data-dial-*` marks in components/landing/HeroDialLive.vue,
  * and blackjack's words and felt by their `data-og-*` marks in
- * app/app/pages/blackjack.vue and components/blackjack/Table.vue; keep them
+ * app/app/pages/blackjack/[[table]].vue; keep them
  * when changing those.
  *
  * Uses Playwright's Chromium (`bunx playwright install chromium`), or the
@@ -106,20 +106,24 @@ async function card(url: string, words: Words, file: string) {
 
 type BlackjackWords = { address: string; beta: string };
 
-/** Takes blackjack's card from its table: two pages sit down, and the first one's dealt hand is the card. */
+/** Takes blackjack's card from the room: its words, and the first table on its floor with a hand dealt. */
 async function blackjackCard(url: string, words: BlackjackWords, file: string) {
   const page = await cardPage();
-  const other = await browser.newPage();
-  for (const p of [page, other]) {
-    await p.goto(url);
-    // Pressable once the live socket is up.
-    await p.getByRole('button', { name: en.blackjack.find }).click({ timeout: 60_000 });
-  }
-  await page.getByRole('list', { name: en.blackjack.yourHand }).getByRole('img').nth(1).waitFor({ timeout: 30_000 });
+  await page.goto(url);
+  const text = await page.locator('[data-og-text]').evaluate((el) => el.outerHTML);
+  // There once the live socket is up and a table is on the floor.
+  await page
+    .getByRole('region', { name: en.blackjack.floor.title })
+    .getByRole('link')
+    .first()
+    .click({ timeout: 60_000 });
+  await page.locator('[data-og-desk]').getByRole('img').nth(1).waitFor({ timeout: 30_000 });
+  // The table's page has no headline: the room's comes along.
+  await page.evaluate((html) => document.body.insertAdjacentHTML('beforeend', html), text);
   await page.evaluate(layOutBlackjack, words);
   await page.waitForTimeout(1_000);
   const shot = await page.screenshot();
-  await Promise.all([page.close(), other.close()]);
+  await page.close();
   await save(shot, file);
 }
 

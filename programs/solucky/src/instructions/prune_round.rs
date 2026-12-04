@@ -8,9 +8,9 @@ use crate::{
 };
 
 /// Anyone can close a settled roulette round an hour after it ends. A
-/// roulette round opens every minute; its rent, which the jackpot paid back
-/// to whoever opened it, goes back to the jackpot instead of staying locked
-/// in an old record. Its tickets can still be closed afterwards.
+/// roulette round opens every minute; its rent, which the weekly pot paid for
+/// whoever opened it, goes back to the weekly pot instead of staying locked
+/// in an old record. Its bets can still be closed afterwards.
 #[derive(Accounts)]
 pub struct PruneRound<'info> {
     #[account(
@@ -41,7 +41,7 @@ pub fn handle_prune_round(ctx: Context<PruneRound>) -> Result<()> {
     );
 
     // The pot was paid out, so the round holds its rent alone; `close` moves
-    // all of it to the game after this, which counts it in the jackpot.
+    // all of it to the game after this, which counts it in the weekly pot.
     let rent = round.get_lamports();
     let game = &mut ctx.accounts.game;
     game.carry = game.carry.checked_add(rent).ok_or(SoluckyError::Overflow)?;

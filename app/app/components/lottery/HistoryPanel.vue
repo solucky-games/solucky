@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { Account } from '@solana/kit';
-import { countryFromBytes, flagEmoji, GameKind, type Ticket } from '@solucky/client';
+import { type Bet, countryFromBytes, flagEmoji, GameKind, type Ticket } from '@solucky/client';
 
 const { t } = useI18n();
 const localePath = useLocalePath();
-const { lottery, settled, pending, totals, busy, settle, reclaimable, reclaim, loading } = useLottery();
+const { kind, lottery, settled, pending, totals, busy, settle, reclaimable, reclaim, loading } = useLottery();
 const { connected, address } = useWallet();
 
-const leftovers = ref<Account<Ticket>[]>([]);
+const leftovers = ref<Account<Ticket | Bet>[]>([]);
 async function loadLeftovers() {
   leftovers.value = connected.value ? await reclaimable().catch(() => []) : [];
 }
@@ -49,7 +49,10 @@ async function reclaimAll() {
         </header>
 
         <div class="grid grid-cols-2 gap-3 rounded-[1.5rem] px-2 py-4 shadow-(--neu-in-sm) @md:grid-cols-4">
-          <LotteryStat :label="t('stat.tickets')" :value="formatNumber(totals.tickets)" />
+          <LotteryStat
+            :label="t(kind === GameKind.Roulette ? 'stat.bets' : 'stat.tickets')"
+            :value="formatNumber(totals.tickets)"
+          />
           <LotteryStat :label="t('stat.winners')" :value="totals.winners" />
           <LotteryStat :label="t('stat.averagePot')" :value="`◎${formatSol(totals.averagePot, 2)}`" />
           <LotteryStat :label="t('stat.biggestPot')" :value="`◎${formatSol(totals.biggestPot, 2)}`" />

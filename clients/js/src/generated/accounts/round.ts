@@ -100,7 +100,8 @@ export type Round = {
   winnerCountry: ReadonlyUint8Array;
   /**
    * Set by the draw: the winner's 80% and the house fee. The rest of the
-   * pot went to the game's carry.
+   * pot went to the game's carry. Roulette: what each winner gets, its
+   * share of the weekly pot included.
    */
   payout: bigint;
   fee: bigint;
@@ -151,7 +152,8 @@ export type RoundArgs = {
   winnerCountry: ReadonlyUint8Array;
   /**
    * Set by the draw: the winner's 80% and the house fee. The rest of the
-   * pot went to the game's carry.
+   * pot went to the game's carry. Roulette: what each winner gets, its
+   * share of the weekly pot included.
    */
   payout: number | bigint;
   fee: number | bigint;

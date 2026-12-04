@@ -5,7 +5,7 @@ const nl: Dict = {
   meta: {
     title: 'S☉Lucky: loterijspellen op Solana',
     description:
-      'Speel elke minuut roulette, kies een getal in de dagelijkse loterij of de uurloterij, of spoor het verborgen getal op. De winnaar krijgt 80% van de pot. Elk lot, elke pot en elke trekking staat op Solana en kan door iedereen worden gecontroleerd.',
+      'Speel elke minuut roulette, kies een getal in de dagelijkse loterij of de uurloterij, of spoor het verborgen getal op. Loterijwinnaars krijgen 80% van de pot; de roulette betaalt de helft van de inzetten van elke ronde uit en vult een weekpot. Elk lot, elke inzet, elke pot en elke trekking staat op Solana en kan door iedereen worden gecontroleerd.',
     ogImageAlt: 'S☉Lucky, loterijspellen op Solana',
   },
 
@@ -59,6 +59,14 @@ const nl: Dict = {
     failed: 'Meldingen konden niet worden gewijzigd. Probeer het opnieuw.',
     lottery: 'Ronde {round}: {drawn} is getrokken. Het dichtstbijzijnde lot, {winning}, wint ◎{prize}.',
     guess: 'Ronde {round}: het getal was {winning}. De poging die het vond, wint ◎{prize}.',
+    pokerOn: 'Stuur me meldingen over mijn pokertafels',
+    pokerOff: 'Pokermeldingen uitzetten',
+    pokerEnabledHint:
+      'Poker: je hoort het als je aan zet bent, als een tafel begint en als een prijs wordt uitbetaald.',
+    pokerSignIn: 'Log eerst in met je wallet, zodat we weten welke tafels van jou zijn.',
+    pokerTurn: 'Je bent aan zet.',
+    pokerStart: 'Je tafel begint: de eerste hand wordt gedeeld.',
+    pokerWon: 'De tafel is afgelopen: ◎{prize} staat in je wallet.',
   },
 
   header: {
@@ -99,7 +107,7 @@ const nl: Dict = {
   },
 
   home: {
-    lead: 'Een roulette die elke minuut draait, elke dag een trekking, elk uur een trekking, en een verborgen getal om op te sporen. De winnaar krijgt 80% van de pot, en de rest schuift door naar de volgende ronde. Elk lot, elke lamport en elke trekking staat op Solana, waar iedereen het kan controleren.',
+    lead: 'Een roulette die elke minuut draait, elke dag een trekking, elk uur een trekking, en een verborgen getal om op te sporen. Loterijwinnaars krijgen 80% van de pot, en de rest schuift door naar de volgende ronde; de roulette betaalt de helft van de inzetten van elke ronde uit en vult een weekpot. Elk lot, elke lamport en elke trekking staat op Solana, waar iedereen het kan controleren.',
     playNow: 'Nu spelen',
     howItWorks: 'Zo werkt het',
 
@@ -116,7 +124,7 @@ const nl: Dict = {
         locked: {
           title: 'De pot zit vast in het programma',
           description:
-            'Het geld van de loten gaat rechtstreeks naar het account van de ronde. Het programma betaalt er alleen 80% van uit aan de eigenaar van het winnende lot, de commissie aan de treasury en de rest aan de volgende ronde van het spel. De beheerder kan het niet opnemen.',
+            'Het geld van loten en inzetten gaat rechtstreeks naar het account van de ronde. Het programma betaalt er alleen de winnaars hun deel van uit (80% in de loterijen, 50% bij de roulette), de commissie aan de treasury en de rest aan de volgende ronde van het spel of, bij de roulette, aan de weekpot ervan. De beheerder kan het niet opnemen.',
         },
         draw: {
           title: 'Een trekking die niemand kan voorspellen',
@@ -136,7 +144,7 @@ const nl: Dict = {
         limits: {
           title: 'Harde grenzen voor het huis',
           description:
-            'Het programma betaalt de winnaar altijd 80% van de pot uit en begrenst de commissie op 20%. Wijzigingen in prijs en commissie gelden pas voor rondes die daarna openen, en een koper betaalt nooit meer dan de prijs die hij te zien kreeg.',
+            'Het programma betaalt de winnaar altijd 80% van een loterijpot uit, of de winnaars 50% van de inzetten van een rouletteronde, en begrenst de commissie op 20%. Wijzigingen in prijs en commissie gelden pas voor rondes die daarna openen, en een koper betaalt nooit meer dan de prijs die hij te zien kreeg.',
         },
         guessDraw: {
           title: 'Een controle die niemand kan voorspellen',
@@ -163,11 +171,11 @@ const nl: Dict = {
       items: {
         what: {
           q: 'Wat is S☉Lucky?',
-          a: 'S☉Lucky is een set van vier loterijspellen op Solana, gemaakt door Nexow, Inc.: een roulette, een dagelijkse loterij, een uurloterij en Raad het getal. Elk lot, elke pot en elke trekking is een account van een opensource Solana-programma, dus iedereen kan het controleren. De winnaar krijgt 80% van de pot; de huiscommissie gaat van de rest af, en wat overblijft, schuift door naar de volgende ronde van het spel (bij de roulette naar de jackpot ervan).',
+          a: 'S☉Lucky is een set van vier loterijspellen op Solana, gemaakt door Nexow, Inc.: een roulette, een dagelijkse loterij, een uurloterij en Raad het getal. Elk lot, elke inzet, elke pot en elke trekking is een account van een opensource Solana-programma, dus iedereen kan het controleren. In de loterijen en bij Raad het getal krijgt de winnaar 80% van de pot; de huiscommissie gaat van de rest af, en wat overblijft, schuift door naar de volgende ronde van het spel. Bij de roulette krijgen de winnaars 50% van de inzetten van de ronde; de huiscommissie gaat van de andere helft af, en wat overblijft, gaat naar de weekpot ervan.',
         },
         roulette: {
           q: 'Hoe werkt de roulette?',
-          a: 'Elke minuut (UTC) opent er een nieuwe ronde, op een rad met de getallen 0 tot 99 op volgorde, waarop 99 naast 0 ligt. Elk getal kan per ronde door één lot worden bezet. Enkele seconden na het einde van de minuut wordt er willekeurig een getal getrokken, en het lot dat er rond het rad het dichtst bij ligt, wint; bij een gelijkspel wint het getal vóór het getrokken getal. De pot bestaat uit de loten van de ronde plus 30% van de jackpot van de roulette: de winnaar krijgt daar 80% van, de huiscommissie gaat van de rest af, en wat overblijft, gaat terug naar de jackpot. Als de jackpot genoeg bevat, betaalt hij ook de rent van het account van de ronde terug aan de speler die de ronde opent; een uur na het einde van de ronde wordt dat account gesloten en gaat de rent ervan terug naar de jackpot.',
+          a: 'Elke minuut (UTC) opent er een nieuwe ronde, op een rad met de getallen 0 tot 99 op volgorde, waarop 99 naast 0 ligt. Je kiest zelf hoeveel je op elk getal inzet; een inzet op een sectie of een kleur zet hetzelfde bedrag op elk getal dat erbij hoort, en meerdere spelers kunnen op hetzelfde getal inzetten. Enkele seconden na het einde van de minuut wordt er willekeurig een getal getrokken, en het getal met een inzet dat er rond het rad het dichtst bij ligt, wint; bij een gelijkspel wint het getal vóór het getrokken getal. Op het winnende getal krijgt de hoogste inzet 50% van de inzetten van de ronde, en gelijke hoogste inzetten delen dat. De huiscommissie gaat van de andere helft af, en wat overblijft, gaat naar de weekpot. Op zaterdag en zondag (UTC) heeft elke trekking één kans op het aantal minuten dat het weekend nog telt om de weekpot te raken, dus de laatste ronde van zondag doet dat altijd: de winnaars van die ronde krijgen er ook 90% van, en 10% blijft staan voor de volgende week. Als de weekpot genoeg bevat, betaalt hij de rent van het account van de ronde voor de speler die de ronde opent; een uur na het einde van de ronde wordt dat account gesloten en gaat de rent ervan terug naar de weekpot.',
         },
         guess: {
           q: 'Hoe werkt Raad het getal?',
@@ -180,11 +188,11 @@ const nl: Dict = {
         },
         price: {
           q: 'Wat kost een lot?',
-          a: 'De prijs van elk spel wordt on-chain vastgesteld en staat op de pagina “Spelen” van dat spel. Naast de prijs houdt een lotaccount een kleine borg voor rent vast, die je terugkrijgt door het lot te sluiten zodra de ronde is uitbetaald. Het eerste lot van een ronde betaalt ook de rent van het account van de ronde, dat on-chain blijft als openbare registratie ervan; bij de roulette betaalt de jackpot die rent terug als hij genoeg bevat, en wordt het account een uur na het einde van de ronde gesloten. In de loterijen en bij de roulette betaalt elk lot ook voor de 4 bytes die zijn getal daarin inneemt.',
+          a: 'De prijs van elk spel wordt on-chain vastgesteld en staat op de pagina “Spelen” van dat spel; bij de roulette is dat de minimale inzet, en je kiest zelf je inzetten daarboven. Naast de prijs houdt een lotaccount een kleine borg voor rent vast, die je terugkrijgt door het lot te sluiten zodra de ronde is uitbetaald; de borg van een roulette-inzet krijg je terug zodra de ronde ervan is getrokken. Het eerste lot van een ronde betaalt ook de rent van het account van de ronde, dat on-chain blijft als openbare registratie ervan; bij de roulette betaalt de weekpot die rent als hij genoeg bevat, en wordt het account een uur na het einde van de ronde gesloten. In de loterijen betaalt elk lot ook voor de 4 bytes die zijn getal daarin inneemt.',
         },
         odds: {
           q: 'Hoe wordt mijn kans berekend?',
-          a: 'In de loterijen en bij de roulette wint het lot dat het dichtst bij het getrokken getal ligt. Je kans is dus het deel van het getallenbereik dat dichter bij jouw getallen ligt dan bij die van wie dan ook: een getal ver van de andere loten dekt er meer van. Op het rad van de roulette loopt de afstand rond, dus 99 ligt naast 0. Bij Raad het getal vindt elke controle het getal met een kans van de nieuwe pogingen gedeeld door de getallen die nog niet geprobeerd zijn.',
+          a: 'In de loterijen wint het lot dat het dichtst bij het getrokken getal ligt. Je kans is dus het deel van het getallenbereik dat dichter bij jouw getallen ligt dan bij die van wie dan ook: een getal ver van de andere loten dekt er meer van. Bij de roulette wint het getal met een inzet dat het dichtst bij het getrokken getal ligt, rond een rad waarop 99 naast 0 ligt, en op dat getal wint de hoogste inzet: je kans is het deel van het rad dat het dichtst bij de getallen ligt waarop jouw inzet de hoogste is. Bij Raad het getal vindt elke controle het getal met een kans van de nieuwe pogingen gedeeld door de getallen die nog niet geprobeerd zijn.',
         },
         draw: {
           q: 'Wat als niemand de ronde trekt?',
@@ -208,7 +216,10 @@ const nl: Dict = {
 
     split: {
       title: 'van elke pot gaat naar de winnaar',
+      rouletteTitle: 'van de inzetten van elke ronde gaat naar de winnaars',
       lead: 'Het programma betaalt het uit aan de eigenaar van het winnende lot zodra de ronde is afgewikkeld. De huiscommissie gaat van de overige {rest} af, en wat overblijft schuift door naar de volgende ronde van het spel.',
+      rouletteLead:
+        'Het programma betaalt het uit aan de hoogste inzet op het winnende getal, verdeeld over gelijke hoogste inzetten, zodra de ronde is afgewikkeld. De huiscommissie gaat van de overige {rest} af, en wat overblijft gaat naar de weekpot.',
       winner: 'Winnaar',
       fee: 'Huiscommissie',
       carry: 'Volgende ronde',
@@ -363,7 +374,7 @@ const nl: Dict = {
       kicker: 'Roulette · elke minuut een draai',
       title: 'Kies een getal.',
       titleEnd: 'Win elke minuut.',
-      lead: 'Elke minuut een nieuwe ronde (UTC), op een rad met de getallen 0 tot 99. Kies vrije getallen: enkele seconden na het einde van de minuut wordt er willekeurig een getal getrokken, en het lot dat er rond het rad het dichtst bij ligt, wint 80% van de pot. Elke ronde komt er 30% van de jackpot bij de pot.',
+      lead: 'Elke minuut een nieuwe ronde (UTC), op een rad met de getallen 0 tot 99. Zet in wat je wilt op getallen, secties of kleuren: enkele seconden na het einde van de minuut wordt er willekeurig een getal getrokken, en de hoogste inzet op het getal dat er rond het rad het dichtst bij ligt, wint 50% van de inzetten van de ronde. De rest, min de huiscommissie, vult een weekpot die een trekking in het weekend uitbetaalt.',
       how: {
         title: 'Vier stappen, elke minuut een draai',
         description:
@@ -379,19 +390,19 @@ const nl: Dict = {
         number: {
           title: 'Kies je getallen',
           description:
-            'Elk vrij getal van 0 tot 99 op het rad. Elk getal kan per ronde door één lot worden bezet; neem er meerdere om meer van het rad te dekken.',
+            'Kies een fiche en tik op getallen, secties of kleuren van het rad, van 0 tot 99. Meerdere spelers kunnen op hetzelfde getal inzetten: de hoogste inzet erop ligt voor.',
           when: 'Tot het einde van de minuut',
         },
         pot: {
-          title: 'De jackpot doet mee',
+          title: 'De weekpot groeit',
           description:
-            'Elk lot voegt zijn prijs toe aan de pot, en bij de trekking komt daar 30% van de jackpot van de roulette bij. Als de jackpot genoeg bevat, betaalt hij ook de rent van het account van de ronde terug aan wie de ronde opent.',
+            'Elke inzet gaat naar de pot van de ronde. De helft daarvan is voor de winnaars; de andere helft, min de huiscommissie, gaat naar de weekpot. Als die pot genoeg bevat, betaalt hij ook de rent van het account van de ronde voor wie de ronde opent.',
           when: 'De hele minuut',
         },
         win: {
           title: 'Win als het rad stilstaat',
           description:
-            'Er wordt een willekeurig getal getrokken, en het lot dat er rond het rad het dichtst bij ligt, wint 80% van de pot. De huiscommissie gaat van de rest af, en wat overblijft, gaat terug naar de jackpot.',
+            'Er wordt een willekeurig getal getrokken, en de hoogste inzet op het getal dat er rond het rad het dichtst bij ligt, wint 50% van de inzetten van de ronde; gelijke hoogste inzetten delen dat. Op zaterdag en zondag (UTC) kan een trekking ook 90% van de weekpot uitbetalen.',
           when: 'Enkele seconden na de minuut',
         },
       },
@@ -419,10 +430,12 @@ const nl: Dict = {
   /** Short labels over the numbers in the panels. */
   stat: {
     tickets: 'Loten',
+    bets: 'Inzetten',
     players: 'Spelers',
     countries: 'Landen',
     ticket: 'Lot',
     yourTickets: 'Jouw loten',
+    yourBets: 'Jouw inzetten',
     winChance: 'Winkans',
     chance: 'Kans',
     todaysPot: 'Pot',
@@ -561,8 +574,8 @@ const nl: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Inclusief ◎{carry} doorgeschoven uit de vorige ronde',
-    jackpot: 'Inclusief ◎{carry} bij de trekking: 30% van de jackpot van ◎{jackpot}',
     split: '80% naar de winnaar · {fee} huiscommissie · de rest naar de volgende ronde',
+    splitRoulette: '50% naar de winnaars · {fee} huiscommissie · de rest naar de weekpot',
     inPlay: 'Getallen in het spel',
     empty: 'Nog geen loten',
     beFirst: 'Kies in deze ronde als eerste een getal.',
@@ -576,7 +589,7 @@ const nl: Dict = {
     tag: 'Spellen',
     title: 'Vier manieren om te spelen',
     description:
-      'Getallen van 0 tot {max} in de loterijen en bij Raad het getal, en van 0 tot 99 op het rad van de roulette. De winnaar krijgt 80% van de pot; de huiscommissie gaat van de rest af, en wat overblijft, schuift door naar de volgende ronde.',
+      'Getallen van 0 tot {max} in de loterijen en bij Raad het getal, en van 0 tot 99 op het rad van de roulette. In de loterijen en bij Raad het getal krijgt de winnaar 80% van de pot; de huiscommissie gaat van de rest af, en wat overblijft, schuift door naar de volgende ronde. De roulette betaalt haar winnaars de helft van de inzetten van elke ronde uit en vult een weekpot.',
     /** On a game's page, over the cards of the three others. */
     others: 'Nog drie manieren om te spelen',
     discover: 'Ontdekken',
@@ -585,19 +598,20 @@ const nl: Dict = {
     poker: {
       name: 'Poker',
       short: 'Poker',
-      description: 'Poker komt naar S☉Lucky. Het is nog niet open.',
+      description:
+        'Toernooitafels Texas Hold’em op Solana: open er een met je eigen buy-in, blinds en prijzen, of neem plaats aan een tafel. De winnaars worden in hun wallet uitbetaald.',
     },
     blackjack: {
       name: 'Blackjack',
       short: 'Blackjack',
       description:
-        'Blackjack één tegen één: speel live tegen een andere speler, om de beurt, zo dicht mogelijk bij 21. Gratis spelen, zonder SOL-inzet.',
+        'Blackjack tussen twee kanten van 1 tot 3 spelers, live: open een tafel of neem een stoel voor de inleg in SOL, en de kant die haar handen wint, krijgt de pot. Iedereen kan meekijken.',
     },
     baccarat: {
       name: 'Baccarat',
       short: 'Baccarat',
       description:
-        'Baccarat, één tegen één: zet SOL in op de Speler of de Bank, iemand anders neemt de andere kant, en een slot dat geen van jullie kan kennen deelt de kaarten.',
+        'Baccarat aan live tafels met 1 tot 4 stoelen per kant: betaal de inleg van een tafel in SOL om bij de Speler of de Bank aan te schuiven, een slot dat niemand kan kennen deelt de kaarten, en de winnende kant deelt de pot. Iedereen kan meekijken.',
     },
     queens: {
       name: 'Queens',
@@ -609,7 +623,7 @@ const nl: Dict = {
       name: 'Roulette',
       short: 'Roulette',
       description:
-        'Elke minuut een trekking op een rad van 100 getallen. Het lot dat rond het rad het dichtst bij het getrokken getal ligt, wint, en bij elke pot komt 30% van de jackpot.',
+        'Elke minuut een trekking op een rad van 100 getallen. Zet in wat je wilt: de hoogste inzet op het getal dat het dichtst bij de trekking ligt, wint de helft van de inzetten van de ronde, en de rest, min de huiscommissie, vult een weekpot die in het weekend wordt uitbetaald.',
     },
     daily: {
       name: 'Dagelijkse loterij',
@@ -648,33 +662,59 @@ const nl: Dict = {
     perGuess: 'Elke gok: 1 op {n} bij de volgende controle',
   },
 
-  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  /** The roulette's casino table on its play page: the wheel, the felt, your chips and the weekly pot. */
   roulette: {
-    /** The croupier's calls over the wheel. */
     placeBets: 'Plaats je inzetten',
     noMoreBets: 'Niets gaat meer',
     spinning: 'Draait…',
     last: 'Laatste draai',
     landed: 'Het balletje stopte op {number}',
-    closestWins: 'De dichtstbijzijnde inzet, {number}, wint ◎{prize}',
-    /** The felt: one button per number, named for screen readers. */
+    closestWins:
+      'Dichtstbijzijnde inzet: {number}. De hoogste inzet erop wint ◎{prize} | Dichtstbijzijnde inzet: {number}. {n} hoogste inzetten winnen elk ◎{prize}',
+    weeklyWon: 'Inclusief ◎{amount} uit de weekpot',
     table: 'Roulettetafel, getallen 0 tot {max}',
-    free: '{number}, vrij',
-    taken: '{number}, ingezet door {who}',
-    mine: '{number}, jouw inzet',
-    selected: '{number}, bij je fiches',
-    /** Your chips, before they are placed. */
+    free: '{number}, geen inzetten',
+    taken: '{number}, hoogste inzet ◎{stake} van {who}',
+    mine: '{number}, jouw ◎{stake} ligt voor',
+    tied: '{number}, jouw ◎{stake} deelt de leiding',
+    outbid: '{number}, jouw ◎{mine} ligt achter op ◎{stake}',
+    selected: '{number}, ◎{stake} bij je fiches',
     slip: 'Je fiches',
-    hint: 'Tik op vrije getallen op de tafel om je fiches te stapelen en plaats ze daarna allemaal tegelijk. Elk getal krijgt één inzet per ronde, en de inzet die rond het rad het dichtst bij het balletje ligt, wint.',
-    place: 'Plaats {n} inzet voor ◎{price} | Plaats {n} inzetten voor ◎{price}',
+    hint: 'Kies een fiche en tik dan op getallen, een sectie of een kleur: elke tik legt het fiche op elk getal dat erbij hoort. Het getal met een inzet dat rond het rad het dichtst bij het balletje ligt, wint. Daarop krijgt de hoogste inzet de prijs, en gelijke hoogste inzetten delen die.',
+    place: 'Zet ◎{price} in',
+    minimum: 'Minimale inzet: ◎{price}',
+    tooMany: 'Te veel verschillende inzetten: gebruik minder fichewaarden',
+    placing: '◎{amount} inzetten bij de roulette',
+    placed: 'Je ◎{amount} ligt op tafel.',
     clear: 'Wissen',
+    undo: 'Ongedaan maken',
+    chips: 'Fiche',
+    chip: 'Fiche van ◎{amount}',
+    custom: 'Ander bedrag (SOL)',
+    onNumbers: '◎{total} op {n} getal | ◎{total} op {n} getallen',
+    deposit: 'Inclusief een borg van ◎{rent} voor je inzet, die je na de trekking terugkrijgt.',
+    leading: 'Voorop',
+    sharing: 'Gedeelde leiding',
+    behind: 'Achter',
+    noBets: 'Nog geen inzetten deze minuut. Wees de eerste.',
+    yourNone: 'Je inzetten van deze ronde verschijnen hier, getal voor getal.',
+    numbers: '{n} getal | {n} getallen',
     outside: 'Buiteninzetten',
     red: 'Rood',
     black: 'Zwart',
     even: 'Even',
     odd: 'Oneven',
-    /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Elke minuut',
+    /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    weekly: {
+      title: 'Weekpot',
+      grows:
+        'De helft van elke ronde, min de huiscommissie, gaat erin. Een trekking op zaterdag of zondag (UTC) betaalt er 90% van uit.',
+      opens: 'Het weekend begint over',
+      live: 'Deze ronde: 1 kans op {n} om ◎{prize} extra uit te betalen',
+      sure: 'De laatste ronde van het weekend: de winnaars krijgen ◎{prize} extra',
+      split: '90% naar de winnaars van die ronde · 10% blijft staan voor volgende week',
+    },
   },
 
   cards: {
@@ -700,45 +740,258 @@ const nl: Dict = {
 
   poker: {
     table: 'Pokertafel, Texas Hold’em',
+    tag: 'Texas Hold’em · toernooitafels',
+    intro:
+      'Open een tafel met je eigen voorwaarden, of neem plaats aan een tafel. Chips koop je met SOL; de verkochte chips zijn de prijs, die naar de wallets van de winnaars gaat als de tafel afgelopen is.',
     you: 'Jij',
-    seat: 'Stoel {n}',
     dealer: 'Dealer',
-    board: 'Gedeelde kaarten',
+    board: 'Gemeenschappelijke kaarten',
     pot: 'Pot',
-    fold: 'Passen',
+    fold: 'Folden',
     check: 'Checken',
+    call: '{chips} callen',
     raise: 'Verhogen',
+    raiseTo: 'Verhogen naar {chips}',
+    betOf: '{chips} inzetten',
+    allIn: 'All-in',
+    allInFor: 'All-in, {chips}',
+    min: 'Min',
+    halfPot: '½ pot',
+    fullPot: 'Pot',
+    amount: 'Bedrag, in chips',
+    sit: 'Plaatsnemen',
+    sitAt: 'Plaatsnemen op stoel {n}',
+    empty: 'Vrije stoel',
+    folded: 'Gefold',
+    away: 'Afwezig',
+    out: 'Eruit',
+    yourTurn: 'Jij bent aan zet',
+    theirTurn: '{name} is aan zet',
+    hand: 'Hand {n}',
+    blinds: 'Blinds {sb}/{bb}',
+    blindsUp: 'Blinds verdubbelen over {time}',
+    lateEntry: 'Late instap: nog {time}',
+    lateClosed: 'Late instap gesloten',
+    waiting: 'Wachten op spelers: de eerste hand wordt gedeeld zodra er twee zitten.',
+    starting: 'Eerste hand over {n}s',
+    nextHand: 'De volgende hand komt eraan…',
+    wins: '{name} wint {chips}',
+    winsWith: '{name} wint {chips} met {hand}',
+    hands: {
+      high: 'een hoge kaart',
+      pair: 'een paar',
+      twoPair: 'two pair',
+      trips: 'three of a kind',
+      straight: 'een straight',
+      flush: 'een flush',
+      fullHouse: 'een full house',
+      quads: 'four of a kind',
+      straightFlush: 'een straight flush',
+    },
+    over: 'De tafel is afgelopen',
+    place: '{n}. {name}',
+    paying: 'De prijzen zijn onderweg naar de wallets van de winnaars…',
+    back: 'Alle tafels',
+    gone: 'Deze tafel is gesloten, of is nooit geopend.',
+    loading: 'Tafel wordt gelezen…',
+    offline: 'Verbinden met de tafel…',
+    signIn: 'Log in om te spelen',
+    signInHint: 'Log in met je wallet, zodat de tafel weet dat deze stoel van jou is.',
+    leave: 'Weggaan met mijn buy-in',
+    cancel: 'De tafel sluiten',
+    moreChips: 'Meer chips kopen',
+    rules:
+      'De server van de site schudt en deelt: er staat nooit een kaart on-chain. Het account van de tafel houdt elke buy-in vast en betaalt de plaatsen uit die de server doorgeeft; een tafel die een dag na de start niet is afgerekend, betaalt elke buy-in volledig terug.',
+    connect: 'Koppel een wallet om te spelen. Iedereen kan meekijken.',
+    notSetUp: 'Poker is op dit netwerk nog niet open.',
+    paused: 'Nieuwe tafels en buy-ins zijn gepauzeerd.',
+    lobby: {
+      title: 'Tafels',
+      empty: 'Nog geen tafels. Open de eerste.',
+      open: 'Een tafel openen',
+      players: '{n}/{seats} spelers',
+      buyIn: '◎{min} – ◎{max}',
+      buyInOne: '◎{min}',
+      prize: '◎{pot} aan verkochte chips',
+      by: 'door {name}',
+      statusOpen: 'Open',
+      statusLate: 'Late instap',
+      statusPlaying: 'Bezig',
+      statusOver: 'Afgelopen',
+    },
+    terms: {
+      title: 'Een tafel openen',
+      hint: 'Je voorwaarden liggen vast zodra de tafel opent. Je betaalt de rent van het account van de tafel en krijgt die terug als de tafel sluit.',
+      seats: 'Stoelen',
+      minBuy: 'Laagste buy-in (SOL)',
+      maxBuy: 'Hoogste buy-in (SOL)',
+      buyHint: 'Minstens ◎{min}. Eén chip is ◎0.0001 waard.',
+      smallBlind: 'Small blind (chips)',
+      smallBlindHint: 'De big blind is het dubbele: {bb} chips.',
+      level: 'Blinds verdubbelen om de (minuten)',
+      levelHint: 'Met 0 blijven de blinds zoals ze zijn.',
+      late: 'Late instap (minuten)',
+      lateHint:
+        'Na de eerste hand kunnen spelers nog zo lang plaatsnemen of meer chips kopen. Daarna ligt een speler zonder chips eruit.',
+      royalty: 'Jouw royalty',
+      royaltyHint:
+        '{percent}% van de verkochte chips gaat naar je wallet als de tafel wordt uitbetaald. Hoogstens 30%.',
+      winners: 'Betaalde plaatsen',
+      share: 'Plaats {n} (%)',
+      sum: 'De aandelen moeten samen 100% zijn, met het hoogste voor de eerste plaats.',
+      tooSmall:
+        'Met twee spelers op de laagste buy-in zou de laatste prijs te klein zijn om uit te betalen. Verhoog de buy-in of betaal minder plaatsen uit.',
+      blindTooBig: 'De big blind mag niet hoger zijn dan de laagste buy-in.',
+      split: 'Van de verkochte chips: {fee}% huis, {royalty}% jij, {prize}% prijzen.',
+      submit: 'De tafel openen',
+    },
+    buy: {
+      title: 'Chips kopen',
+      amount: 'Buy-in (SOL)',
+      range: 'Tussen ◎{min} en ◎{max}.',
+      gets: 'Je krijgt {chips} chips.',
+      split: 'De verkochte chips zijn de prijs: {places}. Het huis houdt {fee}%, de maker van de tafel {royalty}%.',
+      placeShare: 'plaats {n} {percent}%',
+      submit: 'Inkopen voor ◎{amount}',
+      closed: 'Deze tafel verkoopt geen chips meer.',
+    },
+    chat: {
+      title: 'Chat',
+      viewers: 'Kijkers',
+      players: 'Spelers',
+      placeholder: 'Zeg iets…',
+      send: 'Versturen',
+      empty: 'Nog niets gezegd.',
+      signIn: 'Log in om te schrijven.',
+      playersOnly: 'Alleen de spelers aan de tafel schrijven hier.',
+    },
+    history: {
+      title: 'Gespeelde handen',
+      empty: 'Nog geen hand afgelopen.',
+    },
+    news: {
+      sat: '{name} heeft plaatsgenomen',
+      left: '{name} heeft de tafel verlaten',
+      bust: '{name} ligt eruit',
+      blinds: 'De blinds zijn nu {sb}/{bb}',
+      over: 'De tafel is afgelopen',
+      paid: '{name} wint ◎{amount}',
+      youPaid: 'Je hebt ◎{amount} gewonnen: het staat in je wallet',
+      yourTurn: 'Je bent aan zet aan de pokertafel',
+    },
+    tx: {
+      opening: 'Tafel openen',
+      opened: 'Je tafel is open',
+      buying: 'Chips kopen',
+      bought: 'Chips gekocht',
+      leaving: 'Tafel verlaten',
+      left: 'Je bent weg, je buy-in is terug',
+      cancelling: 'Tafel sluiten',
+      cancelled: 'Tafel gesloten, de rent is terug',
+    },
   },
 
   blackjack: {
-    table: 'Blackjacktafel, één tegen één',
-    free: 'Gratis spelen',
+    table: 'Blackjacktafel',
+    tag: 'Live tafels',
+    intro:
+      'Tafels waar iedereen kan meekijken. Neem een vrije stoel voor de inleg van de tafel, daag een speler in de zaal uit of open je eigen tafel.',
     rules:
-      'Twee spelers, elke hand een nieuw kaartspel. Om de beurt een kaart nemen of passen: wie het dichtst bij 21 komt wint, wie erover gaat verliest meteen, en een blackjack verslaat elke andere 21. {s} seconden per zet, daarna pas je.',
+      'Twee kanten van 1 tot 3 spelers en geen dealer, elke hand een nieuw kaartspel. Om de beurt een kaart nemen of passen: de kant met de hand die het dichtst bij 21 komt, wint de hand; wie over 21 gaat, ligt eruit; een blackjack verslaat elke andere 21, en gelijke handen worden opnieuw gespeeld. {s} seconden per zet, daarna pas je. De kant die als eerste de handen van de tafel wint, krijgt de pot.',
+    split:
+      '{winners}% van de pot gaat naar de winnende kant, gelijk verdeeld, {creator}% naar wie de tafel opende en {house}% naar het huis. Een tafel die niet binnen een uur is uitbetaald, geeft elke inleg terug.',
     you: 'Jij',
-    opponent: 'Tegenstander',
-    yourHand: 'Jouw hand',
-    theirHand: 'Hand van de tegenstander',
-    idle: 'Speel een hand tegen een andere speler',
-    connecting: 'Verbinden met de tafel…',
-    waiting: 'Wachten op een tegenstander…',
-    yourTurn: 'Jouw beurt',
-    theirTurn: 'Beurt van de tegenstander',
-    seconds: '{n} s',
-    win: 'Je wint',
-    lose: 'Je verliest',
-    push: 'Gelijkspel',
+    sideA: 'Kant A',
+    sideB: 'Kant B',
+    versus: '{a} tegen {b}',
+    hand: 'Hand {n}',
+    firstTo: 'Eerste tot {n}',
+    pot: 'Pot ◎{sol}',
+    entry: 'Inleg ◎{sol}',
+    stood: 'Past',
     bust: 'Boven 21',
-    gone: 'Je tegenstander is weg',
-    againWait: 'Wachten op je tegenstander…',
-    againThem: 'Je tegenstander wil nog een hand',
-    score: 'Stand {you}–{them}',
-    find: 'Zoek een tegenstander',
-    cancel: 'Annuleren',
+    empty: 'Vrije stoel',
+    sit: 'Plaatsnemen',
+    sitAt: 'Plaatsnemen op stoel {n} voor ◎{sol}',
+    waiting: 'Wachten op spelers: {n} van {seats}',
+    starting: 'Elke stoel is bezet: er wordt gedeeld…',
+    yourTurn: 'Jouw beurt',
+    theirTurn: '{name} is aan de beurt',
+    handWon: '{side} wint de hand',
+    push: 'Gelijkspel: de hand wordt opnieuw gespeeld',
+    over: '{side} wint de tafel',
+    paying: 'De winnaars worden uitbetaald…',
+    paid: '◎{sol} voor elke winnaar',
     hit: 'Kaart',
     stand: 'Passen',
-    again: 'Nog een hand',
-    leave: 'Verlaten',
+    rematch: 'Revanche',
+    back: 'Alle tafels',
+    gone: 'Deze tafel bestaat niet meer',
+    loading: 'De tafel wordt geladen…',
+    offline: 'Verbinden met de zaal…',
+    signIn: 'Log in om te spelen',
+    signInHint: 'Onderteken met je wallet, zodat de tafel weet dat deze stoel van jou is. Het kost niets.',
+    connect: 'Verbind een wallet om aan een tafel plaats te nemen',
+    pickSeat: 'Kies een vrije stoel om te spelen',
+    watching: 'Je kijkt mee aan deze tafel',
+    leave: 'Weggaan met mijn inleg',
+    cancel: 'De tafel sluiten',
+    notSetUp: 'Blackjack is op dit netwerk nog niet open',
+    paused: 'De spellen zijn gepauzeerd: er kan nu geen tafel openen of vollopen',
+    lobby: {
+      title: 'Tafels',
+      empty: 'Er is geen tafel open. Open de eerste.',
+      open: 'Een tafel openen',
+      players: '{n}/{seats}',
+      by: 'van {name}',
+      statusOpen: 'Open',
+      statusPlaying: 'Bezig',
+      statusOver: 'Afgelopen',
+    },
+    floor: {
+      title: 'De speelvloer',
+      watch: 'De tafel van {name}',
+    },
+    people: {
+      title: 'In de zaal',
+      empty: 'Hier is nog niemand ingelogd',
+      signIn: 'Log in om hier zichtbaar te zijn',
+      challenge: 'Uitdagen',
+      invite: 'Uitnodigen',
+    },
+    open: {
+      title: 'Een tafel openen',
+      challenge: '{name} uitdagen',
+      hint: 'Je neemt de eerste stoel en betaalt daarmee de inleg. Tot de eerste hand kun je ermee weggaan.',
+      entry: 'Inleg (SOL)',
+      entryHint: 'Minimaal ◎{min}. Elke stoel betaalt de inleg.',
+      format: 'Spelers',
+      target: 'Handen om te winnen',
+      split:
+        'Als elke stoel bezet is, is de pot ◎{pot}: ◎{each} voor elke winnaar aan jouw kant, ◎{other} aan de andere kant, ◎{creator} voor jou voor de tafel en ◎{house} voor het huis.',
+      submit: 'Openen en plaatsnemen voor ◎{sol}',
+    },
+    invite: {
+      toast: '{name} nodigt je uit aan een tafel: {format}, inleg ◎{sol}',
+      join: 'De tafel bekijken',
+      sent: 'Uitnodiging verstuurd naar {name}',
+    },
+    news: {
+      sat: '{name} heeft plaatsgenomen',
+      left: '{name} heeft de tafel verlaten',
+      youWon: 'Je hebt ◎{sol} gewonnen',
+      yourTurn: 'Jouw beurt aan de blackjacktafel',
+    },
+    tx: {
+      opening: 'De tafel openen',
+      opened: 'Tafel open, je zit',
+      joining: 'Plaatsnemen',
+      joined: 'Je zit aan tafel',
+      leaving: 'De tafel verlaten',
+      left: 'Je bent weg, je inleg is terug',
+      cancelling: 'De tafel sluiten',
+      cancelled: 'Tafel gesloten, de rent is terug',
+    },
   },
 
   queens: {
@@ -837,48 +1090,112 @@ const nl: Dict = {
   },
   baccarat: {
     /** The page’s tag. */
-    tag: 'Eén tegen één',
+    tag: 'Live tafels',
     table: 'Baccarattafel',
     player: 'Speler',
     banker: 'Bank',
     /** Beside a hand’s total, for screen readers. */
     total: 'Totaal {n}',
+    /** Beside a hand of eight or nine with two cards. */
+    natural: 'Natural',
     you: 'Jij',
-    /** Over the table: each player’s stake. */
-    stakes: '◎{amount} elk',
+    /** What a seat costs each hand. */
+    entry: '◎{amount} per stoel',
+    pot: 'Pot ◎{amount}',
+    /** Which hand a table is at: of the hands it plays, or with no limit. */
+    round: 'Hand {n} van {of}',
+    roundOpen: 'Hand {n}',
+    /** A table’s creator. */
+    by: 'Tafel van {name}',
+    back: 'Alle tafels',
     playerWins: 'Speler wint',
     bankerWins: 'Bank wint',
     tie: 'Gelijkspel',
     youWon: 'Je hebt ◎{amount} gewonnen',
     youLost: 'Je hebt ◎{amount} verloren',
     push: 'Gelijkspel: je ◎{amount} is terug',
-    waiting: 'Wachten op een speler die de andere kant neemt',
-    waitingSlot: 'Beide inzetten staan. De kaarten komen uit slot {slot}, over een paar seconden.',
+    waiting: 'Wachten op spelers',
+    dealing: 'De stoelen zijn betaald. De kaarten komen over een paar seconden.',
     deal: 'Kaarten delen',
-    open: 'Tafel openen',
-    stake: 'Inzet (SOL)',
-    minStake: 'Minstens ◎{amount}',
-    side: 'Jouw kant',
-    openFor: 'Openen voor ◎{amount}',
-    rules:
-      'De andere speler zet hetzelfde in op de andere kant. De winnaar krijgt beide inzetten min de huiscommissie van {fee}%, en bij winst van de Bank gaat er ook {commission}% commissie over de inzet af. Bij gelijkspel krijgen beide spelers hun inzet terug.',
-    lobby: 'Open tafels',
-    emptyLobby: 'Geen open tafels. Open er een en wacht op een speler.',
-    /** A table in the lobby: the side left to take, and who opened it. */
-    takeSide: 'Speel als {side} tegen {who}',
-    join: 'Meedoen',
-    yourTable: 'Jouw tafel, wacht op een speler',
-    cancel: 'Annuleren',
+    /** A player’s own card, face down, waiting to be turned. */
+    tapToTurn: 'Tik op je kaart om hem om te draaien',
+    /** A free seat’s button: the side and the entry. */
+    joinSide: 'Schuif aan bij {side} voor ◎{amount}',
+    freeSeat: 'Vrije stoel',
+    /** The creator’s button to deal before every seat is taken, and why it is not there yet. */
+    start: 'Nu delen',
+    startHint: 'Je kunt delen zodra elke kant een speler heeft.',
+    leave: 'Tafel verlaten',
+    cancel: 'Tafel beëindigen',
+    nextHand: 'Neem een stoel om de volgende hand te openen.',
+    over: 'Deze tafel heeft haar handen gespeeld.',
+    /** Under a table and in the form of a new one: where a pot goes. */
+    split:
+      'De winnende kant deelt {prize}% van de pot, de maker van de tafel krijgt {royalty}% en het huis {fee}%. Bij gelijkspel gaat elke inleg terug.',
+    loading: 'Tafel zoeken…',
+    offline: 'Niet verbonden. De tafel komt terug met de verbinding.',
+    gone: 'Deze tafel is gesloten.',
     connect: 'Koppel een wallet om te spelen.',
     notSetUp: 'Baccarat is op dit netwerk nog niet open.',
-    paused: 'Nieuwe tafels zijn gepauzeerd.',
+    paused: 'Nieuwe tafels en stoelen zijn gepauzeerd.',
+    /** The room’s tables, seen from above. */
+    floor: {
+      title: 'Tafels',
+      empty: 'Er is geen tafel open. Open de eerste.',
+      openOne: 'Tafel openen',
+      /** Between the seats of the two sides: 2 vs 2. */
+      vs: 'tegen',
+      open: 'Stoelen te koop',
+      dealing: 'Delen',
+      over: 'Gespeeld',
+    },
+    /** The form of a new table. */
+    terms: {
+      title: 'Tafel openen',
+      entry: 'Inleg per stoel (SOL)',
+      minEntry: 'Minstens ◎{amount}',
+      format: 'Stoelen: Speler tegen Bank',
+      playerSeats: 'Stoelen van de Speler',
+      bankerSeats: 'Stoelen van de Bank',
+      rounds: 'Handen',
+      one: 'Eén hand',
+      many: 'Meerdere',
+      noLimit: 'Geen limiet',
+      seat: 'Jouw stoel',
+      hostOnly: 'Alleen hosten',
+      submit: 'Tafel openen',
+      submitFor: 'Openen en aanschuiven voor ◎{amount}',
+    },
+    /** The signed-in players in the room. */
+    people: {
+      title: 'In de zaal',
+      empty: 'Nog niemand ingelogd.',
+      invite: 'Uitnodigen',
+      invited: 'Uitgenodigd',
+      signIn: 'Log in om hier gezien te worden.',
+    },
+    /** An invitation to a table, as a toast. */
+    invite: {
+      title: '{name} nodigt je uit aan een tafel',
+      terms: '{player} tegen {banker}, ◎{amount} per stoel',
+      go: 'Tafel bekijken',
+    },
+    /** The hands a table played, a bead each. */
+    road: {
+      title: 'Gespeelde handen',
+      empty: 'Nog geen hand.',
+    },
     tx: {
       opening: 'Openen van een tafel',
-      opened: 'Je tafel is open en wacht op een speler',
+      opened: 'Je tafel is open',
       joining: 'Aanschuiven aan de tafel',
-      joined: 'Je zit aan tafel. De kaarten komen over een paar seconden',
-      cancelling: 'Annuleren van de tafel',
-      cancelled: 'Tafel geannuleerd, je inzet is terug',
+      joined: 'Je zit aan tafel',
+      leaving: 'Verlaten van de tafel',
+      left: 'Je inleg is terug',
+      starting: 'Starten van de hand',
+      started: 'De kaarten komen over een paar seconden',
+      cancelling: 'Beëindigen van de tafel',
+      cancelled: 'Tafel beëindigd, de inleg is terug',
       dealing: 'Delen van de kaarten',
       dealt: 'De kaarten liggen op tafel',
     },
@@ -1062,7 +1379,7 @@ const nl: Dict = {
       'Dit is geen ronde van dit spel. Dagelijkse rondes heten YYYY-MM-DD, uurrondes YYYY-MM-DDTHH, rouletterondes YYYY-MM-DDTHH:MM, en rondes van Raad het getal heten naar hun nummer.',
     pruned: 'Deze ronde staat niet meer on-chain',
     prunedHint:
-      'Het account van een rouletteronde wordt een uur na het einde van de ronde gesloten, en de rent ervan gaat terug naar de jackpot; een ronde waarin niemand speelde, heeft er nooit een gehad. De trekking ervan blijft in de transactiegeschiedenis van het programma staan.',
+      'Het account van een rouletteronde wordt een uur na het einde van de ronde gesloten, en de rent ervan gaat naar de weekpot; een ronde waarin niemand speelde, heeft er nooit een gehad. De trekking ervan blijft in de transactiegeschiedenis van het programma staan.',
     kicker: 'Ronde',
     nobody: 'Niemand speelde in deze ronde',
     beFirst: 'Koop in deze ronde als eerste een lot.',
@@ -1076,6 +1393,7 @@ const nl: Dict = {
     settle: 'Deze ronde afwikkelen',
     sold: 'Verkochte loten',
     price: 'Lotprijs',
+    minBet: 'Minimale inzet',
     fee: 'Huiscommissie',
     slot: 'Vastgelegd slot',
     check: 'Controleer de trekking',
@@ -1086,6 +1404,8 @@ const nl: Dict = {
     randomness: 'Willekeur',
     winning: 'Winnend lot',
     winningFormula: 'eerste 8 bytes als u64 mod {count} = {drawn}; het dichtstbijzijnde lot heeft {number}',
+    winningFormulaRoulette:
+      'eerste 8 bytes als u64 mod {count} = {drawn}; het dichtstbijzijnde getal met een inzet is {number}',
     guessFormula:
       'eerste 8 bytes als u64 mod {left} (getallen die nog niet geprobeerd zijn) = {r}, onder {batch} (pogingen in de controle): aankoop #{index} vond het getal',
     ok: 'De trekking klopt.',
@@ -1179,8 +1499,15 @@ const nl: Dict = {
       notPrunable: 'Alleen rouletterondes kunnen worden opgeruimd.',
       feeNotCollected: 'De commissie van deze ronde is nog niet geïnd.',
       pruneTooEarly: 'Een ronde blijft na het einde ervan nog een uur on-chain.',
+      invalidBet: 'Een inzet heeft getallen van 0 tot 99 nodig en een bedrag op elk getal.',
+      betTooLow: 'De inzet ligt onder het minimum van de tafel.',
+      notWinningBet: 'Dit is geen winnende inzet.',
+      betWon: 'Deze inzet heeft gewonnen: hij wordt uitbetaald, niet gesloten.',
       stakeTooLow: 'De inzet ligt onder het minimum van de tafel.',
       tableNotOpen: 'Deze tafel is niet meer open.',
+      seatTaken: 'Die stoel is net bezet. Kies een andere.',
+      tableStarted: 'De tafel is begonnen: de stoelen zijn gesloten.',
+      alreadySeated: 'Je zit al aan deze tafel.',
       tableNotJoined: 'Deze tafel wacht niet op het delen.',
       tableNotDealt: 'Aan deze tafel is nog niet gedeeld.',
       ownTable: 'Je kunt niet meedoen aan je eigen tafel.',
@@ -1296,9 +1623,9 @@ const nl: Dict = {
           'Een lot is één getal, van 0 tot het hoogste getal dat in de configuratie van het programma is ingesteld, of van 0 tot 99 bij de roulette. Elk getal kan per ronde door één lot worden bezet.',
         price:
           'Elk spel heeft een eigen lotprijs en huiscommissie. Die worden, samen met het hoogste getal, overgenomen wanneer een ronde opent, en liggen voor die ronde vast. De commissie kan nooit meer zijn dan 20% van de pot. Als je koopt, betaal je nooit meer dan de prijs die je te zien kreeg.',
-        pot: 'De prijs van elk lot gaat naar de pot van de ronde, die wordt bewaard door het eigen account van de ronde op Solana. In de loterijen wordt een willekeurig getal van 0 tot het hoogste getal getrokken en wint het lot dat er het dichtst bij ligt; bij een gelijkspel wint het laagste getal. Bij de roulette wordt een willekeurig getal van 0 tot 99 getrokken en wint het lot dat er rond het rad het dichtst bij ligt, waarbij 99 naast 0 ligt; bij een gelijkspel wint het getal vóór het getrokken getal, en bij de trekking komt 30% van de jackpot van de roulette bij de pot. Bij Raad het getal worden nieuwe pogingen in groepen gecontroleerd: een groep bevat het getal met een kans van zijn pogingen gedeeld door de getallen die nog niet geprobeerd zijn, dezelfde kans als bij een getal dat bij de opening van de ronde werd verborgen.',
-        draw: 'Zodra een loterijronde is afgelopen, of zodra er nieuwe pogingen op een controle wachten, kan iedereen de ronde sluiten, trekken en uitbetalen. De eigenaar van het winnende lot ontvangt 80% van de pot, de huiscommissie gaat naar de treasury, en de rest blijft in het programma om in de volgende ronde van het spel te worden getrokken (bij de roulette in de jackpot ervan).',
-        rent: 'Een lotaccount houdt ook een kleine borg voor rent vast, die je terugkrijgt door het lot te sluiten zodra de ronde ervan is uitbetaald. Het eerste lot van een ronde betaalt ook de rent van het account van de ronde, dat op Solana blijft als openbare registratie van de ronde. Bij de roulette betaalt de jackpot die rent terug aan de eerste koper van de ronde als hij genoeg bevat, en zodra de ronde is uitbetaald, kan het account ervan een uur na het einde van de ronde worden gesloten, waarbij de rent teruggaat naar de jackpot. In de loterijen en bij de roulette betaalt elk lot ook de rent van de 4 bytes die zijn getal in dat account inneemt; die krijgt de koper niet terug.',
+        pot: 'De prijs van elk lot gaat naar de pot van de ronde, die wordt bewaard door het eigen account van de ronde op Solana. In de loterijen wordt een willekeurig getal van 0 tot het hoogste getal getrokken en wint het lot dat er het dichtst bij ligt; bij een gelijkspel wint het laagste getal. Bij de roulette zetten spelers de bedragen in die ze zelf kiezen op de getallen 0 tot 99, en meerdere spelers kunnen op hetzelfde getal inzetten; er wordt een willekeurig getal van 0 tot 99 getrokken en het getal met een inzet dat er rond het rad het dichtst bij ligt, wint, waarbij 99 naast 0 ligt; bij een gelijkspel wint het getal vóór het getrokken getal. Op het winnende getal wint de hoogste inzet, en gelijke hoogste inzetten delen de prijs gelijk. Bij Raad het getal worden nieuwe pogingen in groepen gecontroleerd: een groep bevat het getal met een kans van zijn pogingen gedeeld door de getallen die nog niet geprobeerd zijn, dezelfde kans als bij een getal dat bij de opening van de ronde werd verborgen.',
+        draw: 'Zodra een loterijronde is afgelopen, of zodra er nieuwe pogingen op een controle wachten, kan iedereen de ronde sluiten, trekken en uitbetalen. De eigenaar van het winnende lot ontvangt 80% van de pot, de huiscommissie gaat naar de treasury, en de rest blijft in het programma om in de volgende ronde van het spel te worden getrokken. Bij de roulette ontvangen de winnaars 50% van de inzetten van de ronde, gaat de huiscommissie naar de treasury en gaat de rest naar de weekpot van de roulette, die door het programma wordt bewaard. Op zaterdag en zondag (UTC) raakt elke roulettetrekking de weekpot met één kans op het aantal minuten dat het weekend nog telt, de minuut van die ronde inbegrepen; de winnaars van een ronde die hem raakt, ontvangen ook 90% van de weekpot, en 10% blijft erin.',
+        rent: 'Een lotaccount houdt ook een kleine borg voor rent vast, die je terugkrijgt door het lot te sluiten zodra de ronde ervan is uitbetaald. Het eerste lot van een ronde betaalt ook de rent van het account van de ronde, dat op Solana blijft als openbare registratie van de ronde. Bij de roulette houdt het inzetaccount van een speler een borg voor rent vast die de speler terugkrijgt zodra de ronde is getrokken; de weekpot betaalt de rent van het account van de ronde als hij genoeg bevat (anders betaalt de eerste speler van de ronde die, en krijgt hij die niet terug), en zodra de ronde is uitbetaald, kan het account ervan een uur na het einde van de ronde worden gesloten, waarbij de rent naar de weekpot gaat. In de loterijen betaalt elk lot ook de rent van de 4 bytes die zijn getal in dat account inneemt; die krijgt de koper niet terug.',
         queens:
           'Queens wordt gespeeld tussen twee spelers, niet in rondes. Beiden zetten hetzelfde in, en die inzet wordt vastgehouden door het eigen account van de partij op Solana. Het programma deelt elke speler een koning, één tot drie dames en een joker uit een blockhash die niemand kent wanneer de tweede speler meedoet, controleert elke zet en beide klokken, en betaalt uit: de winnaar ontvangt beide inzetten min de huiscommissie, en bij remise krijgt elke speler zijn inzet terug, zonder commissie. Een speler van wie de klok afloopt, verliest, tenzij de andere speler geen dame, toren of pion meer heeft; dan is het remise. Een partij waaraan niemand meedeed, geeft de inzet terug aan de speler die haar opende.',
       },
@@ -1507,10 +1834,10 @@ const nl: Dict = {
       },
       odds: {
         title: 'Ken de kansen',
-        same: 'In de loterijen wint het lot dat het dichtst bij een willekeurig getal ligt: je kans is het deel van het getallenbereik dat dichter bij jouw getallen ligt dan bij die van wie dan ook. Bij Raad het getal vindt elke controle het getal met een kans van de nieuwe pogingen gedeeld door de getallen die nog niet geprobeerd zijn.',
+        same: 'In de loterijen wint het lot dat het dichtst bij een willekeurig getal ligt: je kans is het deel van het getallenbereik dat dichter bij jouw getallen ligt dan bij die van wie dan ook. Bij de roulette wint de hoogste inzet op het getal dat het dichtst bij een willekeurig getal ligt: je kans is het deel van het rad dat het dichtst bij de getallen ligt waarop jouw inzet de hoogste is, en een hogere inzet van een andere speler neemt een getal van je af. Bij Raad het getal vindt elke controle het getal met een kans van de nieuwe pogingen gedeeld door de getallen die nog niet geprobeerd zijn.',
         label:
           'Geen enkel getal brengt meer geluk dan een ander: het getrokken getal kan met gelijke kans elk getal uit het bereik zijn.',
-        fee: 'De winnaar ontvangt 80% van de pot. De huiscommissie, die het programma begrenst op 20%, gaat van de rest af, en wat overblijft, gaat naar de volgende ronde van het spel. Over alle spelers samen betalen loten dus het geld terug dat eraan is uitgegeven, min die commissie: gemiddeld levert een lot minder op dan het kost.',
+        fee: 'De winnaar ontvangt 80% van de pot. De huiscommissie, die het programma begrenst op 20%, gaat van de rest af, en wat overblijft, gaat naar de volgende ronde van het spel. Bij de roulette ontvangen de winnaars 50% van de inzetten van een ronde, en wat de commissie van de andere helft overlaat, gaat naar de weekpot, die wordt uitbetaald aan de winnaars van een weekendronde. Over alle spelers samen betalen loten en inzetten dus het geld terug dat eraan is uitgegeven, min die commissie: gemiddeld levert een lot of een inzet minder op dan het kost.',
         nothing: 'Niets op de site verandert deze kansen.',
       },
       final: {

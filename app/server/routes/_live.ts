@@ -15,12 +15,28 @@
  * table hears that they logged in, by name. The numbers a page says it just
  * bought are read on-chain (server/utils/bets.ts) before anyone hears of them.
  */
-import type { BlackjackView } from '../../app/utils/blackjack';
 import type { Who } from '../../app/utils/profile';
+import {
+  inviteBaccarat,
+  lobbyBaccarat,
+  sayBaccarat,
+  syncBaccarat,
+  unwatchBaccarat,
+  watchBaccarat,
+} from '../utils/baccaratRoom';
 import { readPlay } from '../utils/bets';
-import { joinBlackjack, leaveBlackjack, playBlackjack, type Tell } from '../utils/blackjack';
+import {
+  actBlackjack,
+  inviteBlackjack,
+  lobbyBlackjack,
+  sayBlackjack,
+  syncBlackjack,
+  unwatchBlackjack,
+  watchBlackjack,
+} from '../utils/blackjackRoom';
 import { localPeers } from '../utils/durable';
 import { allow, LIVE_TOPIC, parseClientMessage, type ServerMessage } from '../utils/live';
+import { actPoker, lobbyPoker, sayPoker, syncPoker, unwatchPoker, watchPoker } from '../utils/pokerRoom';
 import { type Proof, verifyProof, whoOf } from '../utils/profile';
 
 type Hooks = NonNullable<Parameters<typeof defineWebSocketHandler>[0]>;
@@ -32,11 +48,15 @@ interface PeerState {
   /** Who the table was last told this is: '' an anonymous visitor, else the signed-in address. */
   as?: string;
   bucket: { tokens: number; at: number };
+  /** Poker and blackjack share their own budgets: a table's moves, and its chat. */
+  poker: { tokens: number; at: number };
+  chat: { tokens: number; at: number };
 }
 
 function stateOf(peer: Peer): PeerState {
   const context = peer.context as { live?: PeerState };
-  context.live ??= { cc: null, pick: false, bucket: { tokens: 6, at: Date.now() } };
+  const full = (tokens: number) => ({ tokens, at: Date.now() });
+  context.live ??= { cc: null, pick: false, bucket: full(6), poker: full(12), chat: full(5) };
   return context.live;
 }
 
@@ -50,21 +70,6 @@ async function signedIn(peer: Peer, proof: Proof): Promise<Who | null> {
 const others = (peer: Peer) => [...peer.peers].filter((p) => p.id !== peer.id);
 const send = (peer: Peer, message: ServerMessage) => peer.send(JSON.stringify(message));
 const publish = (peer: Peer, message: ServerMessage) => peer.publish(LIVE_TOPIC, JSON.stringify(message));
-
-/** The open sockets by id, and how to tell one of them about its blackjack table. */
-function tables(peer: Peer): { online: (id: string) => boolean; tell: Tell } {
-  const sockets = new Map([...peer.peers].map((p) => [p.id, p]));
-  return {
-    online: (id) => sockets.has(id),
-    tell: (id, v: BlackjackView | null) => {
-      try {
-        sockets.get(id)?.send(JSON.stringify({ t: 'bj', v } satisfies ServerMessage));
-      } catch {
-        // A socket closing as we send.
-      }
-    },
-  };
-}
 
 export default defineWebSocketHandler({
   open(peer) {
@@ -80,9 +85,43 @@ export default defineWebSocketHandler({
 
   async message(peer, raw) {
     const state = stateOf(peer);
-    if (!allow(state.bucket, Date.now())) return;
     const message = parseClientMessage(raw.text());
     if (!message) return;
+
+    if (message.t === 'pk' || message.t === 'bj' || message.t === 'bc') {
+      // A line of chat (or an invitation) every four seconds, five at once; two other messages a second, twelve at once.
+      const chat = message.a === 'say' || message.a === 'invite';
+      if (!(chat ? allow(state.chat, Date.now(), 5, 0.25) : allow(state.poker, Date.now(), 12, 2))) return;
+      const proved = async (proof?: Proof) =>
+        proof && (await verifyProof(proof, new URL(peer.request.url ?? 'http://localhost').host))
+          ? proof.address
+          : null;
+      if (message.t === 'bc') {
+        if (message.a === 'lobby') await lobbyBaccarat(peer.id, await proved(message.proof));
+        else if (message.a === 'watch') await watchBaccarat(peer.id, message.m, await proved(message.proof));
+        else if (message.a === 'unwatch' || message.a === 'leave')
+          await unwatchBaccarat(peer.id, message.a === 'leave');
+        else if (message.a === 'sync') await syncBaccarat(message.m);
+        else if (message.a === 'say') await sayBaccarat(peer.id, message.c, message.s);
+        else await inviteBaccarat(peer.id, message.to);
+      } else if (message.t === 'bj') {
+        if (message.a === 'lobby') await lobbyBlackjack(peer.id, await proved(message.proof));
+        else if (message.a === 'watch') await watchBlackjack(peer.id, message.m, await proved(message.proof));
+        else if (message.a === 'unwatch' || message.a === 'leave')
+          await unwatchBlackjack(peer.id, message.a === 'leave');
+        else if (message.a === 'sync') await syncBlackjack(message.m);
+        else if (message.a === 'act') await actBlackjack(peer.id, message.move);
+        else if (message.a === 'say') await sayBlackjack(peer.id, message.c, message.s);
+        else await inviteBlackjack(peer.id, message.to);
+      } else if (message.a === 'lobby') await lobbyPoker(peer.id);
+      else if (message.a === 'watch') await watchPoker(peer.id, message.m, await proved(message.proof));
+      else if (message.a === 'unwatch') await unwatchPoker(peer.id);
+      else if (message.a === 'sync') await syncPoker(message.m);
+      else if (message.a === 'act') await actPoker(peer.id, message.move);
+      else await sayPoker(peer.id, message.c, message.s);
+      return;
+    }
+    if (!allow(state.bucket, Date.now())) return;
 
     if (message.t === 'hi') {
       const cc = message.cc;
@@ -121,21 +160,14 @@ export default defineWebSocketHandler({
       publish(peer, message);
       return;
     }
-
-    if (message.t === 'bj') {
-      const { online, tell } = tables(peer);
-      if (message.a === 'join') {
-        const who = message.proof ? await signedIn(peer, message.proof) : null;
-        await joinBlackjack({ peer: peer.id, who, cc: state.cc }, online, tell);
-      } else if (message.a === 'leave') await leaveBlackjack(peer.id, tell);
-      else await playBlackjack(peer.id, message.a, tell, message.a === 'hit' ? message.n : undefined);
-    }
   },
 
   async close(peer) {
     localPeers.delete(peer);
     publish(peer, { t: 'leave', id: peer.id, online: others(peer).length });
-    // Losing the socket leaves the blackjack table, forfeiting a hand in play.
-    await leaveBlackjack(peer.id, tables(peer).tell);
+    // A seat at poker or blackjack is its wallet's: only the socket's place among the watchers goes.
+    await unwatchPoker(peer.id, true);
+    await unwatchBlackjack(peer.id, true);
+    await unwatchBaccarat(peer.id, true);
   },
 });

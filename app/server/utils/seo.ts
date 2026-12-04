@@ -69,22 +69,28 @@ export function localizedPath(code: string, path: string): string {
   return path === '/' ? `/${code}` : `/${code}${path}`;
 }
 
-/** Blackjack's table: head to head and free, off-chain, so not one of the program's games. */
+/** Blackjack's room: its tables come and go, so only the room is listed. */
 const BLACKJACK = playPath('blackjack');
+/** Baccarat's room, as blackjack's. */
+const BACCARAT = '/baccarat';
 /** Queens' lobby: player against player, on-chain, in matches of its own instead of rounds. */
 const QUEENS = '/queens';
+/** Poker's tables: tournaments whose buy-ins the program holds, dealt by the site's server. */
+const POKER = '/poker';
 
 /**
  * The pages worth indexing, in every language: each game's table (the
  * roulette's is the home, `/`) and its own page (the roulette's is `/info`),
- * blackjack's table and Queens' lobby, then the legal pages.
+ * blackjack's and baccarat's rooms, Queens' lobby and poker's tables, then the legal pages.
  */
 const HOME_FIRST = [HOME_GAME, ...GAME_SLUGS.filter((slug) => slug !== HOME_GAME)];
 export const INDEXED_PATHS: readonly { path: string; lastmod?: string }[] = [
   ...HOME_FIRST.map((slug) => ({ path: playPath(slug) })),
   ...HOME_FIRST.map((slug) => ({ path: infoPath(slug) })),
   { path: BLACKJACK },
+  { path: BACCARAT },
   { path: QUEENS },
+  { path: POKER },
   ...LEGAL_PAGES.map((page) => ({ path: page.to, lastmod: LEGAL_UPDATED })),
 ];
 
@@ -161,7 +167,9 @@ export function llmsTxt(facts: SiteFacts, d: Dict = en): string {
         `- [${d.games[slug].name}](${url(infoPath(slug))}): ${d.games[slug].description} [${d.nav.play}](${url(playPath(slug))})`,
     ),
     `- [${d.games.blackjack.name}](${url(BLACKJACK)}): ${d.games.blackjack.description} ${fill(d.blackjack.rules, { s: TURN_SECONDS })}`,
+    `- [${d.games.baccarat.name}](${url(BACCARAT)}): ${d.games.baccarat.description}`,
     `- [${d.games.queens.name}](${url(QUEENS)}): ${d.games.queens.description} ${d.queens.how.pay} ${d.queens.how.chain}`,
+    `- [${d.games.poker.name}](${url(POKER)}): ${d.games.poker.description} ${d.poker.rules}`,
   ];
   // Each game's four steps, in the dictionary's order.
   const how = GAME_SLUGS.map((slug: GameSlug) => {

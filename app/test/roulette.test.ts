@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { chipTone, easeOut, landingRun, normalizeAngle, outsideBets, pocketColor } from '../app/utils/roulette';
+import {
+  chipLabel,
+  chipRack,
+  chipTone,
+  easeOut,
+  landingRun,
+  normalizeAngle,
+  outsideBets,
+  pocketColor,
+  slipOf,
+} from '../app/utils/roulette';
 
 describe('roulette', () => {
   it('colors the pockets green, red and black', () => {
@@ -28,6 +38,30 @@ describe('roulette', () => {
       [50, 99, 50],
     ]);
     expect(chances![2]!.numbers.every((n) => pocketColor(n) === 'red')).toBe(true);
+  });
+
+  it('racks chips around the minimum bet and stacks taps into a slip', () => {
+    expect(chipRack(100_000_000n)).toEqual([2_000_000n, 10_000_000n, 50_000_000n, 100_000_000n, 500_000_000n]);
+    // A minimum too small to divide leaves no zero chip.
+    expect(chipRack(5n)).toEqual([2n, 5n, 25n]);
+    const slip = slipOf([
+      { numbers: [7], stake: 10n },
+      { numbers: [7, 8], stake: 5n },
+    ]);
+    expect([...slip]).toEqual([
+      [7, 15n],
+      [8, 5n],
+    ]);
+  });
+
+  it('writes a stake short enough for a chip', () => {
+    expect(chipLabel(0n)).toBe('');
+    expect(chipLabel(50_000_000n)).toBe('.05');
+    expect(chipLabel(100_000_000n)).toBe('.1');
+    expect(chipLabel(1_500_000_000n)).toBe('1.5');
+    expect(chipLabel(12_000_000_000n)).toBe('12');
+    expect(chipLabel(250_000_000_000n)).toBe('250');
+    expect(chipLabel(1_000n)).toBe('<.001');
   });
 
   it('stops the ball in the drawn pocket, after a full turn at least', () => {

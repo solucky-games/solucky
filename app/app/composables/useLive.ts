@@ -10,7 +10,9 @@
  * (AppLive, on every page) and closed with the last. Reconnects with backoff;
  * a dropped socket only dims the "live" light, the game keeps working without it.
  */
-import type { BlackjackView } from '~/utils/blackjack';
+import type { BaccaratChat, BaccaratHand, BaccaratInvite, BaccaratView } from '~/utils/baccarat';
+import type { BlackjackChat, BlackjackInvite, BlackjackView } from '~/utils/blackjack';
+import type { PokerChat, PokerHand, PokerNews, PokerSummary, PokerView } from '~/utils/poker';
 import type { Who } from '~/utils/profile';
 
 export type LiveStatus = 'connecting' | 'live' | 'offline';
@@ -28,7 +30,7 @@ export type LiveEvent =
   | { t: 'bet'; g: number }
   /** A player with a profile signed in. */
   | { t: 'login'; who: Who; online: number }
-  | Extract<ServerMessage, { t: 'signup' | 'play' | 'win' | 'bj' | 'qm' }>;
+  | Extract<ServerMessage, { t: 'signup' | 'play' | 'win' | 'bj' | 'bc' | 'qm' | 'pk' }>;
 
 type ServerMessage =
   | { t: 'hello'; id: string; online: number; peers: LivePeer[] }
@@ -43,10 +45,30 @@ type ServerMessage =
   | { t: 'play'; who: Who; g: number; n: number[]; pot: string; count: number }
   /** A prize just paid (lamports). */
   | { t: 'win'; who: Who; g: number; number: number; payout: string }
-  /** Your blackjack table as you see it, or null for none (useBlackjack). */
-  | { t: 'bj'; v: BlackjackView | null }
+  /**
+   * Blackjack (useBlackjack): every table as a spectator sees it, the players in the room, the table
+   * `id` as you see it, lines of a chat (`id` is 'lobby' for the room's), or an invitation to a table.
+   */
+  | { t: 'bj'; l: BlackjackView[] }
+  | { t: 'bj'; p: Who[] }
+  | { t: 'bj'; id: string; v: BlackjackView | null }
+  | { t: 'bj'; id: string; c: BlackjackChat[]; all?: boolean }
+  | { t: 'bj'; inv: BlackjackInvite }
+  /** Baccarat (useBaccarat): every table, the players in the room, a table, lines of a chat, its hands, an invitation. */
+  | { t: 'bc'; l: BaccaratView[] }
+  | { t: 'bc'; p: Who[] }
+  | { t: 'bc'; id: string; v: BaccaratView | null }
+  | { t: 'bc'; id: string; c: BaccaratChat[]; all?: boolean }
+  | { t: 'bc'; id: string; h: BaccaratHand[]; all?: boolean }
+  | { t: 'bc'; inv: BaccaratInvite }
   /** The Queens match at address `m` changed on-chain (useQueens reads it). */
-  | { t: 'qm'; m: string };
+  | { t: 'qm'; m: string }
+  /** Poker (usePoker): the list of tables, or the table `id` as you see it, lines of its chat, or its news. */
+  | { t: 'pk'; l: PokerSummary[] }
+  | { t: 'pk'; id: string; v: PokerView | null }
+  | { t: 'pk'; id: string; c: PokerChat[]; all?: boolean }
+  | { t: 'pk'; id: string; h: PokerHand[]; all?: boolean }
+  | { t: 'pk'; id: string; n: PokerNews };
 
 const HEARTBEAT_MS = 20_000;
 /** The keypad counts as "in use" this long after the last key. */
@@ -166,7 +188,9 @@ export function useLive() {
       case 'play':
       case 'win':
       case 'bj':
+      case 'bc':
       case 'qm':
+      case 'pk':
         emit(message);
         break;
     }

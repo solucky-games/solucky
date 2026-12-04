@@ -5,7 +5,7 @@ const it: Dict = {
   meta: {
     title: 'S☉Lucky: giochi di lotteria su Solana',
     description:
-      'Gira la roulette ogni minuto, scegli un numero nella lotteria quotidiana o in quella oraria, oppure scova il numero nascosto. Il vincitore si prende l’80% del montepremi. Ogni biglietto, montepremi ed estrazione vive su Solana e chiunque può verificarlo.',
+      'Gira la roulette ogni minuto, scegli un numero nella lotteria quotidiana o in quella oraria, oppure scova il numero nascosto. Nelle lotterie il vincitore si prende l’80% del montepremi; la roulette paga metà delle puntate di ogni round e alimenta un montepremi settimanale. Ogni biglietto, puntata, montepremi ed estrazione vive su Solana e chiunque può verificarlo.',
     ogImageAlt: 'S☉Lucky, giochi di lotteria su Solana',
   },
 
@@ -58,6 +58,13 @@ const it: Dict = {
     failed: 'Impossibile modificare le notifiche. Riprova.',
     lottery: 'Round {round}: è stato estratto il {drawn}. Il biglietto più vicino, il {winning}, vince ◎{prize}.',
     guess: 'Round {round}: il numero era il {winning}. Il tentativo che l’ha trovato vince ◎{prize}.',
+    pokerOn: 'Avvisami dei miei tavoli di poker',
+    pokerOff: 'Disattiva le notifiche del poker',
+    pokerEnabledHint: 'Poker: ti avvisiamo quando tocca a te, quando un tavolo inizia e quando viene pagato un premio.',
+    pokerSignIn: 'Accedi prima con il tuo wallet, così sappiamo quali tavoli sono tuoi.',
+    pokerTurn: 'Tocca a te.',
+    pokerStart: 'Il tuo tavolo sta iniziando: si distribuisce la prima mano.',
+    pokerWon: 'Il tavolo è finito: hai ◎{prize} nel tuo wallet.',
   },
 
   header: {
@@ -98,7 +105,7 @@ const it: Dict = {
   },
 
   home: {
-    lead: 'Una roulette che gira ogni minuto, un’estrazione al giorno, un’estrazione ogni ora e un numero nascosto da scovare. Il vincitore si prende l’80% del montepremi, e il resto passa al round successivo. Ogni biglietto, ogni lamport e ogni estrazione vivono su Solana, dove chiunque può verificarli.',
+    lead: 'Una roulette che gira ogni minuto, un’estrazione al giorno, un’estrazione ogni ora e un numero nascosto da scovare. Nelle lotterie il vincitore si prende l’80% del montepremi, e il resto passa al round successivo; la roulette paga metà delle puntate di ogni round e alimenta un montepremi settimanale. Ogni biglietto, ogni lamport e ogni estrazione vivono su Solana, dove chiunque può verificarli.',
     playNow: 'Gioca ora',
     howItWorks: 'Come funziona',
 
@@ -115,7 +122,7 @@ const it: Dict = {
         locked: {
           title: 'Il montepremi è bloccato nel programma',
           description:
-            'I soldi dei biglietti vanno dritti all’account del round. Il programma ne paga solo l’80% al proprietario del biglietto vincente, la commissione alla tesoreria e il resto al round successivo del gioco. L’operatore non può prelevarli.',
+            'I soldi dei biglietti e delle puntate vanno dritti all’account del round. Il programma paga solo ai vincitori la loro parte (l’80% nelle lotterie, il 50% nella roulette), la commissione alla tesoreria e il resto al round successivo del gioco o, nella roulette, al suo montepremi settimanale. L’operatore non può prelevarli.',
         },
         draw: {
           title: 'Un’estrazione che nessuno può prevedere',
@@ -135,7 +142,7 @@ const it: Dict = {
         limits: {
           title: 'Limiti rigidi per la casa',
           description:
-            'Il programma paga sempre al vincitore l’80% del montepremi e limita la commissione al 20%. Le modifiche di prezzo e commissione valgono solo per i round aperti in seguito, e chi compra non paga mai più del prezzo che gli è stato mostrato.',
+            'Il programma paga sempre al vincitore l’80% del montepremi di una lotteria, o ai vincitori il 50% delle puntate di un round della roulette, e limita la commissione al 20%. Le modifiche di prezzo e commissione valgono solo per i round aperti in seguito, e chi compra non paga mai più del prezzo che gli è stato mostrato.',
         },
         guessDraw: {
           title: 'Una verifica che nessuno può prevedere',
@@ -162,11 +169,11 @@ const it: Dict = {
       items: {
         what: {
           q: 'Che cos’è S☉Lucky?',
-          a: 'S☉Lucky è un insieme di quattro giochi di lotteria su Solana, creato da Nexow, Inc.: una roulette, una lotteria quotidiana, una lotteria oraria e Indovina il numero. Ogni biglietto, ogni montepremi e ogni estrazione è un account di un programma Solana open source, quindi chiunque può verificarlo. Il vincitore si prende l’80% del montepremi; la commissione della casa esce dal resto, e ciò che avanza passa al round successivo del gioco (nella roulette, al suo jackpot).',
+          a: 'S☉Lucky è un insieme di quattro giochi di lotteria su Solana, creato da Nexow, Inc.: una roulette, una lotteria quotidiana, una lotteria oraria e Indovina il numero. Ogni biglietto, ogni puntata, ogni montepremi e ogni estrazione è un account di un programma Solana open source, quindi chiunque può verificarlo. Nelle lotterie e in Indovina il numero, il vincitore si prende l’80% del montepremi; la commissione della casa esce dal resto, e ciò che avanza passa al round successivo del gioco. Nella roulette, i vincitori si prendono il 50% delle puntate del round; la commissione della casa esce dall’altra metà, e ciò che avanza va al suo montepremi settimanale.',
         },
         roulette: {
           q: 'Come funziona la roulette?',
-          a: 'Ogni minuto (UTC) si apre un nuovo round, su una ruota con i numeri da 0 a 99 in ordine, dove il 99 sta accanto allo 0. Ogni numero può appartenere a un solo biglietto per round. Pochi secondi dopo la fine del minuto viene estratto un numero a caso, e vince il biglietto più vicino lungo la ruota; in caso di parità vince il numero che precede quello estratto. Il montepremi è formato dai biglietti del round più il 30% del jackpot della roulette: il vincitore se ne prende l’80%, la commissione della casa esce dal resto, e ciò che avanza torna al jackpot. Quando il jackpot ha fondi sufficienti, rimborsa anche il rent dell’account del round al giocatore che apre il round; un’ora dopo la fine del round, quell’account viene chiuso e il suo rent torna al jackpot.',
+          a: 'Ogni minuto (UTC) si apre un nuovo round, su una ruota con i numeri da 0 a 99 in ordine, dove il 99 sta accanto allo 0. Scegli tu quanto puntare su ogni numero; una puntata su un settore o su un colore mette la stessa somma su ogni numero che copre, e più giocatori possono puntare sullo stesso numero. Pochi secondi dopo la fine del minuto viene estratto un numero a caso, e vince il numero con una puntata più vicino a quello estratto lungo la ruota; in caso di parità vince il numero che precede quello estratto. Sul numero vincente, la puntata più alta si prende il 50% delle puntate del round, e le puntate più alte di pari importo se lo dividono. La commissione della casa esce dall’altra metà, e ciò che avanza va al montepremi settimanale. Il sabato e la domenica (UTC), ogni estrazione ha una probabilità su quanti sono i minuti che restano al fine settimana di centrare il montepremi settimanale, quindi l’ultimo round della domenica lo centra sempre: i vincitori di quel round si prendono anche il 90% del montepremi settimanale, e il 10% resta per la settimana successiva. Quando il montepremi settimanale ha fondi sufficienti, paga il rent dell’account del round al posto del giocatore che apre il round; un’ora dopo la fine del round, quell’account viene chiuso e il suo rent torna al montepremi settimanale.',
         },
         guess: {
           q: 'Come funziona Indovina il numero?',
@@ -179,11 +186,11 @@ const it: Dict = {
         },
         price: {
           q: 'Quanto costa un biglietto?',
-          a: 'Il prezzo di ogni gioco è fissato on-chain e mostrato nella sua pagina Gioca. Oltre al prezzo, l’account di un biglietto contiene un piccolo deposito di rent, che recuperi chiudendo il biglietto una volta pagato il round. Il primo biglietto di un round paga anche il rent dell’account del round, che resta on-chain come suo registro pubblico; nella roulette, il jackpot rimborsa quel rent quando ha fondi sufficienti, e l’account viene chiuso un’ora dopo la fine del round. Nelle lotterie e nella roulette, ogni biglietto paga anche i 4 byte che il suo numero occupa lì.',
+          a: 'Il prezzo di ogni gioco è fissato on-chain e mostrato nella sua pagina Gioca; nella roulette è la puntata minima, e scegli tu quanto puntare al di sopra. Oltre al prezzo, l’account di un biglietto contiene un piccolo deposito di rent, che recuperi chiudendo il biglietto una volta pagato il round; il deposito di una puntata alla roulette ti viene restituito una volta estratto il suo round. Il primo biglietto di un round paga anche il rent dell’account del round, che resta on-chain come suo registro pubblico; nella roulette, il montepremi settimanale paga quel rent quando ha fondi sufficienti, e l’account viene chiuso un’ora dopo la fine del round. Nelle lotterie, ogni biglietto paga anche i 4 byte che il suo numero occupa lì.',
         },
         odds: {
           q: 'Come si calcolano le mie probabilità?',
-          a: 'Nelle lotterie e nella roulette vince il biglietto più vicino al numero estratto, quindi la tua probabilità è la parte dell’intervallo di numeri più vicina ai tuoi numeri che a quelli di chiunque altro: un numero lontano dagli altri biglietti ne copre una parte maggiore. Sulla ruota della roulette la distanza fa il giro, quindi il 99 sta accanto allo 0. In Indovina il numero, ogni verifica trova il numero con una probabilità pari ai nuovi tentativi divisi per i numeri non ancora provati.',
+          a: 'Nelle lotterie vince il biglietto più vicino al numero estratto, quindi la tua probabilità è la parte dell’intervallo di numeri più vicina ai tuoi numeri che a quelli di chiunque altro: un numero lontano dagli altri biglietti ne copre una parte maggiore. Nella roulette vince il numero con una puntata più vicino a quello estratto, lungo una ruota dove il 99 sta accanto allo 0, e su quel numero vince la puntata più alta: la tua probabilità è la parte della ruota più vicina ai numeri su cui la tua puntata è la più alta. In Indovina il numero, ogni verifica trova il numero con una probabilità pari ai nuovi tentativi divisi per i numeri non ancora provati.',
         },
         draw: {
           q: 'E se nessuno estrae il round?',
@@ -207,7 +214,10 @@ const it: Dict = {
 
     split: {
       title: 'di ogni montepremi va al vincitore',
+      rouletteTitle: 'delle puntate di ogni round va ai vincitori',
       lead: 'Il programma lo paga al proprietario del biglietto vincente quando il round viene liquidato. La commissione della casa esce dal restante {rest}, e ciò che avanza passa al round successivo del gioco.',
+      rouletteLead:
+        'Il programma lo paga alla puntata più alta sul numero vincente, diviso tra le puntate più alte di pari importo, quando il round viene liquidato. La commissione della casa esce dal restante {rest}, e ciò che avanza va al montepremi settimanale.',
       winner: 'Vincitore',
       fee: 'Commissione',
       carry: 'Round successivo',
@@ -363,7 +373,7 @@ const it: Dict = {
       kicker: 'Roulette · un giro ogni minuto',
       title: 'Scegli un numero.',
       titleEnd: 'Vinci ogni minuto.',
-      lead: 'Un nuovo round ogni minuto (UTC), su una ruota con i numeri da 0 a 99. Scegli numeri liberi: pochi secondi dopo la fine del minuto viene estratto un numero a caso, e il biglietto più vicino lungo la ruota vince l’80% del montepremi. A ogni round, il 30% del jackpot si aggiunge al montepremi.',
+      lead: 'Un nuovo round ogni minuto (UTC), su una ruota con i numeri da 0 a 99. Punta quanto vuoi su numeri, settori o colori: pochi secondi dopo la fine del minuto viene estratto un numero a caso, e la puntata più alta sul numero più vicino lungo la ruota vince il 50% delle puntate del round. Il resto, tolta la commissione della casa, alimenta un montepremi settimanale pagato da un’estrazione del fine settimana.',
       how: {
         title: 'Quattro passi, un giro al minuto',
         description:
@@ -379,19 +389,19 @@ const it: Dict = {
         number: {
           title: 'Scegli i tuoi numeri',
           description:
-            'Qualsiasi numero libero da 0 a 99 sulla ruota. Ogni numero può appartenere a un solo biglietto per round; prendine diversi per coprire una parte maggiore della ruota.',
+            'Scegli una fiche e tocca numeri, settori o colori della ruota, da 0 a 99. Più giocatori possono puntare sullo stesso numero: è in testa la puntata più alta.',
           when: 'Fino alla fine del minuto',
         },
         pot: {
-          title: 'Entra in gioco il jackpot',
+          title: 'Il montepremi settimanale cresce',
           description:
-            'Ogni biglietto aggiunge il suo prezzo al montepremi, e all’estrazione si aggiunge il 30% del jackpot della roulette. Quando il jackpot ha fondi sufficienti, rimborsa anche il rent dell’account del round a chi apre il round.',
+            'Ogni puntata entra nel montepremi del round. Metà va ai vincitori; l’altra metà, tolta la commissione della casa, va al montepremi settimanale. Quando quest’ultimo ha fondi sufficienti, paga anche il rent dell’account del round al posto di chi apre il round.',
           when: 'Per tutto il minuto',
         },
         win: {
           title: 'Vinci quando la ruota si ferma',
           description:
-            'Viene estratto un numero a caso, e il biglietto più vicino lungo la ruota vince l’80% del montepremi. La commissione della casa esce dal resto, e ciò che avanza torna al jackpot.',
+            'Viene estratto un numero a caso, e la puntata più alta sul numero più vicino lungo la ruota vince il 50% delle puntate del round; le puntate più alte di pari importo se lo dividono. Il sabato e la domenica (UTC), un’estrazione può pagare anche il 90% del montepremi settimanale.',
           when: 'Pochi secondi dopo il minuto',
         },
       },
@@ -419,10 +429,12 @@ const it: Dict = {
   /** Short labels over the numbers in the panels. */
   stat: {
     tickets: 'Biglietti',
+    bets: 'Puntate',
     players: 'Giocatori',
     countries: 'Paesi',
     ticket: 'Biglietto',
     yourTickets: 'I tuoi biglietti',
+    yourBets: 'Le tue puntate',
     winChance: 'Prob. di vincita',
     chance: 'Probabilità',
     todaysPot: 'Montepremi',
@@ -562,8 +574,8 @@ const it: Dict = {
   pot: {
     title: 'SOLPOT',
     carried: 'Include ◎{carry} riportati dal round precedente',
-    jackpot: 'Include ◎{carry} all’estrazione: il 30% del jackpot di ◎{jackpot}',
     split: '80% al vincitore · {fee} di commissione della casa · il resto al round successivo',
+    splitRoulette: '50% ai vincitori · {fee} di commissione della casa · il resto al montepremi settimanale',
     inPlay: 'Numeri in gioco',
     empty: 'Ancora nessun biglietto',
     beFirst: 'Sii la prima persona a scegliere un numero in questo round.',
@@ -577,7 +589,7 @@ const it: Dict = {
     tag: 'Giochi',
     title: 'Quattro modi di giocare',
     description:
-      'Numeri da 0 a {max} nelle lotterie e in Indovina il numero, e da 0 a 99 sulla ruota della roulette. Il vincitore si prende l’80% del montepremi; la commissione della casa esce dal resto, e ciò che avanza passa al round successivo.',
+      'Numeri da 0 a {max} nelle lotterie e in Indovina il numero, e da 0 a 99 sulla ruota della roulette. Nelle lotterie e in Indovina il numero, il vincitore si prende l’80% del montepremi; la commissione della casa esce dal resto, e ciò che avanza passa al round successivo. La roulette paga ai suoi vincitori metà delle puntate di ogni round e alimenta un montepremi settimanale.',
     /** On a game's page, over the cards of the three others. */
     others: 'Altri tre modi di giocare',
     discover: 'Scopri',
@@ -586,19 +598,20 @@ const it: Dict = {
     poker: {
       name: 'Poker',
       short: 'Poker',
-      description: 'Il poker sta arrivando su S☉Lucky. Non è ancora aperto.',
+      description:
+        'Tavoli da torneo di Texas Hold’em su Solana: aprine uno con il tuo buy-in, i tuoi bui e i tuoi premi, oppure siediti a uno. I vincitori vengono pagati sui loro wallet.',
     },
     blackjack: {
       name: 'Blackjack',
       short: 'Blackjack',
       description:
-        'Blackjack testa a testa: sfida dal vivo un altro giocatore, a turno, per avvicinarti il più possibile a 21. Gioco gratuito, senza SOL in palio.',
+        'Blackjack dal vivo tra due squadre da 1 a 3 giocatori: apri un tavolo o prendi un posto pagando la sua quota in SOL, e la squadra che vince le sue mani si prende il piatto. Chiunque può guardare.',
     },
     baccarat: {
       name: 'Baccarat',
       short: 'Baccarat',
       description:
-        'Baccarat, un giocatore contro un altro: punta SOL sul Giocatore o sul Banco, qualcun altro prende il lato opposto, e uno slot che nessuno dei due può conoscere distribuisce le carte.',
+        'Baccarat a tavoli dal vivo da 1 a 4 posti per lato: paga la quota di un tavolo in SOL per sederti con il Giocatore o con il Banco, uno slot che nessuno può conoscere distribuisce le carte, e il lato vincente si divide il piatto. Chiunque può guardare.',
     },
     queens: {
       name: 'Queens',
@@ -610,7 +623,7 @@ const it: Dict = {
       name: 'Roulette',
       short: 'Roulette',
       description:
-        'Un’estrazione ogni minuto su una ruota di 100 numeri. Vince il biglietto più vicino al numero estratto lungo la ruota, e il 30% del jackpot si aggiunge a ogni montepremi.',
+        'Un’estrazione ogni minuto su una ruota di 100 numeri. Punta quanto vuoi: la puntata più alta sul numero più vicino a quello estratto vince metà delle puntate del round, e il resto, tolta la commissione della casa, alimenta un montepremi settimanale pagato nel fine settimana.',
     },
     daily: {
       name: 'Lotteria quotidiana',
@@ -649,33 +662,59 @@ const it: Dict = {
     perGuess: 'Ogni tentativo: 1 su {n} alla prossima verifica',
   },
 
-  /** The roulette's casino table on its play page: the wheel, the felt and your bets. */
+  /** The roulette's casino table on its play page: the wheel, the felt, your chips and the weekly pot. */
   roulette: {
-    /** The croupier's calls over the wheel. */
     placeBets: 'Fate il vostro gioco',
     noMoreBets: 'Niente va più',
     spinning: 'La ruota gira…',
     last: 'Ultimo giro',
     landed: 'La pallina si è fermata sul numero {number}',
-    closestWins: 'La puntata più vicina, il numero {number}, si aggiudica ◎{prize}',
-    /** The felt: one button per number, named for screen readers. */
+    closestWins:
+      'Puntata più vicina: il numero {number}. La sua puntata più alta si aggiudica ◎{prize} | Puntata più vicina: il numero {number}. Le {n} puntate più alte si aggiudicano ◎{prize} ciascuna',
+    weeklyWon: 'Di cui ◎{amount} dal montepremi settimanale',
     table: 'Tavolo della roulette, numeri da 0 a {max}',
-    free: '{number}, libero',
-    taken: '{number}, puntato da {who}',
-    mine: '{number}, la tua puntata',
-    selected: '{number}, tra le tue fiche',
-    /** Your chips, before they are placed. */
+    free: '{number}, nessuna puntata',
+    taken: '{number}, puntata più alta ◎{stake} di {who}',
+    mine: '{number}, i tuoi ◎{stake} sono in testa',
+    tied: '{number}, i tuoi ◎{stake} sono in testa a pari merito',
+    outbid: '{number}, i tuoi ◎{mine} sono dietro a ◎{stake}',
+    selected: '{number}, ◎{stake} tra le tue fiche',
     slip: 'Le tue fiche',
-    hint: 'Tocca i numeri liberi sul tavolo per impilare le tue fiche, poi piazzale tutte in una volta. Ogni numero accetta una puntata per round, e vince la puntata più vicina alla pallina, lungo la ruota.',
-    place: 'Piazza {n} puntata per ◎{price} | Piazza {n} puntate per ◎{price}',
+    hint: 'Scegli una fiche, poi tocca numeri, un settore o un colore: ogni tocco aggiunge la fiche a ogni numero coperto. Vince il numero con una puntata più vicino alla pallina, lungo la ruota. Su quel numero, la puntata più alta si aggiudica il premio, e le puntate più alte di pari importo se lo dividono.',
+    place: 'Punta ◎{price}',
+    minimum: 'Puntata minima: ◎{price}',
+    tooMany: 'Troppe puntate di importo diverso: usa meno tagli di fiche',
+    placing: 'Puntata di ◎{amount} alla roulette in corso',
+    placed: 'I tuoi ◎{amount} sono sul tavolo.',
     clear: 'Cancella',
+    undo: 'Annulla',
+    chips: 'Fiche',
+    chip: 'Fiche da ◎{amount}',
+    custom: 'Altro importo (SOL)',
+    onNumbers: '◎{total} su {n} numero | ◎{total} su {n} numeri',
+    deposit: 'Include un deposito di ◎{rent} per la tua puntata, restituito dopo l’estrazione.',
+    leading: 'In testa',
+    sharing: 'In testa a pari merito',
+    behind: 'Dietro',
+    noBets: 'Ancora nessuna puntata in questo minuto. Fai tu la prima.',
+    yourNone: 'Qui compaiono le tue puntate di questo round, numero per numero.',
+    numbers: '{n} numero | {n} numeri',
     outside: 'Puntate esterne',
     red: 'Rosso',
     black: 'Nero',
     even: 'Pari',
     odd: 'Dispari',
-    /** The share card's dial (scripts/og.ts). */
     everyMinute: 'Ogni minuto',
+    /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    weekly: {
+      title: 'Montepremi settimanale',
+      grows:
+        'Vi entra metà di ogni round, tolta la commissione della casa. Un’estrazione di sabato o domenica (UTC) ne paga il 90%.',
+      opens: 'Il fine settimana inizia tra',
+      live: 'Questo round: 1 probabilità su {n} di pagare ◎{prize} in più',
+      sure: 'L’ultimo round del fine settimana: i suoi vincitori si prendono ◎{prize} in più',
+      split: '90% ai vincitori di quel round · 10% resta per la settimana successiva',
+    },
   },
 
   cards: {
@@ -701,45 +740,259 @@ const it: Dict = {
 
   poker: {
     table: 'Tavolo da poker, Texas Hold’em',
+    tag: 'Texas Hold’em · tavoli da torneo',
+    intro:
+      'Apri un tavolo alle tue condizioni, oppure siediti a uno. Le fiches si comprano con SOL; le fiches vendute sono il premio, pagato sui wallet dei vincitori quando il tavolo finisce.',
     you: 'Tu',
-    seat: 'Posto {n}',
     dealer: 'Mazziere',
     board: 'Carte comuni',
     pot: 'Piatto',
-    fold: 'Lascia',
-    check: 'Passa',
+    fold: 'Passa',
+    check: 'Check',
+    call: 'Chiama {chips}',
     raise: 'Rilancia',
+    raiseTo: 'Rilancia a {chips}',
+    betOf: 'Punta {chips}',
+    allIn: 'All in',
+    allInFor: 'All in, {chips}',
+    min: 'Min',
+    halfPot: '½ piatto',
+    fullPot: 'Piatto',
+    amount: 'Importo, in fiches',
+    sit: 'Siediti',
+    sitAt: 'Siediti al posto {n}',
+    empty: 'Posto libero',
+    folded: 'Ha passato',
+    away: 'Assente',
+    out: 'Eliminato',
+    yourTurn: 'Tocca a te',
+    theirTurn: 'Tocca a {name}',
+    hand: 'Mano {n}',
+    blinds: 'Bui {sb}/{bb}',
+    blindsUp: 'I bui raddoppiano tra {time}',
+    lateEntry: 'Ingresso tardivo: ancora {time}',
+    lateClosed: 'Ingresso tardivo chiuso',
+    waiting: 'In attesa di giocatori: la prima mano viene distribuita appena se ne siedono due.',
+    starting: 'Prima mano tra {n} s',
+    nextHand: 'Arriva la prossima mano…',
+    wins: '{name} vince {chips}',
+    winsWith: '{name} vince {chips} con {hand}',
+    hands: {
+      high: 'carta alta',
+      pair: 'una coppia',
+      twoPair: 'una doppia coppia',
+      trips: 'un tris',
+      straight: 'una scala',
+      flush: 'un colore',
+      fullHouse: 'un full',
+      quads: 'un poker',
+      straightFlush: 'una scala colore',
+    },
+    over: 'Il tavolo è finito',
+    place: '{n}. {name}',
+    paying: 'I premi sono in arrivo sui wallet dei vincitori…',
+    back: 'Tutti i tavoli',
+    gone: 'Questo tavolo è chiuso, o non è mai stato aperto.',
+    loading: 'Lettura del tavolo…',
+    offline: 'Connessione al tavolo…',
+    signIn: 'Accedi per giocare',
+    signInHint: 'Accedi con il tuo wallet, così il tavolo sa che questo posto è tuo.',
+    leave: 'Esci con il mio buy-in',
+    cancel: 'Chiudi il tavolo',
+    moreChips: 'Compra altre fiches',
+    rules:
+      'Il server del sito mescola e distribuisce: nessuna carta è mai on-chain. L’account del tavolo custodisce ogni buy-in e paga le posizioni che il server comunica; un tavolo non liquidato un giorno dopo l’inizio rimborsa per intero ogni buy-in.',
+    connect: 'Collega un wallet per giocare. Chiunque può guardare.',
+    notSetUp: 'Il poker non è ancora aperto su questa rete.',
+    paused: 'I nuovi tavoli e i buy-in sono in pausa.',
+    lobby: {
+      title: 'Tavoli',
+      empty: 'Ancora nessun tavolo. Apri il primo.',
+      open: 'Apri un tavolo',
+      players: '{n}/{seats} giocatori',
+      buyIn: '◎{min} – ◎{max}',
+      buyInOne: '◎{min}',
+      prize: '◎{pot} in fiches vendute',
+      by: 'di {name}',
+      statusOpen: 'Aperto',
+      statusLate: 'Ingresso tardivo',
+      statusPlaying: 'In gioco',
+      statusOver: 'Finito',
+    },
+    terms: {
+      title: 'Apri un tavolo',
+      hint: 'Le tue condizioni restano fisse una volta aperto il tavolo. Paghi il rent del suo account, che ti torna quando si chiude.',
+      seats: 'Posti',
+      minBuy: 'Buy-in minimo (SOL)',
+      maxBuy: 'Buy-in massimo (SOL)',
+      buyHint: 'Almeno ◎{min}. Una fiche vale ◎0.0001.',
+      smallBlind: 'Piccolo buio (fiches)',
+      smallBlindHint: 'Il grande buio è il doppio: {bb} fiches.',
+      level: 'I bui raddoppiano ogni (minuti)',
+      levelHint: '0 lascia i bui come sono.',
+      late: 'Ingresso tardivo (minuti)',
+      lateHint:
+        'Dopo la prima mano, i giocatori possono ancora sedersi o comprare altre fiches per questo tempo. Poi un giocatore senza fiches è eliminato.',
+      royalty: 'La tua royalty',
+      royaltyHint:
+        'Il {percent}% delle fiches vendute va al tuo wallet quando il tavolo viene pagato. Al massimo il 30%.',
+      winners: 'Posizioni pagate',
+      share: 'Posizione {n} (%)',
+      sum: 'La somma delle quote deve essere 100%, con la quota più alta alla prima posizione.',
+      tooSmall:
+        'Con due giocatori al buy-in minimo, l’ultimo premio sarebbe troppo piccolo per essere pagato. Alza il buy-in o paga meno posizioni.',
+      blindTooBig: 'Il grande buio non può superare il buy-in minimo.',
+      split: 'Delle fiches vendute: {fee}% alla casa, {royalty}% a te, {prize}% ai premi.',
+      submit: 'Apri il tavolo',
+    },
+    buy: {
+      title: 'Compra fiches',
+      amount: 'Buy-in (SOL)',
+      range: 'Tra ◎{min} e ◎{max}.',
+      gets: 'Ricevi {chips} fiches.',
+      split:
+        'Le fiches vendute sono il premio: {places}. La casa trattiene il {fee}%, il creatore del tavolo il {royalty}%.',
+      placeShare: 'posizione {n} {percent}%',
+      submit: 'Entra con ◎{amount}',
+      closed: 'Questo tavolo non vende più fiches.',
+    },
+    chat: {
+      title: 'Chat',
+      viewers: 'Spettatori',
+      players: 'Giocatori',
+      placeholder: 'Scrivi qualcosa…',
+      send: 'Invia',
+      empty: 'Ancora nessun messaggio.',
+      signIn: 'Accedi per scrivere.',
+      playersOnly: 'Qui scrivono solo i giocatori al tavolo.',
+    },
+    history: {
+      title: 'Mani giocate',
+      empty: 'Nessuna mano conclusa finora.',
+    },
+    news: {
+      sat: '{name} prende posto',
+      left: '{name} ha lasciato il tavolo',
+      bust: '{name} è fuori',
+      blinds: 'I bui ora sono {sb}/{bb}',
+      over: 'Il tavolo è finito',
+      paid: '{name} vince ◎{amount}',
+      youPaid: 'Hai vinto ◎{amount}: sono nel tuo wallet',
+      yourTurn: 'Tocca a te al tavolo da poker',
+    },
+    tx: {
+      opening: 'Apertura di un tavolo',
+      opened: 'Il tuo tavolo è aperto',
+      buying: 'Acquisto di fiches',
+      bought: 'Fiches comprate',
+      leaving: 'Uscita dal tavolo',
+      left: 'Hai lasciato il tavolo, il tuo buy-in è tornato',
+      cancelling: 'Chiusura del tavolo',
+      cancelled: 'Tavolo chiuso, il suo rent è tornato',
+    },
   },
 
   blackjack: {
-    table: 'Tavolo da blackjack, testa a testa',
-    free: 'Gioco gratuito',
+    table: 'Tavolo da blackjack',
+    tag: 'Tavoli dal vivo',
+    intro:
+      'Tavoli che chiunque può guardare. Prendi un posto libero pagando la quota del tavolo, sfida un giocatore in sala o apri il tuo tavolo.',
     rules:
-      'Due giocatori, un mazzo nuovo a ogni mano. A turno, chiedi carta o stai: vince chi si avvicina di più a 21, chi lo supera perde subito e un blackjack batte qualsiasi altro 21. {s} secondi per mossa, poi stai.',
+      'Due squadre da 1 a 3 giocatori e nessun banco, un mazzo nuovo a ogni mano. A turno, chiedi carta o stai: vince la mano la squadra con la mano più vicina a 21, chi supera 21 è fuori, un blackjack batte qualsiasi altro 21 e le mani pari si rigiocano. {s} secondi per mossa, poi stai. La prima squadra che vince le mani del tavolo si prende il suo piatto.',
+    split:
+      'Il {winners}% del piatto va alla squadra vincente, in parti uguali, il {creator}% a chi ha aperto il tavolo e il {house}% al banco. Un tavolo non pagato entro un’ora restituisce tutte le quote.',
     you: 'Tu',
-    opponent: 'Avversario',
-    yourHand: 'La tua mano',
-    theirHand: 'La mano dell’avversario',
-    idle: 'Gioca una mano contro un altro giocatore',
-    connecting: 'Connessione al tavolo…',
-    waiting: 'In attesa di un avversario…',
-    yourTurn: 'Tocca a te',
-    theirTurn: 'Tocca all’avversario',
-    seconds: '{n} s',
-    win: 'Hai vinto',
-    lose: 'Hai perso',
-    push: 'Pareggio',
+    sideA: 'Squadra A',
+    sideB: 'Squadra B',
+    versus: '{a} contro {b}',
+    hand: 'Mano {n}',
+    firstTo: 'Vince chi arriva a {n}',
+    pot: 'Piatto ◎{sol}',
+    entry: 'Quota ◎{sol}',
+    stood: 'Sta',
     bust: 'Sballato',
-    gone: 'Il tuo avversario se n’è andato',
-    againWait: 'In attesa del tuo avversario…',
-    againThem: 'Il tuo avversario vuole un’altra mano',
-    score: 'Punteggio {you}–{them}',
-    find: 'Trova un avversario',
-    cancel: 'Annulla',
+    empty: 'Posto libero',
+    sit: 'Siediti',
+    sitAt: 'Siediti al posto {n} per ◎{sol}',
+    waiting: 'In attesa di giocatori: {n} su {seats}',
+    starting: 'Tutti i posti sono occupati: si danno le carte…',
+    yourTurn: 'Tocca a te',
+    theirTurn: 'Tocca a {name}',
+    handWon: '{side} vince la mano',
+    push: 'Pareggio: la mano si rigioca',
+    over: '{side} vince il tavolo',
+    paying: 'Pagamento dei vincitori…',
+    paid: '◎{sol} a ogni vincitore',
     hit: 'Carta',
     stand: 'Stai',
-    again: 'Un’altra mano',
-    leave: 'Esci',
+    rematch: 'Rivincita',
+    back: 'Tutti i tavoli',
+    gone: 'Questo tavolo non c’è più',
+    loading: 'Caricamento del tavolo…',
+    offline: 'Connessione alla sala…',
+    signIn: 'Accedi per giocare',
+    signInHint: 'Firma con il tuo wallet, così il tavolo sa che questo posto è tuo. Non si spende nulla.',
+    connect: 'Collega un wallet per sederti a un tavolo',
+    pickSeat: 'Scegli un posto libero per giocare',
+    watching: 'Stai guardando questo tavolo',
+    leave: 'Esci con la mia quota',
+    cancel: 'Chiudi il tavolo',
+    notSetUp: 'Il blackjack non è ancora aperto su questa rete',
+    paused: 'I giochi sono in pausa: ora nessun tavolo può aprirsi né riempirsi',
+    lobby: {
+      title: 'Tavoli',
+      empty: 'Nessun tavolo aperto. Apri il primo.',
+      open: 'Apri un tavolo',
+      players: '{n}/{seats}',
+      by: 'di {name}',
+      statusOpen: 'Aperto',
+      statusPlaying: 'In gioco',
+      statusOver: 'Finito',
+    },
+    floor: {
+      title: 'La sala',
+      watch: 'Il tavolo di {name}',
+    },
+    people: {
+      title: 'In sala',
+      empty: 'Qui non ha ancora fatto l’accesso nessuno',
+      signIn: 'Accedi per farti vedere qui',
+      challenge: 'Sfida',
+      invite: 'Invita',
+    },
+    open: {
+      title: 'Apri un tavolo',
+      challenge: 'Sfida {name}',
+      hint: 'Prendi il primo posto e con esso paghi la quota. Fino alla prima mano puoi uscire riprendendola.',
+      entry: 'Quota (SOL)',
+      entryHint: 'Almeno ◎{min}. La paga ogni posto.',
+      format: 'Giocatori',
+      target: 'Mani per vincere',
+      split:
+        'Con tutti i posti occupati il piatto è di ◎{pot}: ◎{each} a ogni vincitore della tua squadra, ◎{other} nell’altra, ◎{creator} a te per il tavolo e ◎{house} al banco.',
+      submit: 'Apri e siediti per ◎{sol}',
+    },
+    invite: {
+      toast: '{name} ti invita a un tavolo: {format}, quota ◎{sol}',
+      join: 'Vedi il tavolo',
+      sent: 'Invito inviato a {name}',
+    },
+    news: {
+      sat: '{name} prende posto',
+      left: '{name} ha lasciato il tavolo',
+      youWon: 'Hai vinto ◎{sol}',
+      yourTurn: 'Tocca a te al tavolo da blackjack',
+    },
+    tx: {
+      opening: 'Apertura del tavolo',
+      opened: 'Tavolo aperto, sei seduto',
+      joining: 'Occupazione del posto',
+      joined: 'Sei seduto',
+      leaving: 'Uscita dal tavolo',
+      left: 'Hai lasciato il tavolo, la tua quota è tornata',
+      cancelling: 'Chiusura del tavolo',
+      cancelled: 'Tavolo chiuso, il suo rent è tornato',
+    },
   },
 
   queens: {
@@ -838,48 +1091,112 @@ const it: Dict = {
   },
   baccarat: {
     /** The page’s tag. */
-    tag: 'Uno contro uno',
+    tag: 'Tavoli dal vivo',
     table: 'Tavolo da baccarat',
     player: 'Giocatore',
     banker: 'Banco',
     /** Beside a hand’s total, for screen readers. */
     total: 'Totale {n}',
+    /** Beside a hand of eight or nine with two cards. */
+    natural: 'Naturale',
     you: 'Tu',
-    /** Over the table: each player’s stake. */
-    stakes: '◎{amount} a testa',
+    /** What a seat costs each hand. */
+    entry: '◎{amount} a posto',
+    pot: 'Piatto ◎{amount}',
+    /** Which hand a table is at: of the hands it plays, or with no limit. */
+    round: 'Mano {n} di {of}',
+    roundOpen: 'Mano {n}',
+    /** A table’s creator. */
+    by: 'Tavolo di {name}',
+    back: 'Tutti i tavoli',
     playerWins: 'Vince il Giocatore',
     bankerWins: 'Vince il Banco',
     tie: 'Pareggio',
     youWon: 'Hai vinto ◎{amount}',
     youLost: 'Hai perso ◎{amount}',
     push: 'Pareggio: i tuoi ◎{amount} ti tornano indietro',
-    waiting: 'In attesa di un giocatore che prenda il lato opposto',
-    waitingSlot: 'Entrambe le puntate ci sono. Le carte arrivano dallo slot {slot}, tra pochi secondi.',
+    waiting: 'In attesa di giocatori',
+    dealing: 'I posti sono pagati. Le carte arrivano tra pochi secondi.',
     deal: 'Distribuisci le carte',
-    open: 'Apri un tavolo',
-    stake: 'Puntata (SOL)',
-    minStake: 'Almeno ◎{amount}',
-    side: 'Il tuo lato',
-    openFor: 'Apri per ◎{amount}',
-    rules:
-      'L’altro giocatore punta lo stesso importo sul lato opposto. Il vincitore prende entrambe le puntate meno la commissione della casa del {fee}%, e una vittoria del Banco paga anche una commissione del {commission}% sulla puntata. Un pareggio restituisce entrambe le puntate.',
-    lobby: 'Tavoli aperti',
-    emptyLobby: 'Nessun tavolo aperto. Aprine uno e aspetta un giocatore.',
-    /** A table in the lobby: the side left to take, and who opened it. */
-    takeSide: 'Punta su {side} contro {who}',
-    join: 'Unisciti',
-    yourTable: 'Il tuo tavolo, in attesa di un giocatore',
-    cancel: 'Annulla',
+    /** A player’s own card, face down, waiting to be turned. */
+    tapToTurn: 'Tocca la tua carta per girarla',
+    /** A free seat’s button: the side and the entry. */
+    joinSide: 'Siediti con {side} per ◎{amount}',
+    freeSeat: 'Posto libero',
+    /** The creator’s button to deal before every seat is taken, and why it is not there yet. */
+    start: 'Distribuisci ora',
+    startHint: 'Puoi distribuire quando ogni lato ha un giocatore.',
+    leave: 'Lascia il tavolo',
+    cancel: 'Chiudi il tavolo',
+    nextHand: 'Prendi un posto per aprire la prossima mano.',
+    over: 'Questo tavolo ha giocato le sue mani.',
+    /** Under a table and in the form of a new one: where a pot goes. */
+    split:
+      'Il lato vincente si divide il {prize}% del piatto, chi ha creato il tavolo prende il {royalty}% e la casa il {fee}%. Un pareggio restituisce ogni quota.',
+    loading: 'Ricerca del tavolo…',
+    offline: 'Non connesso. Il tavolo torna con la connessione.',
+    gone: 'Questo tavolo è chiuso.',
     connect: 'Collega un wallet per giocare.',
     notSetUp: 'Il baccarat non è ancora aperto su questa rete.',
-    paused: 'I nuovi tavoli sono in pausa.',
+    paused: 'I nuovi tavoli e i nuovi posti sono in pausa.',
+    /** The room’s tables, seen from above. */
+    floor: {
+      title: 'Tavoli',
+      empty: 'Nessun tavolo aperto. Apri il primo.',
+      openOne: 'Apri un tavolo',
+      /** Between the seats of the two sides: 2 vs 2. */
+      vs: 'contro',
+      open: 'Posti in vendita',
+      dealing: 'Distribuzione',
+      over: 'Giocato',
+    },
+    /** The form of a new table. */
+    terms: {
+      title: 'Apri un tavolo',
+      entry: 'Quota di un posto (SOL)',
+      minEntry: 'Almeno ◎{amount}',
+      format: 'Posti: Giocatore contro Banco',
+      playerSeats: 'Posti del Giocatore',
+      bankerSeats: 'Posti del Banco',
+      rounds: 'Mani',
+      one: 'Una mano',
+      many: 'Diverse',
+      noLimit: 'Senza limite',
+      seat: 'Il tuo posto',
+      hostOnly: 'Solo ospitare',
+      submit: 'Apri il tavolo',
+      submitFor: 'Apri e siediti per ◎{amount}',
+    },
+    /** The signed-in players in the room. */
+    people: {
+      title: 'Nella sala',
+      empty: 'Nessuno ha ancora effettuato l’accesso.',
+      invite: 'Invita',
+      invited: 'Invitato',
+      signIn: 'Accedi per farti vedere qui.',
+    },
+    /** An invitation to a table, as a toast. */
+    invite: {
+      title: '{name} ti invita a un tavolo',
+      terms: '{player} contro {banker}, ◎{amount} a posto',
+      go: 'Vedi il tavolo',
+    },
+    /** The hands a table played, a bead each. */
+    road: {
+      title: 'Mani giocate',
+      empty: 'Ancora nessuna mano.',
+    },
     tx: {
       opening: 'Apertura di un tavolo',
-      opened: 'Il tuo tavolo è aperto, in attesa di un giocatore',
-      joining: 'Ingresso al tavolo',
-      joined: 'Sei al tavolo. Le carte arrivano tra pochi secondi',
-      cancelling: 'Annullamento del tavolo',
-      cancelled: 'Tavolo annullato, la tua puntata ti è stata restituita',
+      opened: 'Il tuo tavolo è aperto',
+      joining: 'Presa di un posto',
+      joined: 'Sei seduto',
+      leaving: 'Uscita dal tavolo',
+      left: 'La tua quota ti è tornata',
+      starting: 'Avvio della mano',
+      started: 'Le carte arrivano tra pochi secondi',
+      cancelling: 'Chiusura del tavolo',
+      cancelled: 'Tavolo chiuso, le quote sono tornate',
       dealing: 'Distribuzione delle carte',
       dealt: 'Le carte sono sul tavolo',
     },
@@ -1063,7 +1380,7 @@ const it: Dict = {
       'Questo non è un round di questo gioco. I round quotidiani si chiamano YYYY-MM-DD, quelli orari YYYY-MM-DDTHH, quelli della roulette YYYY-MM-DDTHH:MM e quelli di Indovina il numero con il loro numero.',
     pruned: 'Questo round non è più on-chain',
     prunedHint:
-      'L’account di un round della roulette viene chiuso un’ora dopo la fine del round, e il suo rent torna al jackpot; un round in cui nessuno ha giocato non l’ha mai avuto. La sua estrazione resta nella cronologia delle transazioni del programma.',
+      'L’account di un round della roulette viene chiuso un’ora dopo la fine del round, e il suo rent va al montepremi settimanale; un round in cui nessuno ha giocato non l’ha mai avuto. La sua estrazione resta nella cronologia delle transazioni del programma.',
     kicker: 'Round',
     nobody: 'Nessuno ha giocato in questo round',
     beFirst: 'Sii la prima persona a comprare un biglietto in questo round.',
@@ -1077,6 +1394,7 @@ const it: Dict = {
     settle: 'Liquida questo round',
     sold: 'Biglietti venduti',
     price: 'Prezzo del biglietto',
+    minBet: 'Puntata minima',
     fee: 'Commissione della casa',
     slot: 'Slot fissato',
     check: 'Verifica l’estrazione',
@@ -1087,6 +1405,8 @@ const it: Dict = {
     randomness: 'Casualità',
     winning: 'Biglietto vincente',
     winningFormula: 'primi 8 byte come u64 mod {count} = {drawn}; il biglietto più vicino ha il {number}',
+    winningFormulaRoulette:
+      'primi 8 byte come u64 mod {count} = {drawn}; il numero con una puntata più vicino è il {number}',
     guessFormula:
       'primi 8 byte come u64 mod {left} (numeri non ancora provati) = {r}, sotto {batch} (tentativi nella verifica): l’acquisto #{index} ha trovato il numero',
     ok: 'L’estrazione è corretta.',
@@ -1180,8 +1500,15 @@ const it: Dict = {
       notPrunable: 'Solo i round della roulette possono essere eliminati.',
       feeNotCollected: 'La commissione di questo round non è ancora stata riscossa.',
       pruneTooEarly: 'Un round resta on-chain per un’ora dopo la sua fine.',
+      invalidBet: 'Una puntata richiede numeri da 0 a 99 e una somma su ciascuno.',
+      betTooLow: 'La puntata è inferiore alla puntata minima del tavolo.',
+      notWinningBet: 'Questa non è una puntata vincente.',
+      betWon: 'Questa puntata ha vinto: viene pagata, non chiusa.',
       stakeTooLow: 'La puntata è inferiore al minimo del tavolo.',
       tableNotOpen: 'Questo tavolo non è più aperto.',
+      seatTaken: 'Quel posto è appena stato preso. Scegline un altro.',
+      tableStarted: 'Il tavolo è iniziato: i suoi posti sono chiusi.',
+      alreadySeated: 'Sei già seduto a questo tavolo.',
       tableNotJoined: 'Questo tavolo non è in attesa della distribuzione.',
       tableNotDealt: 'Le carte di questo tavolo non sono state distribuite.',
       ownTable: 'Non puoi unirti al tuo stesso tavolo.',
@@ -1297,9 +1624,9 @@ const it: Dict = {
           'Un biglietto è un numero, da 0 al numero più alto impostato nella configurazione del programma, o da 0 a 99 nella roulette. Ogni numero può appartenere a un solo biglietto per round.',
         price:
           'Ogni gioco ha il suo prezzo del biglietto e la sua commissione della casa. Vengono copiati, insieme al numero più alto, quando un round si apre, e restano fissi per quel round. La commissione non può mai superare il 20% del montepremi. Quando compri, non paghi mai più del prezzo che ti è stato mostrato.',
-        pot: 'Il prezzo di ogni biglietto va nel montepremi del round, custodito dall’account del round su Solana. Nelle lotterie viene estratto un numero a caso da 0 al numero più alto e vince il biglietto più vicino; in caso di parità vince il numero più basso. Nella roulette viene estratto un numero a caso da 0 a 99 e vince il biglietto più vicino lungo la ruota, dove il 99 sta accanto allo 0; in caso di parità vince il numero che precede quello estratto, e all’estrazione il 30% del jackpot della roulette si aggiunge al montepremi. In Indovina il numero, i nuovi tentativi vengono verificati a gruppi: un gruppo contiene il numero con una probabilità pari ai suoi tentativi divisi per i numeri non ancora provati, la stessa di un numero nascosto all’apertura del round.',
-        draw: 'Una volta concluso un round delle lotterie, o appena ci sono nuovi tentativi in attesa di verifica, chiunque può chiudere il round, estrarlo e pagarlo. Il proprietario del biglietto vincente riceve l’80% del montepremi, la commissione della casa va alla tesoreria, e il resto rimane nel programma per essere estratto nel round successivo del gioco (nella roulette, nel suo jackpot).',
-        rent: 'L’account di un biglietto contiene anche un piccolo deposito di rent, che recuperi chiudendo il biglietto una volta pagato il suo round. Il primo biglietto di un round paga anche il rent dell’account del round, che resta su Solana come registro pubblico del round. Nella roulette, il jackpot rimborsa quel rent al primo acquirente del round quando ha fondi sufficienti e, una volta pagato il round, il suo account può essere chiuso un’ora dopo la sua fine, e il suo rent torna al jackpot. Nelle lotterie e nella roulette, ogni biglietto paga anche il rent dei 4 byte che il suo numero occupa in quell’account, che non viene restituito all’acquirente.',
+        pot: 'Il prezzo di ogni biglietto va nel montepremi del round, custodito dall’account del round su Solana. Nelle lotterie viene estratto un numero a caso da 0 al numero più alto e vince il biglietto più vicino; in caso di parità vince il numero più basso. Nella roulette i giocatori puntano le somme che scelgono sui numeri da 0 a 99, e più giocatori possono puntare sullo stesso numero; viene estratto un numero a caso da 0 a 99 e vince il numero con una puntata più vicino lungo la ruota, dove il 99 sta accanto allo 0; in caso di parità vince il numero che precede quello estratto. Sul numero vincente vince la puntata più alta, e le puntate più alte di pari importo si dividono il premio in parti uguali. In Indovina il numero, i nuovi tentativi vengono verificati a gruppi: un gruppo contiene il numero con una probabilità pari ai suoi tentativi divisi per i numeri non ancora provati, la stessa di un numero nascosto all’apertura del round.',
+        draw: 'Una volta concluso un round delle lotterie, o appena ci sono nuovi tentativi in attesa di verifica, chiunque può chiudere il round, estrarlo e pagarlo. Il proprietario del biglietto vincente riceve l’80% del montepremi, la commissione della casa va alla tesoreria, e il resto rimane nel programma per essere estratto nel round successivo del gioco. Nella roulette, i vincitori ricevono il 50% delle puntate del round, la commissione della casa va alla tesoreria, e il resto va al montepremi settimanale della roulette, custodito dal programma. Il sabato e la domenica (UTC), ogni estrazione della roulette centra il montepremi settimanale con una probabilità su quanti sono i minuti che restano al fine settimana, compreso il minuto di quel round; i vincitori di un round che lo centra ricevono anche il 90% del montepremi settimanale, e il 10% vi rimane.',
+        rent: 'L’account di un biglietto contiene anche un piccolo deposito di rent, che recuperi chiudendo il biglietto una volta pagato il suo round. Il primo biglietto di un round paga anche il rent dell’account del round, che resta su Solana come registro pubblico del round. Nella roulette, l’account della puntata di un giocatore contiene un deposito di rent che viene restituito al giocatore una volta estratto il round; il montepremi settimanale paga il rent dell’account del round quando ha fondi sufficienti (altrimenti lo paga il primo giocatore del round, e non viene restituito) e, una volta pagato il round, il suo account può essere chiuso un’ora dopo la sua fine, e il suo rent va al montepremi settimanale. Nelle lotterie, ogni biglietto paga anche il rent dei 4 byte che il suo numero occupa in quell’account, che non viene restituito all’acquirente.',
         queens:
           'Queens si gioca tra due giocatori, non a round. Entrambi mettono la stessa puntata, custodita dall’account proprio della partita su Solana. Il programma distribuisce a ogni giocatore un re, da una a tre donne e un jolly a partire da un hash di blocco che nessuno conosce quando entra il secondo giocatore, controlla ogni mossa ed entrambi gli orologi, e paga: il vincitore riceve entrambe le puntate meno la commissione della casa, e una patta restituisce ogni puntata senza commissione. Un giocatore il cui orologio si esaurisce perde, a meno che all’altro giocatore non restino né donna, né torre, né pedone, nel qual caso è patta. Una partita in cui non è entrato nessuno restituisce la puntata al giocatore che l’ha aperta.',
       },
@@ -1508,10 +1835,10 @@ const it: Dict = {
       },
       odds: {
         title: 'Conosci le probabilità',
-        same: 'Nelle lotterie vince il biglietto più vicino a un numero casuale: la tua probabilità è la parte dell’intervallo di numeri più vicina ai tuoi numeri che a quelli di chiunque altro. In Indovina il numero, ogni verifica trova il numero con una probabilità pari ai nuovi tentativi divisi per i numeri non ancora provati.',
+        same: 'Nelle lotterie vince il biglietto più vicino a un numero casuale: la tua probabilità è la parte dell’intervallo di numeri più vicina ai tuoi numeri che a quelli di chiunque altro. Nella roulette vince la puntata più alta sul numero più vicino a un numero casuale: la tua probabilità è la parte della ruota più vicina ai numeri su cui la tua puntata è la più alta, e una puntata più alta di un altro giocatore ti toglie un numero. In Indovina il numero, ogni verifica trova il numero con una probabilità pari ai nuovi tentativi divisi per i numeri non ancora provati.',
         label:
           'Nessun numero è più fortunato di un altro: il numero estratto ha la stessa probabilità di essere qualsiasi numero dell’intervallo.',
-        fee: 'Il vincitore riceve l’80% del montepremi. La commissione della casa, che il programma limita al 20%, esce dal resto, e ciò che avanza va al round successivo del gioco. Quindi, considerando tutti i giocatori, i biglietti restituiscono i soldi spesi per acquistarli meno quella commissione: in media, un biglietto restituisce meno di quanto costa.',
+        fee: 'Il vincitore riceve l’80% del montepremi. La commissione della casa, che il programma limita al 20%, esce dal resto, e ciò che avanza va al round successivo del gioco. Nella roulette, i vincitori ricevono il 50% delle puntate di un round, e ciò che la commissione lascia dell’altra metà va al montepremi settimanale, pagato ai vincitori di un round del fine settimana. Quindi, considerando tutti i giocatori, biglietti e puntate restituiscono i soldi spesi per essi meno quella commissione: in media, un biglietto o una puntata restituisce meno di quanto costa.',
         nothing: 'Niente sul sito cambia queste probabilità.',
       },
       final: {

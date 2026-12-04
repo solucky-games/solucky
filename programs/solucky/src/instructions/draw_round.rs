@@ -6,7 +6,10 @@ use crate::{
     error::SoluckyError,
     events::RoundDrawn,
     state::{Game, Round, RoundStatus},
-    utils::{closest, fee_for, find_slot_hash, guess_outcome, jackpot_for, payout_for},
+    utils::{
+        closest, fee_for, find_slot_hash, guess_outcome, payout_for, roulette_payout_for,
+        weekend_minutes_left, weekly_for, Board,
+    },
 };
 
 /// Anyone can draw a closed round once its pinned slot has passed.
@@ -18,8 +21,9 @@ pub struct DrawRound<'info> {
         bump = round.bump
     )]
     pub round: Account<'info, Round>,
-    /// Hands its carry to the round when a winner is found (the roulette 30%
-    /// of it), and keeps what the winner and the fee leave of the pot.
+    /// Hands its carry to the round when a winner is found (the roulette 90%
+    /// of it, when a weekend draw hits its weekly pot), and keeps what the
+    /// winner and the fee leave of the pot.
     #[account(mut, seeds = [GAME_SEED, &round.kind.to_le_bytes()], bump = game.bump)]
     pub game: Account<'info, Game>,
     /// CHECK: the SlotHashes sysvar, read by hand because it is too large to
@@ -59,64 +63,77 @@ pub fn handle_draw_round(ctx: Context<DrawRound>) -> Result<()> {
     round.slot_hash = slot_hash;
     round.randomness = randomness;
 
-    let won = if round.is_lottery() {
-        // The closest number to a random one wins; around the roulette's
-        // wheel, the distance wraps.
+    let game = &mut ctx.accounts.game;
+    // The carry that joins the pot, what the winners take of it, and what
+    // the fee is a share of; `None` when a Guess batch missed.
+    let split = if round.kind == ROULETTE {
         round.drawn_number = (x % (u64::from(round.max_number) + 1)) as u32;
-        let ring = (round.kind == ROULETTE).then(|| round.max_number + 1);
+        let mut data = round_info.try_borrow_mut_data()?;
+        let mut board = Board(&mut data[8 + Round::INIT_SPACE..]);
+        // A round only exists once its first bet is placed, so there always
+        // is a closest number, with at least one player on its top stake.
+        round.winning_number = board
+            .closest(round.drawn_number)
+            .ok_or(SoluckyError::Overflow)?;
+        let winners = board.ties(round.winning_number as usize);
+        let each = roulette_payout_for(round.pot) / u64::from(winners);
+        // At the weekend, one chance in the minutes it has left.
+        let y = u64::from_le_bytes(randomness[8..16].try_into().unwrap());
+        let hit = weekend_minutes_left(round.period).is_some_and(|left| y % u64::from(left) == 0);
+        let weekly = if hit {
+            weekly_for(game.carry) / u64::from(winners)
+        } else {
+            0
+        };
+        board.set_winners(winners, weekly);
+        round.payout = each + weekly;
+        let winners = u64::from(winners);
+        // The fee is on the round's bets alone.
+        Some((weekly * winners, (each + weekly) * winners, round.pot))
+    } else if round.is_lottery() {
+        // The closest number to a random one wins.
+        round.drawn_number = (x % (u64::from(round.max_number) + 1)) as u32;
         let data = round_info.try_borrow_data()?;
         // A round only exists once its first ticket is sold, so there always
         // is a closest number.
-        round.winning_number = closest(&data[8 + Round::INIT_SPACE..], round.drawn_number, ring)
+        round.winning_number = closest(&data[8 + Round::INIT_SPACE..], round.drawn_number, None)
             .ok_or(SoluckyError::Overflow)?;
-        true
+        lottery_split(round, game.carry)?
     } else if let Some(index) =
         guess_outcome(x, round.checked, round.sealed_count, round.max_number)
     {
         round.winning_index = index;
-        true
+        // The next Guess round goes on sale at once.
+        game.current_round = game
+            .current_round
+            .checked_add(1)
+            .ok_or(SoluckyError::Overflow)?;
+        lottery_split(round, game.carry)?
     } else {
         // Not this time: those numbers are out, the round goes on.
         round.checked = round.sealed_count;
         round.status = RoundStatus::Open;
-        false
+        None
     };
 
-    let game = &mut ctx.accounts.game;
-    let (carry_in, carry_out) = if won {
-        // The roulette's carry is a jackpot: 30% of it joins each round.
-        let carry_in = if round.kind == ROULETTE {
-            jackpot_for(game.carry)
-        } else {
-            game.carry
-        };
-        let pot = round
-            .pot
-            .checked_add(carry_in)
-            .ok_or(SoluckyError::Overflow)?;
-        let payout = payout_for(pot);
-        let fee = fee_for(pot, round.fee_bps);
-        // The fee is at most 20%, so the winner's 80% and the fee fit in the pot.
-        let carry_out = pot - payout - fee;
+    let won = split.is_some();
+    let (carry_in, carry_out) = if let Some((carry_in, paid, fee_base)) = split {
+        // The carry is the game's lamports above its rent and the pot the
+        // round's, so their sum fits.
+        let pot = round.pot + carry_in;
+        let fee = fee_for(fee_base, round.fee_bps);
+        // The fee is at most 20%, so the winners' share and the fee fit in
+        // the pot.
+        let carry_out = pot - paid - fee;
         round.pot = pot;
-        round.payout = payout;
         round.fee = fee;
         round.status = RoundStatus::Drawn;
-        // carry_in <= carry; the sum is the game's lamports above its rent.
-        game.carry = (game.carry - carry_in)
-            .checked_add(carry_out)
-            .ok_or(SoluckyError::Overflow)?;
-        if !round.is_lottery() {
-            // The next Guess round goes on sale at once.
-            game.current_round = game
-                .current_round
-                .checked_add(1)
-                .ok_or(SoluckyError::Overflow)?;
-        }
+        game.carry = game.carry - carry_in + carry_out;
         (carry_in, carry_out)
     } else {
         (0, 0)
     };
+
     game.sub_lamports(carry_in)?;
     round.add_lamports(carry_in)?;
     round.sub_lamports(carry_out)?;
@@ -138,4 +155,12 @@ pub fn handle_draw_round(ctx: Context<DrawRound>) -> Result<()> {
         carry_out,
     });
     Ok(())
+}
+
+/// The lotteries and Guess: the game's whole carry joins the pot, and the
+/// winner takes 80% of it.
+fn lottery_split(round: &mut Round, carry: u64) -> Result<Option<(u64, u64, u64)>> {
+    let pot = round.pot.checked_add(carry).ok_or(SoluckyError::Overflow)?;
+    round.payout = payout_for(pot);
+    Ok(Some((carry, round.payout, pot)))
 }

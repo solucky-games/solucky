@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { type Account, fetchEncodedAccount } from '@solana/kit';
 import {
+  type Board,
   closestNumber,
+  closestStaked,
   computeRandomness,
   countryFromBytes,
   decodeRound,
@@ -18,7 +20,7 @@ import {
   periodEnd,
   periodOf,
   PRUNE_DELAY_SECONDS,
-  ringOf,
+  readBoard,
   type Round,
   roundNumbers,
   RoundStatus,
@@ -49,6 +51,8 @@ const round = shallowRef<Account<Round> | null>(null);
 /** A lottery round's sorted numbers, stored after its fields. */
 const numbers = shallowRef<number[]>([]);
 const tickets = shallowRef<Account<Ticket>[]>([]);
+/** A roulette round's board: the top stake on each number. */
+const board = shallowRef<Board | null>(null);
 const loading = ref(true);
 /** Why the round could not be read: shown instead of "nobody bought", which would not be true. */
 const loadError = ref<string | null>(null);
@@ -65,6 +69,7 @@ async function load() {
     const account = await fetchEncodedAccount(client.rpc, address, { commitment: 'confirmed' });
     round.value = account.exists ? decodeRound(account) : null;
     numbers.value = account.exists ? roundNumbers(account.data) : [];
+    board.value = account.exists ? readBoard(account.data) : null;
     tickets.value = account.exists ? await fetchRoundTickets(client.rpc, address, programAddress) : [];
   } catch (cause) {
     loadError.value = t('play.rpcError', { reason: friendlyError(cause, t) });
@@ -109,7 +114,11 @@ async function verify() {
   const same = hex(randomness) === hex(r.randomness);
   if (isLottery(r.kind)) {
     const drawnAgain = drawnNumber(randomness, r.maxNumber);
-    const number = closestNumber(numbers.value, drawnAgain, ringOf(r.kind, r.maxNumber));
+    // The roulette's winner is the closest number with a stake on its board.
+    const number =
+      r.kind === GameKind.Roulette
+        ? board.value && closestStaked(board.value.top, drawnAgain)
+        : closestNumber(numbers.value, drawnAgain);
     check.value = {
       randomness: hex(randomness),
       number,
@@ -130,7 +139,7 @@ const facts = computed(() => {
   if (!r) return [];
   return [
     { label: t('round.sold'), value: formatNumber(r.ticketCount) },
-    { label: t('round.price'), value: `◎${formatSol(r.ticketPrice)}` },
+    { label: t(r.kind === GameKind.Roulette ? 'round.minBet' : 'round.price'), value: `◎${formatSol(r.ticketPrice)}` },
     {
       label: t('round.fee'),
       value: new Intl.NumberFormat(intl.value, { style: 'percent', maximumFractionDigits: 2 }).format(
@@ -287,7 +296,7 @@ const facts = computed(() => {
               <dd class="font-mono text-xs">
                 {{
                   lottery
-                    ? t('round.winningFormula', {
+                    ? t(kind === GameKind.Roulette ? 'round.winningFormulaRoulette' : 'round.winningFormula', {
                         count: formatNumber(round.data.maxNumber + 1),
                         drawn: formatNumber(round.data.drawnNumber),
                         number: formatNumber(round.data.winningNumber),
@@ -318,7 +327,8 @@ const facts = computed(() => {
           />
         </UCard>
 
-        <UCard>
+        <!-- A roulette round has bets, closed once it is paid: its board is its record. -->
+        <UCard v-if="kind !== GameKind.Roulette">
           <template #header>
             <h2 class="font-semibold text-highlighted">{{ t('round.tickets') }}</h2>
             <p class="text-sm text-muted">{{ t('round.ticketsHint') }}</p>

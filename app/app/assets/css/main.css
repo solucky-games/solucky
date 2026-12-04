@@ -413,7 +413,7 @@ body {
 
 /*
  * What floats at the bottom edge (the toasts, the language offer) stays clear
- * of the home indicator and, on phones, of the buy bar while it shows.
+ * of the home indicator and, on phones, of the buy bar or poker's moves while they show.
  */
 .float-bottom {
   bottom: calc(1rem + env(safe-area-inset-bottom));
@@ -422,6 +422,11 @@ body {
 @media (max-width: 63.98rem) {
   body:has(.buy-bar:not([aria-hidden='true'])) .float-bottom {
     bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  }
+
+  /* Poker's moves, pinned there while you play. */
+  body:has(.poker-bar) .float-bottom {
+    bottom: calc(15.5rem + env(safe-area-inset-bottom));
   }
 }
 

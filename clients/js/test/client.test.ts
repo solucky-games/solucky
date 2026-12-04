@@ -29,6 +29,13 @@ import {
   carryInFor,
   chunk,
   closestNumber,
+  closestStaked,
+  emptyBoard,
+  hitsWeekly,
+  maskOf,
+  stakeEntries,
+  weekendMinutesLeft,
+  weeklyFor,
   computeRandomness,
   countryFromBytes,
   countryToBytes,
@@ -56,7 +63,7 @@ import {
   guessOutcome,
   isPinnedSlotExpired,
   isPrunable,
-  jackpotFor,
+  leadShare,
   lamportsToSol,
   MAX_TICKETS_PER_TRANSACTION,
   msUntilClose,
@@ -65,7 +72,8 @@ import {
   periodOf,
   periodStart,
   prizeFor,
-  ringOf,
+  raised,
+  readBoard,
   roundNumbers,
   RoundStatus,
   sessionBudget,
@@ -195,34 +203,82 @@ describe('draw', () => {
     }
   });
 
-  test('around the wheel the distance wraps, like the program', () => {
-    const ring = ringOf(Roulette, 99);
-    expect(ring).toBe(100);
-    expect(ringOf(Daily, 99)).toBeUndefined();
-    // Same vectors as the program.
-    expect(closestNumber([1, 90], 98, ring)).toBe(1);
-    expect(closestNumber([1, 90], 98)).toBe(90);
-    expect(closestNumber([5, 99], 0, ring)).toBe(99);
-    expect(closestNumber([1, 99], 0, ring)).toBe(99);
-    expect(closestNumber([10, 20], 15, ring)).toBe(10);
-    expect(closestNumber([10, 50], 50, ring)).toBe(50);
-    expect(closestNumber([42], 7, ring)).toBe(42);
-    expect(closestNumber([10, 20], 95, ring)).toBe(10);
-    expect(closestNumber([], 1, ring)).toBeNull();
-    // Two numbers facing each other split the wheel; a lone one takes it all.
-    expect(winShare([0, 50], new Set([0]), 99, ring)).toBe(0.5);
-    expect(winShare([42], new Set([42]), 99, ring)).toBe(1);
-    // The share agrees with the closest-number rule, pocket by pocket.
-    let wins = 0;
-    for (let target = 0; target < 100; target++) if (closestNumber([10, 80], target, ring) === 10) wins++;
-    expect(winShare([10, 80], new Set([10]), 99, ring)).toBe(wins / 100);
+  test('the roulette board gives the number to its top stake, like the program', () => {
+    // Same vectors as the program's `the_board_keeps_the_top_stake_and_its_ties`.
+    const none = emptyBoard().top;
+    expect(closestStaked(none, 5)).toBeNull();
+    const stakes = (entries: Record<number, bigint>) => none.map((_, n) => entries[n] ?? 0n);
+    let board = raised(emptyBoard(), none, stakes({ 10: 5n }));
+    board = raised(board, none, stakes({ 10: 5n }));
+    board = raised(board, none, stakes({ 10: 3n }));
+    expect([board.top[10], board.ties[10]]).toEqual([5n, 2]);
+    board = raised(board, stakes({ 10: 5n }), stakes({ 10: 8n, 90: 1n }));
+    expect([board.top[10], board.ties[10]]).toEqual([8n, 1]);
+    // Around the wheel: 0 is 10 from both, the one before it wins.
+    expect(closestStaked(board.top, 0)).toBe(90);
+    expect(closestStaked(board.top, 1)).toBe(10);
+    expect(closestStaked(board.top, 50)).toBe(10);
+    expect(closestStaked(board.top, 51)).toBe(90);
+    // 10 takes the pockets 1 to 50; whoever leads it has half the wheel.
+    expect(leadShare(board.top, stakes({ 10: 8n }))).toBe(0.5);
+    expect(leadShare(board.top, stakes({ 10: 5n }))).toBe(0);
+    expect(leadShare(board.top, stakes({ 10: 8n, 90: 1n }))).toBe(1);
+    expect(leadShare(none, none)).toBe(0);
   });
 
-  test('the roulette takes 30% of its jackpot into each round', () => {
-    expect(jackpotFor(1_000n)).toBe(300n);
-    expect(jackpotFor(9n)).toBe(2n);
-    expect(carryInFor(Roulette, 1_000n)).toBe(300n);
+  test('a board is read after the round, and old rounds have none', () => {
+    const data = new Uint8Array(getRoundSize() + 1216);
+    const view = new DataView(data.buffer, getRoundSize());
+    view.setBigUint64(7 * 8, 9n, true);
+    view.setUint32(800 + 7 * 4, 2, true);
+    view.setUint32(1200, 2, true);
+    view.setUint32(1204, 1, true);
+    view.setBigUint64(1208, 4n, true);
+    const board = readBoard(data)!;
+    expect([board.top[7], board.ties[7], board.top[8]]).toEqual([9n, 2, 0n]);
+    expect([board.winners, board.claimed, board.weekly]).toEqual([2, 1, 4n]);
+    expect(readBoard(data.slice(0, getRoundSize() + 8))).toBeNull();
+  });
+
+  test('a slip becomes one entry for each stake', () => {
+    expect(maskOf([0, 1, 99])).toBe((1n << 99n) | 3n);
+    const entries = stakeEntries(
+      new Map([
+        [1, 5n],
+        [3, 5n],
+        [4, 7n],
+        [9, 0n],
+      ]),
+    );
+    expect(entries).toEqual([
+      { mask: 0b1010n, stake: 5n },
+      { mask: 0b10000n, stake: 7n },
+    ]);
+  });
+
+  test('the roulette pays half the bets, and the weekly pot at the weekend', () => {
+    expect(prizeFor(1_001n, Roulette)).toBe(500n);
+    expect(carryFor(1_000n, 500, Roulette)).toBe(450n);
+    expect(carryInFor(Roulette, 1_000n)).toBe(0n);
     expect(carryInFor(Daily, 1_000n)).toBe(1_000n);
+    expect(weeklyFor(1_000n)).toBe(900n);
+    expect(weeklyFor(9n)).toBe(8n);
+    // Same vectors as the program: 2026-12-05 is a Saturday.
+    const saturday = periodOf(Roulette, Date.UTC(2026, 11, 5));
+    expect(weekendMinutesLeft(saturday - 1)).toBeNull();
+    expect(weekendMinutesLeft(saturday)).toBe(2_880);
+    expect(weekendMinutesLeft(saturday + 1_440)).toBe(1_440);
+    expect(weekendMinutesLeft(saturday + 2_879)).toBe(1);
+    expect(weekendMinutesLeft(saturday + 2_880)).toBeNull();
+    const randomness = (y: bigint) => {
+      const data = new Uint8Array(32);
+      new DataView(data.buffer).setBigUint64(8, y, true);
+      return data;
+    };
+    expect(hitsWeekly(randomness(2_880n), saturday)).toBe(true);
+    expect(hitsWeekly(randomness(2_881n), saturday)).toBe(false);
+    expect(hitsWeekly(randomness(2_881n), saturday + 2_879)).toBe(true);
+    expect(hitsWeekly(randomness(0n), saturday - 1)).toBe(false);
   });
 
   test('guess batches hit with odds batch / numbers left', () => {

@@ -1,89 +1,88 @@
 <script setup lang="ts">
 import type { Account } from '@solana/kit';
-import { countryFromBytes, flagEmoji, type Ticket } from '@solucky/client';
+import { type Bet, type Board, countryFromBytes, flagEmoji } from '@solucky/client';
 
 /**
  * The roulette's table: its numbers on green felt, ten to a row, in the
  * wheel's colors (0 green, then red and black in turn), read left to right in
- * every language. Every bet of the round is a chip on its number, in its
- * wallet's color with its flag, dropping in as it lands; your own are
- * ringed, and the numbers you are about to bet on hold a ghost chip. Each
- * number takes one bet per round. Tap a free number to add it to your bets
- * or take it back (`toggle`); the drawn number gets the ball, and the
- * winning bet a brass ring. Under the numbers, the outside bets (thirds,
- * halves, even, red, black, odd): one tap adds every free number of the area
- * to your bets, or takes them all back once they are in (`area`).
+ * every language. Each number shows its top stake as a chip in the color of
+ * the wallet that leads it (yours ringed in ivory, a count when several share
+ * the lead), a mark when your own stake there is behind, and a dashed edge
+ * with what your chips are about to add. Tap a number to add the selected
+ * chip to it, or an outside bet under the numbers (thirds, halves, even,
+ * red, black, odd) to add it to every number of the area (`add`). The drawn
+ * number gets the ball, and the winning number a brass ring.
  */
 const props = defineProps<{
   ring: number;
-  tickets: readonly Account<Ticket>[];
+  /** The round's board: the top stake on each number and how many share it. */
+  board: Board;
+  bets: readonly Account<Bet>[];
   wallet: string | null;
-  selected: ReadonlySet<number>;
-  /** Bets are taken: free numbers can be picked. */
+  /** The wallet's stakes in the round, and the lamports its chips would add, by number. */
+  mine: readonly bigint[];
+  slip: ReadonlyMap<number, bigint>;
+  /** Bets are taken. */
   open: boolean;
   /** Where the ball rests, and the bet closest to it, of the last spin. */
   drawn: number | null;
   winning: number | null;
 }>();
-const emit = defineEmits<{ toggle: [number: number]; area: [numbers: number[]] }>();
+const emit = defineEmits<{ add: [numbers: number[]] }>();
 const { t } = useI18n();
 
 /** The other wallets' chip colors, all semantic: each wallet keeps one. */
 const TONES = ['var(--ui-primary)', 'var(--ui-info)', 'var(--ui-success)', 'var(--ui-warning)', 'var(--ui-error)'];
 
-const held = computed(() => new Map(props.tickets.map((ticket) => [ticket.data.number, ticket.data])));
 const cells = computed(() =>
   Array.from({ length: props.ring }, (_, n) => {
-    const ticket = held.value.get(n);
-    const mine = !!ticket && ticket.owner === props.wallet;
-    const selected = !ticket && props.selected.has(n);
-    const flag = ticket ? flagEmoji(countryFromBytes(ticket.country)) : '';
-    const who = ticket ? `${ticket.owner.slice(0, 4)}…${ticket.owner.slice(-4)} ${flag}` : '';
+    const top = props.board.top[n] ?? 0n;
+    const ties = props.board.ties[n] ?? 0;
+    const leader = top > 0n ? props.bets.find((bet) => bet.data.stakes[n] === top)?.data : undefined;
+    const own = props.mine[n] ?? 0n;
+    const pending = props.slip.get(n) ?? 0n;
+    const state = own === 0n ? null : own < top ? 'outbid' : ties > 1 ? 'tied' : 'leading';
+    const who = leader ? `${shortAddress(leader.owner)} ${flagEmoji(countryFromBytes(leader.country))}`.trim() : '';
     const number = formatNumber(n);
+    const stake = formatSol(top, 4);
     return {
       n,
       color: pocketColor(n),
-      ticket,
-      mine,
-      selected,
-      flag,
+      top,
+      ties,
+      pending,
+      state,
       who,
-      tone: ticket && !mine ? TONES[chipTone(ticket.owner, TONES.length)] : undefined,
-      label: mine
-        ? t('roulette.mine', { number })
-        : ticket
-          ? t('roulette.taken', { number, who })
-          : selected
-            ? t('roulette.selected', { number })
-            : t('roulette.free', { number }),
+      chip: chipLabel(top),
+      tone: leader && state === null ? TONES[chipTone(leader.owner, TONES.length)] : undefined,
+      label: pending
+        ? t('roulette.selected', { number, stake: formatSol(pending, 4) })
+        : state === 'leading'
+          ? t('roulette.mine', { number, stake })
+          : state === 'tied'
+            ? t('roulette.tied', { number, stake })
+            : state === 'outbid'
+              ? t('roulette.outbid', { number, stake, mine: formatSol(own, 4) })
+              : top > 0n
+                ? t('roulette.taken', { number, stake, who })
+                : t('roulette.free', { number }),
     };
   }),
 );
 
-function press(n: number) {
-  const cell = cells.value[n];
-  if (!cell || cell.ticket || !props.open) return;
-  emit('toggle', n);
-}
-
-// An area is lit once all its free numbers are in your bets; with none free, it is out.
 const areas = computed(() =>
   outsideBets(props.ring).map((row) =>
-    row.map((bet) => {
-      const free = bet.numbers.filter((n) => !held.value.has(n));
-      const range = `${formatNumber(bet.numbers[0]!)}–${formatNumber(bet.numbers.at(-1)!)}`;
-      return {
-        ...bet,
-        free,
-        on: free.length > 0 && free.every((n) => props.selected.has(n)),
-        label: bet.name ? t(`roulette.${bet.name}`) : range,
-      };
-    }),
+    row.map((bet) => ({
+      ...bet,
+      label: bet.name
+        ? t(`roulette.${bet.name}`)
+        : `${formatNumber(bet.numbers[0]!)}–${formatNumber(bet.numbers.at(-1)!)}`,
+    })),
   ),
 );
 
-function pressArea(free: number[]) {
-  if (free.length && props.open) emit('area', free);
+function press(numbers: number[]) {
+  if (props.open) emit('add', numbers);
 }
 </script>
 
@@ -101,32 +100,28 @@ function pressArea(free: number[]) {
         class="cell"
         :class="[
           `cell-${cell.color}`,
-          {
-            free: !cell.ticket && props.open,
-            winning: cell.n === props.winning,
-          },
+          { free: props.open, pending: cell.pending > 0n, winning: cell.n === props.winning },
         ]"
         :aria-label="cell.label"
-        :aria-pressed="cell.selected"
-        :aria-disabled="!!cell.ticket || !props.open"
-        :title="cell.ticket ? cell.who : undefined"
-        @click="press(cell.n)"
+        :aria-disabled="!props.open"
+        :title="cell.who || undefined"
+        @click="press([cell.n])"
       >
         <span class="number font-mono">{{ cell.n }}</span>
         <Transition name="chip">
           <span
-            v-if="cell.ticket"
+            v-if="cell.top > 0n"
+            :key="String(cell.top)"
             class="chip"
-            :class="{ 'chip-mine': cell.mine }"
+            :class="{ 'chip-mine': cell.state === 'leading' || cell.state === 'tied' }"
             :style="cell.tone ? { '--tone': cell.tone } : undefined"
             aria-hidden="true"
           >
-            <span class="chip-face">{{ cell.flag }}</span>
+            <span class="chip-face font-mono">{{ cell.chip }}</span>
+            <span v-if="cell.ties > 1" class="ties font-mono">×{{ cell.ties }}</span>
           </span>
-          <span v-else-if="cell.selected" class="chip chip-ghost" aria-hidden="true"
-            ><span class="chip-face">+</span></span
-          >
         </Transition>
+        <span v-if="cell.state === 'outbid'" class="outbid" aria-hidden="true" />
         <span v-if="cell.n === props.drawn" class="ball" aria-hidden="true" />
       </button>
     </div>
@@ -146,12 +141,11 @@ function pressArea(free: number[]) {
           :key="bet.label"
           type="button"
           class="area px-0.5 text-center font-mono leading-tight tracking-wider uppercase"
-          :class="{ free: bet.free.length > 0 && props.open }"
+          :class="{ free: props.open }"
           :aria-label="bet.label"
-          :aria-pressed="bet.on"
-          :aria-disabled="!bet.free.length || !props.open"
+          :aria-disabled="!props.open"
           :title="bet.name ? bet.label : undefined"
-          @click="pressArea(bet.free)"
+          @click="press(bet.numbers)"
         >
           <span v-if="bet.name === 'red' || bet.name === 'black'" class="diamond" :class="`cell-${bet.name}`" />
           <span v-else>{{ bet.label }}</span>
@@ -209,7 +203,7 @@ function pressArea(free: number[]) {
   cursor: default;
 }
 
-/* An outside bet: a box of felt, lit while all its free numbers are in your bets. */
+/* An outside bet: a box of felt. */
 .area {
   display: grid;
   min-height: 2.25rem;
@@ -235,9 +229,8 @@ function pressArea(free: number[]) {
   outline-offset: 1px;
 }
 
-.area[aria-pressed='true'] {
+.area.free:active {
   background: var(--casino-felt-deep);
-  box-shadow: inset 0 0 0 2px var(--casino-ivory);
 }
 
 .area[aria-disabled='true'] {
@@ -259,7 +252,7 @@ function pressArea(free: number[]) {
   line-height: 1;
 }
 
-/* A casino chip: its color, edged with ivory stripes, the wallet's flag on its face. */
+/* A casino chip: its color, edged with ivory stripes, the top stake on its face. */
 .chip {
   --tone: var(--ui-primary);
   position: absolute;
@@ -281,8 +274,42 @@ function pressArea(free: number[]) {
   border-radius: 9999px;
   background: var(--tone);
   box-shadow: inset 0 0 0 1px oklch(100% 0 0 / 0.35);
-  font-size: clamp(0.5rem, 2cqw, 0.8rem);
+  color: var(--casino-ivory);
+  font-size: clamp(0.4rem, 1.7cqw, 0.7rem);
+  font-weight: 700;
   line-height: 1;
+}
+
+/* How many wallets share the top stake. */
+.ties {
+  position: absolute;
+  right: -18%;
+  bottom: -18%;
+  padding: 0 0.2em;
+  border-radius: 9999px;
+  background: var(--casino-ivory);
+  color: var(--casino-black);
+  font-size: clamp(0.4rem, 1.5cqw, 0.6rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Your stake on this number is behind its top stake. */
+.outbid {
+  position: absolute;
+  bottom: 8%;
+  left: 8%;
+  width: 18%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: var(--ui-warning);
+  box-shadow: 0 0 0 1px var(--casino-ivory);
+}
+
+/* Your chips are about to add to this number. */
+.cell.pending {
+  outline: 2px dashed var(--casino-ivory);
+  outline-offset: -3px;
 }
 
 /* Yours: the brand's, ringed in ivory. */
@@ -291,19 +318,6 @@ function pressArea(free: number[]) {
   box-shadow:
     0 0 0 2px var(--casino-ivory),
     0 2px 4px oklch(0% 0 0 / 0.6);
-}
-
-/* About to be bet on: a ghost of a chip. */
-.chip-ghost {
-  background: none;
-  border: 2px dashed var(--casino-ivory);
-  box-shadow: none;
-}
-
-.chip-ghost .chip-face {
-  background: oklch(100% 0 0 / 0.18);
-  color: var(--casino-ivory);
-  font-weight: 700;
 }
 
 /* The winning bet of the last spin. */

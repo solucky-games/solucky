@@ -7,8 +7,9 @@
  * others to read that game's round from the chain now rather than at their
  * next poll. It carries no number, and a fake one only costs a reload.
  *
- * Blackjack's tables play over it too (server/utils/blackjack.ts): there
- * the server deals, so each player only hears their own table.
+ * Poker's tables play over it too (server/utils/pokerRoom.ts): there the
+ * server deals, with spectators and a chat. So do blackjack's
+ * (server/utils/blackjackRoom.ts), whose room also shows who is in it.
  *
  * It is also where the whole site hears what happens, as toasts: players
  * signing up and in (with a profile, server/utils/profile.ts), bets the
@@ -19,9 +20,18 @@
  * in server/routes/_live.ts.
  */
 
-import type { BlackjackView } from '../../app/utils/blackjack';
+import type { BaccaratChat, BaccaratHand, BaccaratInvite, BaccaratView } from '../../app/utils/baccarat';
+import type { BlackjackChat, BlackjackInvite, BlackjackMove, BlackjackView } from '../../app/utils/blackjack';
+import {
+  POKER_CHAT_LENGTH,
+  type PokerChat,
+  type PokerHand,
+  type PokerMove,
+  type PokerNews,
+  type PokerSummary,
+  type PokerView,
+} from '../../app/utils/poker';
 import type { Who } from '../../app/utils/profile';
-import type { BlackjackMove } from './blackjack';
 import { parseProof, type Proof } from './profile';
 
 /** Everyone on the site is subscribed to this topic. */
@@ -48,15 +58,46 @@ export type ClientMessage =
    * everyone who bet.
    */
   | { t: 'bet'; g: number; p?: number; n?: number[] }
-  /** Blackjack: sit down (with the sign-in `proof`, to show up by name), leave, or a move at the table. */
-  | { t: 'bj'; a: 'join'; proof?: Proof }
-  /** A hit names the cards `n` the player held when they pressed it. */
-  | { t: 'bj'; a: 'hit'; n: number }
-  | { t: 'bj'; a: 'leave' | Exclude<BlackjackMove, 'hit'> }
+  /**
+   * Blackjack, as poker below: the room (its tables, and with a `proof` the
+   * player among its people), a table to watch, a chain change to read, a
+   * move (a hit names the cards `n` the player held), a line of chat (the
+   * room's when no table is watched), and an invitation of the wallet `to`
+   * to the table being watched.
+   */
+  | { t: 'bj'; a: 'lobby'; proof?: Proof }
+  | { t: 'bj'; a: 'watch'; m: string; proof?: Proof }
+  | { t: 'bj'; a: 'unwatch' }
+  /** Leaving the room altogether: the page closed. */
+  | { t: 'bj'; a: 'leave' }
+  | { t: 'bj'; a: 'sync'; m: string }
+  | { t: 'bj'; a: 'act'; move: BlackjackMove }
+  | { t: 'bj'; a: 'say'; c: 'v' | 'p'; s: string }
+  | { t: 'bj'; a: 'invite'; to: string }
+  /**
+   * Baccarat, as blackjack above but with no moves: the chain deals. The
+   * room, a table to watch, a chain change to read, a line of chat, and an
+   * invitation of the wallet `to` to the table being watched.
+   */
+  | { t: 'bc'; a: 'lobby'; proof?: Proof }
+  | { t: 'bc'; a: 'watch'; m: string; proof?: Proof }
+  | { t: 'bc'; a: 'unwatch' }
+  | { t: 'bc'; a: 'leave' }
+  | { t: 'bc'; a: 'sync'; m: string }
+  | { t: 'bc'; a: 'say'; c: 'v' | 'p'; s: string }
+  | { t: 'bc'; a: 'invite'; to: string }
   /** Queens: the match at address `m` just changed on-chain (a seat taken, a move, its end). */
-  | { t: 'qm'; m: string };
-
-const BLACKJACK_ACTIONS: readonly unknown[] = ['join', 'leave', 'hit', 'stand', 'again', 'late'];
+  | { t: 'qm'; m: string }
+  /** Poker: follow the list of tables. */
+  | { t: 'pk'; a: 'lobby' }
+  /** Poker: open the table at address `m`, as the wallet of the sign-in `proof` or as a spectator; or close it. */
+  | { t: 'pk'; a: 'watch'; m: string; proof?: Proof }
+  | { t: 'pk'; a: 'unwatch' }
+  /** Poker: the table at `m` just changed on-chain (opened, chips bought, a seat left): the server reads it. */
+  | { t: 'pk'; a: 'sync'; m: string }
+  /** Poker: a move at the table being watched, or a line in its viewers' (`v`) or players' (`p`) chat. */
+  | { t: 'pk'; a: 'act'; move: PokerMove }
+  | { t: 'pk'; a: 'say'; c: 'v' | 'p'; s: string };
 
 /** The game kinds a bet nudge can name (`GameKind`: 0 daily, 1 hourly, 2 guess, 3 roulette). */
 const GAMES = 4;
@@ -83,14 +124,40 @@ export type ServerMessage =
   | { t: 'play'; who: Who; g: number; n: number[]; pot: string; count: number }
   /** A prize was just paid (lamports). */
   | { t: 'win'; who: Who; g: number; number: number; payout: string }
-  /** Your blackjack table as you see it, or null for none. */
-  | { t: 'bj'; v: BlackjackView | null }
+  /**
+   * Blackjack: every table as a spectator sees it, the people in the room,
+   * the table `id` as you see it (null: there is none), lines of a chat
+   * (`id` is 'lobby' for the room's), or an invitation to a table.
+   */
+  | { t: 'bj'; l: BlackjackView[] }
+  | { t: 'bj'; p: Who[] }
+  | { t: 'bj'; id: string; v: BlackjackView | null }
+  | { t: 'bj'; id: string; c: BlackjackChat[]; all?: boolean }
+  | { t: 'bj'; inv: BlackjackInvite }
+  /**
+   * Baccarat: every table, the people in the room, the table `id` (null:
+   * there is none), lines of a chat (`id` is 'lobby' for the room's), the
+   * hands a table played, or an invitation to a table.
+   */
+  | { t: 'bc'; l: BaccaratView[] }
+  | { t: 'bc'; p: Who[] }
+  | { t: 'bc'; id: string; v: BaccaratView | null }
+  | { t: 'bc'; id: string; c: BaccaratChat[]; all?: boolean }
+  | { t: 'bc'; id: string; h: BaccaratHand[]; all?: boolean }
+  | { t: 'bc'; inv: BaccaratInvite }
   /**
    * A Queens match changed: whoever has it open reads it from the chain now.
    * A nudge like `bet`, with no move in it, so a fake one costs a read.
    */
   // ponytail: every match's nudges go to the whole site; give matches their own topics when there are many at once.
-  | { t: 'qm'; m: string };
+  | { t: 'qm'; m: string }
+  /** Poker: the list of tables. */
+  | { t: 'pk'; l: PokerSummary[] }
+  /** Poker: the table `id` as you see it (null: there is none), lines of its chat (`all`: the whole of it), or its news. */
+  | { t: 'pk'; id: string; v: PokerView | null }
+  | { t: 'pk'; id: string; c: PokerChat[]; all?: boolean }
+  | { t: 'pk'; id: string; h: PokerHand[]; all?: boolean }
+  | { t: 'pk'; id: string; n: PokerNews };
 
 /** An ISO 3166 alpha-2 code, as the flag picker uses. Cloudflare's XX (unknown) and T1 (Tor) are not countries. */
 export function validCountry(value: unknown): string | null {
@@ -133,15 +200,69 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     const numbers = isWhole(message.p) ? betNumbers(message.n) : undefined;
     return { t: 'bet', g: message.g as number, ...(numbers && { p: message.p as number, n: numbers }) };
   }
-  if (message.t === 'bj' && BLACKJACK_ACTIONS.includes(message.a)) {
-    if (message.a === 'hit') return isWhole(message.n) ? { t: 'bj', a: 'hit', n: message.n } : null;
-    if (message.a !== 'join') return { t: 'bj', a: message.a as 'leave' | Exclude<BlackjackMove, 'hit'> };
+  if (message.t === 'bj') return parseBlackjack(message);
+  if (message.t === 'bc') return parseBaccarat(message);
+  if (message.t === 'qm' && isAddressLike(message.m)) return { t: 'qm', m: message.m };
+  if (message.t === 'pk') return parsePoker(message);
+  return null;
+}
+
+/** A base58 address. */
+const isAddressLike = (value: unknown): value is string =>
+  typeof value === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value);
+
+/** What poker's and blackjack's tables are asked alike: the list, a table to watch, a chain read, a line of chat. */
+function parseRoom<T extends 'pk' | 'bj' | 'bc'>(t: T, message: Record<string, unknown>) {
+  const { a } = message;
+  if (a === 'lobby' || a === 'unwatch') return { t, a } as const;
+  if (a === 'sync' && isAddressLike(message.m)) return { t, a, m: message.m } as const;
+  if (a === 'watch' && isAddressLike(message.m)) {
     const proof = parseProof(message.proof) ?? undefined;
-    return { t: 'bj', a: 'join', ...(proof && { proof }) };
+    return { t, a, m: message.m, ...(proof && { proof }) } as const;
   }
-  // A base58 address.
-  if (message.t === 'qm' && typeof message.m === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(message.m))
-    return { t: 'qm', m: message.m };
+  if (a === 'say' && (message.c === 'v' || message.c === 'p') && typeof message.s === 'string') {
+    // One line of plain text: control characters out, spaces collapsed.
+    const s = message.s
+      .replace(/[\p{Cc}\u2028\u2029]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return s && s.length <= POKER_CHAT_LENGTH ? ({ t, a, c: message.c, s } as const) : null;
+  }
+  return null;
+}
+
+function parsePoker(message: Record<string, unknown>): ClientMessage | null {
+  if (message.a !== 'act') return parseRoom('pk', message);
+  const move = (message.move ?? {}) as Record<string, unknown>;
+  if (move.a === 'fold' || move.a === 'check' || move.a === 'call') return { t: 'pk', a: 'act', move: { a: move.a } };
+  if (move.a === 'raise' && isWhole(move.to) && move.to > 0)
+    return { t: 'pk', a: 'act', move: { a: 'raise', to: move.to } };
+  return null;
+}
+
+function parseBaccarat(message: Record<string, unknown>): ClientMessage | null {
+  const { a } = message;
+  if (a === 'lobby') {
+    const proof = parseProof(message.proof) ?? undefined;
+    return { t: 'bc', a, ...(proof && { proof }) };
+  }
+  if (a === 'leave') return { t: 'bc', a };
+  if (a === 'invite') return isAddressLike(message.to) ? { t: 'bc', a, to: message.to } : null;
+  return parseRoom('bc', message);
+}
+
+function parseBlackjack(message: Record<string, unknown>): ClientMessage | null {
+  const { a } = message;
+  if (a === 'lobby') {
+    const proof = parseProof(message.proof) ?? undefined;
+    return { t: 'bj', a, ...(proof && { proof }) };
+  }
+  if (a === 'leave') return { t: 'bj', a };
+  if (a === 'invite') return isAddressLike(message.to) ? { t: 'bj', a, to: message.to } : null;
+  if (a !== 'act') return parseRoom('bj', message);
+  const move = (message.move ?? {}) as Record<string, unknown>;
+  if (move.a === 'stand') return { t: 'bj', a, move: { a: 'stand' } };
+  if (move.a === 'hit' && isWhole(move.n)) return { t: 'bj', a, move: { a: 'hit', n: move.n } };
   return null;
 }
 
