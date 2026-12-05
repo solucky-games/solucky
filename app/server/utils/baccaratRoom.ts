@@ -35,6 +35,7 @@ import {
 import type { Who } from '../../app/utils/profile';
 import { liveSockets, wakeBy } from './durable';
 import type { ServerMessage } from './live';
+import { roomWatchers, send, type Watcher } from './room';
 import { chain, dealerClient } from './pokerRoom';
 import { whoOf } from './profile';
 
@@ -46,16 +47,6 @@ interface Room {
   /** When a table that played its last hand leaves the room. */
   removeAt: number | null;
 }
-
-/** A socket: the table it watches, the wallet it proved, and whether it is in the room. */
-interface Watcher {
-  m: string | null;
-  a: string | null;
-  l: boolean;
-}
-
-/** A table's sockets (or the room's), each with the wallet it proved. */
-type Watchers = Record<string, string | null>;
 
 /** A pinned slot is 8 slots away: the deal goes out once it has surely passed. */
 const DEAL_MS = 4_500;
@@ -69,6 +60,7 @@ const LOBBY = 'lobby';
 const OUTCOMES = { [Outcome.Player]: 'player', [Outcome.Banker]: 'banker', [Outcome.Tie]: 'tie' } as const;
 
 const store = () => useStorage('baccarat');
+const { watchersOf, watcherOf, toAll, mark } = roomWatchers(store);
 const load = (id: string) => store().getItem<Room>(`t:${id}`);
 
 // One change at a time per table: a sync and the clock must not overwrite each other.
@@ -119,27 +111,6 @@ export async function viewOfTable(id: string, data: ChainTable, known: Who[] = [
       payout: String(data.payout),
     },
   };
-}
-
-function send(peer: string, message: ServerMessage, sockets = liveSockets()) {
-  try {
-    sockets.get(peer)?.send(JSON.stringify(message));
-  } catch {
-    // A socket closing as we send.
-  }
-}
-
-/** The sockets on a table (or in the room) that are still open; the ones gone are forgotten. */
-async function watchersOf(id: string, sockets = liveSockets()): Promise<Watchers> {
-  const all = (await store().getItem<Watchers>(`w:${id}`)) ?? {};
-  const here = Object.fromEntries(Object.entries(all).filter(([peer]) => sockets.has(peer)));
-  if (Object.keys(here).length !== Object.keys(all).length) await store().setItem(`w:${id}`, here);
-  return here;
-}
-
-async function toAll(id: string, message: ServerMessage) {
-  const sockets = liveSockets();
-  for (const peer of Object.keys(await watchersOf(id, sockets))) send(peer, message, sockets);
 }
 
 /** Every table: the room's floor. */
@@ -256,17 +227,6 @@ export async function wakeBaccarat() {
     else next = Math.min(next, wake);
   }
   if (next !== Infinity) await wakeBy(next, wakeBaccarat);
-}
-
-const watcherOf = async (peer: string): Promise<Watcher> =>
-  (await store().getItem<Watcher>(`p:${peer}`)) ?? { m: null, a: null, l: false };
-
-/** Adds a socket to a table's (or the room's) watchers, or with `address` undefined takes it off. */
-async function mark(peer: string, id: string, address?: string | null) {
-  await inTurn(`w:${id}`, async () => {
-    const { [peer]: _, ...others } = (await store().getItem<Watchers>(`w:${id}`)) ?? {};
-    await store().setItem(`w:${id}`, address === undefined ? others : { ...others, [peer]: address });
-  });
 }
 
 let lobbyReadAt = 0;

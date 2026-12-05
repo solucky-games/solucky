@@ -36,6 +36,7 @@ import type { Who } from '../../app/utils/profile';
 import { liveSockets, wakeBy } from './durable';
 import type { ServerMessage } from './live';
 import { notifyPoker } from './notify';
+import { roomWatchers, send, type Watcher } from './room';
 import {
   addChips,
   begin,
@@ -69,16 +70,6 @@ interface Room extends PokerTable {
   removeAt: number | null;
 }
 
-/** A socket: the table it watches, the wallet it proved, and whether it follows the lobby. */
-interface Watcher {
-  m: string | null;
-  a: string | null;
-  l: boolean;
-}
-
-/** A table's sockets, each with the wallet it proved. */
-type Watchers = Record<string, string | null>;
-
 const NO_KEY = '11111111111111111111111111111111';
 /** Two players in: the first hand is dealt this long after, so others can sit. */
 /** Hands kept in a table's record. */
@@ -92,6 +83,7 @@ const LOBBY_REFRESH_MS = 60_000;
 const LOBBY = 'lobby';
 
 const store = () => useStorage('poker');
+const { watchersOf, watcherOf, toAll: toTable, mark } = roomWatchers(store);
 const load = (id: string) => store().getItem<Room>(`t:${id}`);
 
 // One change at a time per table: two players pressing at once must not overwrite each other's move.
@@ -134,28 +126,6 @@ async function readChain(id: string): Promise<ChainTable | false | null> {
   } catch {
     return null;
   }
-}
-
-function send(peer: string, message: ServerMessage, sockets = liveSockets()) {
-  try {
-    sockets.get(peer)?.send(JSON.stringify(message));
-  } catch {
-    // A socket closing as we send.
-  }
-}
-
-/** The sockets on a table (or the lobby) that are still open; the ones gone are forgotten. */
-async function watchersOf(id: string, sockets = liveSockets()): Promise<Watchers> {
-  const all = (await store().getItem<Watchers>(`w:${id}`)) ?? {};
-  const here = Object.fromEntries(Object.entries(all).filter(([peer]) => sockets.has(peer)));
-  if (Object.keys(here).length !== Object.keys(all).length) await store().setItem(`w:${id}`, here);
-  return here;
-}
-
-/** Sends everyone on a table the same message. */
-async function toTable(id: string, message: ServerMessage) {
-  const sockets = liveSockets();
-  for (const peer of Object.keys(await watchersOf(id, sockets))) send(peer, message, sockets);
 }
 
 /** Sends everyone on a table the table as they see it. */
@@ -481,24 +451,6 @@ export async function wakePoker() {
   if (next !== Infinity) await wakeBy(next, wakePoker);
 }
 
-const watcherOf = async (peer: string): Promise<Watcher> =>
-  (await store().getItem<Watcher>(`p:${peer}`)) ?? { m: null, a: null, l: false };
-
-async function drop(peer: string, id: string) {
-  await inTurn(`w:${id}`, async () => {
-    const watchers = (await store().getItem<Watchers>(`w:${id}`)) ?? {};
-    await store().setItem(`w:${id}`, Object.fromEntries(Object.entries(watchers).filter(([p]) => p !== peer)));
-  });
-}
-
-async function add(peer: string, id: string, address: string | null) {
-  await inTurn(`w:${id}`, async () => {
-    const watchers = (await store().getItem<Watchers>(`w:${id}`)) ?? {};
-    watchers[peer] = address;
-    await store().setItem(`w:${id}`, watchers);
-  });
-}
-
 let lobbyReadAt = 0;
 
 /**
@@ -525,7 +477,7 @@ export async function lobbyPoker(peer: string) {
   const now = Date.now();
   const watcher = await watcherOf(peer);
   await store().setItem(`p:${peer}`, { ...watcher, l: true });
-  await add(peer, LOBBY, null);
+  await mark(peer, LOBBY, null);
   send(peer, { t: 'pk', l: await summaries(now) });
   await refreshLobby(now);
 }
@@ -533,12 +485,12 @@ export async function lobbyPoker(peer: string) {
 /** A socket opens a table, as the wallet it proved or as a spectator: it gets the table and its chat. */
 export async function watchPoker(peer: string, id: string, address: string | null) {
   const watcher = await watcherOf(peer);
-  if (watcher.m && watcher.m !== id) await drop(peer, watcher.m);
+  if (watcher.m && watcher.m !== id) await mark(peer, watcher.m);
   if (!(await load(id))) await syncPoker(id);
   const table = await load(id);
   await store().setItem(`p:${peer}`, { ...watcher, m: table ? id : null, a: address });
   if (!table) return send(peer, { t: 'pk', id, v: null });
-  await add(peer, id, address);
+  await mark(peer, id, address);
   send(peer, { t: 'pk', id, v: pokerView(table, address, Date.now()) });
   send(peer, { t: 'pk', id, c: (await store().getItem<PokerChat[]>(`c:${id}`)) ?? [], all: true });
   send(peer, { t: 'pk', id, h: (await store().getItem<PokerHand[]>(`h:${id}`)) ?? [], all: true });
@@ -548,9 +500,9 @@ export async function watchPoker(peer: string, id: string, address: string | nul
 export async function unwatchPoker(peer: string, gone = false) {
   const watcher = await store().getItem<Watcher>(`p:${peer}`);
   if (!watcher) return;
-  if (watcher.m) await drop(peer, watcher.m);
+  if (watcher.m) await mark(peer, watcher.m);
   if (gone) {
-    if (watcher.l) await drop(peer, LOBBY);
+    if (watcher.l) await mark(peer, LOBBY);
     await store().removeItem(`p:${peer}`);
   } else await store().setItem(`p:${peer}`, { ...watcher, m: null });
 }
