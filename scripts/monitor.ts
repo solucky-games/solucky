@@ -1,8 +1,9 @@
 /**
  * Health check for operators. Fails when a finished lottery round is still not
  * settled some time after it ended, or a Guess winner is still unpaid (usually
- * a stopped crank), when the crank's wallet or the card tables' dealer key
- * runs low, or when buying a ticket
+ * a stopped crank), when a card table or a Queens match waits for the crank's
+ * refund, payout or close longer than the grace too, when the crank's wallet
+ * or the card tables' dealer key runs low, or when buying a ticket
  * fails in simulation (a broken program, client or config: what players would
  * hit first). Read-only: it needs no keypair and simulates without signatures.
  *
@@ -32,18 +33,29 @@ import { fetchSysvarClock } from '@solana/sysvars';
 import {
   countryToBytes,
   describeError,
+  fetchBlackjackTables,
+  fetchMatches,
   fetchMaybeConfig,
   fetchMaybeDealer,
   fetchMaybeGame,
+  fetchPokerTables,
   fetchRounds,
+  fetchTables,
   findConfigPda,
   findDealerPda,
   GAME_SLUGS,
   GameKind,
   getBuyTicketInstructionAsync,
   getPlaceBetsWithAccountsInstruction,
+  isBlackjackClosable,
+  isBlackjackRefundable,
+  isClosable,
   isLottery,
+  isMatchClosable,
+  isPokerClosable,
+  isPokerRefundable,
   lamportsToSol,
+  MatchStatus,
   maskOf,
   maxNumberFor,
   periodEnd,
@@ -185,7 +197,29 @@ if (dealer.exists) {
   }
 }
 
-log(`${RPC_URL}: ${rounds.length} round(s) on-chain`);
+// What the crank's fallbacks (settle.ts) would have moved `grace` minutes ago and did not.
+const then = now - graceMs;
+const [poker, blackjack, baccarat, matches] = await Promise.all([
+  fetchPokerTables(rpc, {}, PROGRAM_ADDRESS),
+  fetchBlackjackTables(rpc, {}, PROGRAM_ADDRESS),
+  fetchTables(rpc, {}, PROGRAM_ADDRESS),
+  fetchMatches(rpc, {}, PROGRAM_ADDRESS),
+]);
+const stuck = (label: string) =>
+  problems.push(`${label}: still waiting for the crank ${args.grace} min after it was due`);
+for (const { address, data } of poker)
+  if (isPokerRefundable(data, then) || isPokerClosable(data, then)) stuck(`poker ${address}`);
+for (const { address, data } of blackjack)
+  if (isBlackjackRefundable(data, then) || isBlackjackClosable(data, then)) stuck(`blackjack ${address}`);
+for (const { address, data } of baccarat) if (isClosable(data, then)) stuck(`baccarat ${address}`);
+for (const { address, data } of matches) {
+  const unpaid = data.status === MatchStatus.Over && Number(data.endedAt) * 1000 < then;
+  if (unpaid || isMatchClosable(data, then)) stuck(`queens ${address}`);
+}
+
+log(
+  `${RPC_URL}: ${rounds.length} round(s), ${poker.length + blackjack.length + baccarat.length} table(s), ${matches.length} match(es) on-chain`,
+);
 
 if (problems.length === 0) {
   log('all good');
