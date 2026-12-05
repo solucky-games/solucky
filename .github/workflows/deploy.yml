@@ -7,7 +7,8 @@ name: Deploy
 # one site only, to try a release on Devnet before Mainnet. Needs the
 # repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Public
 # settings come from app/wrangler.jsonc; secrets (NUXT_CRANK_KEYPAIR,
-# NUXT_RPC_UPSTREAM, NUXT_VAPID_PRIVATE_KEY, NUXT_PUSH_SECRET) stay in
+# NUXT_DEALER_KEYPAIR, NUXT_RPC_UPSTREAM, NUXT_VAPID_PRIVATE_KEY,
+# NUXT_PUSH_SECRET) stay in
 # Cloudflare.
 
 on:

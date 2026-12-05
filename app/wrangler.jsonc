@@ -5,6 +5,7 @@
 //
 // Secrets, per Worker (`wrangler secret put <NAME>`, add `--env devnet` for Devnet):
 //   NUXT_CRANK_KEYPAIR      byte array of the key the site's crank pays fees with
+//   NUXT_DEALER_KEYPAIR     byte array of the poker and blackjack dealer (`bun run admin dealer`)
 //   NUXT_RPC_UPSTREAM       a provider's RPC URL, token included, for the RPC proxy and the crank
 //   NUXT_PUBLIC_RPC_URL, NUXT_PUBLIC_RPC_TOKEN   or a provider the browser calls directly
 //   NUXT_VAPID_PRIVATE_KEY, NUXT_PUSH_SECRET     draw notifications (`bun run vapid`)
