@@ -113,7 +113,9 @@ async function checkBuying(payer: Address) {
   for (const kind of GAMES) {
     const game = await fetchMaybeGame(rpc, await gamePda(kind));
     if (!game.exists) continue;
-    const period = isLottery(kind) ? periodOf(kind, now) : game.data.currentRound;
+    // The clock read now: the roulette's round turns every minute, and the checks above take time.
+    const at = Number((await fetchSysvarClock(rpc, { commitment: 'confirmed' })).unixTimestamp) * 1000;
+    const period = isLottery(kind) ? periodOf(kind, at) : game.data.currentRound;
     const buyer = createNoopSigner(payer);
     const country = countryToBytes(null);
     const instruction =
