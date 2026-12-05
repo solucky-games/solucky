@@ -101,7 +101,14 @@ onBeforeUnmount(stopInvites);
     </header>
 
     <div class="mx-auto mt-6 max-w-xl space-y-3 empty:hidden">
-      <UAlert v-if="baccarat.notSetUp.value" :title="t('baccarat.notSetUp')" color="warning" variant="subtle" />
+      <UAlert
+        v-if="baccarat.error.value"
+        :title="baccarat.error.value"
+        color="error"
+        variant="subtle"
+        icon="i-lucide-cloud-off"
+      />
+      <UAlert v-else-if="baccarat.notSetUp.value" :title="t('baccarat.notSetUp')" color="warning" variant="subtle" />
       <UAlert v-else-if="baccarat.paused.value" :title="t('baccarat.paused')" color="warning" variant="subtle" />
     </div>
 
@@ -254,6 +261,10 @@ onBeforeUnmount(stopInvites);
         :busy="busy"
         @submit="openTable"
       />
+
+      <template #fallback>
+        <USkeleton class="mt-6 h-[28rem] rounded-3xl" aria-busy="true" />
+      </template>
     </ClientOnly>
   </UContainer>
 </template>

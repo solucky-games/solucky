@@ -51,6 +51,14 @@ const creator = (table: BaccaratView) => nameOf(table.creator.name, table.creato
       />
     </div>
     <p v-if="tables && !sorted.length" class="py-10 text-center text-sm text-muted">{{ t('baccarat.floor.empty') }}</p>
+    <div
+      v-else-if="!tables"
+      class="mt-5 grid gap-5"
+      :class="compact ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3'"
+      aria-busy="true"
+    >
+      <USkeleton v-for="slot in compact ? 1 : 3" :key="slot" class="h-40 rounded-3xl" />
+    </div>
     <TransitionGroup
       v-else
       tag="ul"

@@ -166,7 +166,14 @@ watch(
     </header>
 
     <div class="mt-2 space-y-3">
-      <UAlert v-if="poker.notSetUp.value" :title="t('poker.notSetUp')" color="warning" variant="subtle" />
+      <UAlert
+        v-if="poker.error.value"
+        :title="poker.error.value"
+        color="error"
+        variant="subtle"
+        icon="i-lucide-cloud-off"
+      />
+      <UAlert v-else-if="poker.notSetUp.value" :title="t('poker.notSetUp')" color="warning" variant="subtle" />
       <UAlert v-else-if="poker.paused.value" :title="t('poker.paused')" color="warning" variant="subtle" />
     </div>
 
@@ -309,6 +316,10 @@ watch(
         :busy="busy"
         @submit="openTable"
       />
+
+      <template #fallback>
+        <USkeleton class="mt-6 h-[28rem] rounded-3xl" aria-busy="true" />
+      </template>
     </ClientOnly>
   </UContainer>
 </template>

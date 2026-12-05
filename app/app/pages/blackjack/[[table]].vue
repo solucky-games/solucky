@@ -209,7 +209,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
     </header>
 
     <div class="mt-2 mb-6 space-y-3 empty:hidden">
-      <UAlert v-if="blackjack.notSetUp.value" :title="t('blackjack.notSetUp')" color="warning" variant="subtle" />
+      <UAlert
+        v-if="blackjack.error.value"
+        :title="blackjack.error.value"
+        color="error"
+        variant="subtle"
+        icon="i-lucide-cloud-off"
+      />
+      <UAlert v-else-if="blackjack.notSetUp.value" :title="t('blackjack.notSetUp')" color="warning" variant="subtle" />
       <UAlert v-else-if="blackjack.paused.value" :title="t('blackjack.paused')" color="warning" variant="subtle" />
     </div>
 
@@ -389,6 +396,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
         :like="rematchOf?.terms"
         @submit="openTable"
       />
+
+      <template #fallback>
+        <USkeleton class="mt-6 h-[28rem] rounded-3xl" aria-busy="true" />
+      </template>
     </ClientOnly>
   </UContainer>
 </template>
