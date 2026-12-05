@@ -55,9 +55,9 @@ export type ClientMessage =
   /**
    * Tickets were just bought in game `g` (a `GameKind`). With the round's
    * period `p` and the numbers `n`, the server reads them on-chain and tells
-   * everyone who bet.
+   * everyone who bet; for the roulette's stakes, from the transaction `s`.
    */
-  | { t: 'bet'; g: number; p?: number; n?: number[] }
+  | { t: 'bet'; g: number; p?: number; n?: number[]; s?: string }
   /**
    * Blackjack, as poker below: the room (its tables, and with a `proof` the
    * player among its people), a table to watch, a chain change to read, a
@@ -198,7 +198,14 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     (message.g as number) < GAMES
   ) {
     const numbers = isWhole(message.p) ? betNumbers(message.n) : undefined;
-    return { t: 'bet', g: message.g as number, ...(numbers && { p: message.p as number, n: numbers }) };
+    const signature =
+      typeof message.s === 'string' && /^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(message.s) ? message.s : null;
+    return {
+      t: 'bet',
+      g: message.g as number,
+      ...(numbers && { p: message.p as number, n: numbers }),
+      ...(signature && { s: signature }),
+    };
   }
   if (message.t === 'bj') return parseBlackjack(message);
   if (message.t === 'bc') return parseBaccarat(message);

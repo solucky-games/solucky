@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { flagEmoji, GAME_SLUGS } from '@solucky/client';
+import { flagEmoji, GAME_SLUGS, GameKind } from '@solucky/client';
 
 import type { Who } from '~/utils/profile';
 
@@ -86,7 +86,7 @@ const stop = live.onEvent((event) => {
           event.n.length === 1
             ? t('live.locked', { who: name(event.who), number: formatNumber(number!) })
             : t('live.lockedMany', { who: name(event.who), n: event.n.length }),
-        description: `${game(event.g)} · ${t('live.potNow', { pot: formatSol(BigInt(event.pot), 3), n: event.count }, event.count)}`,
+        description: `${game(event.g)} · ${t(event.g === GameKind.Roulette ? 'live.potBets' : 'live.potNow', { pot: formatSol(BigInt(event.pot), 3), n: event.count }, event.count)}`,
         avatar: avatar(event.who),
         color: 'primary',
         duration: 5_000,

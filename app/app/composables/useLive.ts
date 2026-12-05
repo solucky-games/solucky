@@ -124,13 +124,14 @@ export function announceSignIn() {
 
 /**
  * Tells the table this tab's tickets in game `kind` just confirmed, so the
- * others read that round now, and names the round and the numbers: the
- * server reads them on-chain and tells the whole site who bet.
+ * others read that round now, and names the round and the numbers (the
+ * roulette's stakes: their transaction): the server reads them on-chain and
+ * tells the whole site who bet.
  */
-export function announceBet(kind: number, period: number, numbers: readonly number[]) {
+export function announceBet(kind: number, period: number, numbers: readonly number[], signature?: string) {
   if (socket?.readyState !== WebSocket.OPEN) return;
   // The server reads at most 20 at once: a batch's first chunk speaks for it.
-  socket.send(JSON.stringify({ t: 'bet', g: kind, p: period, n: numbers.slice(0, 20) }));
+  socket.send(JSON.stringify({ t: 'bet', g: kind, p: period, n: numbers.slice(0, 20), s: signature }));
 }
 
 export function useLive() {

@@ -24,7 +24,7 @@ import {
   unwatchBaccarat,
   watchBaccarat,
 } from '../utils/baccaratRoom';
-import { readPlay } from '../utils/bets';
+import { readBet, readPlay } from '../utils/bets';
 import {
   actBlackjack,
   inviteBlackjack,
@@ -150,8 +150,11 @@ export default defineWebSocketHandler({
 
     if (message.t === 'bet') {
       publish(peer, { t: 'bet', id: peer.id, g: message.g });
-      if (message.p === undefined || !message.n) return;
-      const play = await readPlay(message.g, message.p, message.n).catch(() => null);
+      const play = message.s
+        ? await readBet(message.s).catch(() => null)
+        : message.p !== undefined && message.n
+          ? await readPlay(message.g, message.p, message.n).catch(() => null)
+          : null;
       if (play) publish(peer, play);
       return;
     }

@@ -3,9 +3,23 @@
  * numbers it just bought (server/routes/_live.ts), and the server reads those
  * tickets on-chain itself. Only tickets that exist, were bought in the last
  * two minutes and were not told before make a toast, so nobody can fake or
- * replay one.
+ * replay one. The roulette takes stakes, not tickets: its page names the
+ * transaction instead, and the server reads the `BetPlaced` event the
+ * program logged in it.
  */
-import { address, createSolanaRpc } from '@solana/kit';
+import {
+  address,
+  createSolanaRpc,
+  fixDecoderSize,
+  getAddressDecoder,
+  getArrayDecoder,
+  getBase64Encoder,
+  getBytesDecoder,
+  getStructDecoder,
+  getU32Decoder,
+  getU64Decoder,
+  signature as toSignature,
+} from '@solana/kit';
 import {
   carryInFor,
   countryFromBytes,
@@ -16,6 +30,7 @@ import {
   findRoundPda,
   findTicketPda,
   GameKind,
+  getStakeDecoder,
   SOLUCKY_PROGRAM_ADDRESS,
 } from '@solucky/client';
 
@@ -42,7 +57,6 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * moment: one more read after two seconds.
  */
 export async function readPlay(kind: number, period: number, numbers: number[]): Promise<ServerMessage | null> {
-  // ponytail: the roulette takes stakes, not tickets, and a bet does not say when it was placed; its bets get no toast until the server reads `BetPlaced` events.
   if (kind === GameKind.Roulette) return null;
   const config = useRuntimeConfig();
   const rpc = createSolanaRpc(serverRpcUrl(config));
@@ -77,6 +91,80 @@ export async function readPlay(kind: number, period: number, numbers: number[]):
       n: mine.map((ticket) => ticket.data.number),
       pot: String(header.data.pot + carry),
       count: header.data.ticketCount,
+    };
+  }
+  return null;
+}
+
+/** `BetPlaced`'s discriminator, from idl/solucky.json (Codama writes no event decoders). */
+const BET_PLACED = [88, 88, 145, 226, 126, 206, 32, 0];
+const betPlacedDecoder = getStructDecoder([
+  ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
+  ['period', getU32Decoder()],
+  ['owner', getAddressDecoder()],
+  ['country', fixDecoderSize(getBytesDecoder(), 2)],
+  ['bets', getArrayDecoder(getStakeDecoder())],
+  ['staked', getU64Decoder()],
+  ['pot', getU64Decoder()],
+]);
+
+/**
+ * The roulette bet a transaction's logs hold: a `BetPlaced` event logged
+ * while `program` itself was running (any program may log data, under its
+ * own name only), or null.
+ */
+export function betPlacedIn(logs: readonly string[], program: string) {
+  const running: string[] = [];
+  for (const line of logs) {
+    const call = /^Program (\w+) invoke \[\d+\]$/.exec(line);
+    if (call) running.push(call[1]!);
+    else if (/^Program \w+ (success|failed)/.test(line)) running.pop();
+    else if (line.startsWith('Program data: ') && running.at(-1) === program) {
+      try {
+        const bytes = getBase64Encoder().encode(line.slice('Program data: '.length));
+        if (BET_PLACED.every((byte, i) => bytes[i] === byte)) return betPlacedDecoder.decode(bytes);
+      } catch {
+        // Some other data.
+      }
+    }
+  }
+  return null;
+}
+
+/** The numbers a roulette bet stakes on: every bit set in its masks. */
+export const stakedNumbers = (bets: readonly { mask: bigint }[]): number[] =>
+  Array.from({ length: 128 }, (_, n) => n).filter((n) => bets.some((bet) => (bet.mask >> BigInt(n)) & 1n));
+
+/** The `play` toast for a roulette bet just placed in transaction `signature`, or null when it is not one, not new or not fresh. */
+export async function readBet(signature: string): Promise<ServerMessage | null> {
+  if (told.has(signature)) return null;
+  const config = useRuntimeConfig();
+  const rpc = createSolanaRpc(serverRpcUrl(config));
+  const programAddress = config.public.programId ? address(config.public.programId) : SOLUCKY_PROGRAM_ADDRESS;
+  for (const wait of [0, 2_000]) {
+    await sleep(wait);
+    const transaction = await rpc
+      .getTransaction(toSignature(signature), {
+        commitment: 'confirmed',
+        encoding: 'json',
+        maxSupportedTransactionVersion: 0,
+      })
+      .send();
+    if (!transaction) continue;
+    const { blockTime, meta } = transaction;
+    if (!meta || meta.err || blockTime === null || Date.now() / 1000 - Number(blockTime) > FRESH_SECONDS) return null;
+    const bet = betPlacedIn(meta.logMessages ?? [], programAddress);
+    if (!bet || told.has(signature)) return null;
+    remember(signature);
+    const [round] = await findRoundPda({ kind: GameKind.Roulette, period: bet.period }, { programAddress });
+    const header = await fetchRoundHeader(rpc, round);
+    return {
+      t: 'play',
+      who: await whoOf(bet.owner, countryFromBytes(bet.country)),
+      g: GameKind.Roulette,
+      n: stakedNumbers(bet.bets),
+      pot: String(bet.pot),
+      count: header.exists ? header.data.ticketCount : 1,
     };
   }
   return null;
