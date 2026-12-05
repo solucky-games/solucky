@@ -332,8 +332,8 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
   /** The address holds no match: never opened, cancelled, or closed an hour after it ended. */
   const missing = ref(false);
   const error = ref<string | null>(null);
-  /** A move of yours on its way: shown on the board until the chain has it. */
-  const pending = ref<QueensMove | null>(null);
+  /** A move of yours on its way, played at ply `ply`: shown on the board until the chain has it. */
+  const pending = ref<(QueensMove & { ply: number }) | null>(null);
   const busy = ref(false);
   /** The cluster's slot when the match was last read, and when that was here. */
   const read = ref({ slot: 0n, at: 0 });
@@ -389,14 +389,16 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
     return seatIn(data, wallet.value);
   });
   const playing = computed(() => match.value?.status === MatchStatus.Playing);
+  /** Your move on its way, while the chain is still at its ply: a read that already holds it must not play it twice. */
+  const unsent = computed(() => (pending.value && match.value?.plies === pending.value.ply ? pending.value : null));
   const myTurn = computed(
-    () => playing.value && seat.value !== null && match.value!.turn === seat.value && !pending.value,
+    () => playing.value && seat.value !== null && match.value!.turn === seat.value && !unsent.value,
   );
   /** The board, with your move on its way already made. */
   const board = computed(() => {
     const data = match.value;
     if (!data) return null;
-    return pending.value ? applyMove(data.board, pending.value.from, pending.value.to) : Uint8Array.from(data.board);
+    return unsent.value ? applyMove(data.board, unsent.value.from, unsent.value.to) : Uint8Array.from(data.board);
   });
   /** What you may play now. The first move of a match may not give check. */
   const moves = computed<QueensMove[]>(() => {
@@ -475,7 +477,7 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
     const queensMatch = matchAddress.value;
     if (!data || !queensMatch || !moves.value.some((m) => m.from === from && m.to === to)) return false;
     const ply = data.plies;
-    pending.value = { from, to };
+    pending.value = { from, to, ply };
     try {
       return await seatAction(
         t('queens.tx.moving'),
@@ -611,7 +613,7 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
     seat,
     board,
     moves,
-    pending,
+    unsent,
     myTurn,
     playing,
     clocks,
