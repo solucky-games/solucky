@@ -221,6 +221,7 @@ onBeforeUnmount(stopInvites);
           <template v-else>
             <BaccaratFloor :tables="tables" :current="null" :can-open="canOpen" @open="opening = true" />
             <p v-if="!wallet" class="mt-4 text-center text-sm text-muted">{{ t('baccarat.connect') }}</p>
+            <p class="mx-auto mt-5 max-w-xl text-center text-xs text-pretty text-muted">{{ t('baccarat.rules') }}</p>
           </template>
         </div>
 

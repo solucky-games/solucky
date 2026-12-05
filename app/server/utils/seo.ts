@@ -167,7 +167,7 @@ export function llmsTxt(facts: SiteFacts, d: Dict = en): string {
         `- [${d.games[slug].name}](${url(infoPath(slug))}): ${d.games[slug].description} [${d.nav.play}](${url(playPath(slug))})`,
     ),
     `- [${d.games.blackjack.name}](${url(BLACKJACK)}): ${d.games.blackjack.description} ${fill(d.blackjack.rules, { s: TURN_SECONDS })}`,
-    `- [${d.games.baccarat.name}](${url(BACCARAT)}): ${d.games.baccarat.description}`,
+    `- [${d.games.baccarat.name}](${url(BACCARAT)}): ${d.games.baccarat.description} ${d.baccarat.rules}`,
     `- [${d.games.queens.name}](${url(QUEENS)}): ${d.games.queens.description} ${d.queens.how.pay} ${d.queens.how.chain}`,
     `- [${d.games.poker.name}](${url(POKER)}): ${d.games.poker.description} ${d.poker.rules}`,
   ];
