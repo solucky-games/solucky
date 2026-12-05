@@ -47,8 +47,15 @@ const { data: profile, error } = useFetch<{ a: string; name: string; cc: string 
 /** The wallet this page is about: the profile's, or the address in the path for a wallet without one. */
 const owner = computed(() => (profile.value?.a ?? (isAddress(id.value) ? id.value : null)) as Address | null);
 const mine = computed(() => !!owner.value && owner.value === wallet.value);
-const title = computed(() => (profile.value ? `@${profile.value.name}` : shortAddress(id.value)));
-useSeoMeta({ title: () => `${title.value} · S☉Lucky` });
+// The server has no profile (above): a name in the path is the player's name already.
+const title = computed(() => nameOf(profile.value?.name ?? (isAddress(id.value) ? null : id.value), id.value));
+const summary = () => `${t('player.wins')} · ${t('player.bets')}`;
+useSeoMeta({
+  title: () => `${title.value} · S☉Lucky`,
+  ogTitle: () => `${title.value} · S☉Lucky`,
+  description: summary,
+  ogDescription: summary,
+});
 
 // An unknown name is a missing page; an address always has one. The username, as it was claimed, is the address of the page.
 watch(error, (failed) => {
@@ -130,6 +137,7 @@ async function copy() {
           size="sm"
           @click="copy()"
         />
+        <ShareButton :label="t('share.label')" variant="soft" size="sm" />
         <UButton
           :label="t('wallet.explorer')"
           icon="i-lucide-external-link"

@@ -238,6 +238,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
               <ul class="flex flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
                 <li v-for="fact in facts" :key="fact">{{ fact }}</li>
               </ul>
+              <ShareButton size="sm" />
             </div>
 
             <template v-if="view">

@@ -1,5 +1,5 @@
 import { SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM, SolanaError } from '@solana/kit';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { COUNTRY_CODES, countryName, countryOptions } from '../app/utils/countries';
 import { friendlyError, isUserRejection } from '../app/utils/errors';
@@ -18,6 +18,7 @@ import {
 } from '../app/utils/format';
 import { FAUCET_SOL, faucetUrl, networkHref } from '../app/utils/network';
 import { HOME_GAME, infoPath, playPath, shareImagePath } from '../app/utils/play';
+import { shareOrCopy } from '../app/utils/share';
 import { matchLocale } from '../i18n/languages';
 
 function programError(code: number) {
@@ -193,5 +194,33 @@ describe('network', () => {
     expect(networkHref('https://solucky.me', '/')).toBe('https://solucky.me/');
     expect(networkHref('', '/play')).toBeNull();
     expect(networkHref(undefined, '/play')).toBeNull();
+  });
+});
+
+describe('the share button', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const link = { title: 'S☉Lucky', url: 'https://solucky.me/ana' };
+  const device = (share?: () => Promise<void>, copy = () => Promise.resolve()) => {
+    const writeText = vi.fn(copy);
+    vi.stubGlobal('navigator', { share, clipboard: { writeText } });
+    return writeText;
+  };
+
+  it('uses the share sheet, and stays quiet when the player closes it', async () => {
+    let copy = device(() => Promise.resolve());
+    expect(await shareOrCopy(link)).toBe('shared');
+    copy = device(() => Promise.reject(new DOMException('closed', 'AbortError')));
+    expect(await shareOrCopy(link)).toBeNull();
+    expect(copy).not.toHaveBeenCalled();
+  });
+
+  it('copies the link without a share sheet, or when it fails', async () => {
+    let copy = device();
+    expect(await shareOrCopy(link)).toBe('copied');
+    expect(copy).toHaveBeenCalledWith(link.url);
+    copy = device(() => Promise.reject(new DOMException('no', 'NotAllowedError')));
+    expect(await shareOrCopy(link)).toBe('copied');
+    device(undefined, () => Promise.reject(new Error('denied')));
+    expect(await shareOrCopy(link)).toBeNull();
   });
 });

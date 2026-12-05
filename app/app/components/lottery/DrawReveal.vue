@@ -158,6 +158,14 @@ onBeforeUnmount(() => {
                 variant="soft"
                 @click="open = false"
               />
+              <ShareButton
+                v-if="mine"
+                :path="localePath(roundPath(data.kind, data.period))"
+                :text="title"
+                :label="t('share.label')"
+                color="secondary"
+                variant="soft"
+              />
               <UButton ref="closeButton" :label="t('reveal.close')" color="neutral" variant="ghost" @click="close" />
             </div>
             <LotteryBurst ref="burst" />

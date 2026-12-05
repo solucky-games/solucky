@@ -127,7 +127,8 @@ onBeforeUnmount(stopInvites);
                 size="sm"
                 class="rtl:[&_svg]:rotate-180"
               />
-              <p v-if="view" class="text-xs text-muted">{{ t('baccarat.by', { name: name(view.creator) }) }}</p>
+              <p v-if="view" class="flex-1 text-xs text-muted">{{ t('baccarat.by', { name: name(view.creator) }) }}</p>
+              <ShareButton size="sm" />
             </div>
 
             <template v-if="view">
