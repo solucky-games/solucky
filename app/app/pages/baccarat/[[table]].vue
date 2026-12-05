@@ -143,7 +143,11 @@ onBeforeUnmount(stopInvites);
                 @deal="baccarat.deal()"
               />
 
-              <LotterySurface class="mt-6 p-4 sm:p-6">
+              <!-- On a phone, a seat to take or a table to start stays at the bottom of the screen (main.css lifts what floats there). -->
+              <LotterySurface
+                class="mt-6 p-4 sm:p-6"
+                :class="{ 'buy-bar max-lg:sticky max-lg:bottom-3 max-lg:z-30': sides.length || startable }"
+              >
                 <div class="flex flex-wrap items-center justify-center gap-2">
                   <UButton
                     v-for="at in sides"
