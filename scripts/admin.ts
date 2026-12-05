@@ -1,14 +1,15 @@
 /**
- * Operator commands for the program's config, its four games and baccarat.
+ * Operator commands for the program's config, its eight games and the dealer.
  *
  *   bun run admin status
  *   bun run admin init --treasury <address> [--price 0.1] [--fee-bps 500] [--max-number <n>]
  *   bun run admin set [--max-number <n>] [--treasury <address>] [--authority <address>] [--pause | --resume]
- *   bun run admin game <daily|hourly|guess|roulette|baccarat|queens|poker> [--price <SOL>] [--fee-bps <n>]
+ *   bun run admin game <daily|hourly|guess|roulette|baccarat|queens|poker|blackjack> [--price <SOL>] [--fee-bps <n>]
  *   bun run admin dealer <address>
  *
  * `init` must be signed by the program's upgrade authority; it opens the
- * four games and baccarat at the same price and fee, with numbers from 0 to --max-number
+ * eight games at the same price, with --fee-bps for all but blackjack and
+ * baccarat (10%), and numbers from 0 to --max-number
  * (default: SOLUCKY_MAX_NUMBER; the roulette's wheel is always 0 to 99).
  * `game` opens a game, or changes its price or fee for the rounds it opens
  * next. The roulette's weekly pot gets what the fee leaves of half of each round's bets.
@@ -29,6 +30,7 @@ import {
   QUEENS,
   describeError,
   findConfigPda,
+  findDealerPda,
   findRoundPda,
   GAME_SLUGS,
   gameFromSlug,
@@ -82,6 +84,9 @@ const client = await createSoluckyClient();
 const [configAddress] = await findConfigPda({ programAddress: PROGRAM_ADDRESS });
 const command = positionals[0] ?? 'status';
 
+/** The games played at tables or in matches, by the name `game` takes. */
+const TABLE_GAMES = { baccarat: BACCARAT, queens: QUEENS, poker: POKER, blackjack: BLACKJACK } as const;
+
 async function status() {
   log(`RPC ${RPC_URL}, program ${PROGRAM_ADDRESS}`);
   const config = await client.solucky.accounts.config.fetchMaybe(configAddress);
@@ -123,6 +128,22 @@ async function status() {
           : `${label}: no tickets yet`),
     );
   }
+  for (const [slug, kind] of Object.entries(TABLE_GAMES)) {
+    const game = await client.solucky.accounts.game.fetchMaybe(await gamePda(kind));
+    log(
+      game.exists
+        ? `${slug.padEnd(11)} ◎${lamportsToSol(game.data.ticketPrice)} price, ${game.data.feeBps / 100}% fee`
+        : `${slug.padEnd(11)} not open: run \`bun run admin game ${slug} --price <SOL>\``,
+    );
+  }
+  const [dealerAddress] = await findDealerPda({ programAddress: PROGRAM_ADDRESS });
+  const dealer = await client.solucky.accounts.dealer.fetchMaybe(dealerAddress);
+  if (!dealer.exists) {
+    log('dealer      none: poker and blackjack need one, run `bun run admin dealer <address>`');
+    return;
+  }
+  const { value: dealerBalance } = await client.rpc.getBalance(dealer.data.key).send();
+  log(`dealer      ${dealer.data.key} (◎${lamportsToSol(dealerBalance)})`);
 }
 
 async function init() {
@@ -157,17 +178,8 @@ async function set() {
 
 async function game() {
   const slug = positionals[1] ?? '';
-  const kind =
-    slug === 'baccarat'
-      ? BACCARAT
-      : slug === 'queens'
-        ? QUEENS
-        : slug === 'poker'
-          ? POKER
-          : slug === 'blackjack'
-            ? BLACKJACK
-            : gameFromSlug(slug);
-  if (kind === null) throw new Error(`Name a game: ${GAME_SLUGS.join(', ')}, baccarat, queens, poker, blackjack`);
+  const kind = Object.hasOwn(TABLE_GAMES, slug) ? TABLE_GAMES[slug as keyof typeof TABLE_GAMES] : gameFromSlug(slug);
+  if (kind === null) throw new Error(`Name a game: ${[...GAME_SLUGS, ...Object.keys(TABLE_GAMES)].join(', ')}`);
   const current = await client.solucky.accounts.game.fetchMaybe(await gamePda(kind));
   const ticketPrice = args.price ? solToLamports(args.price) : current.exists ? current.data.ticketPrice : null;
   const feeBps = integer(args['fee-bps'], 'fee-bps') ?? (current.exists ? current.data.feeBps : 500);

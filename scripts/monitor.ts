@@ -1,7 +1,8 @@
 /**
  * Health check for operators. Fails when a finished lottery round is still not
  * settled some time after it ended, or a Guess winner is still unpaid (usually
- * a stopped crank), when the crank's wallet runs low, or when buying a ticket
+ * a stopped crank), when the crank's wallet or the card tables' dealer key
+ * runs low, or when buying a ticket
  * fails in simulation (a broken program, client or config: what players would
  * hit first). Read-only: it needs no keypair and simulates without signatures.
  *
@@ -32,9 +33,11 @@ import {
   countryToBytes,
   describeError,
   fetchMaybeConfig,
+  fetchMaybeDealer,
   fetchMaybeGame,
   fetchRounds,
   findConfigPda,
+  findDealerPda,
   GAME_SLUGS,
   GameKind,
   getBuyTicketInstructionAsync,
@@ -166,6 +169,17 @@ if (args.crank) {
   const { value } = await rpc.getBalance(address(args.crank), { commitment: 'confirmed' }).send();
   if (lamportsToSol(value) < Number(args['min-balance'])) {
     problems.push(`the crank ${args.crank} only has ◎${lamportsToSol(value)} left`);
+  }
+}
+
+// The dealer key pays to start and settle poker and blackjack tables.
+const dealer = await fetchMaybeDealer(rpc, (await findDealerPda({ programAddress: PROGRAM_ADDRESS }))[0], {
+  commitment: 'confirmed',
+});
+if (dealer.exists) {
+  const { value } = await rpc.getBalance(dealer.data.key, { commitment: 'confirmed' }).send();
+  if (lamportsToSol(value) < Number(args['min-balance'])) {
+    problems.push(`the dealer ${dealer.data.key} only has ◎${lamportsToSol(value)} left`);
   }
 }
 
