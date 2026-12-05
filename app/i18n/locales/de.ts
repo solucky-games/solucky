@@ -480,7 +480,7 @@ const de: Dict = {
     delete: 'Letzte Ziffer löschen',
     dip: 'Quicktipp',
     searchCountry: 'Land suchen',
-    notSetUp: 'Dieses Spiel ist auf diesem Cluster noch nicht eingerichtet.',
+    notSetUp: 'Dieses Spiel ist in diesem Netzwerk noch nicht eingerichtet.',
     paused: 'Der Ticketverkauf ist pausiert.',
     buy: '{number} für ◎{price} kaufen',
     takenToday: '{number} ist vergeben',
@@ -596,7 +596,6 @@ const de: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Drei weitere Arten zu spielen',
     discover: 'Entdecken',
-    soon: 'Bald',
     lottery: { short: 'Lotterie' },
     poker: {
       name: 'Poker',
@@ -901,7 +900,7 @@ const de: Dict = {
     intro:
       'Tische, bei denen jeder zuschauen kann. Nimm für den Einsatz des Tisches einen freien Platz, fordere einen Spieler im Raum heraus oder eröffne deinen eigenen Tisch.',
     rules:
-      'Zwei Seiten mit 1 bis 3 Spielern und kein Dealer, für jede Hand ein neues Deck. Abwechselnd ziehen oder stehen: Die Seite mit der Hand, die 21 am nächsten kommt, gewinnt sie, wer über 21 kommt, ist raus, ein Blackjack schlägt jede andere 21, und gleiche Hände werden neu gespielt. {s} Sekunden pro Zug, danach stehst du. Die erste Seite, die die Hände des Tisches gewinnt, holt seinen Pot.',
+      'Der Server der Website mischt und teilt aus: Keine Karte ist jemals on-chain. Zwei Seiten mit 1 bis 3 Spielern und kein Dealer, für jede Hand ein neues Deck. Abwechselnd ziehen oder stehen: Die Seite mit der Hand, die 21 am nächsten kommt, gewinnt sie, wer über 21 kommt, ist raus, ein Blackjack schlägt jede andere 21, und gleiche Hände werden neu gespielt. {s} Sekunden pro Zug, danach stehst du. Die erste Seite, die die Hände des Tisches gewinnt, holt seinen Pot.',
     split:
       '{winners} % des Pots gehen zu gleichen Teilen an die Gewinnerseite, {creator} % an den, der den Tisch eröffnet hat, und {house} % an das Haus. Ein Tisch, der nicht binnen einer Stunde ausgezahlt wird, gibt jeden Einsatz zurück.',
     you: 'Du',
@@ -941,7 +940,7 @@ const de: Dict = {
     watching: 'Du schaust an diesem Tisch zu',
     leave: 'Mit meinem Einsatz gehen',
     cancel: 'Tisch schließen',
-    notSetUp: 'Blackjack ist in diesem Netzwerk noch nicht geöffnet',
+    notSetUp: 'Blackjack ist in diesem Netzwerk noch nicht geöffnet.',
     paused: 'Die Spiele sind pausiert: Gerade kann kein Tisch öffnen oder sich füllen',
     lobby: {
       title: 'Tische',
@@ -1069,6 +1068,18 @@ const de: Dict = {
     startsIn: 'Die Uhr startet in {n} s',
     yourMove: 'Du bist am Zug',
     theirMove: 'Der Gegner ist am Zug',
+    check: 'Schach',
+    sending: 'Dein Zug wird gesendet…',
+    styles: {
+      label: 'Figuren und Brett',
+      pieces: 'Figuren',
+      board: 'Brett',
+      marble: 'Marmor',
+      casino: 'Casino',
+      simple: 'Schlicht',
+      wood: 'Holz',
+      felt: 'Filz',
+    },
     youWon: 'Du hast ◎{amount} gewonnen',
     youLost: 'Du hast ◎{amount} verloren',
     cancel: 'Abbrechen und den Einsatz zurückholen',
@@ -1137,6 +1148,8 @@ const de: Dict = {
     /** Under a table and in the form of a new one: where a pot goes. */
     split:
       'Die Gewinnerseite teilt sich {prize} % des Pots, der Ersteller des Tisches erhält {royalty} % und das Haus {fee} %. Bei Unentschieden geht jeder Einsatz zurück.',
+    rules:
+      'Das Programm teilt jede Hand selbst aus, mit dem Hash eines Solana-Slots, der noch bevorstand, als das Austeilen festgelegt wurde: Kein Server sieht die Karten vorher. Es gelten die üblichen Ziehregeln von Punto Banco, und die Hand näher an 9 gewinnt.',
     loading: 'Tisch wird gesucht…',
     offline: 'Nicht verbunden. Der Tisch kommt mit der Verbindung zurück.',
     gone: 'Dieser Tisch ist geschlossen.',
@@ -1216,6 +1229,11 @@ const de: Dict = {
     noBets: 'Keine Einsätze zum Anzeigen.',
   },
 
+  share: {
+    label: 'Teilen',
+    copied: 'Link kopiert',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Runde {round}',
@@ -1290,6 +1308,7 @@ const de: Dict = {
     locked: '{who} sichert sich {number}',
     lockedMany: '{who} sichert sich {n} Zahlen',
     potNow: 'Der Pot liegt jetzt bei ◎{pot} mit {n} Ticket | Der Pot liegt jetzt bei ◎{pot} mit {n} Tickets',
+    potBets: 'Der Pot liegt jetzt bei ◎{pot} mit {n} Einsatz | Der Pot liegt jetzt bei ◎{pot} mit {n} Einsätzen',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} hat sich angemeldet',
     signup: '{who} ist neu bei S☉Lucky',
@@ -1569,7 +1588,7 @@ const de: Dict = {
       },
       cookies: {
         label: 'Cookies & Speicher',
-        description: 'Keine Cookies, keine Tracker: die sechs Einstellungen, die die App in deinem Browser speichert.',
+        description: 'Keine Cookies, keine Tracker: die Einstellungen, die die App in deinem Browser speichert.',
       },
       play: {
         label: 'Verantwortungsvolles Spielen',
@@ -1748,7 +1767,7 @@ const de: Dict = {
       },
       browser: {
         title: 'Was in deinem Browser bleibt',
-        body: 'Die App speichert sechs Einstellungen im lokalen Speicher deines Browsers: dein Farbschema, deine zuletzt genutzte Wallet, deine Anmeldung, deine Länderwahl, die Sound-Einstellung und deine Sprache. Die Seite {cookies} listet sie auf.',
+        body: 'Die App speichert einige Einstellungen im lokalen Speicher deines Browsers: dein Farbschema, deine zuletzt genutzte Wallet, deine Anmeldung, deine Länderwahl, die Sound-Einstellung, deine Sprache und das Aussehen des Queens-Bretts. Die Seite {cookies} listet sie auf.',
         cache:
           'Damit sie auch ohne Verbindung startet, speichert die App außerdem Kopien der besuchten Seiten und ihrer eigenen Dateien im Cache-Speicher deines Browsers. Jede neue Version der Website ersetzt sie.',
       },
@@ -1775,7 +1794,7 @@ const de: Dict = {
 
     cookies: {
       description:
-        'Keine Cookies, keine Tracker: die sechs Einstellungen, die die App in deinem Browser speichert, und wie du sie entfernst.',
+        'Keine Cookies, keine Tracker: die Einstellungen, die die App in deinem Browser speichert, und wie du sie entfernst.',
       none: {
         title: 'Keine Cookies',
         p1: 'S☉Lucky setzt keine Cookies und lädt keine Analyse-, Werbe- oder Tracking-Skripte. Die Sicherheitsrichtlinie der Website erlaubt nur Skripte von ihrer eigenen Domain.',
@@ -1818,6 +1837,10 @@ const de: Dict = {
         lang: {
           holds: 'Die Sprache, die du gewählt hast, damit die App dir nicht noch einmal eine andere anbietet.',
           when: 'Wenn du eine Sprache wählst oder auf das Angebot antwortest, die Website in deiner zu lesen.',
+        },
+        queensLook: {
+          holds: 'Die Figuren und das Brett, die du für das 3D-Brett von Queens gewählt hast.',
+          when: 'Wenn du sie über einer Queens-Partie auswählst.',
         },
       },
       clear: {

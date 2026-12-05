@@ -477,7 +477,7 @@ const it: Dict = {
     delete: 'Cancella l’ultima cifra',
     dip: 'A caso',
     searchCountry: 'Cerca un paese',
-    notSetUp: 'Questo gioco non è ancora configurato su questo cluster.',
+    notSetUp: 'Questo gioco non è ancora configurato su questa rete.',
     paused: 'La vendita dei biglietti è in pausa.',
     buy: 'Compra il numero {number} per ◎{price}',
     takenToday: 'Il numero {number} è preso',
@@ -593,7 +593,6 @@ const it: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Altri tre modi di giocare',
     discover: 'Scopri',
-    soon: 'Presto',
     lottery: { short: 'Lotteria' },
     poker: {
       name: 'Poker',
@@ -898,7 +897,7 @@ const it: Dict = {
     intro:
       'Tavoli che chiunque può guardare. Prendi un posto libero pagando la quota del tavolo, sfida un giocatore in sala o apri il tuo tavolo.',
     rules:
-      'Due squadre da 1 a 3 giocatori e nessun banco, un mazzo nuovo a ogni mano. A turno, chiedi carta o stai: vince la mano la squadra con la mano più vicina a 21, chi supera 21 è fuori, un blackjack batte qualsiasi altro 21 e le mani pari si rigiocano. {s} secondi per mossa, poi stai. La prima squadra che vince le mani del tavolo si prende il suo piatto.',
+      'Il server del sito mescola e distribuisce: nessuna carta è mai on-chain. Due squadre da 1 a 3 giocatori e nessun banco, un mazzo nuovo a ogni mano. A turno, chiedi carta o stai: vince la mano la squadra con la mano più vicina a 21, chi supera 21 è fuori, un blackjack batte qualsiasi altro 21 e le mani pari si rigiocano. {s} secondi per mossa, poi stai. La prima squadra che vince le mani del tavolo si prende il suo piatto.',
     split:
       'Il {winners}% del piatto va alla squadra vincente, in parti uguali, il {creator}% a chi ha aperto il tavolo e il {house}% al banco. Un tavolo non pagato entro un’ora restituisce tutte le quote.',
     you: 'Tu',
@@ -937,7 +936,7 @@ const it: Dict = {
     watching: 'Stai guardando questo tavolo',
     leave: 'Esci con la mia quota',
     cancel: 'Chiudi il tavolo',
-    notSetUp: 'Il blackjack non è ancora aperto su questa rete',
+    notSetUp: 'Il blackjack non è ancora aperto su questa rete.',
     paused: 'I giochi sono in pausa: ora nessun tavolo può aprirsi né riempirsi',
     lobby: {
       title: 'Tavoli',
@@ -1065,6 +1064,18 @@ const it: Dict = {
     startsIn: 'L’orologio parte tra {n} s',
     yourMove: 'Tocca a te',
     theirMove: 'Tocca all’altro',
+    check: 'Scacco',
+    sending: 'Invio della tua mossa…',
+    styles: {
+      label: 'Pezzi e scacchiera',
+      pieces: 'Pezzi',
+      board: 'Scacchiera',
+      marble: 'Marmo',
+      casino: 'Casinò',
+      simple: 'Semplice',
+      wood: 'Legno',
+      felt: 'Feltro',
+    },
     youWon: 'Hai vinto ◎{amount}',
     youLost: 'Hai perso ◎{amount}',
     cancel: 'Annulla e riprendi la puntata',
@@ -1133,6 +1144,8 @@ const it: Dict = {
     /** Under a table and in the form of a new one: where a pot goes. */
     split:
       'Il lato vincente si divide il {prize}% del piatto, chi ha creato il tavolo prende il {royalty}% e la casa il {fee}%. Un pareggio restituisce ogni quota.',
+    rules:
+      'Il programma distribuisce da sé ogni mano, dall’hash di uno slot di Solana ancora da venire quando è stata fissata la distribuzione: nessun server vede prima le carte. Valgono le solite regole di pescata del punto banco, e vince la mano più vicina a 9.',
     loading: 'Ricerca del tavolo…',
     offline: 'Non connesso. Il tavolo torna con la connessione.',
     gone: 'Questo tavolo è chiuso.',
@@ -1212,6 +1225,11 @@ const it: Dict = {
     noBets: 'Nessuna puntata da mostrare.',
   },
 
+  share: {
+    label: 'Condividi',
+    copied: 'Link copiato',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Round {round}',
@@ -1286,6 +1304,7 @@ const it: Dict = {
     locked: '{who} ha giocato il numero {number}',
     lockedMany: '{who} ha giocato {n} numeri',
     potNow: 'Il montepremi ora è di ◎{pot} con {n} biglietto | Il montepremi ora è di ◎{pot} con {n} biglietti',
+    potBets: 'Il montepremi ora è di ◎{pot} con {n} puntata | Il montepremi ora è di ◎{pot} con {n} puntate',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} ha effettuato l’accesso',
     signup: '{who} si è appena unito a S☉Lucky',
@@ -1560,7 +1579,7 @@ const it: Dict = {
       },
       cookies: {
         label: 'Cookie e archiviazione',
-        description: 'Niente cookie, niente tracker: le sei impostazioni che l’app conserva nel tuo browser.',
+        description: 'Niente cookie, niente tracker: le impostazioni che l’app conserva nel tuo browser.',
       },
       play: {
         label: 'Gioco responsabile',
@@ -1739,7 +1758,7 @@ const it: Dict = {
       },
       browser: {
         title: 'Cosa resta nel tuo browser',
-        body: 'L’app conserva sei impostazioni nella memoria locale del tuo browser: il tuo tema, il tuo ultimo wallet, il tuo accesso, la tua scelta del paese, l’impostazione dei suoni e la tua lingua. La pagina {cookies} le elenca.',
+        body: 'L’app conserva alcune impostazioni nella memoria locale del tuo browser: il tuo tema, il tuo ultimo wallet, il tuo accesso, la tua scelta del paese, l’impostazione dei suoni, la tua lingua e l’aspetto della scacchiera di Queens. La pagina {cookies} le elenca.',
         cache:
           'Per aprirsi senza connessione, l’app conserva anche copie delle pagine che visiti e dei propri file nella memoria cache del tuo browser. Ogni nuova versione del sito le sostituisce.',
       },
@@ -1766,7 +1785,7 @@ const it: Dict = {
 
     cookies: {
       description:
-        'Niente cookie, niente tracker: le sei impostazioni che l’app conserva nel tuo browser, e come rimuoverle.',
+        'Niente cookie, niente tracker: le impostazioni che l’app conserva nel tuo browser, e come rimuoverle.',
       none: {
         title: 'Niente cookie',
         p1: 'S☉Lucky non imposta cookie e non carica script di analisi, pubblicità o tracciamento. La politica di sicurezza del sito consente solo script del suo stesso dominio.',
@@ -1809,6 +1828,10 @@ const it: Dict = {
         lang: {
           holds: 'La lingua che hai scelto, così l’app non te ne propone di nuovo un’altra.',
           when: 'Quando scegli una lingua, o rispondi alla proposta di leggere il sito nella tua.',
+        },
+        queensLook: {
+          holds: 'I pezzi e la scacchiera che hai scelto per la scacchiera 3D di Queens.',
+          when: 'Quando li scegli sopra una partita di Queens.',
         },
       },
       clear: {

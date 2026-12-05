@@ -474,7 +474,7 @@ const vi: Dict = {
     delete: 'Xóa chữ số cuối',
     dip: 'Chọn ngẫu nhiên',
     searchCountry: 'Tìm quốc gia',
-    notSetUp: 'Trò chơi này chưa được thiết lập trên cụm này.',
+    notSetUp: 'Trò chơi này chưa được thiết lập trên mạng này.',
     paused: 'Việc bán vé đang tạm dừng.',
     buy: 'Mua số {number} với giá ◎{price}',
     takenToday: 'Số {number} đã có người chọn',
@@ -588,7 +588,6 @@ const vi: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Thêm ba cách để chơi',
     discover: 'Khám phá',
-    soon: 'Sắp có',
     lottery: { short: 'Xổ số' },
     poker: {
       name: 'Poker',
@@ -888,7 +887,7 @@ const vi: Dict = {
     intro:
       'Những bàn ai cũng có thể xem. Ngồi vào ghế trống với phí vào bàn, thách đấu một người chơi trong phòng, hoặc mở bàn của riêng bạn.',
     rules:
-      'Hai phe, mỗi phe 1 đến 3 người chơi, không có người chia bài, một bộ bài mới cho mỗi ván. Lần lượt rút bài hoặc dừng: phe có bài gần 21 nhất thắng ván đó, vượt quá 21 là bị loại, blackjack thắng mọi tổng 21 khác, và bài bằng điểm thì chơi lại. {s} giây cho mỗi lượt, hết giờ thì bạn dừng. Phe đầu tiên thắng đủ số ván của bàn sẽ nhận pot.',
+      'Máy chủ của trang xào bài và chia bài: không lá bài nào nằm trên chuỗi. Hai phe, mỗi phe 1 đến 3 người chơi, không có người chia bài, một bộ bài mới cho mỗi ván. Lần lượt rút bài hoặc dừng: phe có bài gần 21 nhất thắng ván đó, vượt quá 21 là bị loại, blackjack thắng mọi tổng 21 khác, và bài bằng điểm thì chơi lại. {s} giây cho mỗi lượt, hết giờ thì bạn dừng. Phe đầu tiên thắng đủ số ván của bàn sẽ nhận pot.',
     split:
       '{winners}% pot thuộc về phe thắng, chia đều, {creator}% cho người mở bàn và {house}% cho nhà cái. Bàn không được trả thưởng trong vòng một giờ sẽ hoàn lại mọi phí vào bàn.',
     you: 'Bạn',
@@ -927,7 +926,7 @@ const vi: Dict = {
     watching: 'Bạn đang xem bàn này',
     leave: 'Rời bàn và lấy lại phí vào',
     cancel: 'Đóng bàn',
-    notSetUp: 'Blackjack chưa mở trên mạng này',
+    notSetUp: 'Blackjack chưa mở trên mạng này.',
     paused: 'Các trò chơi đang tạm dừng: lúc này không thể mở bàn hay ngồi thêm vào bàn',
     lobby: {
       title: 'Các bàn',
@@ -1055,6 +1054,18 @@ const vi: Dict = {
     startsIn: 'Đồng hồ chạy sau {n} giây',
     yourMove: 'Lượt của bạn',
     theirMove: 'Lượt của đối thủ',
+    check: 'Chiếu',
+    sending: 'Đang gửi nước đi của bạn…',
+    styles: {
+      label: 'Quân và bàn cờ',
+      pieces: 'Quân cờ',
+      board: 'Bàn cờ',
+      marble: 'Đá cẩm thạch',
+      casino: 'Sòng bài',
+      simple: 'Đơn giản',
+      wood: 'Gỗ',
+      felt: 'Nỉ',
+    },
     youWon: 'Bạn thắng ◎{amount}',
     youLost: 'Bạn thua ◎{amount}',
     cancel: 'Hủy và lấy lại tiền tham gia',
@@ -1123,6 +1134,8 @@ const vi: Dict = {
     /** Under a table and in the form of a new one: where a pot goes. */
     split:
       'Cửa thắng chia nhau {prize}% quỹ thưởng, người tạo bàn nhận {royalty}% và nhà cái {fee}%. Hòa thì mọi phí vào bàn được trả lại.',
+    rules:
+      'Chính chương trình chia mỗi ván, từ hash của một slot Solana chưa đến khi việc chia bài được ấn định: không máy chủ nào thấy bài trước. Áp dụng luật rút bài thông thường của punto banco, và tay bài gần 9 hơn thắng.',
     loading: 'Đang tìm bàn…',
     offline: 'Chưa kết nối. Bàn sẽ trở lại khi có kết nối.',
     gone: 'Bàn này đã đóng.',
@@ -1202,6 +1215,11 @@ const vi: Dict = {
     noBets: 'Không có cược nào để hiển thị.',
   },
 
+  share: {
+    label: 'Chia sẻ',
+    copied: 'Đã sao chép liên kết',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Vòng {round}',
@@ -1275,6 +1293,7 @@ const vi: Dict = {
     locked: '{who} đã chốt số {number}',
     lockedMany: '{who} đã chốt {n} số',
     potNow: 'Quỹ thưởng hiện là ◎{pot} với {n} vé',
+    potBets: 'Quỹ thưởng hiện là ◎{pot} với {n} lượt cược',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} đã đăng nhập',
     signup: '{who} vừa tham gia S☉Lucky',
@@ -1545,7 +1564,7 @@ const vi: Dict = {
       },
       cookies: {
         label: 'Cookie và lưu trữ',
-        description: 'Không cookie, không trình theo dõi: sáu thiết lập mà ứng dụng lưu trong trình duyệt của bạn.',
+        description: 'Không cookie, không trình theo dõi: các thiết lập mà ứng dụng lưu trong trình duyệt của bạn.',
       },
       play: {
         label: 'Chơi có trách nhiệm',
@@ -1724,7 +1743,7 @@ const vi: Dict = {
       },
       browser: {
         title: 'Những gì lưu lại trong trình duyệt của bạn',
-        body: 'Ứng dụng lưu sáu thiết lập trong bộ nhớ cục bộ của trình duyệt: giao diện, ví dùng gần nhất, phiên đăng nhập, lựa chọn quốc gia, thiết lập âm thanh và ngôn ngữ của bạn. Trang {cookies} liệt kê chúng.',
+        body: 'Ứng dụng lưu một vài thiết lập trong bộ nhớ cục bộ của trình duyệt: giao diện, ví dùng gần nhất, phiên đăng nhập, lựa chọn quốc gia, thiết lập âm thanh, ngôn ngữ của bạn và giao diện bàn cờ Queens. Trang {cookies} liệt kê chúng.',
         cache:
           'Để mở được khi không có kết nối, ứng dụng còn lưu bản sao của các trang bạn truy cập và các tệp của chính nó trong bộ nhớ đệm của trình duyệt. Mỗi phiên bản mới của trang sẽ thay thế chúng.',
       },
@@ -1750,7 +1769,7 @@ const vi: Dict = {
 
     cookies: {
       description:
-        'Không cookie, không trình theo dõi: sáu thiết lập mà ứng dụng lưu trong trình duyệt của bạn, và cách xóa chúng.',
+        'Không cookie, không trình theo dõi: các thiết lập mà ứng dụng lưu trong trình duyệt của bạn, và cách xóa chúng.',
       none: {
         title: 'Không cookie',
         p1: 'S☉Lucky không đặt cookie, và không tải bất kỳ script phân tích, quảng cáo hay theo dõi nào. Chính sách bảo mật của trang web chỉ cho phép script từ chính tên miền của nó.',
@@ -1793,6 +1812,10 @@ const vi: Dict = {
         lang: {
           holds: 'Ngôn ngữ bạn đã chọn, để ứng dụng không gợi ý ngôn ngữ khác cho bạn nữa.',
           when: 'Khi bạn chọn một ngôn ngữ, hoặc trả lời gợi ý đọc trang web bằng ngôn ngữ của bạn.',
+        },
+        queensLook: {
+          holds: 'Bộ quân và bàn cờ bạn chọn cho bàn cờ 3D của Queens.',
+          when: 'Khi bạn chọn chúng phía trên một ván Queens.',
         },
       },
       clear: {

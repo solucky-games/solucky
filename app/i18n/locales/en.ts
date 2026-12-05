@@ -487,7 +487,7 @@ const en = {
     delete: 'Delete last digit',
     dip: 'Lucky dip',
     searchCountry: 'Search a country',
-    notSetUp: 'This game is not set up on this cluster yet.',
+    notSetUp: 'This game is not set up on this network yet.',
     paused: 'Ticket sales are paused.',
     buy: 'Buy {number} for ◎{price}',
     takenToday: '{number} is taken',
@@ -602,11 +602,9 @@ const en = {
     /** On a game's page, over the cards of the three others. */
     others: 'Three more ways to play',
     discover: 'Discover',
-    /** In the header and on its page, a game that is not open yet. */
-    soon: 'Soon',
     /** The header's tab over the daily and hourly lotteries and Guess the number. */
     lottery: { short: 'Lottery' },
-    /** Games to come: a tab and a page each, nothing to play yet. */
+    /** The table games: a tab and a room each. */
     poker: {
       name: 'Poker',
       short: 'Poker',
@@ -913,7 +911,7 @@ const en = {
     intro:
       'Tables anyone can watch. Take a free seat for the table’s entry, challenge a player in the room, or open your own table.',
     rules:
-      'Two sides of 1 to 3 players and no dealer, a fresh deck each hand. Take turns to hit or stand: the side holding the hand closest to 21 wins it, going over 21 is out, a blackjack beats any other 21, and equal hands are played again. {s} seconds a move, then you stand. The first side to win the table’s hands takes its pot.',
+      'The site’s server shuffles and deals: no card is ever on-chain. Two sides of 1 to 3 players and no dealer, a fresh deck each hand. Take turns to hit or stand: the side holding the hand closest to 21 wins it, going over 21 is out, a blackjack beats any other 21, and equal hands are played again. {s} seconds a move, then you stand. The first side to win the table’s hands takes its pot.',
     /** How a pot is paid, under the rules: each a percentage. */
     split:
       '{winners}% of the pot goes to the winning side, shared equally, {creator}% to who opened the table and {house}% to the house. A table not paid within an hour gives every entry back.',
@@ -957,7 +955,7 @@ const en = {
     watching: 'You are watching this table',
     leave: 'Leave with my entry',
     cancel: 'Close the table',
-    notSetUp: 'Blackjack is not open on this network yet',
+    notSetUp: 'Blackjack is not open on this network yet.',
     paused: 'The games are paused: no table can open or fill now',
     lobby: {
       title: 'Tables',
@@ -1095,6 +1093,20 @@ const en = {
     startsIn: 'The clock starts in {n} s',
     yourMove: 'Your move',
     theirMove: 'Their move',
+    /** After the status line’s words while a king is in check, and while your move is on its way. */
+    check: 'Check',
+    sending: 'Sending your move…',
+    /** Over the 3D board: the pieces’ set and the board’s look to pick from. */
+    styles: {
+      label: 'Pieces and board',
+      pieces: 'Pieces',
+      board: 'Board',
+      marble: 'Marble',
+      casino: 'Casino',
+      simple: 'Simple',
+      wood: 'Wood',
+      felt: 'Felt',
+    },
     youWon: 'You won ◎{amount}',
     youLost: 'You lost ◎{amount}',
     cancel: 'Cancel and take the entry back',
@@ -1165,6 +1177,9 @@ const en = {
     /** Under a table and in the form of a new one: where a pot goes. */
     split:
       'The winning side shares {prize}% of the pot, the table’s creator takes {royalty}% and the house {fee}%. A tie gives every entry back.',
+    /** Under the room’s tables: who deals a hand, and how. */
+    rules:
+      'The program deals each hand itself, from the hash of a Solana slot still to come when the deal was set: no server sees the cards first. Punto banco’s usual drawing rules apply, and the hand closer to 9 wins.',
     loading: 'Looking for the table…',
     offline: 'Not connected. The table comes back with the connection.',
     gone: 'This table is closed.',
@@ -1245,6 +1260,12 @@ const en = {
     noBets: 'No bets to show.',
   },
 
+  /** The share button (ShareButton.vue): the share sheet, or the link copied where there is none. */
+  share: {
+    label: 'Share',
+    copied: 'Link copied',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Round {round}',
@@ -1319,6 +1340,8 @@ const en = {
     locked: '{who} locked in {number}',
     lockedMany: '{who} locked in {n} numbers',
     potNow: 'The pot is now ◎{pot} with {n} ticket | The pot is now ◎{pot} with {n} tickets',
+    /** The same for a roulette bet: its round counts bets, not tickets. */
+    potBets: 'The pot is now ◎{pot} with {n} bet | The pot is now ◎{pot} with {n} bets',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} logged in',
     signup: '{who} just joined S☉Lucky',
@@ -1591,7 +1614,7 @@ const en = {
       },
       cookies: {
         label: 'Cookies & storage',
-        description: 'No cookies, no trackers: the six settings the app keeps in your browser.',
+        description: 'No cookies, no trackers: the settings the app keeps in your browser.',
       },
       play: {
         label: 'Responsible play',
@@ -1769,7 +1792,7 @@ const en = {
       },
       browser: {
         title: 'What stays in your browser',
-        body: 'The app keeps six settings in your browser’s local storage: your theme, your last wallet, your sign-in, your country choice, the sound setting and your language. The {cookies} page lists them.',
+        body: 'The app keeps a few settings in your browser’s local storage: your theme, your last wallet, your sign-in, your country choice, the sound setting, your language and the look of the Queens board. The {cookies} page lists them.',
         cache:
           'So that it opens without a connection, the app also keeps copies of the pages you visit and of its own files in your browser’s cache storage. Each new version of the site replaces them.',
       },
@@ -1794,7 +1817,7 @@ const en = {
     },
 
     cookies: {
-      description: 'No cookies, no trackers: the six settings the app keeps in your browser, and how to remove them.',
+      description: 'No cookies, no trackers: the settings the app keeps in your browser, and how to remove them.',
       none: {
         title: 'No cookies',
         p1: 'S☉Lucky sets no cookies, and it loads no analytics, advertising or tracking scripts. The site’s security policy only allows scripts from its own domain.',
@@ -1837,6 +1860,10 @@ const en = {
         lang: {
           holds: 'The language you chose, so the app does not offer you another one again.',
           when: 'When you pick a language, or answer the offer to read the site in yours.',
+        },
+        queensLook: {
+          holds: 'The pieces and board you picked for the 3D Queens board.',
+          when: 'When you pick them over a Queens match.',
         },
       },
       clear: {

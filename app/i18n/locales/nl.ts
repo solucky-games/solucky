@@ -478,7 +478,7 @@ const nl: Dict = {
     delete: 'Laatste cijfer wissen',
     dip: 'Willekeurig',
     searchCountry: 'Zoek een land',
-    notSetUp: 'Dit spel is op dit cluster nog niet ingesteld.',
+    notSetUp: 'Dit spel is op dit netwerk nog niet ingesteld.',
     paused: 'De verkoop van loten is gepauzeerd.',
     buy: 'Koop {number} voor ◎{price}',
     takenToday: '{number} is bezet',
@@ -593,7 +593,6 @@ const nl: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Nog drie manieren om te spelen',
     discover: 'Ontdekken',
-    soon: 'Binnenkort',
     lottery: { short: 'Loterij' },
     poker: {
       name: 'Poker',
@@ -897,7 +896,7 @@ const nl: Dict = {
     intro:
       'Tafels waar iedereen kan meekijken. Neem een vrije stoel voor de inleg van de tafel, daag een speler in de zaal uit of open je eigen tafel.',
     rules:
-      'Twee kanten van 1 tot 3 spelers en geen dealer, elke hand een nieuw kaartspel. Om de beurt een kaart nemen of passen: de kant met de hand die het dichtst bij 21 komt, wint de hand; wie over 21 gaat, ligt eruit; een blackjack verslaat elke andere 21, en gelijke handen worden opnieuw gespeeld. {s} seconden per zet, daarna pas je. De kant die als eerste de handen van de tafel wint, krijgt de pot.',
+      'De server van de site schudt en deelt: er staat nooit een kaart on-chain. Twee kanten van 1 tot 3 spelers en geen dealer, elke hand een nieuw kaartspel. Om de beurt een kaart nemen of passen: de kant met de hand die het dichtst bij 21 komt, wint de hand; wie over 21 gaat, ligt eruit; een blackjack verslaat elke andere 21, en gelijke handen worden opnieuw gespeeld. {s} seconden per zet, daarna pas je. De kant die als eerste de handen van de tafel wint, krijgt de pot.',
     split:
       '{winners}% van de pot gaat naar de winnende kant, gelijk verdeeld, {creator}% naar wie de tafel opende en {house}% naar het huis. Een tafel die niet binnen een uur is uitbetaald, geeft elke inleg terug.',
     you: 'Jij',
@@ -936,7 +935,7 @@ const nl: Dict = {
     watching: 'Je kijkt mee aan deze tafel',
     leave: 'Weggaan met mijn inleg',
     cancel: 'De tafel sluiten',
-    notSetUp: 'Blackjack is op dit netwerk nog niet open',
+    notSetUp: 'Blackjack is op dit netwerk nog niet open.',
     paused: 'De spellen zijn gepauzeerd: er kan nu geen tafel openen of vollopen',
     lobby: {
       title: 'Tafels',
@@ -1064,6 +1063,18 @@ const nl: Dict = {
     startsIn: 'De klok start over {n} s',
     yourMove: 'Jij bent aan zet',
     theirMove: 'De ander is aan zet',
+    check: 'Schaak',
+    sending: 'Je zet wordt verstuurd…',
+    styles: {
+      label: 'Stukken en bord',
+      pieces: 'Stukken',
+      board: 'Bord',
+      marble: 'Marmer',
+      casino: 'Casino',
+      simple: 'Eenvoudig',
+      wood: 'Hout',
+      felt: 'Vilt',
+    },
     youWon: 'Je hebt ◎{amount} gewonnen',
     youLost: 'Je hebt ◎{amount} verloren',
     cancel: 'Annuleren en de inzet terugnemen',
@@ -1132,6 +1143,8 @@ const nl: Dict = {
     /** Under a table and in the form of a new one: where a pot goes. */
     split:
       'De winnende kant deelt {prize}% van de pot, de maker van de tafel krijgt {royalty}% en het huis {fee}%. Bij gelijkspel gaat elke inleg terug.',
+    rules:
+      'Het programma deelt elke hand zelf, uit de hash van een Solana-slot dat nog moest komen toen het delen werd vastgelegd: geen server ziet de kaarten eerst. De gewone trekregels van punto banco gelden, en de hand die het dichtst bij 9 komt wint.',
     loading: 'Tafel zoeken…',
     offline: 'Niet verbonden. De tafel komt terug met de verbinding.',
     gone: 'Deze tafel is gesloten.',
@@ -1211,6 +1224,11 @@ const nl: Dict = {
     noBets: 'Geen inzetten om te tonen.',
   },
 
+  share: {
+    label: 'Delen',
+    copied: 'Link gekopieerd',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Ronde {round}',
@@ -1285,6 +1303,7 @@ const nl: Dict = {
     locked: '{who} legt {number} vast',
     lockedMany: '{who} legt {n} getallen vast',
     potNow: 'De pot staat nu op ◎{pot} met {n} lot | De pot staat nu op ◎{pot} met {n} loten',
+    potBets: 'De pot staat nu op ◎{pot} met {n} inzet | De pot staat nu op ◎{pot} met {n} inzetten',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} is ingelogd',
     signup: '{who} heeft zich net bij S☉Lucky aangesloten',
@@ -1559,7 +1578,7 @@ const nl: Dict = {
       },
       cookies: {
         label: 'Cookies & opslag',
-        description: 'Geen cookies, geen trackers: de zes instellingen die de app in je browser bewaart.',
+        description: 'Geen cookies, geen trackers: de instellingen die de app in je browser bewaart.',
       },
       play: {
         label: 'Verantwoord spelen',
@@ -1737,7 +1756,7 @@ const nl: Dict = {
       },
       browser: {
         title: 'Wat in je browser blijft',
-        body: 'De app bewaart zes instellingen in de lokale opslag van je browser: je thema, je laatste wallet, je login, je landkeuze, de geluidsinstelling en je taal. De pagina {cookies} somt ze op.',
+        body: 'De app bewaart enkele instellingen in de lokale opslag van je browser: je thema, je laatste wallet, je login, je landkeuze, de geluidsinstelling, je taal en het uiterlijk van het Queens-bord. De pagina {cookies} somt ze op.',
         cache:
           'Zodat ze ook zonder verbinding opent, bewaart de app kopieën van de pagina’s die je bezoekt en van haar eigen bestanden in de cacheopslag van je browser. Elke nieuwe versie van de site vervangt ze.',
       },
@@ -1764,7 +1783,7 @@ const nl: Dict = {
 
     cookies: {
       description:
-        'Geen cookies, geen trackers: de zes instellingen die de app in je browser bewaart, en hoe je ze verwijdert.',
+        'Geen cookies, geen trackers: de instellingen die de app in je browser bewaart, en hoe je ze verwijdert.',
       none: {
         title: 'Geen cookies',
         p1: 'S☉Lucky plaatst geen cookies en laadt geen analytics-, advertentie- of trackingscripts. Het beveiligingsbeleid van de site staat alleen scripts van het eigen domein toe.',
@@ -1808,6 +1827,10 @@ const nl: Dict = {
         lang: {
           holds: 'De taal die je koos, zodat de app je niet opnieuw een andere aanbiedt.',
           when: 'Als je een taal kiest, of reageert op het aanbod om de site in jouw taal te lezen.',
+        },
+        queensLook: {
+          holds: 'De stukken en het bord die je koos voor het 3D-bord van Queens.',
+          when: 'Als je ze kiest boven een Queens-partij.',
         },
       },
       clear: {

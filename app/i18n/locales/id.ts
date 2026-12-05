@@ -590,7 +590,6 @@ const id: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Tiga cara bermain lainnya',
     discover: 'Jelajahi',
-    soon: 'Segera',
     lottery: { short: 'Lotre' },
     poker: {
       name: 'Poker',
@@ -892,7 +891,7 @@ const id: Dict = {
     intro:
       'Meja yang bisa ditonton siapa saja. Ambil kursi kosong dengan membayar biaya masuk meja, tantang pemain di ruangan, atau buka mejamu sendiri.',
     rules:
-      'Dua kubu berisi 1 sampai 3 pemain dan tanpa bandar, dek baru di setiap tangan. Bergiliran ambil kartu atau berhenti: kubu dengan tangan paling dekat ke 21 memenangkan tangan itu, yang melewati 21 gugur, blackjack mengalahkan 21 lainnya, dan tangan yang seri dimainkan ulang. {s} detik per langkah, lalu kamu berhenti. Kubu pertama yang memenangkan jumlah tangan meja itu mengambil pot-nya.',
+      'Server situs yang mengocok dan membagikan kartu: tidak ada kartu yang pernah berada on-chain. Dua kubu berisi 1 sampai 3 pemain dan tanpa bandar, dek baru di setiap tangan. Bergiliran ambil kartu atau berhenti: kubu dengan tangan paling dekat ke 21 memenangkan tangan itu, yang melewati 21 gugur, blackjack mengalahkan 21 lainnya, dan tangan yang seri dimainkan ulang. {s} detik per langkah, lalu kamu berhenti. Kubu pertama yang memenangkan jumlah tangan meja itu mengambil pot-nya.',
     split:
       '{winners}% dari pot diberikan kepada kubu pemenang, dibagi rata, {creator}% kepada pembuka meja, dan {house}% kepada pengelola. Meja yang belum dibayar dalam satu jam mengembalikan setiap biaya masuk.',
     you: 'Kamu',
@@ -931,7 +930,7 @@ const id: Dict = {
     watching: 'Kamu sedang menonton meja ini',
     leave: 'Keluar dengan biaya masukku',
     cancel: 'Tutup meja',
-    notSetUp: 'Blackjack belum dibuka di jaringan ini',
+    notSetUp: 'Blackjack belum dibuka di jaringan ini.',
     paused: 'Permainan sedang dijeda: saat ini meja tidak bisa dibuka atau diisi',
     lobby: {
       title: 'Meja',
@@ -1060,6 +1059,18 @@ const id: Dict = {
     startsIn: 'Jam mulai dalam {n} dtk',
     yourMove: 'Giliranmu',
     theirMove: 'Giliran lawan',
+    check: 'Skak',
+    sending: 'Mengirim langkahmu…',
+    styles: {
+      label: 'Bidak dan papan',
+      pieces: 'Bidak',
+      board: 'Papan',
+      marble: 'Marmer',
+      casino: 'Kasino',
+      simple: 'Sederhana',
+      wood: 'Kayu',
+      felt: 'Laken',
+    },
     youWon: 'Kamu menang ◎{amount}',
     youLost: 'Kamu kalah ◎{amount}',
     cancel: 'Batalkan dan ambil kembali biaya masuk',
@@ -1128,6 +1139,8 @@ const id: Dict = {
     /** Under a table and in the form of a new one: where a pot goes. */
     split:
       'Kubu yang menang berbagi {prize}% dari pot, pembuat meja mengambil {royalty}% dan pengelola {fee}%. Hasil seri mengembalikan semua biaya masuk.',
+    rules:
+      'Program sendiri yang membagikan setiap tangan, dari hash sebuah slot Solana yang belum tiba saat pembagian ditetapkan: tidak ada server yang melihat kartu lebih dulu. Aturan penarikan kartu punto banco yang biasa berlaku, dan tangan yang paling dekat ke 9 menang.',
     loading: 'Mencari meja…',
     offline: 'Tidak terhubung. Meja kembali saat koneksi pulih.',
     gone: 'Meja ini sudah ditutup.',
@@ -1207,6 +1220,11 @@ const id: Dict = {
     noBets: 'Tidak ada taruhan untuk ditampilkan.',
   },
 
+  share: {
+    label: 'Bagikan',
+    copied: 'Tautan disalin',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Ronde {round}',
@@ -1280,6 +1298,7 @@ const id: Dict = {
     locked: '{who} mengunci {number}',
     lockedMany: '{who} mengunci {n} angka',
     potNow: 'Pot kini ◎{pot} dengan {n} tiket',
+    potBets: 'Pot kini ◎{pot} dengan {n} taruhan',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} masuk',
     signup: '{who} baru bergabung di S☉Lucky',
@@ -1555,7 +1574,7 @@ const id: Dict = {
       },
       cookies: {
         label: 'Cookie & penyimpanan',
-        description: 'Tanpa cookie, tanpa pelacak: enam pengaturan yang disimpan aplikasi di browser-mu.',
+        description: 'Tanpa cookie, tanpa pelacak: pengaturan yang disimpan aplikasi di browser-mu.',
       },
       play: {
         label: 'Bermain bertanggung jawab',
@@ -1735,7 +1754,7 @@ const id: Dict = {
       },
       browser: {
         title: 'Apa yang tetap ada di browser-mu',
-        body: 'Aplikasi menyimpan enam pengaturan di penyimpanan lokal browser-mu: tema, dompet terakhir, sesi masukmu, pilihan negara, pengaturan suara, dan bahasamu. Halaman {cookies} mencantumkannya.',
+        body: 'Aplikasi menyimpan beberapa pengaturan di penyimpanan lokal browser-mu: tema, dompet terakhir, sesi masukmu, pilihan negara, pengaturan suara, bahasamu, dan tampilan papan Queens. Halaman {cookies} mencantumkannya.',
         cache:
           'Agar bisa dibuka tanpa koneksi, aplikasi juga menyimpan salinan halaman yang kamu kunjungi dan file-filenya sendiri di penyimpanan cache browser-mu. Setiap versi baru situs menggantikannya.',
       },
@@ -1762,7 +1781,7 @@ const id: Dict = {
 
     cookies: {
       description:
-        'Tanpa cookie, tanpa pelacak: enam pengaturan yang disimpan aplikasi di browser-mu, dan cara menghapusnya.',
+        'Tanpa cookie, tanpa pelacak: pengaturan yang disimpan aplikasi di browser-mu, dan cara menghapusnya.',
       none: {
         title: 'Tanpa cookie',
         p1: 'S☉Lucky tidak memasang cookie, dan tidak memuat skrip analitik, iklan, atau pelacakan. Kebijakan keamanan situs hanya mengizinkan skrip dari domainnya sendiri.',
@@ -1806,6 +1825,10 @@ const id: Dict = {
         lang: {
           holds: 'Bahasa yang kamu pilih, agar aplikasi tidak menawarkan bahasa lain lagi kepadamu.',
           when: 'Saat kamu memilih bahasa, atau menanggapi tawaran untuk membaca situs dalam bahasamu.',
+        },
+        queensLook: {
+          holds: 'Bidak dan papan yang kamu pilih untuk papan 3D Queens.',
+          when: 'Saat kamu memilihnya di atas pertandingan Queens.',
         },
       },
       clear: {

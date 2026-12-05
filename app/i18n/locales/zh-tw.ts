@@ -458,7 +458,7 @@ const zhtw: Dict = {
     delete: '刪除最後一位數字',
     dip: '電腦選號',
     searchCountry: '搜尋國家',
-    notSetUp: '這個叢集上還沒有設定這個遊戲。',
+    notSetUp: '這個網路上還沒有設定這個遊戲。',
     paused: '彩券銷售已暫停。',
     buy: '以 ◎{price} 購買 {number}',
     takenToday: '{number} 已被選走',
@@ -568,7 +568,6 @@ const zhtw: Dict = {
       '每日和每小時彩券以及「猜數字」的號碼從 0 到 {max}，輪盤上的號碼從 0 到 99。在每日和每小時彩券以及「猜數字」中，贏家拿走獎池的 80%；平台手續費從剩下的部分扣除，其餘累積到下一期。輪盤把每期下注額的一半派發給贏家，並為週獎池注資。',
     others: '另外三種玩法',
     discover: '了解更多',
-    soon: '即將推出',
     lottery: { short: '彩券' },
     poker: {
       name: '撲克',
@@ -860,7 +859,7 @@ const zhtw: Dict = {
     tag: '即時牌桌',
     intro: '任何人都可以觀戰的牌桌。支付牌桌的入場費坐上空座位，向房間裡的玩家發起挑戰，或者自己開一桌。',
     rules:
-      '雙方各 1 至 3 位玩家，沒有莊家，每手牌使用一副新牌。輪流要牌或停牌：手牌最接近 21 的一方贏下這手牌，超過 21 即出局，黑傑克勝過其他任何 21 點，點數相同則重打。每步 {s} 秒，逾時自動停牌。先贏滿牌桌規定手數的一方拿走底池。',
+      '洗牌和發牌由網站的伺服器完成：任何牌都不會上鏈。雙方各 1 至 3 位玩家，沒有莊家，每手牌使用一副新牌。輪流要牌或停牌：手牌最接近 21 的一方贏下這手牌，超過 21 即出局，黑傑克勝過其他任何 21 點，點數相同則重打。每步 {s} 秒，逾時自動停牌。先贏滿牌桌規定手數的一方拿走底池。',
     split:
       '底池的 {winners}% 歸獲勝方平分，{creator}% 歸開桌者，{house}% 歸平台。牌桌若一小時內未派彩，所有入場費全數退回。',
     you: '你',
@@ -899,7 +898,7 @@ const zhtw: Dict = {
     watching: '你正在觀戰這張牌桌',
     leave: '取回入場費並離開',
     cancel: '關閉牌桌',
-    notSetUp: '二十一點尚未在此網路開放',
+    notSetUp: '二十一點尚未在此網路開放。',
     paused: '遊戲已暫停：現在無法開桌或入座',
     lobby: {
       title: '牌桌',
@@ -1033,6 +1032,18 @@ const zhtw: Dict = {
     startsIn: '棋鐘將在 {n} 秒後開始',
     yourMove: '輪到你走',
     theirMove: '輪到對方走',
+    check: '將軍',
+    sending: '正在送出你的走法…',
+    styles: {
+      label: '棋子和棋盤',
+      pieces: '棋子',
+      board: '棋盤',
+      marble: '大理石',
+      casino: '賭場',
+      simple: '簡約',
+      wood: '木質',
+      felt: '絨布',
+    },
     youWon: '你贏得 ◎{amount}',
     youLost: '你輸掉 ◎{amount}',
     cancel: '取消並取回入場費',
@@ -1101,6 +1112,8 @@ const zhtw: Dict = {
     over: '這張牌桌的牌局已全部打完。',
     /** Under a table and in the form of a new one: where a pot goes. */
     split: '獲勝一方共分獎池的 {prize}%，開桌者獲得 {royalty}%，平台獲得 {fee}%。和局時所有入場費退回。',
+    rules:
+      '每手牌都由程式自己發出，使用確定發牌時尚未到來的 Solana 插槽的雜湊值：任何伺服器都無法提前看到牌。採用百家樂的常規補牌規則，點數更接近 9 的一方獲勝。',
     loading: '正在尋找牌桌…',
     offline: '未連線。連線恢復後牌桌會重新出現。',
     gone: '這張牌桌已關閉。',
@@ -1180,6 +1193,11 @@ const zhtw: Dict = {
     noBets: '沒有可顯示的下注。',
   },
 
+  share: {
+    label: '分享',
+    copied: '已複製連結',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: '第 {round} 期',
@@ -1252,6 +1270,7 @@ const zhtw: Dict = {
     locked: '{who} 選定了 {number}',
     lockedMany: '{who} 選定了 {n} 個號碼',
     potNow: '獎池目前為 ◎{pot}，共 {n} 張彩券',
+    potBets: '獎池目前為 ◎{pot}，共 {n} 筆下注',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} 已登入',
     signup: '{who} 剛剛加入了 S☉Lucky',
@@ -1517,7 +1536,7 @@ const zhtw: Dict = {
       },
       cookies: {
         label: 'Cookie 與儲存',
-        description: '沒有 Cookie，沒有追蹤器：應用程式在你的瀏覽器中保存的六項設定。',
+        description: '沒有 Cookie，沒有追蹤器：應用程式在你的瀏覽器中保存的各項設定。',
       },
       play: {
         label: '理性遊玩',
@@ -1690,7 +1709,7 @@ const zhtw: Dict = {
       },
       browser: {
         title: '保存在你瀏覽器中的內容',
-        body: '應用程式會在你瀏覽器的本機儲存空間中保存六項設定：你的主題、你上次使用的錢包、你的登入資訊、你選擇的國家、音效設定和你的語言。{cookies}頁面列出了這些設定。',
+        body: '應用程式會在你瀏覽器的本機儲存空間中保存幾項設定：你的主題、你上次使用的錢包、你的登入資訊、你選擇的國家、音效設定、你的語言和 Queens 棋盤的外觀。{cookies}頁面列出了這些設定。',
         cache:
           '為了在沒有網路時也能開啟，應用程式還會在你瀏覽器的快取儲存空間中保存你造訪過的頁面及其本身檔案的副本。網站的每個新版本都會取代它們。',
       },
@@ -1715,7 +1734,7 @@ const zhtw: Dict = {
     },
 
     cookies: {
-      description: '沒有 Cookie，沒有追蹤器：應用程式在你的瀏覽器中保存的六項設定，以及如何移除它們。',
+      description: '沒有 Cookie，沒有追蹤器：應用程式在你的瀏覽器中保存的各項設定，以及如何移除它們。',
       none: {
         title: '沒有 Cookie',
         p1: 'S☉Lucky 不設定 Cookie，也不載入任何分析、廣告或追蹤腳本。本網站的安全性政策只允許來自自身網域的腳本。',
@@ -1757,6 +1776,10 @@ const zhtw: Dict = {
         lang: {
           holds: '你選擇的語言，讓應用程式不會再向你推薦其他語言。',
           when: '當你選擇語言，或回應以你的語言閱讀本網站的提示時。',
+        },
+        queensLook: {
+          holds: '你為 Queens 3D 棋盤選擇的棋子和棋盤。',
+          when: '當你在 Queens 對局上方選擇它們時。',
         },
       },
       clear: {

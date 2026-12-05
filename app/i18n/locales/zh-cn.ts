@@ -458,7 +458,7 @@ const zhcn: Dict = {
     delete: '删除最后一位',
     dip: '机选',
     searchCountry: '搜索国家',
-    notSetUp: '这个集群上还没有设置这个游戏。',
+    notSetUp: '这个网络上还没有设置这个游戏。',
     paused: '彩票销售已暂停。',
     buy: '以 ◎{price} 购买 {number}',
     takenToday: '{number} 已被选走',
@@ -568,7 +568,6 @@ const zhcn: Dict = {
       '每日和每小时彩票以及“猜数字”的号码从 0 到 {max}，轮盘上的号码从 0 到 99。在每日和每小时彩票以及“猜数字”中，赢家拿走奖池的 80%；平台手续费从剩余部分中扣除，余下的滚入下一期。轮盘把每期下注额的一半派发给赢家，并为周奖池注资。',
     others: '另外三种玩法',
     discover: '了解更多',
-    soon: '即将推出',
     lottery: { short: '彩票' },
     poker: {
       name: '扑克',
@@ -860,7 +859,7 @@ const zhcn: Dict = {
     tag: '实时牌桌',
     intro: '任何人都可以观战的牌桌。支付牌桌的入场费坐上空座位，向房间里的玩家发起挑战，或者自己开一桌。',
     rules:
-      '双方各 1 至 3 位玩家，没有庄家，每手牌使用一副新牌。轮流要牌或停牌：手牌最接近 21 的一方赢下这手牌，超过 21 即出局，黑杰克胜过其他任何 21 点，点数相同则重打。每步 {s} 秒，超时自动停牌。先赢够牌桌规定手数的一方拿走底池。',
+      '洗牌和发牌由网站的服务器完成：任何牌都不会上链。双方各 1 至 3 位玩家，没有庄家，每手牌使用一副新牌。轮流要牌或停牌：手牌最接近 21 的一方赢下这手牌，超过 21 即出局，黑杰克胜过其他任何 21 点，点数相同则重打。每步 {s} 秒，超时自动停牌。先赢够牌桌规定手数的一方拿走底池。',
     split:
       '底池的 {winners}% 归获胜方平分，{creator}% 归开桌者，{house}% 归平台。牌桌若一小时内未派奖，所有入场费原数退回。',
     you: '你',
@@ -899,7 +898,7 @@ const zhcn: Dict = {
     watching: '你正在观战这张牌桌',
     leave: '取回入场费并离开',
     cancel: '关闭牌桌',
-    notSetUp: '二十一点尚未在此网络开放',
+    notSetUp: '二十一点尚未在此网络开放。',
     paused: '游戏已暂停：现在无法开桌或入座',
     lobby: {
       title: '牌桌',
@@ -1033,6 +1032,18 @@ const zhcn: Dict = {
     startsIn: '棋钟将在 {n} 秒后开始',
     yourMove: '轮到你走',
     theirMove: '轮到对方走',
+    check: '将军',
+    sending: '正在发送你的走法…',
+    styles: {
+      label: '棋子和棋盘',
+      pieces: '棋子',
+      board: '棋盘',
+      marble: '大理石',
+      casino: '赌场',
+      simple: '简约',
+      wood: '木质',
+      felt: '绒布',
+    },
     youWon: '你赢得 ◎{amount}',
     youLost: '你输掉 ◎{amount}',
     cancel: '取消并取回入场费',
@@ -1101,6 +1112,8 @@ const zhcn: Dict = {
     over: '这张牌桌的牌局已全部打完。',
     /** Under a table and in the form of a new one: where a pot goes. */
     split: '获胜一方共分奖池的 {prize}%，开桌者获得 {royalty}%，平台获得 {fee}%。和局时所有入场费退回。',
+    rules:
+      '每手牌都由程序自己发出，使用确定发牌时尚未到来的 Solana 插槽的哈希：任何服务器都无法提前看到牌。采用百家乐的常规补牌规则，点数更接近 9 的一方获胜。',
     loading: '正在查找牌桌…',
     offline: '未连接。连接恢复后牌桌会重新出现。',
     gone: '这张牌桌已关闭。',
@@ -1180,6 +1193,11 @@ const zhcn: Dict = {
     noBets: '没有可显示的下注。',
   },
 
+  share: {
+    label: '分享',
+    copied: '链接已复制',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: '第 {round} 期',
@@ -1252,6 +1270,7 @@ const zhcn: Dict = {
     locked: '{who} 选定了 {number}',
     lockedMany: '{who} 选定了 {n} 个号码',
     potNow: '奖池现为 ◎{pot}，共 {n} 张彩票',
+    potBets: '奖池现为 ◎{pot}，共 {n} 笔下注',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} 已登录',
     signup: '{who} 刚刚加入了 S☉Lucky',
@@ -1517,7 +1536,7 @@ const zhcn: Dict = {
       },
       cookies: {
         label: 'Cookie 与存储',
-        description: '没有 Cookie，没有追踪器：应用在你的浏览器中保存的六项设置。',
+        description: '没有 Cookie，没有追踪器：应用在你的浏览器中保存的各项设置。',
       },
       play: {
         label: '理性游戏',
@@ -1690,7 +1709,7 @@ const zhcn: Dict = {
       },
       browser: {
         title: '保存在你浏览器中的内容',
-        body: '应用会在你浏览器的本地存储中保存六项设置：你的主题、你上次使用的钱包、你的登录信息、你选择的国家、音效设置和你的语言。{cookies}页面列出了这些设置。',
+        body: '应用会在你浏览器的本地存储中保存几项设置：你的主题、你上次使用的钱包、你的登录信息、你选择的国家、音效设置、你的语言和 Queens 棋盘的外观。{cookies}页面列出了这些设置。',
         cache:
           '为了在没有网络时也能打开，应用还会在你浏览器的缓存存储中保存你访问过的页面及其自身文件的副本。网站的每个新版本都会替换它们。',
       },
@@ -1715,7 +1734,7 @@ const zhcn: Dict = {
     },
 
     cookies: {
-      description: '没有 Cookie，没有追踪器：应用在你的浏览器中保存的六项设置，以及如何删除它们。',
+      description: '没有 Cookie，没有追踪器：应用在你的浏览器中保存的各项设置，以及如何删除它们。',
       none: {
         title: '没有 Cookie',
         p1: 'S☉Lucky 不设置 Cookie，也不加载任何分析、广告或追踪脚本。本网站的安全策略只允许来自其自身域名的脚本。',
@@ -1757,6 +1776,10 @@ const zhcn: Dict = {
         lang: {
           holds: '你选择的语言，这样应用就不会再向你推荐其他语言。',
           when: '当你选择语言，或回应以你的语言阅读本网站的提示时。',
+        },
+        queensLook: {
+          holds: '你为 Queens 3D 棋盘选择的棋子和棋盘。',
+          when: '当你在 Queens 对局上方选择它们时。',
         },
       },
       clear: {

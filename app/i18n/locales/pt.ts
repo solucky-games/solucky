@@ -479,7 +479,7 @@ const pt: Dict = {
     delete: 'Apagar o último dígito',
     dip: 'Surpresinha',
     searchCountry: 'Buscar um país',
-    notSetUp: 'Este jogo ainda não está configurado neste cluster.',
+    notSetUp: 'Este jogo ainda não está configurado nesta rede.',
     paused: 'A venda de bilhetes está pausada.',
     buy: 'Comprar o {number} por ◎{price}',
     takenToday: 'O {number} já foi escolhido',
@@ -595,7 +595,6 @@ const pt: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Mais três jeitos de jogar',
     discover: 'Descobrir',
-    soon: 'Em breve',
     lottery: { short: 'Loteria' },
     poker: {
       name: 'Pôquer',
@@ -896,7 +895,7 @@ const pt: Dict = {
     intro:
       'Mesas que qualquer pessoa pode assistir. Ocupe um lugar livre pagando a entrada da mesa, desafie um jogador da sala ou abra a sua própria mesa.',
     rules:
-      'Dois lados de 1 a 3 jogadores e sem dealer, um baralho novo a cada mão. Em turnos, peça carta ou pare: o lado com a mão mais perto de 21 vence a mão, passar de 21 deixa você fora, um blackjack vence qualquer outro 21 e mãos iguais são jogadas de novo. {s} segundos por jogada; depois, você para. O primeiro lado a vencer as mãos da mesa leva o pote dela.',
+      'O servidor do site embaralha e distribui: nenhuma carta fica on-chain, nunca. Dois lados de 1 a 3 jogadores e sem dealer, um baralho novo a cada mão. Em turnos, peça carta ou pare: o lado com a mão mais perto de 21 vence a mão, passar de 21 deixa você fora, um blackjack vence qualquer outro 21 e mãos iguais são jogadas de novo. {s} segundos por jogada; depois, você para. O primeiro lado a vencer as mãos da mesa leva o pote dela.',
     split:
       '{winners}% do pote vai para o lado vencedor, em partes iguais, {creator}% para quem abriu a mesa e {house}% para a casa. Uma mesa que não é paga em uma hora devolve todas as entradas.',
     you: 'Você',
@@ -935,7 +934,7 @@ const pt: Dict = {
     watching: 'Você está assistindo a esta mesa',
     leave: 'Sair com minha entrada',
     cancel: 'Fechar a mesa',
-    notSetUp: 'O blackjack ainda não está aberto nesta rede',
+    notSetUp: 'O blackjack ainda não está aberto nesta rede.',
     paused: 'Os jogos estão pausados: nenhuma mesa pode abrir nem encher agora',
     lobby: {
       title: 'Mesas',
@@ -1063,6 +1062,18 @@ const pt: Dict = {
     startsIn: 'O relógio começa em {n} s',
     yourMove: 'Sua vez',
     theirMove: 'Vez do adversário',
+    check: 'Xeque',
+    sending: 'Enviando sua jogada…',
+    styles: {
+      label: 'Peças e tabuleiro',
+      pieces: 'Peças',
+      board: 'Tabuleiro',
+      marble: 'Mármore',
+      casino: 'Cassino',
+      simple: 'Simples',
+      wood: 'Madeira',
+      felt: 'Feltro',
+    },
     youWon: 'Você ganhou ◎{amount}',
     youLost: 'Você perdeu ◎{amount}',
     cancel: 'Cancelar e recuperar a entrada',
@@ -1131,6 +1142,8 @@ const pt: Dict = {
     /** Under a table and in the form of a new one: where a pot goes. */
     split:
       'O lado vencedor divide {prize}% do pote, quem criou a mesa fica com {royalty}% e a casa com {fee}%. Um empate devolve todas as entradas.',
+    rules:
+      'O próprio programa distribui cada mão, a partir do hash de um slot da Solana que ainda estava por vir quando a distribuição foi marcada: nenhum servidor vê as cartas antes. Valem as regras habituais de terceira carta do punto banco, e ganha a mão mais próxima de 9.',
     loading: 'Procurando a mesa…',
     offline: 'Sem conexão. A mesa volta com a conexão.',
     gone: 'Esta mesa está fechada.',
@@ -1210,6 +1223,11 @@ const pt: Dict = {
     noBets: 'Nenhuma aposta para mostrar.',
   },
 
+  share: {
+    label: 'Compartilhar',
+    copied: 'Link copiado',
+  },
+
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Rodada {round}',
@@ -1284,6 +1302,7 @@ const pt: Dict = {
     locked: '{who} garantiu o {number}',
     lockedMany: '{who} garantiu {n} números',
     potNow: 'O pote agora é de ◎{pot} com {n} bilhete | O pote agora é de ◎{pot} com {n} bilhetes',
+    potBets: 'O pote agora é de ◎{pot} com {n} aposta | O pote agora é de ◎{pot} com {n} apostas',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} fez login',
     signup: '{who} acabou de entrar no S☉Lucky',
@@ -1557,7 +1576,7 @@ const pt: Dict = {
       },
       cookies: {
         label: 'Cookies e armazenamento',
-        description: 'Sem cookies, sem rastreadores: as seis configurações que o app guarda no seu navegador.',
+        description: 'Sem cookies, sem rastreadores: as configurações que o app guarda no seu navegador.',
       },
       play: {
         label: 'Jogo responsável',
@@ -1736,7 +1755,7 @@ const pt: Dict = {
       },
       browser: {
         title: 'O que fica no seu navegador',
-        body: 'O app guarda seis configurações no armazenamento local do seu navegador: seu tema, sua última carteira, seu login, sua escolha de país, a configuração de som e seu idioma. A página {cookies} lista todas elas.',
+        body: 'O app guarda algumas configurações no armazenamento local do seu navegador: seu tema, sua última carteira, seu login, sua escolha de país, a configuração de som, seu idioma e a aparência do tabuleiro de Queens. A página {cookies} lista todas elas.',
         cache:
           'Para abrir sem conexão, o app também guarda cópias das páginas que você visita e dos próprios arquivos no armazenamento de cache do seu navegador. Cada nova versão do site as substitui.',
       },
@@ -1763,7 +1782,7 @@ const pt: Dict = {
 
     cookies: {
       description:
-        'Sem cookies, sem rastreadores: as seis configurações que o app guarda no seu navegador, e como removê-las.',
+        'Sem cookies, sem rastreadores: as configurações que o app guarda no seu navegador, e como removê-las.',
       none: {
         title: 'Sem cookies',
         p1: 'O S☉Lucky não grava cookies e não carrega scripts de análise, publicidade ou rastreamento. A política de segurança do site só permite scripts do próprio domínio.',
@@ -1806,6 +1825,10 @@ const pt: Dict = {
         lang: {
           holds: 'O idioma que você escolheu, para que o app não ofereça outro de novo.',
           when: 'Quando você escolhe um idioma, ou responde à sugestão de ler o site no seu.',
+        },
+        queensLook: {
+          holds: 'As peças e o tabuleiro que você escolheu para o tabuleiro 3D de Queens.',
+          when: 'Quando você os escolhe numa partida de Queens.',
         },
       },
       clear: {
