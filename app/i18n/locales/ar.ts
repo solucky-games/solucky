@@ -996,6 +996,9 @@ const ar: Dict = {
   },
 
   queens: {
+    challenge: 'تحدَّ في Queens',
+    challenging: 'تحدَّ {player}: اختر رسم دخول ووقتًا. المباراة تنتظر هذا اللاعب وحده.',
+    anyone: 'العب ضد أي أحد بدلًا من ذلك',
     tag: 'واحد ضد واحد',
     board: 'رقعة Queens',
     light: 'فاتح',
@@ -1041,7 +1044,7 @@ const ar: Dict = {
       chain:
         'البرنامج على Solana يوزّع القطع من تجزئة كتلة لا يعرفها أحد عند انضمام اللاعب الثاني، ويتحقق من كل نقلة ومن الساعتين، ويدفع. وتبقى المباراة على السلسلة لمدة ساعة بعد انتهائها.',
     },
-    invited: 'مباراة إعادة في انتظارك',
+    invited: 'تحدٍّ بانتظارك',
     waiting: 'في انتظار لاعب…',
     dealing: 'جارٍ التوزيع…',
     inPlay: 'النقلة {n}',
@@ -1295,6 +1298,8 @@ const ar: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} يتحداك في Queens',
+    seeChallenge: 'اعرض المباراة',
     live: 'مباشر',
     connecting: 'جارٍ الاتصال',
     offline: 'غير متصل',

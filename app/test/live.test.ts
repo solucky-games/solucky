@@ -107,6 +107,20 @@ describe('live table protocol', () => {
     expect(parseClientMessage('{"t":"qm"}')).toBeNull();
   });
 
+  it('lets a page open a Queens match, as the wallet a proof shows, and close it', () => {
+    const m = 'JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF';
+    const proof = { address: '11111111111111111111111111111111', expires: 1_900_000_000, signature: 'c2ln' };
+    expect(parseClientMessage(JSON.stringify({ t: 'qm', a: 'watch', m, proof }))).toEqual({
+      t: 'qm',
+      a: 'watch',
+      m,
+      proof,
+    });
+    expect(parseClientMessage(JSON.stringify({ t: 'qm', a: 'watch', m }))).toEqual({ t: 'qm', a: 'watch', m });
+    expect(parseClientMessage(JSON.stringify({ t: 'qm', a: 'watch', m: 'nope' }))).toBeNull();
+    expect(parseClientMessage('{"t":"qm","a":"unwatch"}')).toEqual({ t: 'qm', a: 'unwatch' });
+  });
+
   it('rate-limits each connection', () => {
     const bucket = { tokens: 6, at: 0 };
     const sent = Array.from({ length: 10 }, () => allow(bucket, 0));

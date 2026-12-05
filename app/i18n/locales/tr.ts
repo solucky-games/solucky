@@ -998,6 +998,9 @@ const tr: Dict = {
   },
 
   queens: {
+    challenge: 'Queens’te meydan oku',
+    challenging: '{player} oyuncusuna meydan okuyun: bir giriş ve bir süre seçin. Maç yalnızca onu bekler.',
+    anyone: 'Bunun yerine herkesle oyna',
     tag: 'Bire bir',
     board: 'Queens tahtası',
     light: 'açık',
@@ -1043,7 +1046,7 @@ const tr: Dict = {
       chain:
         'Solana’daki program, ikinci oyuncu katıldığında kimsenin bilmediği bir blok hash’inden taşları dağıtır, her hamleyi ve iki saati denetler ve ödemeyi yapar. Bir maç, bittikten sonra bir saat boyunca zincir üstünde kalır.',
     },
-    invited: 'Bir rövanş sizi bekliyor',
+    invited: 'Sizi bir meydan okuma bekliyor',
     waiting: 'Bir oyuncu bekleniyor…',
     dealing: 'Dağıtılıyor…',
     inPlay: 'Hamle {n}',
@@ -1298,6 +1301,8 @@ const tr: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} size Queens’te meydan okuyor',
+    seeChallenge: 'Maçı gör',
     live: 'Canlı',
     connecting: 'Bağlanıyor',
     offline: 'Çevrimdışı',

@@ -60,6 +60,8 @@ export default defineNitroPlugin((nitro) => {
     useStorage().mount('baccarat', durableDriver('bc:'));
     // The site's chat (server/utils/chat.ts).
     useStorage().mount('chat', durableDriver('ch:'));
+    // Queens' watchers and what its players were last told (server/utils/queensRoom.ts).
+    useStorage().mount('queens', durableDriver('qn:'));
   });
   // The object's one alarm is the card tables' clock: turns out of time, the next hand, a table to settle.
   nitro.hooks.hook('cloudflare:durable:alarm', async () => {

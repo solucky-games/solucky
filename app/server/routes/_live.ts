@@ -38,6 +38,7 @@ import { saySite } from '../utils/chat';
 import { localPeers } from '../utils/durable';
 import { allow, LIVE_TOPIC, parseClientMessage, type ServerMessage } from '../utils/live';
 import { actPoker, lobbyPoker, sayPoker, syncPoker, unwatchPoker, watchPoker } from '../utils/pokerRoom';
+import { nudgeQueens, unwatchQueens, watchQueens } from '../utils/queensRoom';
 import { type Proof, verifyProof, whoOf } from '../utils/profile';
 
 type Hooks = NonNullable<Parameters<typeof defineWebSocketHandler>[0]>;
@@ -167,7 +168,16 @@ export default defineWebSocketHandler({
     }
 
     if (message.t === 'qm') {
-      publish(peer, message);
+      if (!('a' in message)) await nudgeQueens(message.m);
+      else if (message.a === 'unwatch') await unwatchQueens(peer.id);
+      else
+        await watchQueens(
+          peer.id,
+          message.m,
+          message.proof && (await verifyProof(message.proof, new URL(peer.request.url ?? 'http://localhost').host))
+            ? message.proof.address
+            : null,
+        );
       return;
     }
   },
@@ -178,6 +188,7 @@ export default defineWebSocketHandler({
     // A seat at poker or blackjack is its wallet's: only the socket's place among the watchers goes.
     await unwatchPoker(peer.id, true);
     await unwatchBlackjack(peer.id, true);
+    await unwatchQueens(peer.id);
     await unwatchBaccarat(peer.id, true);
   },
 });

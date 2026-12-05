@@ -995,6 +995,9 @@ const vi: Dict = {
   },
 
   queens: {
+    challenge: 'Thách đấu Queens',
+    challenging: 'Thách đấu {player}: chọn mức cược và thời gian. Ván đấu chỉ chờ người này.',
+    anyone: 'Chơi với bất kỳ ai',
     tag: 'Một chọi một',
     board: 'Bàn cờ Queens',
     light: 'sáng',
@@ -1040,7 +1043,7 @@ const vi: Dict = {
       chain:
         'Chương trình trên Solana chia quân từ hash của một khối mà không ai biết khi người chơi thứ hai tham gia, kiểm tra từng nước đi và cả hai đồng hồ, rồi trả thưởng. Một ván ở lại trên chuỗi trong một giờ sau khi kết thúc.',
     },
-    invited: 'Một ván tái đấu đang chờ bạn',
+    invited: 'Có lời thách đấu đang chờ bạn',
     waiting: 'Đang chờ người chơi…',
     dealing: 'Đang chia quân…',
     inPlay: 'Nước {n}',
@@ -1293,6 +1296,8 @@ const vi: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} thách đấu bạn chơi Queens',
+    seeChallenge: 'Xem ván đấu',
     live: 'Trực tiếp',
     connecting: 'Đang kết nối',
     offline: 'Ngoại tuyến',

@@ -999,6 +999,9 @@ const id: Dict = {
   },
 
   queens: {
+    challenge: 'Tantang main Queens',
+    challenging: 'Tantang {player}: pilih taruhan dan waktu. Pertandingan hanya menunggu dia.',
+    anyone: 'Main melawan siapa saja',
     tag: 'Satu lawan satu',
     board: 'Papan Queens',
     light: 'terang',
@@ -1045,7 +1048,7 @@ const id: Dict = {
       chain:
         'Program di Solana membagikan buah catur dari hash blok yang tidak diketahui siapa pun saat pemain kedua bergabung, memeriksa setiap langkah dan kedua jam, lalu membayar. Pertandingan tetap on-chain selama satu jam setelah selesai.',
     },
-    invited: 'Tantangan ulang menunggumu',
+    invited: 'Ada tantangan menunggumu',
     waiting: 'Menunggu pemain…',
     dealing: 'Membagikan…',
     inPlay: 'Langkah {n}',
@@ -1298,6 +1301,8 @@ const id: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} menantangmu main Queens',
+    seeChallenge: 'Lihat pertandingan',
     live: 'Langsung',
     connecting: 'Menghubungkan',
     offline: 'Terputus',

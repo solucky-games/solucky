@@ -1002,6 +1002,9 @@ const pt: Dict = {
   },
 
   queens: {
+    challenge: 'Desafiar no Queens',
+    challenging: 'Desafie {player}: escolha uma entrada e um relógio. A partida espera só por essa pessoa.',
+    anyone: 'Jogar contra qualquer um',
     tag: 'Um contra um',
     board: 'Tabuleiro de Queens',
     light: 'claras',
@@ -1047,7 +1050,7 @@ const pt: Dict = {
       chain:
         'O programa na Solana distribui as peças a partir de um hash de bloco que ninguém conhece quando o segundo jogador entra, confere cada lance e os dois relógios, e paga. Uma partida fica on-chain por uma hora depois de terminar.',
     },
-    invited: 'Uma revanche espera por você',
+    invited: 'Um desafio espera por você',
     waiting: 'Aguardando um jogador…',
     dealing: 'Distribuindo…',
     inPlay: 'Lance {n}',
@@ -1301,6 +1304,8 @@ const pt: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} desafia você no Queens',
+    seeChallenge: 'Ver a partida',
     live: 'Ao vivo',
     connecting: 'Conectando',
     offline: 'Offline',

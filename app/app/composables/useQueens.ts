@@ -272,6 +272,8 @@ export function useQueens({ watching = true } = {}) {
         ),
       t('queens.tx.opened'),
     );
+    // The server reads it and tells the invited player.
+    if (landed && invited !== NOBODY) sendLive({ t: 'qm', m: queensMatch });
     return landed ? queensMatch : null;
   }
 
@@ -361,7 +363,8 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
   const { client, programAddress } = useSolana();
   const { address: wallet, refreshBalance } = useWallet();
   const { run } = useTransaction();
-  const { onEvent } = useLive();
+  const { status: live, onEvent } = useLive();
+  const { signedIn } = useProfile();
   const moveKey = useMoveKey();
 
   const match = ref<Match | null>(null);
@@ -635,9 +638,22 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
     const off = onEvent((event) => {
       if (event.t === 'qm' && event.m === matchAddress.value && !busy.value) void refresh();
     });
+    // The server sends this match's nudges to the pages that have it open, and hears whose they are:
+    // a player with it open is not told of their move by push.
+    watch(
+      [live, matchAddress, wallet, signedIn],
+      () => {
+        const proof = currentProof();
+        if (live.value !== 'live') return;
+        if (!matchAddress.value) return sendLive({ t: 'qm', a: 'unwatch' });
+        sendLive({ t: 'qm', a: 'watch', m: matchAddress.value, ...(proof?.address === wallet.value && { proof }) });
+      },
+      { immediate: true },
+    );
     onScopeDispose(() => {
       clearInterval(timer);
       off();
+      sendLive({ t: 'qm', a: 'unwatch' });
     });
   }
 

@@ -983,6 +983,9 @@ const he: Dict = {
   },
 
   queens: {
+    challenge: 'אתגר ל-Queens',
+    challenging: 'אתגר ל-{player}: בחרו דמי כניסה ושעון. המשחק ממתין רק לשחקן הזה.',
+    anyone: 'לשחק נגד כל אחד',
     tag: 'אחד מול אחד',
     board: 'לוח Queens',
     light: 'בהיר',
@@ -1028,7 +1031,7 @@ const he: Dict = {
       chain:
         'התוכנית ב־Solana מחלקת מתוך גיבוב בלוק שאיש לא מכיר כשהשחקן השני מצטרף, בודקת כל מהלך ואת שני השעונים, ומשלמת. משחק נשאר על הבלוקצ׳יין במשך שעה אחרי שהוא נגמר.',
     },
-    invited: 'משחק חוזר מחכה לכם',
+    invited: 'אתגר ממתין לכם',
     waiting: 'ממתינים לשחקן…',
     dealing: 'מחלקים…',
     inPlay: 'מהלך {n}',
@@ -1280,6 +1283,8 @@ const he: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: 'אתגר ל-Queens מאת {who}',
+    seeChallenge: 'לצפייה במשחק',
     live: 'חי',
     connecting: 'מתחבר',
     offline: 'מנותק',

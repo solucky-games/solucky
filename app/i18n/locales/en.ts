@@ -1027,6 +1027,9 @@ const en = {
 
   /** Baccarat, one player against another, for SOL (pages/baccarat.vue, useBaccarat). */
   queens: {
+    challenge: 'Challenge to Queens',
+    challenging: 'Challenge {player}: pick an entry and a clock. The match waits for them alone.',
+    anyone: 'Play anyone instead',
     /** The page’s tag. */
     tag: 'One against another',
     board: 'Queens board',
@@ -1078,7 +1081,7 @@ const en = {
         'The program on Solana deals from a block hash nobody knows when the second player joins, checks every move and both clocks, and pays. A match stays on-chain for an hour after it ends.',
     },
     /** A match’s state, in the lists and over its board. */
-    invited: 'A rematch waits for you',
+    invited: 'A challenge waits for you',
     waiting: 'Waiting for a player…',
     dealing: 'Dealing…',
     inPlay: 'Move {n}',
@@ -1341,6 +1344,8 @@ const en = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} challenges you to Queens',
+    seeChallenge: 'See the match',
     live: 'Live',
     connecting: 'Connecting',
     offline: 'Offline',

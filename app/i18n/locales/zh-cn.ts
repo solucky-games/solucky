@@ -966,6 +966,9 @@ const zhcn: Dict = {
   },
 
   queens: {
+    challenge: '发起 Queens 挑战',
+    challenging: '挑战 {player}：选择入场费和用时。这局只等待对方加入。',
+    anyone: '改为与任何人对局',
     /** The page’s tag. */
     tag: '一对一',
     board: 'Queens 棋盘',
@@ -1016,7 +1019,7 @@ const zhcn: Dict = {
         'Solana 上的程序根据第二位玩家加入时无人知晓的区块哈希发子，检查每一步棋和双方的棋钟，并进行派奖。对局结束后会在链上保留一小时。',
     },
     /** A match’s state, in the lists and over its board. */
-    invited: '有一场再战在等你',
+    invited: '有挑战在等你',
     waiting: '正在等待玩家…',
     dealing: '正在发子…',
     inPlay: '第 {n} 步',
@@ -1269,6 +1272,8 @@ const zhcn: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} 向你发起 Queens 挑战',
+    seeChallenge: '查看对局',
     live: '实时',
     connecting: '连接中',
     offline: '离线',

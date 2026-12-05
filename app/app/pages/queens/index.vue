@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Account } from '@solana/kit';
+import { type Account, isAddress } from '@solana/kit';
 import { type Match, MatchResult, MatchStatus, QUEENS_CLOCKS, SLOT_MS } from '@solucky/client';
 
 /**
@@ -21,8 +21,16 @@ const STAKES = [0, 1, 2] as const;
 const minutes = QUEENS_CLOCKS.map((slots) => (Number(slots) * SLOT_MS) / 60_000);
 const matchPath = (address: string) => localePath(`/queens/${address}`);
 
+// `?vs=<address>` (a player's page): the next match opened waits for that player alone.
+const route = useRoute();
+const vs = computed(() => {
+  const value = route.query.vs;
+  return typeof value === 'string' && isAddress(value) && value !== wallet.value ? value : null;
+});
+
 async function play(stake: number, time: number) {
-  const address = await queens.play({ stake, time });
+  const mode = { stake, time };
+  const address = vs.value ? await queens.openMatch(mode, vs.value) : await queens.play(mode);
   if (address) await navigateTo(matchPath(address));
 }
 
@@ -98,6 +106,15 @@ const rules = ['deal', 'moves', 'first', 'win', 'draw', 'clock', 'pay', 'chain']
 
     <section v-if="game" class="rise mx-auto max-w-3xl" style="--rise: 3" :aria-label="t('queens.modes')">
       <h2 class="kicker mb-3 text-xs text-muted">{{ t('queens.modes') }}</h2>
+      <UAlert
+        v-if="vs"
+        color="primary"
+        variant="subtle"
+        icon="i-lucide-crown"
+        class="mb-3 shadow-(--neu-in-sm)"
+        :title="t('queens.challenging', { player: named(vs) })"
+        :actions="[{ label: t('queens.anyone'), to: localePath('/queens'), color: 'neutral', variant: 'ghost' }]"
+      />
       <div class="grid grid-cols-3 gap-3">
         <template v-for="stake in STAKES" :key="stake">
           <UButton
@@ -116,9 +133,9 @@ const rules = ['deal', 'moves', 'first', 'win', 'draw', 'clock', 'pay', 'chain']
             <span class="text-sm text-muted">{{ t('queens.minutes', { n: m }) }}</span>
             <span
               class="kicker text-[0.6rem]"
-              :class="queens.waitingIn({ stake, time }) ? 'text-primary' : 'text-dimmed'"
+              :class="!vs && queens.waitingIn({ stake, time }) ? 'text-primary' : 'text-dimmed'"
             >
-              {{ queens.waitingIn({ stake, time }) ? t('queens.someoneWaits') : t('queens.openOne') }}
+              {{ !vs && queens.waitingIn({ stake, time }) ? t('queens.someoneWaits') : t('queens.openOne') }}
             </span>
           </UButton>
         </template>

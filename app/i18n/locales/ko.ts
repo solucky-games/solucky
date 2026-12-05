@@ -992,6 +992,9 @@ const ko: Dict = {
   },
 
   queens: {
+    challenge: 'Queens 도전하기',
+    challenging: '{player} 님에게 도전해요: 참가비와 시간을 고르세요. 대국은 그 플레이어만 기다려요.',
+    anyone: '아무하고나 두기',
     /** The page’s tag. */
     tag: '1대1',
     board: 'Queens 체스판',
@@ -1043,7 +1046,7 @@ const ko: Dict = {
         'Solana의 프로그램이 두 번째 플레이어가 참가하는 시점에는 아무도 모르는 블록 해시로 기물을 나눠 주고, 모든 수와 두 시계를 확인한 뒤 지급해요. 대국은 끝난 뒤 한 시간 동안 온체인에 남아요.',
     },
     /** A match’s state, in the lists and over its board. */
-    invited: '재대국이 나를 기다리고 있어요',
+    invited: '도전이 기다리고 있어요',
     waiting: '플레이어를 기다리는 중…',
     dealing: '기물을 나눠 주는 중…',
     inPlay: '{n}번째 수',
@@ -1298,6 +1301,8 @@ const ko: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} 님이 Queens 대국을 신청했어요',
+    seeChallenge: '대국 보기',
     live: '라이브',
     connecting: '연결 중',
     offline: '오프라인',

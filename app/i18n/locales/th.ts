@@ -973,6 +973,9 @@ const th: Dict = {
   },
 
   queens: {
+    challenge: 'ท้าเล่น Queens',
+    challenging: 'ท้า {player}: เลือกค่าเข้าและเวลา แมตช์จะรอผู้เล่นคนนี้คนเดียว',
+    anyone: 'เล่นกับใครก็ได้แทน',
     tag: 'ตัวต่อตัว',
     board: 'กระดาน Queens',
     light: 'สีอ่อน',
@@ -1017,7 +1020,7 @@ const th: Dict = {
       chain:
         'โปรแกรมบน Solana แจกหมากจากแฮชของบล็อกที่ไม่มีใครรู้ตอนผู้เล่นคนที่สองเข้าร่วม ตรวจทุกตาเดินและนาฬิกาทั้งสองเรือน แล้วจ่ายเงิน แมตช์จะอยู่บนเชนเป็นเวลาหนึ่งชั่วโมงหลังจบ',
     },
-    invited: 'มีรีแมตช์รอคุณอยู่',
+    invited: 'มีคำท้ารอคุณอยู่',
     waiting: 'กำลังรอผู้เล่น…',
     dealing: 'กำลังแจก…',
     inPlay: 'ตาที่ {n}',
@@ -1268,6 +1271,8 @@ const th: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} ท้าคุณเล่น Queens',
+    seeChallenge: 'ดูแมตช์',
     live: 'สด',
     connecting: 'กำลังเชื่อมต่อ',
     offline: 'ออฟไลน์',

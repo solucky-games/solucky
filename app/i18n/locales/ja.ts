@@ -994,6 +994,9 @@ const ja: Dict = {
   },
 
   queens: {
+    challenge: 'Queensで挑戦する',
+    challenging: '{player}さんに挑戦：参加費と持ち時間を選んでください。対局はその人だけを待ちます。',
+    anyone: '誰とでも対局する',
     /** The page’s tag. */
     tag: '1対1',
     board: 'Queensの盤',
@@ -1045,7 +1048,7 @@ const ja: Dict = {
         'Solana上のプログラムが、2人目のプレイヤーが参加する時点では誰も知らないブロックハッシュから駒を配り、すべての手と両者の持ち時間を確認し、支払いを行います。対局は終了後1時間、オンチェーンに残ります。',
     },
     /** A match’s state, in the lists and over its board. */
-    invited: '再戦があなたを待っています',
+    invited: '挑戦が届いています',
     waiting: 'プレイヤーを待っています…',
     dealing: '駒を配っています…',
     inPlay: '{n}手目',
@@ -1300,6 +1303,8 @@ const ja: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who}さんからQueensの挑戦が届きました',
+    seeChallenge: '対局を見る',
     live: 'ライブ',
     connecting: '接続中',
     offline: 'オフライン',

@@ -1004,6 +1004,9 @@ const fr: Dict = {
   },
 
   queens: {
+    challenge: 'Défier à Queens',
+    challenging: 'Défie {player} : choisis une mise et une cadence. La partie n’attend que cette personne.',
+    anyone: 'Jouer contre n’importe qui',
     tag: 'Un contre un',
     board: 'Échiquier de Queens',
     light: 'clair',
@@ -1049,7 +1052,7 @@ const fr: Dict = {
       chain:
         'Le programme sur Solana distribue à partir d’un hash de bloc que personne ne connaît quand le second joueur rejoint, vérifie chaque coup et les deux pendules, et paie. Une partie reste on-chain pendant une heure après sa fin.',
     },
-    invited: 'Une revanche t’attend',
+    invited: 'Un défi t’attend',
     waiting: 'En attente d’un joueur…',
     dealing: 'Distribution…',
     inPlay: 'Coup {n}',
@@ -1303,6 +1306,8 @@ const fr: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} te défie à Queens',
+    seeChallenge: 'Voir la partie',
     live: 'En direct',
     connecting: 'Connexion',
     offline: 'Hors ligne',

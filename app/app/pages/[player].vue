@@ -139,6 +139,14 @@ async function copy() {
         />
         <ShareButton :label="t('share.label')" variant="soft" size="sm" />
         <UButton
+          v-if="!mine"
+          :label="t('queens.challenge')"
+          :to="localePath({ path: '/queens', query: { vs: owner } })"
+          icon="i-lucide-crown"
+          variant="soft"
+          size="sm"
+        />
+        <UButton
           :label="t('wallet.explorer')"
           icon="i-lucide-external-link"
           color="neutral"

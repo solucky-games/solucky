@@ -86,8 +86,11 @@ export type ClientMessage =
   | { t: 'bc'; a: 'sync'; m: string }
   | { t: 'bc'; a: 'say'; c: 'v' | 'p'; s: string }
   | { t: 'bc'; a: 'invite'; to: string }
-  /** Queens: the match at address `m` just changed on-chain (a seat taken, a move, its end). */
+  /** Queens: the match at address `m` just changed on-chain (opened, a seat taken, a move, its end): the server reads it. */
   | { t: 'qm'; m: string }
+  /** Queens: open a match, as the wallet the proof shows or as a spectator; or close it. */
+  | { t: 'qm'; a: 'watch'; m: string; proof?: Proof }
+  | { t: 'qm'; a: 'unwatch' }
   /** Poker: follow the list of tables. */
   | { t: 'pk'; a: 'lobby' }
   /** Poker: open the table at address `m`, as the wallet of the sign-in `proof` or as a spectator; or close it. */
@@ -151,8 +154,9 @@ export type ServerMessage =
    * A Queens match changed: whoever has it open reads it from the chain now.
    * A nudge like `bet`, with no move in it, so a fake one costs a read.
    */
-  // ponytail: every match's nudges go to the whole site; give matches their own topics when there are many at once.
   | { t: 'qm'; m: string }
+  /** A player opened Queens match `m` for wallet `to` alone: a challenge. Everyone gets it; that wallet's pages show it. */
+  | { t: 'qc'; to: string; from: Who; m: string }
   /** Poker: the list of tables. */
   | { t: 'pk'; l: PokerSummary[] }
   /** Poker: the table `id` as you see it (null: there is none), lines of its chat (`all`: the whole of it), or its news. */
@@ -213,7 +217,13 @@ export function parseClientMessage(raw: string): ClientMessage | null {
   }
   if (message.t === 'bj') return parseBlackjack(message);
   if (message.t === 'bc') return parseBaccarat(message);
-  if (message.t === 'qm' && isAddressLike(message.m)) return { t: 'qm', m: message.m };
+  if (message.t === 'qm') {
+    if (message.a === 'unwatch') return { t: 'qm', a: 'unwatch' };
+    if (!isAddressLike(message.m)) return null;
+    if (message.a !== 'watch') return { t: 'qm', m: message.m };
+    const proof = parseProof(message.proof) ?? undefined;
+    return { t: 'qm', a: 'watch', m: message.m, ...(proof && { proof }) };
+  }
   if (message.t === 'pk') return parsePoker(message);
   if (message.t === 'chat') {
     const s = chatText(message.s);

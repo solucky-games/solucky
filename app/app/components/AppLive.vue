@@ -4,7 +4,8 @@ import { flagEmoji, GAME_SLUGS, GameKind } from '@solucky/client';
 import type { Who } from '~/utils/profile';
 
 // The whole site's live toasts, on every page: visitors arriving (batched),
-// players signing up and in, bets read on-chain and wins just paid (useLive).
+// players signing up and in, bets read on-chain, wins just paid, and a Queens
+// challenge for this wallet (useLive).
 // Your own news is skipped: your bets already have the transaction's toast.
 // Sound: a short tick for others' bets. The long pot sound is only for your
 // own win (DrawReveal, the roulette's table), never for someone else's news.
@@ -19,6 +20,8 @@ const live = useLive();
 const toast = useToast();
 const sound = useSound();
 const { address } = useWallet();
+const { isMuted } = useMuted();
+const localePath = useLocalePath();
 
 const name = (who: Who) => `${flagEmoji(who.cc)} ${nameOf(who.name, who.a)}`;
 const avatar = (who: Who) => ({ src: avatarSrc(who), alt: '', ui: { image: '[image-rendering:pixelated]' } });
@@ -94,6 +97,18 @@ const stop = live.onEvent((event) => {
       });
       break;
     }
+    case 'qc':
+      if (event.to !== address.value || isMuted(event.from.a)) break;
+      toast.add({
+        title: t('live.challenged', { who: name(event.from) }),
+        description: t('games.queens.name'),
+        avatar: avatar(event.from),
+        color: 'primary',
+        duration: 15_000,
+        actions: [{ label: t('live.seeChallenge'), to: localePath(`/queens/${event.m}`), color: 'primary' }],
+        ui: { root: 'table-toast' },
+      });
+      break;
     case 'win':
       toast.add({
         title: t('live.won', { who: name(event.who), amount: formatSol(BigInt(event.payout), 3) }),

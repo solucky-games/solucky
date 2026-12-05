@@ -966,6 +966,9 @@ const zhtw: Dict = {
   },
 
   queens: {
+    challenge: '發起 Queens 挑戰',
+    challenging: '挑戰 {player}：選擇入場費和用時。這局只等對方加入。',
+    anyone: '改為與任何人對局',
     /** The page’s tag. */
     tag: '一對一',
     board: 'Queens 棋盤',
@@ -1016,7 +1019,7 @@ const zhtw: Dict = {
         'Solana 上的程式根據第二位玩家加入時無人知曉的區塊雜湊發子，檢查每一步棋和雙方的棋鐘，並進行派彩。對局結束後會在鏈上保留一小時。',
     },
     /** A match’s state, in the lists and over its board. */
-    invited: '有一場再戰在等你',
+    invited: '有挑戰在等你',
     waiting: '正在等待玩家…',
     dealing: '正在發子…',
     inPlay: '第 {n} 步',
@@ -1269,6 +1272,8 @@ const zhtw: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} 向你發起 Queens 挑戰',
+    seeChallenge: '查看對局',
     live: '即時',
     connecting: '連線中',
     offline: '離線',
