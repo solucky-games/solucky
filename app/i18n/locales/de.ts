@@ -867,6 +867,13 @@ const de: Dict = {
       empty: 'Noch nichts gesagt.',
       signIn: 'Melde dich an, um zu schreiben.',
       playersOnly: 'Hier schreiben nur die Spieler am Tisch.',
+      page: 'Profilseite',
+      mute: 'Stummschalten',
+      unmute: 'Stummschaltung aufheben',
+      report: 'Diese Zeile melden',
+      reported: 'Meldung an den Betreiber gesendet.',
+      reportFailed: 'Die Meldung konnte nicht gesendet werden.',
+      muted: 'Stummgeschaltet',
     },
     history: {
       title: 'Gespielte Hände',
@@ -1232,6 +1239,11 @@ const de: Dict = {
   share: {
     label: 'Teilen',
     copied: 'Link kopiert',
+  },
+
+  siteChat: {
+    title: 'Chat',
+    description: 'Alle auf der Seite lesen mit; schreiben können Spieler mit Profil.',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1717,7 +1729,7 @@ const de: Dict = {
         title: 'Kurz gesagt',
         account: 'Es gibt kein Benutzerkonto, keine E-Mail und keine Registrierung. Du spielst mit einer Wallet.',
         cookies: 'Die Website setzt keine Cookies und lädt keine Analyse-Tools, Werbung oder Tracker.',
-        database: 'Wir führen keine Datenbank über Spieler, und wir verkaufen oder teilen keine Daten über dich.',
+        database: 'Wir speichern nur, was diese Seite aufführt, und wir verkaufen oder teilen keine Daten über dich.',
         public:
           'Deine Tickets sind auf Solana öffentlich, und zwar absichtlich: Genau das ermöglicht es allen, das Spiel zu prüfen.',
         controller: '{operator} betreibt die Website und ist für die Daten verantwortlich, die sie verarbeitet.',
@@ -1744,6 +1756,11 @@ const de: Dict = {
         profile: 'Dein Profil',
         profileBody:
           'Wenn du ein Profil erstellst, speichert unser Server es unter deiner Wallet-Adresse: deinen Benutzernamen, deine Flagge, dein Bild (ein generiertes oder eines, das du hochlädst, verkleinert auf 64 Pixel) und wann du bestätigt hast, dass du 18 oder älter bist. Es ist öffentlich: Alle können es über deine Adresse abrufen, und alle auf der Website sehen es neben deinen Einsätzen und Gewinnen. Zum Anmelden signiert deine Wallet eine Nachricht, die diese Website, deine Adresse, deine 18+-Bestätigung und ein Ablaufdatum 30 Tage später nennt. Dein Browser behält diese Signatur und sendet sie mit, wenn du die Website besuchst; unser Server prüft sie und speichert sie nicht. Du kannst dein Profil jederzeit ändern; um es löschen zu lassen, schreib an {email}.',
+        chat: 'Chats',
+        chatBody:
+          'Wenn du im Chat eines Tisches oder im Chat der Seite schreibst, speichert unser Server deine Zeile mit deiner Wallet-Adresse und der Uhrzeit, unter den letzten 50 Zeilen dieses Chats, und alle auf der Seite sehen sie mit deinem Profilnamen und Bild. Der Betreiber kann Zeilen entfernen und eine Wallet sperren, die gegen die Regeln verstößt: Eine gesperrte Wallet kann nicht mehr schreiben, niemanden einladen und ihr Profil nicht ändern, und ihre Zeilen verschwinden aus dem Chat der Seite.',
+        reportBody:
+          'Wenn du eine Chatzeile meldest, speichert unser Server deine Wallet-Adresse mit der Zeile, der Adresse ihres Verfassers und der Uhrzeit, unter den letzten 200 Meldungen, damit der Betreiber sie liest.',
         price: 'Der SOL-Kurs',
         priceBody:
           'Um Pots in Dollar anzuzeigen, ruft unser Server den SOL-Kurs bei Coinbase ab, oder bei CoinGecko, falls Coinbase nicht antwortet, und speichert ihn eine Minute lang zwischen. Diese Anfragen kommen von unserem Server und enthalten nichts über dich.',
@@ -1767,7 +1784,7 @@ const de: Dict = {
       },
       browser: {
         title: 'Was in deinem Browser bleibt',
-        body: 'Die App speichert einige Einstellungen im lokalen Speicher deines Browsers: dein Farbschema, deine zuletzt genutzte Wallet, deine Anmeldung, deine Länderwahl, die Sound-Einstellung, deine Sprache und das Aussehen des Queens-Bretts. Die Seite {cookies} listet sie auf.',
+        body: 'Die App speichert einige Einstellungen im lokalen Speicher deines Browsers: dein Farbschema, deine zuletzt genutzte Wallet, deine Anmeldung, deine Länderwahl, die Sound-Einstellung, deine Sprache, das Aussehen des Queens-Bretts und die Spieler, die du stummgeschaltet hast. Die Seite {cookies} listet sie auf.',
         cache:
           'Damit sie auch ohne Verbindung startet, speichert die App außerdem Kopien der besuchten Seiten und ihrer eigenen Dateien im Cache-Speicher deines Browsers. Jede neue Version der Website ersetzt sie.',
       },
@@ -1841,6 +1858,11 @@ const de: Dict = {
         queensLook: {
           holds: 'Die Figuren und das Brett, die du für das 3D-Brett von Queens gewählt hast.',
           when: 'Wenn du sie über einer Queens-Partie auswählst.',
+        },
+        muted: {
+          holds:
+            'Die Spieler, die du stummgeschaltet hast: Ihre Chatzeilen und Einladungen bleiben auf diesem Gerät ausgeblendet.',
+          when: 'Wenn du einen Spieler in einem Chat stummschaltest oder die Stummschaltung aufhebst.',
         },
       },
       clear: {

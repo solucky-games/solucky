@@ -864,6 +864,13 @@ const it: Dict = {
       empty: 'Ancora nessun messaggio.',
       signIn: 'Accedi per scrivere.',
       playersOnly: 'Qui scrivono solo i giocatori al tavolo.',
+      page: 'La sua pagina',
+      mute: 'Silenzia',
+      unmute: 'Riattiva',
+      report: 'Segnala questa riga',
+      reported: 'Segnalazione inviata all’operatore.',
+      reportFailed: 'Impossibile inviare la segnalazione.',
+      muted: 'Silenziato',
     },
     history: {
       title: 'Mani giocate',
@@ -1228,6 +1235,11 @@ const it: Dict = {
   share: {
     label: 'Condividi',
     copied: 'Link copiato',
+  },
+
+  siteChat: {
+    title: 'Chat',
+    description: 'Tutto il sito la legge; scrivono i giocatori con un profilo.',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1708,7 +1720,7 @@ const it: Dict = {
         title: 'In breve',
         account: 'Non ci sono account, email o registrazioni. Giochi con un wallet.',
         cookies: 'Il sito non imposta cookie e non carica strumenti di analisi, pubblicità o tracker.',
-        database: 'Non teniamo un database dei giocatori, e non vendiamo né condividiamo dati su di te.',
+        database: 'Conserviamo solo ciò che indica questa pagina, e non vendiamo né condividiamo dati su di te.',
         public:
           'I tuoi biglietti sono pubblici su Solana, per scelta progettuale: è ciò che permette a chiunque di verificare il gioco.',
         controller: '{operator} gestisce il sito ed è responsabile dei dati che tratta.',
@@ -1735,6 +1747,11 @@ const it: Dict = {
         profile: 'Il tuo profilo',
         profileBody:
           'Se crei un profilo, il nostro server lo conserva associato all’indirizzo del tuo wallet: il tuo nome utente, la tua bandiera, la tua immagine (una generata, o quella che carichi, ridotta a 64 pixel) e quando hai confermato di avere 18 anni o più. È pubblico: chiunque può consultarlo a partire dal tuo indirizzo, e tutti sul sito lo vedono accanto alle tue puntate e alle tue vincite. Per accedere, il tuo wallet firma un messaggio che indica questo sito, il tuo indirizzo, la tua conferma 18+ e una scadenza 30 giorni dopo. Il tuo browser conserva quella firma e la invia quando visiti il sito; il nostro server la verifica e non la conserva. Puoi modificare il tuo profilo in qualsiasi momento; per farlo cancellare, scrivi a {email}.',
+        chat: 'Le chat',
+        chatBody:
+          'Se scrivi nella chat di un tavolo o nella chat del sito, il nostro server conserva la tua riga con l’indirizzo del tuo wallet e l’ora, tra le ultime 50 righe di quella chat, e tutto il sito la vede con il tuo nome profilo e la tua immagine. L’operatore può rimuovere righe e bannare un wallet che viola le regole: un wallet bannato non può più scrivere, invitare nessuno né cambiare il profilo, e le sue righe escono dalla chat del sito.',
+        reportBody:
+          'Se segnali una riga della chat, il nostro server conserva l’indirizzo del tuo wallet con la riga, l’indirizzo del suo autore e l’ora, tra le ultime 200 segnalazioni, perché l’operatore le legga.',
         price: 'Il prezzo di SOL',
         priceBody:
           'Per mostrare i montepremi in dollari, il nostro server recupera il prezzo di SOL da Coinbase, o da CoinGecko se Coinbase non risponde, e lo tiene in cache per un minuto. Queste richieste partono dal nostro server e non contengono nulla su di te.',
@@ -1758,7 +1775,7 @@ const it: Dict = {
       },
       browser: {
         title: 'Cosa resta nel tuo browser',
-        body: 'L’app conserva alcune impostazioni nella memoria locale del tuo browser: il tuo tema, il tuo ultimo wallet, il tuo accesso, la tua scelta del paese, l’impostazione dei suoni, la tua lingua e l’aspetto della scacchiera di Queens. La pagina {cookies} le elenca.',
+        body: 'L’app conserva alcune impostazioni nella memoria locale del tuo browser: il tuo tema, il tuo ultimo wallet, il tuo accesso, la tua scelta del paese, l’impostazione dei suoni, la tua lingua, l’aspetto della scacchiera di Queens e i giocatori che hai silenziato. La pagina {cookies} le elenca.',
         cache:
           'Per aprirsi senza connessione, l’app conserva anche copie delle pagine che visiti e dei propri file nella memoria cache del tuo browser. Ogni nuova versione del sito le sostituisce.',
       },
@@ -1832,6 +1849,11 @@ const it: Dict = {
         queensLook: {
           holds: 'I pezzi e la scacchiera che hai scelto per la scacchiera 3D di Queens.',
           when: 'Quando li scegli sopra una partita di Queens.',
+        },
+        muted: {
+          holds:
+            'I giocatori che hai silenziato: le loro righe di chat e i loro inviti restano nascosti su questo dispositivo.',
+          when: 'Quando silenzi o riattivi un giocatore in una chat.',
         },
       },
       clear: {

@@ -33,6 +33,7 @@ import {
   sideAt,
 } from '../../app/utils/baccarat';
 import type { Who } from '../../app/utils/profile';
+import { chatLine, isBanned } from './chat';
 import { liveSockets, wakeBy } from './durable';
 import type { ServerMessage } from './live';
 import { roomWatchers, send, type Watcher } from './room';
@@ -298,7 +299,8 @@ export async function sayBaccarat(peer: string, channel: 'v' | 'p', text: string
   await inTurn(`c:${id}`, async () => {
     const view = m ? (await load(m))?.view : null;
     if (m ? !view || (channel === 'p' && !atTable(view, a)) : channel !== 'v') return;
-    const line: BaccaratChat = { c: channel, who: await whoOf(a), m: text, at: Date.now() };
+    const line = await chatLine(a, channel, text);
+    if (!line) return;
     const chat = (await store().getItem<BaccaratChat[]>(`c:${id}`)) ?? [];
     await store().setItem(`c:${id}`, [...chat, line].slice(-CHAT_KEPT));
     await toAll(id, { t: 'bc', id, c: [line] });
@@ -314,6 +316,7 @@ export async function inviteBaccarat(peer: string, to: string) {
   const { m, a } = await watcherOf(peer);
   const view = m && a ? (await load(m))?.view : null;
   if (!view || !atTable(view, a!) || a === to || !(sellsSeat(view, 0) || sellsSeat(view, 1))) return;
+  if (await isBanned(a!)) return;
   const { id, entry, sides } = view;
   const message: ServerMessage = { t: 'bc', inv: { from: await whoOf(a!), id, entry, sides } };
   const sockets = liveSockets();

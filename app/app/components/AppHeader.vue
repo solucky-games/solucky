@@ -91,6 +91,9 @@ const section = usePageSection();
       <ClientOnly>
         <AppInstall />
       </ClientOnly>
+      <ClientOnly>
+        <AppChat />
+      </ClientOnly>
       <AppSettings />
       <ClientOnly>
         <LazyWalletButton />

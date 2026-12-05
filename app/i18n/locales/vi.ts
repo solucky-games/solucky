@@ -854,6 +854,13 @@ const vi: Dict = {
       empty: 'Chưa ai nói gì.',
       signIn: 'Đăng nhập để viết.',
       playersOnly: 'Chỉ người chơi tại bàn mới được viết ở đây.',
+      page: 'Trang người chơi',
+      mute: 'Tắt tiếng',
+      unmute: 'Bật tiếng',
+      report: 'Báo cáo dòng này',
+      reported: 'Đã gửi báo cáo đến nhà vận hành.',
+      reportFailed: 'Không gửi được báo cáo.',
+      muted: 'Đã tắt tiếng',
     },
     history: {
       title: 'Các ván đã chơi',
@@ -1218,6 +1225,11 @@ const vi: Dict = {
   share: {
     label: 'Chia sẻ',
     copied: 'Đã sao chép liên kết',
+  },
+
+  siteChat: {
+    title: 'Trò chuyện',
+    description: 'Mọi người trên trang đều đọc được; người chơi có hồ sơ có thể viết.',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1694,7 +1706,7 @@ const vi: Dict = {
         title: 'Tóm tắt',
         account: 'Không có tài khoản, email hay đăng ký. Bạn chơi bằng một ví.',
         cookies: 'Trang web không đặt cookie và không tải công cụ phân tích, quảng cáo hay trình theo dõi nào.',
-        database: 'Chúng tôi không lưu cơ sở dữ liệu người chơi, và chúng tôi không bán hay chia sẻ dữ liệu về bạn.',
+        database: 'Chúng tôi chỉ lưu những gì trang này liệt kê, và không bán hay chia sẻ dữ liệu về bạn.',
         public: 'Vé của bạn công khai trên Solana, theo thiết kế: đó là điều cho phép bất kỳ ai kiểm tra trò chơi.',
         controller: '{operator} vận hành trang web và chịu trách nhiệm về dữ liệu mà trang web xử lý.',
       },
@@ -1720,6 +1732,11 @@ const vi: Dict = {
         profile: 'Hồ sơ của bạn',
         profileBody:
           'Nếu bạn tạo hồ sơ, máy chủ của chúng tôi lưu nó theo địa chỉ ví của bạn: tên người dùng, lá cờ, ảnh của bạn (ảnh được tạo tự động, hoặc ảnh bạn tải lên, thu nhỏ còn 64 pixel), và thời điểm bạn xác nhận mình từ 18 tuổi trở lên. Hồ sơ là công khai: ai cũng có thể tra cứu nó theo địa chỉ của bạn, và mọi người trên trang đều thấy nó bên cạnh các lượt cược và chiến thắng của bạn. Để đăng nhập, ví của bạn ký một tin nhắn ghi tên trang web này, địa chỉ của bạn, xác nhận 18+ của bạn và thời hạn hết hiệu lực sau 30 ngày. Trình duyệt của bạn giữ chữ ký đó và gửi nó khi bạn truy cập; máy chủ của chúng tôi kiểm tra nó và không lưu lại. Bạn có thể thay đổi hồ sơ bất cứ lúc nào; để yêu cầu xóa, hãy gửi email đến {email}.',
+        chat: 'Trò chuyện',
+        chatBody:
+          'Nếu bạn viết trong khung trò chuyện của một bàn hoặc của trang, máy chủ của chúng tôi lưu dòng đó cùng địa chỉ ví và thời gian, trong 50 dòng gần nhất của khung đó, và mọi người trên trang đều thấy nó cùng tên hồ sơ và ảnh của bạn. Nhà vận hành có thể xóa dòng và cấm một ví vi phạm quy định: ví bị cấm không thể viết, mời ai hay đổi hồ sơ nữa, và các dòng của ví đó bị gỡ khỏi khung trò chuyện của trang.',
+        reportBody:
+          'Nếu bạn báo cáo một dòng trò chuyện, máy chủ của chúng tôi lưu địa chỉ ví của bạn cùng dòng đó, địa chỉ người viết và thời gian, trong 200 báo cáo gần nhất, để nhà vận hành đọc.',
         price: 'Giá SOL',
         priceBody:
           'Để hiển thị quỹ thưởng bằng đô la, máy chủ của chúng tôi lấy giá SOL từ Coinbase, hoặc từ CoinGecko nếu Coinbase không phản hồi, và lưu vào bộ nhớ đệm trong một phút. Các yêu cầu này xuất phát từ máy chủ của chúng tôi và không mang thông tin gì về bạn.',
@@ -1743,7 +1760,7 @@ const vi: Dict = {
       },
       browser: {
         title: 'Những gì lưu lại trong trình duyệt của bạn',
-        body: 'Ứng dụng lưu một vài thiết lập trong bộ nhớ cục bộ của trình duyệt: giao diện, ví dùng gần nhất, phiên đăng nhập, lựa chọn quốc gia, thiết lập âm thanh, ngôn ngữ của bạn và giao diện bàn cờ Queens. Trang {cookies} liệt kê chúng.',
+        body: 'Ứng dụng lưu một vài thiết lập trong bộ nhớ cục bộ của trình duyệt: giao diện, ví dùng gần nhất, phiên đăng nhập, lựa chọn quốc gia, thiết lập âm thanh, ngôn ngữ của bạn, giao diện bàn cờ Queens và những người chơi bạn đã tắt tiếng. Trang {cookies} liệt kê chúng.',
         cache:
           'Để mở được khi không có kết nối, ứng dụng còn lưu bản sao của các trang bạn truy cập và các tệp của chính nó trong bộ nhớ đệm của trình duyệt. Mỗi phiên bản mới của trang sẽ thay thế chúng.',
       },
@@ -1816,6 +1833,10 @@ const vi: Dict = {
         queensLook: {
           holds: 'Bộ quân và bàn cờ bạn chọn cho bàn cờ 3D của Queens.',
           when: 'Khi bạn chọn chúng phía trên một ván Queens.',
+        },
+        muted: {
+          holds: 'Những người chơi bạn đã tắt tiếng: các dòng trò chuyện và lời mời của họ bị ẩn trên thiết bị này.',
+          when: 'Khi bạn tắt hoặc bật tiếng một người chơi trong khung trò chuyện.',
         },
       },
       clear: {

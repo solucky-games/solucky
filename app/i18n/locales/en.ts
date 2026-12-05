@@ -876,6 +876,13 @@ const en = {
       empty: 'Nothing said yet.',
       signIn: 'Sign in to write.',
       playersOnly: 'Only the players at the table write here.',
+      page: 'Their page',
+      mute: 'Mute',
+      unmute: 'Unmute',
+      report: 'Report this line',
+      reported: 'Report sent to the operator.',
+      reportFailed: 'The report could not be sent.',
+      muted: 'Muted',
     },
     history: {
       title: 'Hands played',
@@ -1264,6 +1271,12 @@ const en = {
   share: {
     label: 'Share',
     copied: 'Link copied',
+  },
+
+  /** The site’s chat, behind a button in the header (AppChat.vue); its lines use poker’s chat words. */
+  siteChat: {
+    title: 'Chat',
+    description: 'Everyone on the site reads it; players with a profile write.',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1743,7 +1756,7 @@ const en = {
         title: 'In short',
         account: 'There is no account, email or sign-up. You play with a wallet.',
         cookies: 'The site sets no cookies and loads no analytics, ads or trackers.',
-        database: 'We do not keep a database of players, and we do not sell or share data about you.',
+        database: 'We keep only what this page lists, and we do not sell or share data about you.',
         public: 'Your tickets are public on Solana, by design: that is what lets anyone check the game.',
         controller: '{operator} runs the site and is responsible for the data it handles.',
       },
@@ -1769,6 +1782,11 @@ const en = {
         profile: 'Your profile',
         profileBody:
           'If you make a profile, our server stores it under your wallet address: your username, your flag, your picture (a generated one, or the one you upload, shrunk to 64 pixels), and when you confirmed you are 18 or older. It is public: anyone can look it up by your address, and everyone on the site sees it next to your bets and wins. To sign in, your wallet signs a message that names this site, your address, your 18+ confirmation and an expiry 30 days later. Your browser keeps that signature and sends it when you visit; our server checks it and does not store it. You can change your profile at any time; to have it deleted, email {email}.',
+        chat: 'Chats',
+        chatBody:
+          'If you write in a table’s chat or in the site chat, our server keeps your line with your wallet address and the time, among the last 50 lines of that chat, and everyone on the site sees it with your profile name and picture. The operator can remove lines and ban a wallet that breaks the rules: a banned wallet can no longer write, invite anyone or change its profile, and its lines leave the site chat.',
+        reportBody:
+          'If you report a line of chat, our server keeps your wallet address with the line, its author’s address and the time, among the last 200 reports, for the operator to read.',
         price: 'The SOL price',
         priceBody:
           'To show pots in dollars, our server fetches the SOL price from Coinbase, or from CoinGecko if Coinbase does not answer, and caches it for a minute. These requests come from our server and carry nothing about you.',
@@ -1792,7 +1810,7 @@ const en = {
       },
       browser: {
         title: 'What stays in your browser',
-        body: 'The app keeps a few settings in your browser’s local storage: your theme, your last wallet, your sign-in, your country choice, the sound setting, your language and the look of the Queens board. The {cookies} page lists them.',
+        body: 'The app keeps a few settings in your browser’s local storage: your theme, your last wallet, your sign-in, your country choice, the sound setting, your language, the look of the Queens board and the players you muted. The {cookies} page lists them.',
         cache:
           'So that it opens without a connection, the app also keeps copies of the pages you visit and of its own files in your browser’s cache storage. Each new version of the site replaces them.',
       },
@@ -1864,6 +1882,10 @@ const en = {
         queensLook: {
           holds: 'The pieces and board you picked for the 3D Queens board.',
           when: 'When you pick them over a Queens match.',
+        },
+        muted: {
+          holds: 'The players you muted, whose lines of chat and invitations stay hidden on this device.',
+          when: 'When you mute or unmute a player in a chat.',
         },
       },
       clear: {

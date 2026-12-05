@@ -863,6 +863,13 @@ const nl: Dict = {
       empty: 'Nog niets gezegd.',
       signIn: 'Log in om te schrijven.',
       playersOnly: 'Alleen de spelers aan de tafel schrijven hier.',
+      page: 'Spelerspagina',
+      mute: 'Dempen',
+      unmute: 'Dempen opheffen',
+      report: 'Deze regel melden',
+      reported: 'Melding naar de beheerder gestuurd.',
+      reportFailed: 'De melding kon niet worden verstuurd.',
+      muted: 'Gedempt',
     },
     history: {
       title: 'Gespeelde handen',
@@ -1227,6 +1234,11 @@ const nl: Dict = {
   share: {
     label: 'Delen',
     copied: 'Link gekopieerd',
+  },
+
+  siteChat: {
+    title: 'Chat',
+    description: 'Iedereen op de site leest mee; spelers met een profiel schrijven.',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1707,7 +1719,7 @@ const nl: Dict = {
         title: 'In het kort',
         account: 'Er is geen account, e-mail of registratie. Je speelt met een wallet.',
         cookies: 'De site plaatst geen cookies en laadt geen analytics, advertenties of trackers.',
-        database: 'We houden geen database van spelers bij, en we verkopen of delen geen gegevens over jou.',
+        database: 'We bewaren alleen wat deze pagina noemt, en we verkopen of delen geen gegevens over jou.',
         public: 'Je loten zijn openbaar op Solana, en dat is zo bedoeld: daardoor kan iedereen het spel controleren.',
         controller: '{operator} beheert de site en is verantwoordelijk voor de gegevens die hij verwerkt.',
       },
@@ -1733,6 +1745,11 @@ const nl: Dict = {
         profile: 'Je profiel',
         profileBody:
           'Als je een profiel maakt, slaat onze server het op onder je walletadres: je gebruikersnaam, je vlag, je afbeelding (een gegenereerde, of de afbeelding die je uploadt, verkleind tot 64 pixels), en wanneer je bevestigde dat je 18 jaar of ouder bent. Het is openbaar: iedereen kan het opzoeken met je adres, en iedereen op de site ziet het naast je inzetten en winsten. Om in te loggen ondertekent je wallet een bericht met de naam van deze site, je adres, je 18+-bevestiging en een vervaldatum 30 dagen later. Je browser bewaart die handtekening en stuurt die mee als je de site bezoekt; onze server controleert hem en slaat hem niet op. Je kunt je profiel op elk moment wijzigen; mail naar {email} om het te laten verwijderen.',
+        chat: 'Chats',
+        chatBody:
+          'Als je schrijft in de chat van een tafel of in de chat van de site, bewaart onze server je regel met je walletadres en de tijd, tussen de laatste 50 regels van die chat, en iedereen op de site ziet hem met je profielnaam en afbeelding. De beheerder kan regels verwijderen en een wallet die de regels overtreedt blokkeren: een geblokkeerde wallet kan niet meer schrijven, niemand uitnodigen en zijn profiel niet wijzigen, en zijn regels verdwijnen uit de chat van de site.',
+        reportBody:
+          'Als je een chatregel meldt, bewaart onze server je walletadres met de regel, het adres van de schrijver en de tijd, tussen de laatste 200 meldingen, zodat de beheerder ze leest.',
         price: 'De SOL-koers',
         priceBody:
           'Om potten in dollars te tonen, haalt onze server de SOL-koers op bij Coinbase, of bij CoinGecko als Coinbase niet antwoordt, en slaat die een minuut in de cache op. Deze verzoeken komen van onze server en bevatten niets over jou.',
@@ -1756,7 +1773,7 @@ const nl: Dict = {
       },
       browser: {
         title: 'Wat in je browser blijft',
-        body: 'De app bewaart enkele instellingen in de lokale opslag van je browser: je thema, je laatste wallet, je login, je landkeuze, de geluidsinstelling, je taal en het uiterlijk van het Queens-bord. De pagina {cookies} somt ze op.',
+        body: 'De app bewaart enkele instellingen in de lokale opslag van je browser: je thema, je laatste wallet, je login, je landkeuze, de geluidsinstelling, je taal, het uiterlijk van het Queens-bord en de spelers die je hebt gedempt. De pagina {cookies} somt ze op.',
         cache:
           'Zodat ze ook zonder verbinding opent, bewaart de app kopieën van de pagina’s die je bezoekt en van haar eigen bestanden in de cacheopslag van je browser. Elke nieuwe versie van de site vervangt ze.',
       },
@@ -1831,6 +1848,10 @@ const nl: Dict = {
         queensLook: {
           holds: 'De stukken en het bord die je koos voor het 3D-bord van Queens.',
           when: 'Als je ze kiest boven een Queens-partij.',
+        },
+        muted: {
+          holds: 'De spelers die je hebt gedempt: hun chatregels en uitnodigingen blijven verborgen op dit apparaat.',
+          when: 'Wanneer je een speler in een chat dempt of het dempen opheft.',
         },
       },
       clear: {

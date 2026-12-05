@@ -862,6 +862,13 @@ const pt: Dict = {
       empty: 'Nada foi dito ainda.',
       signIn: 'Entre para escrever.',
       playersOnly: 'Só os jogadores da mesa escrevem aqui.',
+      page: 'Página do jogador',
+      mute: 'Silenciar',
+      unmute: 'Reativar',
+      report: 'Denunciar esta linha',
+      reported: 'Denúncia enviada ao operador.',
+      reportFailed: 'Não foi possível enviar a denúncia.',
+      muted: 'Silenciado',
     },
     history: {
       title: 'Mãos jogadas',
@@ -1226,6 +1233,11 @@ const pt: Dict = {
   share: {
     label: 'Compartilhar',
     copied: 'Link copiado',
+  },
+
+  siteChat: {
+    title: 'Chat',
+    description: 'Todo o site lê; jogadores com perfil escrevem.',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1705,7 +1717,7 @@ const pt: Dict = {
         title: 'Em resumo',
         account: 'Não há conta, e-mail nem cadastro. Você joga com uma carteira.',
         cookies: 'O site não grava cookies e não carrega ferramentas de análise, anúncios nem rastreadores.',
-        database: 'Não mantemos um banco de dados de jogadores, e não vendemos nem compartilhamos dados sobre você.',
+        database: 'Guardamos apenas o que esta página lista, e não vendemos nem compartilhamos dados sobre você.',
         public:
           'Seus bilhetes são públicos na Solana, por design: é isso que permite que qualquer pessoa confira o jogo.',
         controller: 'A {operator} opera o site e é responsável pelos dados que ele trata.',
@@ -1732,6 +1744,11 @@ const pt: Dict = {
         profile: 'Seu perfil',
         profileBody:
           'Se você criar um perfil, nosso servidor o guarda vinculado ao endereço da sua carteira: seu nome de usuário, sua bandeira, sua imagem (uma gerada, ou a que você enviar, reduzida a 64 pixels) e quando você confirmou que tem 18 anos ou mais. Ele é público: qualquer pessoa pode consultá-lo pelo seu endereço, e todo mundo no site o vê ao lado das suas apostas e dos seus prêmios. Para entrar, sua carteira assina uma mensagem que cita este site, seu endereço, sua confirmação 18+ e uma data de expiração 30 dias depois. Seu navegador guarda essa assinatura e a envia quando você visita o site; nosso servidor a verifica e não a guarda. Você pode alterar seu perfil a qualquer momento; para que ele seja apagado, envie um e-mail para {email}.',
+        chat: 'Chats',
+        chatBody:
+          'Se você escrever no chat de uma mesa ou no chat do site, nosso servidor guarda sua linha com o endereço da sua carteira e a hora, entre as últimas 50 linhas daquele chat, e todo o site a vê com seu nome de perfil e sua foto. O operador pode remover linhas e banir uma carteira que viole as regras: uma carteira banida não pode mais escrever, convidar ninguém nem mudar o perfil, e suas linhas saem do chat do site.',
+        reportBody:
+          'Se você denunciar uma linha do chat, nosso servidor guarda o endereço da sua carteira com a linha, o endereço do autor e a hora, entre as últimas 200 denúncias, para o operador ler.',
         price: 'O preço do SOL',
         priceBody:
           'Para mostrar os potes em dólares, nosso servidor busca o preço do SOL na Coinbase, ou na CoinGecko se a Coinbase não responder, e o mantém em cache por um minuto. Essas solicitações partem do nosso servidor e não levam nada sobre você.',
@@ -1755,7 +1772,7 @@ const pt: Dict = {
       },
       browser: {
         title: 'O que fica no seu navegador',
-        body: 'O app guarda algumas configurações no armazenamento local do seu navegador: seu tema, sua última carteira, seu login, sua escolha de país, a configuração de som, seu idioma e a aparência do tabuleiro de Queens. A página {cookies} lista todas elas.',
+        body: 'O app guarda algumas configurações no armazenamento local do seu navegador: seu tema, sua última carteira, seu login, sua escolha de país, a configuração de som, seu idioma, a aparência do tabuleiro de Queens e os jogadores que você silenciou. A página {cookies} lista todas elas.',
         cache:
           'Para abrir sem conexão, o app também guarda cópias das páginas que você visita e dos próprios arquivos no armazenamento de cache do seu navegador. Cada nova versão do site as substitui.',
       },
@@ -1829,6 +1846,11 @@ const pt: Dict = {
         queensLook: {
           holds: 'As peças e o tabuleiro que você escolheu para o tabuleiro 3D de Queens.',
           when: 'Quando você os escolhe numa partida de Queens.',
+        },
+        muted: {
+          holds:
+            'Os jogadores que você silenciou: as linhas de chat e os convites deles ficam ocultos neste dispositivo.',
+          when: 'Quando você silencia ou reativa um jogador em um chat.',
         },
       },
       clear: {

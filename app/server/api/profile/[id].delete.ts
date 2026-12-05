@@ -1,6 +1,6 @@
+import { requireOperator } from '../../utils/chat';
 import { forwardToDurable } from '../../utils/durable';
 import { deleteProfile, findProfile } from '../../utils/profile';
-import { sameSecret } from '../../utils/push';
 
 /**
  * The operator deletes a player's profile, by address or username, when the
@@ -8,10 +8,7 @@ import { sameSecret } from '../../utils/push';
  * (`NUXT_PUSH_SECRET`), like a picture takedown.
  */
 export default defineEventHandler(async (event) => {
-  const secret = useRuntimeConfig(event).pushSecret;
-  if (!secret || !(await sameSecret(getRequestHeader(event, 'authorization'), `Bearer ${secret}`))) {
-    throw createError({ statusCode: 401 });
-  }
+  await requireOperator(event);
   const forwarded = await forwardToDurable(event);
   if (forwarded) return forwarded;
 

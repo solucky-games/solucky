@@ -97,7 +97,9 @@ export type ClientMessage =
   | { t: 'pk'; a: 'sync'; m: string }
   /** Poker: a move at the table being watched, or a line in its viewers' (`v`) or players' (`p`) chat. */
   | { t: 'pk'; a: 'act'; move: PokerMove }
-  | { t: 'pk'; a: 'say'; c: 'v' | 'p'; s: string };
+  | { t: 'pk'; a: 'say'; c: 'v' | 'p'; s: string }
+  /** A line in the site's chat, with the sign-in proof each time: a sleeping socket forgets who it was. */
+  | { t: 'chat'; s: string; proof: Proof };
 
 /** The game kinds a bet nudge can name (`GameKind`: 0 daily, 1 hourly, 2 guess, 3 roulette). */
 const GAMES = 4;
@@ -157,7 +159,9 @@ export type ServerMessage =
   | { t: 'pk'; id: string; v: PokerView | null }
   | { t: 'pk'; id: string; c: PokerChat[]; all?: boolean }
   | { t: 'pk'; id: string; h: PokerHand[]; all?: boolean }
-  | { t: 'pk'; id: string; n: PokerNews };
+  | { t: 'pk'; id: string; n: PokerNews }
+  /** Lines of the site's chat; `all`: the whole of it, after the operator removed some. */
+  | { t: 'chat'; c: PokerChat[]; all?: boolean };
 
 /** An ISO 3166 alpha-2 code, as the flag picker uses. Cloudflare's XX (unknown) and T1 (Tor) are not countries. */
 export function validCountry(value: unknown): string | null {
@@ -211,7 +215,22 @@ export function parseClientMessage(raw: string): ClientMessage | null {
   if (message.t === 'bc') return parseBaccarat(message);
   if (message.t === 'qm' && isAddressLike(message.m)) return { t: 'qm', m: message.m };
   if (message.t === 'pk') return parsePoker(message);
+  if (message.t === 'chat') {
+    const s = chatText(message.s);
+    const proof = parseProof(message.proof);
+    return s && proof ? { t: 'chat', s, proof } : null;
+  }
   return null;
+}
+
+/** One line of plain text: control characters out, spaces collapsed; null if empty or too long. */
+function chatText(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const s = value
+    .replace(/[\p{Cc}\u2028\u2029]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return s && s.length <= POKER_CHAT_LENGTH ? s : null;
 }
 
 /** A base58 address. */
@@ -227,13 +246,9 @@ function parseRoom<T extends 'pk' | 'bj' | 'bc'>(t: T, message: Record<string, u
     const proof = parseProof(message.proof) ?? undefined;
     return { t, a, m: message.m, ...(proof && { proof }) } as const;
   }
-  if (a === 'say' && (message.c === 'v' || message.c === 'p') && typeof message.s === 'string') {
-    // One line of plain text: control characters out, spaces collapsed.
-    const s = message.s
-      .replace(/[\p{Cc}\u2028\u2029]/gu, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    return s && s.length <= POKER_CHAT_LENGTH ? ({ t, a, c: message.c, s } as const) : null;
+  if (a === 'say' && (message.c === 'v' || message.c === 'p')) {
+    const s = chatText(message.s);
+    return s ? ({ t, a, c: message.c, s } as const) : null;
   }
   return null;
 }

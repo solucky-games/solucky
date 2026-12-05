@@ -863,6 +863,13 @@ const es: Dict = {
       empty: 'Aún no se ha dicho nada.',
       signIn: 'Inicia sesión para escribir.',
       playersOnly: 'Aquí solo escriben los jugadores de la mesa.',
+      page: 'Su página',
+      mute: 'Silenciar',
+      unmute: 'Quitar silencio',
+      report: 'Reportar esta línea',
+      reported: 'Reporte enviado al operador.',
+      reportFailed: 'No se pudo enviar el reporte.',
+      muted: 'Silenciado',
     },
     history: {
       title: 'Manos jugadas',
@@ -1227,6 +1234,11 @@ const es: Dict = {
   share: {
     label: 'Compartir',
     copied: 'Enlace copiado',
+  },
+
+  siteChat: {
+    title: 'Chat',
+    description: 'Todo el sitio lo lee; escriben los jugadores con perfil.',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1707,7 +1719,7 @@ const es: Dict = {
         title: 'En resumen',
         account: 'No hay cuenta, correo ni registro. Juegas con una billetera.',
         cookies: 'El sitio no instala cookies ni carga analítica, anuncios ni rastreadores.',
-        database: 'No guardamos una base de datos de jugadores, y no vendemos ni compartimos datos sobre ti.',
+        database: 'Solo guardamos lo que se indica en esta página, y no vendemos ni compartimos datos sobre ti.',
         public:
           'Tus boletos son públicos en Solana, por diseño: eso es lo que permite a cualquiera comprobar el juego.',
         controller: '{operator} gestiona el sitio y es responsable de los datos que trata.',
@@ -1734,6 +1746,11 @@ const es: Dict = {
         profile: 'Tu perfil',
         profileBody:
           'Si creas un perfil, nuestro servidor lo guarda asociado a la dirección de tu billetera: tu nombre de usuario, tu bandera, tu imagen (una generada, o la que subas, reducida a 64 píxeles) y cuándo confirmaste que tienes 18 años o más. Es público: cualquiera puede consultarlo con tu dirección, y todos en el sitio lo ven junto a tus apuestas y tus premios. Para iniciar sesión, tu billetera firma un mensaje que menciona este sitio, tu dirección, tu confirmación 18+ y una caducidad 30 días después. Tu navegador guarda esa firma y la envía cuando visitas el sitio; nuestro servidor la comprueba y no la guarda. Puedes cambiar tu perfil en cualquier momento; para que lo eliminemos, escribe a {email}.',
+        chat: 'Chats',
+        chatBody:
+          'Si escribes en el chat de una mesa o en el chat del sitio, nuestro servidor guarda tu línea con tu dirección de billetera y la hora, entre las últimas 50 líneas de ese chat, y todo el sitio la ve con tu nombre de perfil y tu foto. El operador puede quitar líneas y banear una billetera que incumpla las normas: una billetera baneada ya no puede escribir, invitar a nadie ni cambiar su perfil, y sus líneas salen del chat del sitio.',
+        reportBody:
+          'Si reportas una línea del chat, nuestro servidor guarda tu dirección de billetera con la línea, la dirección de su autor y la hora, entre los últimos 200 reportes, para que la lea el operador.',
         price: 'El precio del SOL',
         priceBody:
           'Para mostrar los pozos en dólares, nuestro servidor obtiene el precio del SOL de Coinbase, o de CoinGecko si Coinbase no responde, y lo guarda en caché durante un minuto. Estas solicitudes salen de nuestro servidor y no llevan nada sobre ti.',
@@ -1757,7 +1774,7 @@ const es: Dict = {
       },
       browser: {
         title: 'Qué se queda en tu navegador',
-        body: 'La app guarda algunos ajustes en el almacenamiento local de tu navegador: tu tema, tu última billetera, tu inicio de sesión, tu elección de país, el ajuste de sonido, tu idioma y el aspecto del tablero de Queens. La página {cookies} los enumera.',
+        body: 'La app guarda algunos ajustes en el almacenamiento local de tu navegador: tu tema, tu última billetera, tu inicio de sesión, tu elección de país, el ajuste de sonido, tu idioma, el aspecto del tablero de Queens y los jugadores que silenciaste. La página {cookies} los enumera.',
         cache:
           'Para abrirse sin conexión, la app también guarda copias de las páginas que visitas y de sus propios archivos en el almacenamiento de caché de tu navegador. Cada nueva versión del sitio las reemplaza.',
       },
@@ -1831,6 +1848,10 @@ const es: Dict = {
         queensLook: {
           holds: 'Las piezas y el tablero que elegiste para el tablero 3D de Queens.',
           when: 'Cuando los eliges sobre una partida de Queens.',
+        },
+        muted: {
+          holds: 'Los jugadores que silenciaste: sus líneas de chat e invitaciones quedan ocultas en este dispositivo.',
+          when: 'Cuando silencias o quitas el silencio a un jugador en un chat.',
         },
       },
       clear: {

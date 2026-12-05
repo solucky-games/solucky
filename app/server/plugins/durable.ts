@@ -58,6 +58,8 @@ export default defineNitroPlugin((nitro) => {
     useStorage().mount('poker', durableDriver('pk:'));
     // Baccarat's copies of its tables, watchers and chat (server/utils/baccaratRoom.ts).
     useStorage().mount('baccarat', durableDriver('bc:'));
+    // The site's chat (server/utils/chat.ts).
+    useStorage().mount('chat', durableDriver('ch:'));
   });
   // The object's one alarm is the card tables' clock: turns out of time, the next hand, a table to settle.
   nitro.hooks.hook('cloudflare:durable:alarm', async () => {

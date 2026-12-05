@@ -38,6 +38,7 @@ import {
   viewOf,
   wakeAt,
 } from './blackjack';
+import { chatLine, isBanned } from './chat';
 import { liveSockets, wakeBy } from './durable';
 import type { ServerMessage } from './live';
 import { roomWatchers, send, type Watcher } from './room';
@@ -360,7 +361,8 @@ export async function sayBlackjack(peer: string, channel: 'v' | 'p', text: strin
   await inTurn(`c:${id}`, async () => {
     const table = m ? await load(m) : null;
     if (m ? !table || (channel === 'p' && seatOf(table, a) === -1) : channel !== 'v') return;
-    const line: BlackjackChat = { c: channel, who: await whoOf(a), m: text, at: Date.now() };
+    const line = await chatLine(a, channel, text);
+    if (!line) return;
     const chat = (await store().getItem<BlackjackChat[]>(`c:${id}`)) ?? [];
     await store().setItem(`c:${id}`, [...chat, line].slice(-CHAT_KEPT));
     await toAll(id, { t: 'bj', id, c: [line] });
@@ -371,7 +373,7 @@ export async function sayBlackjack(peer: string, channel: 'v' | 'p', text: strin
 export async function inviteBlackjack(peer: string, to: string) {
   const { m, a } = await watcherOf(peer);
   const table = m && a ? await load(m) : null;
-  if (!table || table.status !== 'open' || seatOf(table, a!) === -1 || a === to) return;
+  if (!table || table.status !== 'open' || seatOf(table, a!) === -1 || a === to || (await isBanned(a!))) return;
   const message: ServerMessage = { t: 'bj', inv: { from: await whoOf(a!), id: table.id, terms: table.terms } };
   const sockets = liveSockets();
   for (const [socket, address] of Object.entries(await watchersOf(LOBBY, sockets)))

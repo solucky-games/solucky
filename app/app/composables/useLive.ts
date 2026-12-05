@@ -30,7 +30,7 @@ export type LiveEvent =
   | { t: 'bet'; g: number }
   /** A player with a profile signed in. */
   | { t: 'login'; who: Who; online: number }
-  | Extract<ServerMessage, { t: 'signup' | 'play' | 'win' | 'bj' | 'bc' | 'qm' | 'pk' }>;
+  | Extract<ServerMessage, { t: 'signup' | 'play' | 'win' | 'bj' | 'bc' | 'qm' | 'qc' | 'pk' | 'chat' }>;
 
 type ServerMessage =
   | { t: 'hello'; id: string; online: number; peers: LivePeer[] }
@@ -63,12 +63,16 @@ type ServerMessage =
   | { t: 'bc'; inv: BaccaratInvite }
   /** The Queens match at address `m` changed on-chain (useQueens reads it). */
   | { t: 'qm'; m: string }
+  /** A player opened Queens match `m` for wallet `to` alone (AppLive tells that wallet). */
+  | { t: 'qc'; to: string; from: Who; m: string }
   /** Poker (usePoker): the list of tables, or the table `id` as you see it, lines of its chat, or its news. */
   | { t: 'pk'; l: PokerSummary[] }
   | { t: 'pk'; id: string; v: PokerView | null }
   | { t: 'pk'; id: string; c: PokerChat[]; all?: boolean }
   | { t: 'pk'; id: string; h: PokerHand[]; all?: boolean }
-  | { t: 'pk'; id: string; n: PokerNews };
+  | { t: 'pk'; id: string; n: PokerNews }
+  /** The site's chat (AppChat): new lines, or all of them after the operator removed some. */
+  | { t: 'chat'; c: PokerChat[]; all?: boolean };
 
 const HEARTBEAT_MS = 20_000;
 /** The keypad counts as "in use" this long after the last key. */
@@ -191,7 +195,9 @@ export function useLive() {
       case 'bj':
       case 'bc':
       case 'qm':
+      case 'qc':
       case 'pk':
+      case 'chat':
         emit(message);
         break;
     }

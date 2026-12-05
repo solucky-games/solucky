@@ -33,6 +33,7 @@ import {
 
 import type { PokerChat, PokerHand, PokerMove, PokerNews, PokerSummary } from '../../app/utils/poker';
 import type { Who } from '../../app/utils/profile';
+import { chatLine } from './chat';
 import { liveSockets, wakeBy } from './durable';
 import type { ServerMessage } from './live';
 import { notifyPoker } from './notify';
@@ -524,7 +525,8 @@ export async function sayPoker(peer: string, channel: 'v' | 'p', text: string) {
   await inTurn(`c:${m}`, async () => {
     const table = await load(m);
     if (!table || (channel === 'p' && seatOf(table, a) === -1)) return;
-    const line: PokerChat = { c: channel, who: await whoOf(a), m: text, at: Date.now() };
+    const line = await chatLine(a, channel, text);
+    if (!line) return;
     const chat = (await store().getItem<PokerChat[]>(`c:${m}`)) ?? [];
     await store().setItem(`c:${m}`, [...chat, line].slice(-CHAT_KEPT));
     await toTable(m, { t: 'pk', id: m, c: [line] });

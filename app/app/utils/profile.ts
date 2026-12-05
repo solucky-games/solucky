@@ -34,13 +34,14 @@ export const NAME_PATTERN = /^[A-Za-z0-9_]{3,15}$/;
  */
 const RESERVED_NAMES = new Set<string>([
   ...GAME_SLUGS,
-  ...['poker', 'blackjack', 'baccarat', 'queens', 'lottery', 'info', 'legal', 'rounds', 'play', 'api'],
-  ...['admin', 'solucky', 'nexow'],
+  ...['poker', 'blackjack', 'baccarat', 'queens', 'lottery', 'info', 'legal', 'rounds', 'play', 'api', 'leaderboard'],
 ]);
+/** Nor any name that passes for the site's staff. */
+const STAFF = /admin|support|official|moderator|helpdesk|solucky|nexow/;
 
 export function isReservedName(name: string): boolean {
   const key = name.toLowerCase();
-  return key.startsWith('_') || RESERVED_NAMES.has(key);
+  return key.startsWith('_') || RESERVED_NAMES.has(key) || STAFF.test(key);
 }
 
 /** How long one signature keeps a device signed in. */

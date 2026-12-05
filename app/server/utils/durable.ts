@@ -109,7 +109,7 @@ export async function forwardToDurable(event: H3Event): Promise<Response | undef
  */
 export function broadcast(message: ServerMessage, event?: H3Event) {
   const data = JSON.stringify(message);
-  for (const socket of cloudflareOf(event)?.context?.getWebSockets?.() ?? localPeers) {
+  for (const socket of cloudflareOf(event)?.context?.getWebSockets?.() ?? liveSockets().values()) {
     try {
       socket.send(data);
     } catch {

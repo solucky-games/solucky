@@ -172,8 +172,6 @@ export async function saveProfile(
 ): Promise<{ profile: Profile; created: boolean } | 'taken' | 'invalid'> {
   const storage = profiles();
   const key = input.name.toLowerCase();
-  // A player's page is `/<name>`: the site's own pages keep theirs.
-  if (isReservedName(key)) return 'taken';
   const version = input.image
     ? Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input.image)))
         .subarray(0, 8)
@@ -187,6 +185,8 @@ export async function saveProfile(
       storage.getItem<Profile>(`a:${address}`),
     ]);
     if (holder && holder !== address) return 'taken';
+    // A player's page is `/<name>`: the site's own pages keep theirs. A name reserved after it was claimed stays its holder's.
+    if (isReservedName(key) && holder !== address) return 'taken';
     const av: Avatar | undefined = version
       ? { v: version }
       : input.seed !== undefined

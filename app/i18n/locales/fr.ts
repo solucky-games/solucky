@@ -864,6 +864,13 @@ const fr: Dict = {
       empty: 'Rien n’a encore été dit.',
       signIn: 'Connecte-toi pour écrire.',
       playersOnly: 'Seuls les joueurs de la table écrivent ici.',
+      page: 'Sa page',
+      mute: 'Mettre en sourdine',
+      unmute: 'Rétablir',
+      report: 'Signaler cette ligne',
+      reported: 'Signalement envoyé à l’opérateur.',
+      reportFailed: 'Le signalement n’a pas pu être envoyé.',
+      muted: 'En sourdine',
     },
     history: {
       title: 'Mains jouées',
@@ -1228,6 +1235,11 @@ const fr: Dict = {
   share: {
     label: 'Partager',
     copied: 'Lien copié',
+  },
+
+  siteChat: {
+    title: 'Chat',
+    description: 'Tout le site le lit ; les joueurs avec un profil y écrivent.',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1714,7 +1726,7 @@ const fr: Dict = {
         cookies:
           'Le site ne dépose aucun cookie et ne charge aucun outil d’analyse, aucune publicité ni aucun traceur.',
         database:
-          'Nous ne tenons pas de base de données des joueurs, et nous ne vendons ni ne partageons de données sur toi.',
+          'Nous ne gardons que ce que cette page indique, et nous ne vendons ni ne partageons de données sur toi.',
         public:
           'Tes tickets sont publics sur Solana, par conception : c’est ce qui permet à n’importe qui de vérifier le jeu.',
         controller: '{operator} gère le site et est responsable des données qu’il traite.',
@@ -1741,6 +1753,11 @@ const fr: Dict = {
         profile: 'Ton profil',
         profileBody:
           'Si tu crées un profil, notre serveur l’enregistre sous l’adresse de ton portefeuille : ton nom d’utilisateur, ton drapeau, ton image (une image générée, ou celle que tu importes, réduite à 64 pixels) et la date à laquelle tu as confirmé avoir 18 ans ou plus. Il est public : n’importe qui peut le consulter à partir de ton adresse, et tout le monde sur le site le voit à côté de tes mises et de tes gains. Pour te connecter, ton portefeuille signe un message qui mentionne ce site, ton adresse, ta confirmation 18+ et une expiration 30 jours plus tard. Ton navigateur garde cette signature et l’envoie quand tu visites le site ; notre serveur la vérifie et ne la conserve pas. Tu peux modifier ton profil à tout moment ; pour le faire supprimer, écris à {email}.',
+        chat: 'Les chats',
+        chatBody:
+          'Si tu écris dans le chat d’une table ou dans le chat du site, notre serveur garde ta ligne avec l’adresse de ton portefeuille et l’heure, parmi les 50 dernières lignes de ce chat, et tout le site la voit avec ton nom de profil et ton image. L’opérateur peut retirer des lignes et bannir un portefeuille qui enfreint les règles : un portefeuille banni ne peut plus écrire, inviter personne ni modifier son profil, et ses lignes quittent le chat du site.',
+        reportBody:
+          'Si tu signales une ligne du chat, notre serveur garde l’adresse de ton portefeuille avec la ligne, l’adresse de son auteur et l’heure, parmi les 200 derniers signalements, pour que l’opérateur les lise.',
         price: 'Le prix du SOL',
         priceBody:
           'Pour afficher les cagnottes en dollars, notre serveur récupère le prix du SOL auprès de Coinbase, ou de CoinGecko si Coinbase ne répond pas, et le met en cache pendant une minute. Ces requêtes partent de notre serveur et ne contiennent rien sur toi.',
@@ -1764,7 +1781,7 @@ const fr: Dict = {
       },
       browser: {
         title: 'Ce qui reste dans ton navigateur',
-        body: 'L’appli garde quelques réglages dans le stockage local de ton navigateur : ton thème, ton dernier portefeuille, ta connexion, ton choix de pays, le réglage du son, ta langue et l’apparence du plateau de Queens. La page {cookies} les liste.',
+        body: 'L’appli garde quelques réglages dans le stockage local de ton navigateur : ton thème, ton dernier portefeuille, ta connexion, ton choix de pays, le réglage du son, ta langue, l’apparence du plateau de Queens et les joueurs que tu as mis en sourdine. La page {cookies} les liste.',
         cache:
           'Pour s’ouvrir sans connexion, l’appli garde aussi des copies des pages que tu visites et de ses propres fichiers dans le stockage de cache de ton navigateur. Chaque nouvelle version du site les remplace.',
       },
@@ -1839,6 +1856,11 @@ const fr: Dict = {
         queensLook: {
           holds: 'Les pièces et le plateau choisis pour le plateau 3D de Queens.',
           when: 'Quand tu les choisis au-dessus d’une partie de Queens.',
+        },
+        muted: {
+          holds:
+            'Les joueurs que tu as mis en sourdine : leurs lignes de chat et leurs invitations restent masquées sur cet appareil.',
+          when: 'Quand tu mets un joueur en sourdine dans un chat, ou l’en retires.',
         },
       },
       clear: {

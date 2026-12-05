@@ -34,6 +34,7 @@ import {
   unwatchBlackjack,
   watchBlackjack,
 } from '../utils/blackjackRoom';
+import { saySite } from '../utils/chat';
 import { localPeers } from '../utils/durable';
 import { allow, LIVE_TOPIC, parseClientMessage, type ServerMessage } from '../utils/live';
 import { actPoker, lobbyPoker, sayPoker, syncPoker, unwatchPoker, watchPoker } from '../utils/pokerRoom';
@@ -88,6 +89,12 @@ export default defineWebSocketHandler({
     const message = parseClientMessage(raw.text());
     if (!message) return;
 
+    if (message.t === 'chat') {
+      if (!allow(state.chat, Date.now(), 5, 0.25)) return;
+      if (await verifyProof(message.proof, new URL(peer.request.url ?? 'http://localhost').host))
+        await saySite(message.proof.address, message.s);
+      return;
+    }
     if (message.t === 'pk' || message.t === 'bj' || message.t === 'bc') {
       // A line of chat (or an invitation) every four seconds, five at once; two other messages a second, twelve at once.
       const chat = message.a === 'say' || message.a === 'invite';

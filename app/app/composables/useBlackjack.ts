@@ -40,6 +40,7 @@ export interface NewBlackjackTable {
 export function useBlackjack(id: Ref<string | null>) {
   const { t } = useI18n();
   const { status, onEvent } = useLive();
+  const { isMuted } = useMuted();
   const { client, programAddress } = useSolana();
   const { address: wallet, refreshBalance } = useWallet();
   const { signedIn, logIn, me } = useProfile();
@@ -88,8 +89,9 @@ export function useBlackjack(id: Ref<string | null>) {
     if (event.t !== 'bj') return;
     if ('l' in event) tables.value = event.l;
     else if ('p' in event) people.value = event.p;
-    else if ('inv' in event) for (const listener of invites) listener(event.inv);
-    else if (event.id !== (id.value ?? 'lobby')) return;
+    else if ('inv' in event) {
+      if (!isMuted(event.inv.from.a)) for (const listener of invites) listener(event.inv);
+    } else if (event.id !== (id.value ?? 'lobby')) return;
     else if ('v' in event) {
       view.value = event.v;
       seenAt = now.value = Date.now();

@@ -858,6 +858,13 @@ const id: Dict = {
       empty: 'Belum ada pesan.',
       signIn: 'Masuk untuk menulis.',
       playersOnly: 'Hanya pemain di meja yang menulis di sini.',
+      page: 'Halaman pemain',
+      mute: 'Bisukan',
+      unmute: 'Batalkan bisu',
+      report: 'Laporkan baris ini',
+      reported: 'Laporan terkirim ke operator.',
+      reportFailed: 'Laporan tidak bisa dikirim.',
+      muted: 'Dibisukan',
     },
     history: {
       title: 'Tangan yang dimainkan',
@@ -1223,6 +1230,11 @@ const id: Dict = {
   share: {
     label: 'Bagikan',
     copied: 'Tautan disalin',
+  },
+
+  siteChat: {
+    title: 'Obrolan',
+    description: 'Semua orang di situs bisa membacanya; pemain dengan profil bisa menulis.',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1704,7 +1716,8 @@ const id: Dict = {
         title: 'Singkatnya',
         account: 'Tidak ada akun, email, atau pendaftaran. Kamu bermain dengan dompet.',
         cookies: 'Situs ini tidak memasang cookie dan tidak memuat analitik, iklan, atau pelacak.',
-        database: 'Kami tidak menyimpan basis data pemain, dan kami tidak menjual atau membagikan data tentang dirimu.',
+        database:
+          'Kami hanya menyimpan yang dicantumkan halaman ini, dan kami tidak menjual atau membagikan data tentang dirimu.',
         public:
           'Tiketmu bersifat publik di Solana, memang dirancang begitu: itulah yang memungkinkan siapa pun memeriksa permainannya.',
         controller: '{operator} menjalankan situs ini dan bertanggung jawab atas data yang ditanganinya.',
@@ -1731,6 +1744,11 @@ const id: Dict = {
         profile: 'Profilmu',
         profileBody:
           'Jika kamu membuat profil, server kami menyimpannya di bawah alamat dompetmu: nama penggunamu, benderamu, gambarmu (gambar yang dibuat otomatis, atau yang kamu unggah, diperkecil menjadi 64 piksel), dan kapan kamu mengonfirmasi bahwa usiamu 18 tahun atau lebih. Profil ini publik: siapa pun bisa mencarinya lewat alamatmu, dan semua orang di situs melihatnya di samping taruhan dan kemenanganmu. Untuk masuk, dompetmu menandatangani pesan yang menyebutkan situs ini, alamatmu, konfirmasi 18+ milikmu, dan masa berlaku yang berakhir 30 hari kemudian. Browser-mu menyimpan tanda tangan itu dan mengirimkannya saat kamu berkunjung; server kami memeriksanya dan tidak menyimpannya. Kamu bisa mengubah profilmu kapan saja; untuk menghapusnya, kirim email ke {email}.',
+        chat: 'Obrolan',
+        chatBody:
+          'Jika kamu menulis di obrolan meja atau obrolan situs, server kami menyimpan barismu beserta alamat dompetmu dan waktunya, di antara 50 baris terakhir obrolan itu, dan semua orang di situs melihatnya dengan nama profil dan gambarmu. Operator bisa menghapus baris dan memblokir dompet yang melanggar aturan: dompet yang diblokir tidak bisa lagi menulis, mengundang siapa pun, atau mengubah profilnya, dan barisnya keluar dari obrolan situs.',
+        reportBody:
+          'Jika kamu melaporkan baris obrolan, server kami menyimpan alamat dompetmu beserta baris itu, alamat penulisnya, dan waktunya, di antara 200 laporan terakhir, untuk dibaca operator.',
         price: 'Harga SOL',
         priceBody:
           'Untuk menampilkan pot dalam dolar, server kami mengambil harga SOL dari Coinbase, atau dari CoinGecko jika Coinbase tidak menjawab, lalu menyimpannya di cache selama satu menit. Permintaan ini berasal dari server kami dan tidak membawa apa pun tentang dirimu.',
@@ -1754,7 +1772,7 @@ const id: Dict = {
       },
       browser: {
         title: 'Apa yang tetap ada di browser-mu',
-        body: 'Aplikasi menyimpan beberapa pengaturan di penyimpanan lokal browser-mu: tema, dompet terakhir, sesi masukmu, pilihan negara, pengaturan suara, bahasamu, dan tampilan papan Queens. Halaman {cookies} mencantumkannya.',
+        body: 'Aplikasi menyimpan beberapa pengaturan di penyimpanan lokal browser-mu: tema, dompet terakhir, sesi masukmu, pilihan negara, pengaturan suara, bahasamu, tampilan papan Queens, dan pemain yang kamu bisukan. Halaman {cookies} mencantumkannya.',
         cache:
           'Agar bisa dibuka tanpa koneksi, aplikasi juga menyimpan salinan halaman yang kamu kunjungi dan file-filenya sendiri di penyimpanan cache browser-mu. Setiap versi baru situs menggantikannya.',
       },
@@ -1829,6 +1847,10 @@ const id: Dict = {
         queensLook: {
           holds: 'Bidak dan papan yang kamu pilih untuk papan 3D Queens.',
           when: 'Saat kamu memilihnya di atas pertandingan Queens.',
+        },
+        muted: {
+          holds: 'Pemain yang kamu bisukan: baris obrolan dan undangan mereka tetap tersembunyi di perangkat ini.',
+          when: 'Saat kamu membisukan atau membatalkan bisu seorang pemain di obrolan.',
         },
       },
       clear: {

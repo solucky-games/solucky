@@ -87,6 +87,18 @@ describe('live table protocol', () => {
     expect(parseClientMessage(JSON.stringify({ t: 'bet', g: 0, p: 1, n: many }))).toEqual({ t: 'bet', g: 0 });
   });
 
+  it('takes a line of the site chat only with a sign-in proof, as one line of plain text', () => {
+    const proof = { address: '11111111111111111111111111111111', expires: 1_900_000_000, signature: 'c2ln' };
+    expect(parseClientMessage(JSON.stringify({ t: 'chat', s: '  gg\n\u0007 all ', proof }))).toEqual({
+      t: 'chat',
+      s: 'gg all',
+      proof,
+    });
+    expect(parseClientMessage(JSON.stringify({ t: 'chat', s: 'gg' }))).toBeNull();
+    expect(parseClientMessage(JSON.stringify({ t: 'chat', s: ' \n ', proof }))).toBeNull();
+    expect(parseClientMessage(JSON.stringify({ t: 'chat', s: 'x'.repeat(500), proof }))).toBeNull();
+  });
+
   it('accepts a Queens nudge for a match address only', () => {
     const m = 'JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF';
     expect(parseClientMessage(JSON.stringify({ t: 'qm', m, f: 1, to: 2 }))).toEqual({ t: 'qm', m });
