@@ -1,9 +1,10 @@
 import { generateKeyPair, getAddressFromPublicKey, signBytes } from '@solana/kit';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { avatarSrc, NAME_PATTERN, nameOf, pixelAvatar, seedOf, signInMessage } from '../app/utils/profile';
 import {
   MAX_IDS,
+  mintedTo,
   parseIds,
   parseImage,
   parseProfileInput,
@@ -104,6 +105,20 @@ describe('profiles', () => {
     const address = '11111111111111111111111111111111';
     expect(avatarSrc({ a: address, av: null })).toBe(pixelAvatar(seedOf(address)));
     expect(avatarSrc({ a: address, av: { v: 'abc' } })).toBe(`/api/pfp/${address}?v=abc`);
+  });
+
+  it('does not take a new name on trust when the chain cannot be read', async () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({
+      rpcUpstream: 'http://127.0.0.1:9',
+      public: { programId: '', cluster: 'devnet' },
+    }));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      expect(await mintedTo('ana', '11111111111111111111111111111111')).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
   });
 });
 

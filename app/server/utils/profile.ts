@@ -106,8 +106,13 @@ export function parseProfileInput(value: unknown): ProfileInput | null {
 
 const profiles = () => useStorage('profiles');
 
-/** Whether `owner` holds `name` on-chain: the program's username account, lowercase. */
-export async function mintedTo(name: string, owner: string): Promise<boolean> {
+/**
+ * Whether `owner` holds `name` on-chain: the program's username account,
+ * lowercase. Null when the cluster could not be read (the public endpoints
+ * refuse Cloudflare Workers: the Worker needs NUXT_RPC_UPSTREAM): the name is
+ * then not taken on trust.
+ */
+export async function mintedTo(name: string, owner: string): Promise<boolean | null> {
   const config = useRuntimeConfig();
   const programAddress = config.public.programId ? toAddress(config.public.programId) : SOLUCKY_PROGRAM_ADDRESS;
   const [pda] = await findUsernamePda({ name: name.toLowerCase() }, { programAddress });
@@ -115,11 +120,8 @@ export async function mintedTo(name: string, owner: string): Promise<boolean> {
     const account = await fetchMaybeUsername(createSolanaRpc(serverRpcUrl(config)), pda, { commitment: 'confirmed' });
     return account.exists && account.data.owner === owner;
   } catch (error) {
-    // ponytail: fails open when the server cannot reach the cluster (the public
-    // endpoints refuse Cloudflare Workers); the app mints first anyway. Strict
-    // once the Worker has NUXT_RPC_UPSTREAM.
     console.warn('Username not checked on-chain: no RPC', error);
-    return true;
+    return null;
   }
 }
 

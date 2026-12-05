@@ -3,7 +3,8 @@ import { getProfile, mintedTo, parseProfileInput, parseProof, saveProfile, verif
 
 /**
  * Saves the signed-in player's profile: their username (409 when someone else
- * holds it, 403 when a new one is not minted to them on-chain), flag and
+ * holds it, 403 when a new one is not minted to them on-chain, 503 when the
+ * chain could not be read to tell), flag and
  * picture. The first save tells the whole site a new player joined. Runs in
  * the Durable Object, where names are claimed.
  */
@@ -18,8 +19,11 @@ export default defineEventHandler(async (event) => {
   if (!input) throw createError({ statusCode: 400, statusMessage: 'Not a profile' });
   // A name the profile already has stays; a new one is the wallet's on-chain.
   const current = await getProfile(proof.address);
-  if (current?.name.toLowerCase() !== input.name.toLowerCase() && !(await mintedTo(input.name, proof.address)))
-    throw createError({ statusCode: 403, statusMessage: 'Name not minted' });
+  if (current?.name.toLowerCase() !== input.name.toLowerCase()) {
+    const minted = await mintedTo(input.name, proof.address);
+    if (minted === null) throw createError({ statusCode: 503, statusMessage: 'Name not checked' });
+    if (!minted) throw createError({ statusCode: 403, statusMessage: 'Name not minted' });
+  }
 
   const saved = await saveProfile(proof.address, input);
   if (saved === 'taken') throw createError({ statusCode: 409, statusMessage: 'Name taken' });
