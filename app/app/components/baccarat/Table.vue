@@ -143,7 +143,7 @@ const pot = computed(() => (hand.value ? BigInt(hand.value.pot) : BigInt(props.v
 /** A chip for each entry in the pot, until the hand pays it out. */
 const chips = computed(() => (settled.value && hand.value ? 0 : taken.value));
 
-const name = (who: Who) => (who.name ? `@${who.name}` : shortAddress(who.a, 4));
+const name = (who: Who) => nameOf(who.name, who.a);
 const outcome = computed(() => {
   if (!hand.value || !settled.value) return null;
   return t({ player: 'baccarat.playerWins', banker: 'baccarat.bankerWins', tie: 'baccarat.tie' }[hand.value.outcome]);

@@ -5,6 +5,8 @@
  */
 import { GAME_SLUGS } from '@solucky/client';
 
+import { shortAddress } from './format';
+
 /** A player's picture: a generated one's seed, or an uploaded image's version. */
 export type Avatar = { s: number } | { v: string };
 
@@ -16,6 +18,11 @@ export interface Who {
   name: string | null;
   cc: string | null;
   av: Avatar | null;
+}
+
+/** A player as the pages write them: `@name`, or the short address without a profile. */
+export function nameOf(name: string | null | undefined, address: string, size = 4): string {
+  return name ? `@${name}` : shortAddress(address, size);
 }
 
 /** 3 to 15 letters, digits or underscores; unique whatever the case. */

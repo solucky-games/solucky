@@ -8,6 +8,7 @@ import { type Match, MatchResult, MatchStatus, QUEENS_CLOCKS, SLOT_MS } from '@s
  * how the game plays.
  */
 const { t } = useI18n();
+const { named } = useWho();
 const localePath = useLocalePath();
 const title = computed(() => `${t('games.queens.name')} · S☉Lucky`);
 const description = computed(() => t('games.queens.description'));
@@ -39,7 +40,7 @@ function statusOf({ data }: Account<Match>): string {
 function resultOf(data: Match): string {
   if (data.result === MatchResult.Draw) return t('queens.drawn');
   const winner = data.players[data.result === MatchResult.Seat0 ? 0 : 1]!;
-  return t('queens.wonBy', { player: shortAddress(winner), amount: formatSol(data.payout) });
+  return t('queens.wonBy', { player: named(winner), amount: formatSol(data.payout) });
 }
 
 const rules = ['deal', 'moves', 'first', 'win', 'draw', 'clock', 'pay', 'chain'] as const;
@@ -136,7 +137,7 @@ const rules = ['deal', 'moves', 'first', 'win', 'draw', 'clock', 'pay', 'chain']
             <NuxtLink :to="matchPath(m.address)" class="block rounded-2xl px-4 py-3 shadow-(--neu-in-sm)">
               <span class="block text-sm font-medium">{{ modeOf(m.data) }}</span>
               <span class="block font-mono text-xs text-muted" dir="ltr">
-                {{ shortAddress(m.data.players[0]!) }} · {{ shortAddress(m.data.players[1]!) }}
+                {{ named(m.data.players[0]!) }} · {{ named(m.data.players[1]!) }}
               </span>
             </NuxtLink>
           </li>

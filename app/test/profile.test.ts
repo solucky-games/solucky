@@ -1,8 +1,16 @@
 import { generateKeyPair, getAddressFromPublicKey, signBytes } from '@solana/kit';
 import { describe, expect, it } from 'vitest';
 
-import { avatarSrc, NAME_PATTERN, pixelAvatar, seedOf, signInMessage } from '../app/utils/profile';
-import { parseImage, parseProfileInput, parseProof, type Proof, verifyProof } from '../server/utils/profile';
+import { avatarSrc, NAME_PATTERN, nameOf, pixelAvatar, seedOf, signInMessage } from '../app/utils/profile';
+import {
+  MAX_IDS,
+  parseIds,
+  parseImage,
+  parseProfileInput,
+  parseProof,
+  type Proof,
+  verifyProof,
+} from '../server/utils/profile';
 import { parsePaid } from '../server/utils/durable';
 
 const HOST = 'solucky.me';
@@ -46,6 +54,28 @@ describe('profiles', () => {
     for (const name of ['abc', 'Lucky_Pirate_99', 'A_1']) expect(NAME_PATTERN.test(name)).toBe(true);
     for (const name of ['ab', 'sixteen_letters_', 'no spaces', 'ñandú', '<b>', ''])
       expect(NAME_PATTERN.test(name)).toBe(false);
+  });
+
+  it('writes a player as @name, or a short address without one', () => {
+    const address = 'AULjrhTVZLbFgBnmJ5zyi9tG4YyqXsHJtzc4mrwbiMaz';
+    expect(nameOf('ana', address)).toBe('@ana');
+    expect(nameOf(null, address)).toBe('AULj…iMaz');
+    expect(nameOf(undefined, address)).toBe('AULj…iMaz');
+  });
+
+  it('looks up at most a hundred real addresses at once, each once', () => {
+    const address = 'AULjrhTVZLbFgBnmJ5zyi9tG4YyqXsHJtzc4mrwbiMaz';
+    expect(parseIds([address, address])).toEqual([address]);
+    expect(parseIds(Array.from({ length: MAX_IDS }, () => address))).toEqual([address]);
+    for (const bad of [
+      [],
+      [address, 'ana'],
+      [address, 7],
+      Array.from({ length: MAX_IDS + 1 }, () => address),
+      address,
+      null,
+    ])
+      expect(parseIds(bad)).toBeNull();
   });
 
   it('keeps only real flags, seeds and pictures', () => {

@@ -89,12 +89,11 @@ const facts = computed(() => {
   ].filter((fact): fact is string => !!fact);
 });
 
-const who = (news: { who: { name: string | null; a: string } | null; a: string }) =>
-  news.who?.name ? `@${news.who.name}` : shortAddress(news.a, 4);
+const who = (news: { who: { name: string | null; a: string } | null; a: string }) => nameOf(news.who?.name, news.a);
 const places = computed(() =>
   (view.value?.places ?? []).map((address, i) => {
     const at = view.value!.seats.find((s) => s?.a === address);
-    return t('poker.place', { n: i + 1, name: at?.who?.name ? `@${at.who.name}` : shortAddress(address, 4) });
+    return t('poker.place', { n: i + 1, name: nameOf(at?.who?.name, address) });
   }),
 );
 

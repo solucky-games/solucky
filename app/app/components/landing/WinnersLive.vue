@@ -9,6 +9,7 @@ import { countryFromBytes, flagEmoji, GAME_SLUGS, type GameKind, isLottery } fro
 const props = defineProps<{ kind: number }>();
 
 const { t } = useI18n();
+const { named } = useWho();
 const localePath = useLocalePath();
 const intl = useIntlLocale();
 const price = useSolPrice();
@@ -87,7 +88,7 @@ const totals = computed(() => winTotals(settled.value));
               }}</template>
               <template v-else>{{ t('home.winners.found') }}</template>
             </span>
-            <span dir="ltr">{{ shortAddress(win.round.data.winner) }}</span>
+            <span dir="ltr">{{ named(win.round.data.winner) }}</span>
           </p>
         </NuxtLink>
       </li>

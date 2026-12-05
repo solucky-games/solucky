@@ -20,7 +20,7 @@ const toast = useToast();
 const sound = useSound();
 const { address } = useWallet();
 
-const name = (who: Who) => `${flagEmoji(who.cc)} ${who.name ? `@${who.name}` : shortAddress(who.a, 4)}`;
+const name = (who: Who) => `${flagEmoji(who.cc)} ${nameOf(who.name, who.a)}`;
 const avatar = (who: Who) => ({ src: avatarSrc(who), alt: '', ui: { image: '[image-rendering:pixelated]' } });
 const game = (kind: number) => t(`games.${GAME_SLUGS[kind as keyof typeof GAME_SLUGS]}.name`);
 

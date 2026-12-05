@@ -31,8 +31,7 @@ const status = (table: PokerSummary) =>
       : table.lateMs
         ? { label: t('poker.lobby.statusLate'), color: 'warning' as const }
         : { label: t('poker.lobby.statusPlaying'), color: 'primary' as const };
-const creator = (table: PokerSummary) =>
-  table.creator?.name ? `@${table.creator.name}` : shortAddress(table.creator?.a ?? '', 4);
+const creator = (table: PokerSummary) => nameOf(table.creator?.name, table.creator?.a ?? '');
 </script>
 
 <template>

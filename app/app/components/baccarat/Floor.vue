@@ -34,8 +34,7 @@ const status = (table: BaccaratView) =>
     : table.status === 'open' || hasHandsLeft(table)
       ? ({ label: t('baccarat.floor.open'), color: 'success' } as const)
       : ({ label: t('baccarat.floor.over'), color: 'neutral' } as const);
-const creator = (table: BaccaratView) =>
-  table.creator.name ? `@${table.creator.name}` : shortAddress(table.creator.a, 4);
+const creator = (table: BaccaratView) => nameOf(table.creator.name, table.creator.a);
 </script>
 
 <template>

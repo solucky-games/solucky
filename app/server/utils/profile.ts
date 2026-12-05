@@ -138,6 +138,16 @@ export async function findProfile(id: string): Promise<{ address: string; profil
   return address && profile ? { address, profile } : null;
 }
 
+/** Most profiles one `POST /api/profiles` looks up. */
+export const MAX_IDS = 100;
+
+/** A batch of wallet addresses to look up, without repeats, or null if any is not an address. */
+export function parseIds(value: unknown): string[] | null {
+  if (!Array.isArray(value) || !value.length || value.length > MAX_IDS) return null;
+  if (!value.every((id) => typeof id === 'string' && isAddress(id))) return null;
+  return [...new Set(value as string[])];
+}
+
 /** How a player shows up: their profile if they have one, else their address and `cc`. */
 export async function whoOf(address: string, cc: string | null = null): Promise<Who> {
   const profile = await getProfile(address);

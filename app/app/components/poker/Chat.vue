@@ -55,7 +55,7 @@ function send() {
   text.value = '';
   pinned = true;
 }
-const name = (line: PokerChat) => (line.who.name ? `@${line.who.name}` : shortAddress(line.who.a, 4));
+const name = (line: PokerChat) => nameOf(line.who.name, line.who.a);
 </script>
 
 <template>

@@ -9,6 +9,7 @@ import { armyOf, kindOf, MatchResult, MatchStatus, Piece, seatOf } from '@soluck
  * played, then the result, what it paid, and a rematch.
  */
 const { t } = useI18n();
+const { named } = useWho();
 const route = useRoute();
 const localePath = useLocalePath();
 const title = computed(() => `${t('games.queens.name')} · S☉Lucky`);
@@ -76,7 +77,7 @@ const headline = computed(() => {
   if (data.result === MatchResult.Draw) return t('queens.drawn');
   if (seat.value === null)
     return t('queens.wonBy', {
-      player: shortAddress(data.players[data.result === MatchResult.Seat0 ? 0 : 1]!),
+      player: named(data.players[data.result === MatchResult.Seat0 ? 0 : 1]!),
       amount: formatSol(data.payout),
     });
   const won = data.result === (seat.value === 0 ? MatchResult.Seat0 : MatchResult.Seat1);

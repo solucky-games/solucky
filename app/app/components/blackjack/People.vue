@@ -21,7 +21,7 @@ defineProps<{
 const emit = defineEmits<{ invite: [who: Who]; challenge: [who: Who]; signIn: [] }>();
 const { t } = useI18n();
 const localePath = useLocalePath();
-const name = (who: Who) => (who.name ? `@${who.name}` : shortAddress(who.a, 4));
+const name = (who: Who) => nameOf(who.name, who.a);
 </script>
 
 <template>

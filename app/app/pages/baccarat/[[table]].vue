@@ -72,7 +72,7 @@ async function endTable() {
   if (await baccarat.cancel()) await navigateTo(localePath('/baccarat'));
 }
 
-const name = (who: Who) => (who.name ? `@${who.name}` : shortAddress(who.a, 4));
+const name = (who: Who) => nameOf(who.name, who.a);
 const stopInvites = baccarat.onInvite((invite: BaccaratInvite) => {
   if (invite.id === id.value) return;
   toast.add({
