@@ -58,13 +58,16 @@ const vi: Dict = {
     failed: 'Không thể thay đổi thông báo. Hãy thử lại.',
     lottery: 'Vòng {round}: số {drawn} được quay ra. Vé gần nhất, {winning}, thắng ◎{prize}.',
     guess: 'Vòng {round}: con số là {winning}. Lượt đoán tìm ra nó thắng ◎{prize}.',
-    pokerOn: 'Báo cho tôi về các bàn poker của tôi',
-    pokerOff: 'Tắt thông báo poker',
-    pokerEnabledHint: 'Poker: bạn sẽ được báo khi đến lượt bạn, khi một bàn bắt đầu và khi giải thưởng được trả.',
-    pokerSignIn: 'Hãy đăng nhập bằng ví trước, để chúng tôi biết bàn nào là của bạn.',
-    pokerTurn: 'Đến lượt bạn.',
-    pokerStart: 'Bàn của bạn đang bắt đầu: ván đầu tiên đang được chia.',
-    pokerWon: 'Bàn đã kết thúc: ◎{prize} đã vào ví của bạn.',
+    tablesSignIn: 'Hãy đăng nhập bằng ví trước, để chúng tôi biết bàn nào là của bạn.',
+    turn: 'Đến lượt bạn.',
+    start: 'Bàn của bạn đang bắt đầu: ván đầu tiên đang được chia.',
+    won: 'Bàn đã kết thúc: ◎{prize} đã vào ví của bạn.',
+    tablesOn: 'Báo cho tôi về các bàn và ván đấu của tôi',
+    tablesOff: 'Tắt thông báo về bàn và ván đấu của tôi',
+    tablesEnabledHint:
+      'Bạn sẽ được báo khi đến lượt mình, khi bàn của bạn bắt đầu, khi bạn thắng và khi có người mời hoặc thách đấu bạn.',
+    invite: '{name} mời bạn vào bàn.',
+    challenge: '{name} thách đấu bạn một ván.',
   },
 
   header: {
@@ -1743,6 +1746,8 @@ const vi: Dict = {
         push: 'Thông báo kết quả quay số',
         pushBody:
           'Nếu bạn bật thông báo cho một trò chơi, trình duyệt sẽ đưa cho máy chủ của chúng tôi một đăng ký push: một địa chỉ tại dịch vụ push của trình duyệt (do Google, Mozilla, Apple hoặc Microsoft vận hành, tùy trình duyệt) và các khóa để mã hóa tin nhắn gửi đến đó. Chúng tôi lưu nó cùng ngôn ngữ của bạn và các trò chơi bạn chọn, ngoài ra không gì khác: không địa chỉ ví, không địa chỉ IP. Khi có người thắng một vòng của một trong các trò chơi đó, máy chủ của chúng tôi gửi kết quả, đã mã hóa, qua dịch vụ push ấy, và dịch vụ sẽ chuyển nó đến trình duyệt của bạn theo chính sách riêng của mình. Tắt thông báo sẽ xóa đăng ký, và chúng tôi cũng xóa nó khi dịch vụ push cho biết đăng ký không còn tồn tại.',
+        pushTablesBody:
+          'Nếu bạn bật thêm thông báo về bàn và ván đấu của mình, việc này cần đăng nhập, chúng tôi cũng lưu đăng ký đó theo địa chỉ ví của bạn để bàn và ván đấu có thể báo cho bạn: lượt của bạn, bàn bắt đầu, giải thưởng đã trả, lời mời hoặc lời thách đấu. Tắt đi thì địa chỉ bị xóa.',
       },
       thirdParties: {
         title: 'Các dịch vụ trình duyệt của bạn sử dụng',

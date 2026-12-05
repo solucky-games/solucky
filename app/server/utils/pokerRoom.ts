@@ -36,8 +36,8 @@ import type { Who } from '../../app/utils/profile';
 import { chatLine } from './chat';
 import { liveSockets, wakeBy } from './durable';
 import type { ServerMessage } from './live';
-import { notifyPoker } from './notify';
 import { roomWatchers, send, type Watcher } from './room';
+import { notifyWallet } from './notify';
 import {
   addChips,
   begin,
@@ -265,7 +265,8 @@ async function settleIn(table: Room, before: ReturnType<typeof snapshot>, now: n
   // A player whose move it is, away from the table, hears it on their device.
   if (table.turn !== null && (table.turn !== before.turn || after.hand !== before.hand)) {
     const mover = table.seats[table.turn]!.a;
-    if (!Object.values(await watchersOf(table.id)).includes(mover)) await notifyPoker(mover, 'turn', table.id);
+    if (!Object.values(await watchersOf(table.id)).includes(mover))
+      await notifyWallet(mover, { kind: 'turn', game: 'poker', id: table.id });
   }
 }
 
@@ -362,7 +363,7 @@ async function start(table: Room, now: number) {
   begin(table, now);
   for (const seat of table.seats) {
     if (seat && !Object.values(await watchersOf(table.id)).includes(seat.a))
-      await notifyPoker(seat.a, 'start', table.id);
+      await notifyWallet(seat.a, { kind: 'start', game: 'poker', id: table.id });
   }
 }
 
@@ -404,7 +405,8 @@ async function settle(table: Room, now: number) {
     amount: String(payouts[i] ?? 0n),
   }));
   await toTable(table.id, { t: 'pk', id: table.id, n: { k: 'paid', places } });
-  for (const place of places) await notifyPoker(place.a, 'won', table.id, place.amount);
+  for (const place of places)
+    await notifyWallet(place.a, { kind: 'won', game: 'poker', id: table.id, prize: place.amount });
 }
 
 /** One table's turn of the clock. */

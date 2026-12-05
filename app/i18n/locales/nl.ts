@@ -59,14 +59,16 @@ const nl: Dict = {
     failed: 'Meldingen konden niet worden gewijzigd. Probeer het opnieuw.',
     lottery: 'Ronde {round}: {drawn} is getrokken. Het dichtstbijzijnde lot, {winning}, wint ◎{prize}.',
     guess: 'Ronde {round}: het getal was {winning}. De poging die het vond, wint ◎{prize}.',
-    pokerOn: 'Stuur me meldingen over mijn pokertafels',
-    pokerOff: 'Pokermeldingen uitzetten',
-    pokerEnabledHint:
-      'Poker: je hoort het als je aan zet bent, als een tafel begint en als een prijs wordt uitbetaald.',
-    pokerSignIn: 'Log eerst in met je wallet, zodat we weten welke tafels van jou zijn.',
-    pokerTurn: 'Je bent aan zet.',
-    pokerStart: 'Je tafel begint: de eerste hand wordt gedeeld.',
-    pokerWon: 'De tafel is afgelopen: ◎{prize} staat in je wallet.',
+    tablesSignIn: 'Log eerst in met je wallet, zodat we weten welke tafels van jou zijn.',
+    turn: 'Je bent aan zet.',
+    start: 'Je tafel begint: de eerste hand wordt gedeeld.',
+    won: 'De tafel is afgelopen: ◎{prize} staat in je wallet.',
+    tablesOn: 'Breng me op de hoogte van mijn tafels en partijen',
+    tablesOff: 'Meldingen van mijn tafels en partijen uitzetten',
+    tablesEnabledHint:
+      'Je hoort het wanneer je aan zet bent, wanneer je tafel begint, wanneer je wint en wanneer iemand je uitnodigt of uitdaagt.',
+    invite: '{name} nodigt je uit aan tafel.',
+    challenge: '{name} daagt je uit voor een partij.',
   },
 
   header: {
@@ -1756,6 +1758,8 @@ const nl: Dict = {
         push: 'Meldingen van trekkingen',
         pushBody:
           'Als je meldingen voor een spel aanzet, geeft je browser onze server een push-abonnement: een adres bij de pushdienst van je browser (van Google, Mozilla, Apple of Microsoft, afhankelijk van de browser) en de sleutels om berichten ervoor te versleutelen. We bewaren het met je taal en de spellen die je koos, en verder niets: geen walletadres, geen IP-adres. Als een ronde van een van die spellen gewonnen is, stuurt onze server de uitslag versleuteld via die pushdienst, die hem onder zijn eigen beleid bij je browser bezorgt. Meldingen uitzetten verwijdert het abonnement, en we verwijderen het ook als de pushdienst laat weten dat het niet meer bestaat.',
+        pushTablesBody:
+          'Als je ook meldingen van je tafels en partijen aanzet, waarvoor je moet inloggen, bewaren we het abonnement ook onder je walletadres, zodat je tafels en partijen je kunnen bereiken: je zet, een tafel die begint, een uitbetaalde prijs, een uitnodiging of een uitdaging. Zet je ze uit, dan verwijderen we het adres.',
       },
       thirdParties: {
         title: 'Diensten die je browser gebruikt',

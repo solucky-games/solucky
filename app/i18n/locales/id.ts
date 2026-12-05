@@ -58,13 +58,16 @@ const id: Dict = {
     failed: 'Notifikasi tidak bisa diubah. Coba lagi.',
     lottery: 'Ronde {round}: angka {drawn} terundi. Tiket terdekat, {winning}, memenangkan ◎{prize}.',
     guess: 'Ronde {round}: angkanya {winning}. Tebakan yang menemukannya memenangkan ◎{prize}.',
-    pokerOn: 'Beri tahu aku tentang meja pokerku',
-    pokerOff: 'Matikan notifikasi poker',
-    pokerEnabledHint: 'Poker: kamu akan diberi tahu saat giliranmu, saat meja dimulai, dan saat hadiah dibayarkan.',
-    pokerSignIn: 'Masuk dulu dengan dompetmu, supaya kami tahu meja mana yang milikmu.',
-    pokerTurn: 'Giliranmu.',
-    pokerStart: 'Mejamu dimulai: tangan pertama sedang dibagikan.',
-    pokerWon: 'Meja sudah selesai: ◎{prize} sudah ada di dompetmu.',
+    tablesSignIn: 'Masuk dulu dengan dompetmu, supaya kami tahu meja mana yang milikmu.',
+    turn: 'Giliranmu.',
+    start: 'Mejamu dimulai: tangan pertama sedang dibagikan.',
+    won: 'Meja sudah selesai: ◎{prize} sudah ada di dompetmu.',
+    tablesOn: 'Beri tahu aku soal meja dan pertandinganku',
+    tablesOff: 'Matikan notifikasi meja dan pertandinganku',
+    tablesEnabledHint:
+      'Kamu akan diberi tahu saat giliranmu, saat mejamu dimulai, saat kamu menang, dan saat seseorang mengundang atau menantangmu.',
+    invite: '{name} mengundangmu ke mejanya.',
+    challenge: '{name} menantangmu bertanding.',
   },
 
   header: {
@@ -1755,6 +1758,8 @@ const id: Dict = {
         push: 'Notifikasi undian',
         pushBody:
           'Jika kamu mengaktifkan notifikasi untuk sebuah permainan, browser-mu memberi server kami sebuah langganan push: alamat di layanan push browser-mu (dijalankan oleh Google, Mozilla, Apple, atau Microsoft, tergantung browser-nya) dan kunci untuk mengenkripsi pesan ke sana. Kami menyimpannya bersama bahasamu dan permainan yang kamu pilih, dan tidak ada yang lain: tanpa alamat dompet, tanpa alamat IP. Saat ronde salah satu permainan itu dimenangkan, server kami mengirim hasilnya, terenkripsi, lewat layanan push itu, yang mengantarkannya ke browser-mu sesuai kebijakannya sendiri. Mematikan notifikasi menghapus langganan itu, dan kami juga menghapusnya saat layanan push memberi tahu bahwa langganan itu sudah tidak ada.',
+        pushTablesBody:
+          'Jika kamu juga menyalakan notifikasi meja dan pertandinganmu, yang memerlukan masuk, kami menyimpan langganan itu juga di bawah alamat dompetmu, agar meja dan pertandinganmu bisa menjangkaumu: giliranmu, meja yang dimulai, hadiah yang dibayar, undangan, atau tantangan. Mematikannya menghapus alamat itu.',
       },
       thirdParties: {
         title: 'Layanan yang digunakan browser-mu',

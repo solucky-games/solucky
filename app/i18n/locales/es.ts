@@ -59,13 +59,16 @@ const es: Dict = {
     failed: 'No se pudieron cambiar las notificaciones. Vuelve a intentarlo.',
     lottery: 'Ronda {round}: salió el {drawn}. El boleto más cercano, el {winning}, gana ◎{prize}.',
     guess: 'Ronda {round}: el número era el {winning}. El intento que lo encontró gana ◎{prize}.',
-    pokerOn: 'Avísame de mis mesas de póker',
-    pokerOff: 'Desactivar las notificaciones de póker',
-    pokerEnabledHint: 'Póker: te avisaremos cuando te toque, cuando empiece una mesa y cuando se pague un premio.',
-    pokerSignIn: 'Primero inicia sesión con tu billetera, para que sepamos qué mesas son tuyas.',
-    pokerTurn: 'Te toca.',
-    pokerStart: 'Tu mesa empieza: se está repartiendo la primera mano.',
-    pokerWon: 'La mesa ha terminado: tienes ◎{prize} en tu billetera.',
+    tablesSignIn: 'Primero inicia sesión con tu billetera, para que sepamos qué mesas son tuyas.',
+    turn: 'Te toca.',
+    start: 'Tu mesa empieza: se está repartiendo la primera mano.',
+    won: 'La mesa ha terminado: tienes ◎{prize} en tu billetera.',
+    tablesOn: 'Avísame de mis mesas y partidas',
+    tablesOff: 'Desactivar los avisos de mis mesas y partidas',
+    tablesEnabledHint:
+      'Te avisaremos cuando te toque, cuando empiece tu mesa, cuando ganes y cuando alguien te invite o te rete.',
+    invite: '{name} te invita a su mesa.',
+    challenge: '{name} te reta a una partida.',
   },
 
   header: {
@@ -1757,6 +1760,8 @@ const es: Dict = {
         push: 'Notificaciones de los sorteos',
         pushBody:
           'Si activas las notificaciones de un juego, tu navegador le da a nuestro servidor una suscripción push: una dirección en el servicio push de tu navegador (de Google, Mozilla, Apple o Microsoft, según el navegador) y las claves para cifrarle mensajes. La guardamos con tu idioma y los juegos que elegiste, y nada más: ni dirección de billetera ni dirección IP. Cuando se gana una ronda de uno de esos juegos, nuestro servidor envía el resultado, cifrado, a través de ese servicio push, que lo entrega a tu navegador según su propia política. Al desactivar las notificaciones se borra la suscripción, y también la borramos cuando el servicio push nos dice que ya no existe.',
+        pushTablesBody:
+          'Si además activas los avisos de tus mesas y partidas, para lo que hay que iniciar sesión, guardamos la suscripción también bajo tu dirección de billetera, para que tus mesas y partidas puedan llegarte: tu turno, una mesa que empieza, un premio pagado, una invitación o un reto. Al desactivarlos, borramos la dirección.',
       },
       thirdParties: {
         title: 'Servicios que usa tu navegador',

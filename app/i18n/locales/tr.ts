@@ -58,13 +58,16 @@ const tr: Dict = {
     failed: 'Bildirimler değiştirilemedi. Yeniden deneyin.',
     lottery: 'Tur {round}: {drawn} çekildi. En yakın bilet, {winning}, ◎{prize} kazanıyor.',
     guess: 'Tur {round}: Sayı {winning} idi. Onu bulan tahmin ◎{prize} kazanıyor.',
-    pokerOn: 'Poker masalarım hakkında bana haber ver',
-    pokerOff: 'Poker bildirimlerini kapat',
-    pokerEnabledHint: 'Poker: Sıra size geldiğinde, bir masa başladığında ve bir ödül ödendiğinde haberiniz olur.',
-    pokerSignIn: 'Hangi masaların sizin olduğunu bilmemiz için önce cüzdanınızla giriş yapın.',
-    pokerTurn: 'Sıra sizde.',
-    pokerStart: 'Masanız başlıyor: İlk el dağıtılıyor.',
-    pokerWon: 'Masa bitti: ◎{prize} cüzdanınızda.',
+    tablesSignIn: 'Hangi masaların sizin olduğunu bilmemiz için önce cüzdanınızla giriş yapın.',
+    turn: 'Sıra sizde.',
+    start: 'Masanız başlıyor: İlk el dağıtılıyor.',
+    won: 'Masa bitti: ◎{prize} cüzdanınızda.',
+    tablesOn: 'Masalarım ve maçlarım için bildir',
+    tablesOff: 'Masalarım ve maçlarım için bildirimleri kapat',
+    tablesEnabledHint:
+      'Sıra size geldiğinde, masanız başladığında, kazandığınızda ve biri sizi davet ettiğinde ya da size meydan okuduğunda haber alırsınız.',
+    invite: '{name} sizi masasına davet ediyor.',
+    challenge: '{name} size bir maç için meydan okuyor.',
   },
 
   header: {
@@ -1751,6 +1754,8 @@ const tr: Dict = {
         push: 'Çekiliş bildirimleri',
         pushBody:
           'Bir oyun için bildirimleri açarsanız, tarayıcınız sunucumuza bir anlık bildirim aboneliği verir: tarayıcınızın anlık bildirim hizmetindeki bir adres (tarayıcıya göre Google, Mozilla, Apple veya Microsoft tarafından işletilir) ve ona gönderilecek mesajları şifrelemek için anahtarlar. Bunu dilinizle ve seçtiğiniz oyunlarla birlikte saklarız, başka hiçbir şeyi değil: cüzdan adresi yok, IP adresi yok. Bu oyunlardan birinin bir turu kazanıldığında sunucumuz sonucu şifreli olarak bu hizmet üzerinden gönderir; hizmet de onu kendi politikası kapsamında tarayıcınıza iletir. Bildirimleri kapatmak aboneliği siler; anlık bildirim hizmeti aboneliğin artık var olmadığını bildirdiğinde de onu sileriz.',
+        pushTablesBody:
+          'Masalarınız ve maçlarınız için bildirimleri de açarsanız (bunun için giriş yapmanız gerekir), aboneliği cüzdan adresinizle de saklarız; böylece masalarınız ve maçlarınız size ulaşabilir: sıranız, başlayan bir masa, ödenen bir ödül, bir davet ya da bir meydan okuma. Kapattığınızda adres silinir.',
       },
       thirdParties: {
         title: 'Tarayıcınızın kullandığı hizmetler',

@@ -58,13 +58,16 @@ const it: Dict = {
     failed: 'Impossibile modificare le notifiche. Riprova.',
     lottery: 'Round {round}: è stato estratto il {drawn}. Il biglietto più vicino, il {winning}, vince ◎{prize}.',
     guess: 'Round {round}: il numero era il {winning}. Il tentativo che l’ha trovato vince ◎{prize}.',
-    pokerOn: 'Avvisami dei miei tavoli di poker',
-    pokerOff: 'Disattiva le notifiche del poker',
-    pokerEnabledHint: 'Poker: ti avvisiamo quando tocca a te, quando un tavolo inizia e quando viene pagato un premio.',
-    pokerSignIn: 'Accedi prima con il tuo wallet, così sappiamo quali tavoli sono tuoi.',
-    pokerTurn: 'Tocca a te.',
-    pokerStart: 'Il tuo tavolo sta iniziando: si distribuisce la prima mano.',
-    pokerWon: 'Il tavolo è finito: hai ◎{prize} nel tuo wallet.',
+    tablesSignIn: 'Accedi prima con il tuo wallet, così sappiamo quali tavoli sono tuoi.',
+    turn: 'Tocca a te.',
+    start: 'Il tuo tavolo sta iniziando: si distribuisce la prima mano.',
+    won: 'Il tavolo è finito: hai ◎{prize} nel tuo wallet.',
+    tablesOn: 'Avvisami dei miei tavoli e delle mie partite',
+    tablesOff: 'Disattiva le notifiche dei miei tavoli e partite',
+    tablesEnabledHint:
+      'Ti avviseremo quando tocca a te, quando il tuo tavolo inizia, quando vinci e quando qualcuno ti invita o ti sfida.',
+    invite: '{name} ti invita al suo tavolo.',
+    challenge: '{name} ti sfida a una partita.',
   },
 
   header: {
@@ -1758,6 +1761,8 @@ const it: Dict = {
         push: 'Notifiche delle estrazioni',
         pushBody:
           'Se attivi le notifiche di un gioco, il tuo browser dà al nostro server un’iscrizione push: un indirizzo presso il servizio push del tuo browser (gestito da Google, Mozilla, Apple o Microsoft, a seconda del browser) e le chiavi per cifrargli i messaggi. La conserviamo con la tua lingua e i giochi che hai scelto, e nient’altro: nessun indirizzo del wallet, nessun indirizzo IP. Quando viene vinto un round di uno di quei giochi, il nostro server invia il risultato, cifrato, tramite quel servizio push, che lo consegna al tuo browser secondo la propria politica. Disattivare le notifiche cancella l’iscrizione, e la cancelliamo anche quando il servizio push ci dice che non esiste più.',
+        pushTablesBody:
+          'Se attivi anche le notifiche dei tuoi tavoli e delle tue partite, il che richiede l’accesso, conserviamo l’iscrizione anche sotto l’indirizzo del tuo wallet, così i tuoi tavoli e le tue partite possono raggiungerti: il tuo turno, un tavolo che inizia, un premio pagato, un invito o una sfida. Disattivandole, l’indirizzo viene rimosso.',
       },
       thirdParties: {
         title: 'Servizi usati dal tuo browser',

@@ -59,14 +59,16 @@ const de: Dict = {
     failed: 'Benachrichtigungen konnten nicht geändert werden. Versuch es noch einmal.',
     lottery: 'Runde {round}: Gezogen wurde {drawn}. Das nächstgelegene Ticket, {winning}, gewinnt ◎{prize}.',
     guess: 'Runde {round}: Die Zahl war {winning}. Der Tipp, der sie gefunden hat, gewinnt ◎{prize}.',
-    pokerOn: 'Benachrichtige mich über meine Pokertische',
-    pokerOff: 'Poker-Benachrichtigungen ausschalten',
-    pokerEnabledHint:
-      'Poker: Du erfährst, wenn du dran bist, wenn ein Tisch startet und wenn ein Preis ausgezahlt wird.',
-    pokerSignIn: 'Melde dich zuerst mit deiner Wallet an, damit wir wissen, welche Tische deine sind.',
-    pokerTurn: 'Du bist dran.',
-    pokerStart: 'Dein Tisch startet: Die erste Hand wird ausgeteilt.',
-    pokerWon: 'Der Tisch ist beendet: ◎{prize} sind in deiner Wallet.',
+    tablesSignIn: 'Melde dich zuerst mit deiner Wallet an, damit wir wissen, welche Tische deine sind.',
+    turn: 'Du bist dran.',
+    start: 'Dein Tisch startet: Die erste Hand wird ausgeteilt.',
+    won: 'Der Tisch ist beendet: ◎{prize} sind in deiner Wallet.',
+    tablesOn: 'Benachrichtige mich zu meinen Tischen und Partien',
+    tablesOff: 'Benachrichtigungen zu meinen Tischen und Partien ausschalten',
+    tablesEnabledHint:
+      'Du erfährst, wenn du am Zug bist, wenn dein Tisch beginnt, wenn du gewinnst und wenn dich jemand einlädt oder herausfordert.',
+    invite: '{name} lädt dich an einen Tisch ein.',
+    challenge: '{name} fordert dich zu einer Partie heraus.',
   },
 
   header: {
@@ -1767,6 +1769,8 @@ const de: Dict = {
         push: 'Benachrichtigungen zu Ziehungen',
         pushBody:
           'Wenn du Benachrichtigungen für ein Spiel einschaltest, gibt dein Browser unserem Server ein Push-Abonnement: eine Adresse beim Push-Dienst deines Browsers (betrieben von Google, Mozilla, Apple oder Microsoft, je nach Browser) und die Schlüssel, um Nachrichten dafür zu verschlüsseln. Wir speichern es zusammen mit deiner Sprache und den gewählten Spielen, sonst nichts: keine Wallet-Adresse, keine IP-Adresse. Wenn eine Runde eines dieser Spiele gewonnen wird, schickt unser Server das Ergebnis verschlüsselt über diesen Push-Dienst, der es nach seiner eigenen Richtlinie an deinen Browser zustellt. Schaltest du die Benachrichtigungen aus, wird das Abonnement gelöscht; wir löschen es auch, wenn der Push-Dienst meldet, dass es nicht mehr existiert.',
+        pushTablesBody:
+          'Wenn du zusätzlich Benachrichtigungen zu deinen Tischen und Partien einschaltest, wofür du dich anmelden musst, speichern wir das Abo auch unter deiner Wallet-Adresse, damit deine Tische und Partien dich erreichen: dein Zug, ein Tisch, der beginnt, ein ausgezahlter Gewinn, eine Einladung oder eine Herausforderung. Schaltest du sie aus, löschen wir die Adresse.',
       },
       thirdParties: {
         title: 'Dienste, die dein Browser nutzt',

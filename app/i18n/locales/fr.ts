@@ -59,14 +59,16 @@ const fr: Dict = {
     failed: 'Impossible de modifier les notifications. Réessaie.',
     lottery: 'Manche {round} : le {drawn} a été tiré. Le ticket le plus proche, le {winning}, gagne ◎{prize}.',
     guess: 'Manche {round} : le numéro était le {winning}. La proposition qui l’a trouvé gagne ◎{prize}.',
-    pokerOn: 'Me prévenir pour mes tables de poker',
-    pokerOff: 'Couper les notifications de poker',
-    pokerEnabledHint:
-      'Poker : on te prévient quand c’est à toi de jouer, quand une table commence et quand un prix est payé.',
-    pokerSignIn: 'Connecte-toi d’abord avec ton portefeuille, pour que nous sachions quelles tables sont les tiennes.',
-    pokerTurn: 'À toi de jouer.',
-    pokerStart: 'Ta table commence : la première main est en cours de distribution.',
-    pokerWon: 'La table est terminée : tu as ◎{prize} dans ton portefeuille.',
+    tablesSignIn: 'Connecte-toi d’abord avec ton portefeuille, pour que nous sachions quelles tables sont les tiennes.',
+    turn: 'À toi de jouer.',
+    start: 'Ta table commence : la première main est en cours de distribution.',
+    won: 'La table est terminée : tu as ◎{prize} dans ton portefeuille.',
+    tablesOn: 'Me prévenir pour mes tables et mes parties',
+    tablesOff: 'Couper les notifications de mes tables et parties',
+    tablesEnabledHint:
+      'Nous te préviendrons quand c’est à toi de jouer, quand ta table commence, quand tu gagnes et quand quelqu’un t’invite ou te défie.',
+    invite: '{name} t’invite à sa table.',
+    challenge: '{name} te défie dans une partie.',
   },
 
   header: {
@@ -1764,6 +1766,8 @@ const fr: Dict = {
         push: 'Notifications des tirages',
         pushBody:
           'Si tu actives les notifications d’un jeu, ton navigateur donne à notre serveur un abonnement push : une adresse auprès du service push de ton navigateur (géré par Google, Mozilla, Apple ou Microsoft, selon le navigateur) et les clés pour lui chiffrer des messages. Nous le gardons avec ta langue et les jeux choisis, et rien d’autre : ni adresse de portefeuille, ni adresse IP. Quand une manche de l’un de ces jeux est gagnée, notre serveur envoie le résultat, chiffré, via ce service push, qui le remet à ton navigateur selon sa propre politique. Couper les notifications supprime l’abonnement, et nous le supprimons aussi quand le service push nous indique qu’il n’existe plus.',
+        pushTablesBody:
+          'Si tu actives aussi les notifications de tes tables et parties, ce qui demande de te connecter, nous gardons aussi l’abonnement sous l’adresse de ton portefeuille, pour que tes tables et parties puissent te joindre : ton tour, une table qui commence, un gain versé, une invitation ou un défi. Les couper supprime l’adresse.',
       },
       thirdParties: {
         title: 'Services qu’utilise ton navigateur',

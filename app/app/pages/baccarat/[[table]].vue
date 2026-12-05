@@ -129,6 +129,7 @@ onBeforeUnmount(stopInvites);
               />
               <p v-if="view" class="flex-1 text-xs text-muted">{{ t('baccarat.by', { name: name(view.creator) }) }}</p>
               <ShareButton size="sm" />
+              <WalletNotifyButton />
             </div>
 
             <template v-if="view">

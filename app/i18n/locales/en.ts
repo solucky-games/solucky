@@ -70,13 +70,16 @@ const en = {
     failed: 'Could not change notifications. Try again.',
     lottery: 'Round {round}: {drawn} was drawn. The closest ticket, {winning}, wins ◎{prize}.',
     guess: 'Round {round}: {winning} was the number. The guess that found it wins ◎{prize}.',
-    pokerOn: 'Notify me of my poker tables',
-    pokerOff: 'Stop poker notifications',
-    pokerEnabledHint: 'Poker: you will hear when it is your move, when a table starts and when a prize is paid.',
-    pokerSignIn: 'Sign in with your wallet first, so we know which tables are yours.',
-    pokerTurn: 'It is your move.',
-    pokerStart: 'Your table is starting: the first hand is being dealt.',
-    pokerWon: 'The table is over: ◎{prize} is in your wallet.',
+    tablesSignIn: 'Sign in with your wallet first, so we know which tables are yours.',
+    turn: 'It is your move.',
+    start: 'Your table is starting: the first hand is being dealt.',
+    won: 'The table is over: ◎{prize} is in your wallet.',
+    tablesOn: 'Notify me of my tables and matches',
+    tablesOff: 'Stop notifications for my tables and matches',
+    tablesEnabledHint:
+      'You will hear when it is your move, when your table starts, when you win and when someone invites or challenges you.',
+    invite: '{name} invites you to their table.',
+    challenge: '{name} challenges you to a match.',
   },
 
   header: {
@@ -1793,6 +1796,8 @@ const en = {
         push: 'Draw notifications',
         pushBody:
           'If you turn on notifications for a game, your browser gives our server a push subscription: an address at your browser’s push service (run by Google, Mozilla, Apple or Microsoft, depending on the browser) and the keys to encrypt messages for it. We store it with your language and the games you chose, and nothing else: no wallet address, no IP address. When a round of one of those games is won, our server sends the result, encrypted, through that push service, which delivers it to your browser under its own policy. Turning notifications off deletes the subscription, and we delete it too when the push service tells us it no longer exists.',
+        pushTablesBody:
+          'If you also turn on notifications for your tables and matches, which takes signing in, we keep the subscription under your wallet address too, so that your tables and matches can reach it: your move, a table starting, a prize paid, an invitation or a challenge. Turning them off removes the address.',
       },
       thirdParties: {
         title: 'Services your browser uses',

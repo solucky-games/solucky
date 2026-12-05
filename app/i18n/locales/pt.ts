@@ -59,14 +59,16 @@ const pt: Dict = {
     failed: 'Não foi possível alterar as notificações. Tente de novo.',
     lottery: 'Rodada {round}: saiu o {drawn}. O bilhete mais próximo, {winning}, ganha ◎{prize}.',
     guess: 'Rodada {round}: o número era {winning}. O palpite que o encontrou ganha ◎{prize}.',
-    pokerOn: 'Avise-me sobre as minhas mesas de pôquer',
-    pokerOff: 'Desativar as notificações de pôquer',
-    pokerEnabledHint:
-      'Pôquer: você vai receber um aviso quando for a sua vez, quando uma mesa começar e quando um prêmio for pago.',
-    pokerSignIn: 'Entre primeiro com sua carteira, para sabermos quais mesas são suas.',
-    pokerTurn: 'É a sua vez.',
-    pokerStart: 'Sua mesa está começando: a primeira mão está sendo distribuída.',
-    pokerWon: 'A mesa terminou: você tem ◎{prize} na sua carteira.',
+    tablesSignIn: 'Entre primeiro com sua carteira, para sabermos quais mesas são suas.',
+    turn: 'É a sua vez.',
+    start: 'Sua mesa está começando: a primeira mão está sendo distribuída.',
+    won: 'A mesa terminou: você tem ◎{prize} na sua carteira.',
+    tablesOn: 'Avise-me das minhas mesas e partidas',
+    tablesOff: 'Desativar os avisos das minhas mesas e partidas',
+    tablesEnabledHint:
+      'Avisaremos quando for a sua vez, quando sua mesa começar, quando você ganhar e quando alguém convidar ou desafiar você.',
+    invite: '{name} convida você para a mesa.',
+    challenge: '{name} desafia você para uma partida.',
   },
 
   header: {
@@ -1755,6 +1757,8 @@ const pt: Dict = {
         push: 'Notificações dos sorteios',
         pushBody:
           'Se você ativar as notificações de um jogo, seu navegador entrega ao nosso servidor uma inscrição push: um endereço no serviço push do seu navegador (operado pelo Google, pela Mozilla, pela Apple ou pela Microsoft, conforme o navegador) e as chaves para criptografar mensagens para ele. Nós a guardamos com o seu idioma e os jogos que você escolheu, e nada mais: nenhum endereço de carteira, nenhum endereço IP. Quando uma rodada de um desses jogos é ganha, nosso servidor envia o resultado, criptografado, por esse serviço push, que o entrega ao seu navegador conforme a própria política. Desativar as notificações apaga a inscrição, e nós também a apagamos quando o serviço push nos informa que ela não existe mais.',
+        pushTablesBody:
+          'Se você também ativar os avisos das suas mesas e partidas, o que exige login, guardamos a assinatura também sob o endereço da sua carteira, para que suas mesas e partidas possam alcançar você: sua vez, uma mesa começando, um prêmio pago, um convite ou um desafio. Ao desativá-los, o endereço é removido.',
       },
       thirdParties: {
         title: 'Serviços que seu navegador usa',

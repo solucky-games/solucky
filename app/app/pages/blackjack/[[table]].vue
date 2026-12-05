@@ -239,6 +239,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
                 <li v-for="fact in facts" :key="fact">{{ fact }}</li>
               </ul>
               <ShareButton size="sm" />
+              <WalletNotifyButton />
             </div>
 
             <template v-if="view">

@@ -73,6 +73,7 @@ const sections = computed(() =>
     <p>{{ t('legal.privacy.servers.priceBody') }}</p>
     <h3>{{ t('legal.privacy.servers.push') }}</h3>
     <p>{{ t('legal.privacy.servers.pushBody') }}</p>
+    <p>{{ t('legal.privacy.servers.pushTablesBody') }}</p>
 
     <h2 id="third-parties">{{ t('legal.privacy.thirdParties.title') }}</h2>
     <ul>

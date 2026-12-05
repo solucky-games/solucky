@@ -195,7 +195,7 @@ watch(
               <li v-for="fact in facts" :key="fact">{{ fact }}</li>
             </ul>
             <ShareButton size="sm" />
-            <PokerNotifyButton />
+            <WalletNotifyButton />
           </div>
 
           <template v-if="view">

@@ -32,11 +32,12 @@ import {
   sellsSeat,
   sideAt,
 } from '../../app/utils/baccarat';
-import type { Who } from '../../app/utils/profile';
+import { nameOf, type Who } from '../../app/utils/profile';
 import { chatLine, isBanned } from './chat';
 import { liveSockets, wakeBy } from './durable';
 import type { ServerMessage } from './live';
 import { roomWatchers, send, type Watcher } from './room';
+import { notifyWallet, pushInvite } from './notify';
 import { chain, dealerClient } from './pokerRoom';
 import { whoOf } from './profile';
 
@@ -318,8 +319,15 @@ export async function inviteBaccarat(peer: string, to: string) {
   if (!view || !atTable(view, a!) || a === to || !(sellsSeat(view, 0) || sellsSeat(view, 1))) return;
   if (await isBanned(a!)) return;
   const { id, entry, sides } = view;
-  const message: ServerMessage = { t: 'bc', inv: { from: await whoOf(a!), id, entry, sides } };
+  const from = await whoOf(a!);
+  const message: ServerMessage = { t: 'bc', inv: { from, id, entry, sides } };
   const sockets = liveSockets();
+  let heard = false;
   for (const [socket, address] of Object.entries(await watchersOf(LOBBY, sockets)))
-    if (address === to) send(socket, message, sockets);
+    if (address === to) {
+      send(socket, message, sockets);
+      heard = true;
+    }
+  if (!heard && pushInvite(id, to))
+    await notifyWallet(to, { kind: 'invite', game: 'baccarat', id, from: nameOf(from.name, from.a) });
 }

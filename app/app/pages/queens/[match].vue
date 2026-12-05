@@ -192,6 +192,9 @@ async function join() {
       />
       <div v-if="board" class="flex items-center gap-1">
         <ShareButton />
+        <ClientOnly>
+          <WalletNotifyButton />
+        </ClientOnly>
         <UPopover v-if="!flat" :content="{ align: 'end', sideOffset: 8 }">
           <UButton
             color="neutral"
