@@ -35,6 +35,8 @@ export interface PokerSeat {
   cards: string[];
   folded: boolean;
   acted: boolean;
+  /** The bet to match when they last acted in this round: short all-ins since then reopen the betting only once they add up to a full raise. */
+  faced?: number;
   /** Moves in a row the clock played for them; from two on they sit out. */
   away: number;
   /** The stack the hand started with: of two players out in one hand, the smaller went first. */
@@ -333,6 +335,11 @@ function autoMove(table: PokerTable, now: number) {
   seat.away = away;
 }
 
+/** Whether `seat` may raise: not yet acted in this round, or raised on since by at least a full raise. */
+function mayRaise(table: PokerTable, seat: PokerSeat): boolean {
+  return !seat.acted || table.currentBet - (seat.faced ?? table.currentBet) >= table.minRaise;
+}
+
 /** A move by `seat`, on its turn only. False if the move is not allowed. */
 export function playPoker(table: PokerTable, seat: number, move: PokerMove, now: number): boolean {
   if (table.turn !== seat) return false;
@@ -348,15 +355,19 @@ export function playPoker(table: PokerTable, seat: number, move: PokerMove, now:
   if (move.a === 'raise') {
     const to = Math.floor(move.to);
     const all = player.bet + player.stack;
-    if (!(to > table.currentBet) || to > all) return false;
-    if (to < table.currentBet + table.minRaise && to !== all) return false;
-    // ponytail: an all-in below the minimum raise reopens the betting like a full raise; cap the callers' options if it is abused.
-    table.minRaise = Math.max(table.minRaise, to - table.currentBet);
+    if (!(to > table.currentBet) || to > all || !mayRaise(table, player)) return false;
+    const full = to - table.currentBet >= table.minRaise;
+    if (!full && to !== all) return false;
+    // A full raise reopens the betting for everyone; an all-in short of one only asks the others to match it.
+    if (full) {
+      table.minRaise = to - table.currentBet;
+      for (const other of table.seats) if (other) other.acted = false;
+    }
     table.currentBet = to;
     pay(player, to - player.bet);
-    for (const other of table.seats) if (other) other.acted = false;
   }
   player.acted = true;
+  player.faced = table.currentBet;
   player.away = 0;
   table.turn = null;
   proceed(table, seat, now);
@@ -487,6 +498,7 @@ export function pokerView(table: PokerTable, address: string | null, now: number
     ms: table.turn === null ? 0 : Math.max(0, table.deadline - now),
     toCall: table.currentBet,
     minRaise: table.currentBet + table.minRaise,
+    mayRaise: you !== -1 && mayRaise(table, table.seats[you]!),
     seats: table.seats.map(
       (seat, i) =>
         seat && {

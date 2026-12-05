@@ -145,6 +145,44 @@ describe('poker table', () => {
     expect(pokerView(t, null, NOW).seats[1]!.cards).toEqual(['Kc', 'Kh']);
   });
 
+  it('a short all-in does not reopen the betting for those who acted, but lets the others raise', () => {
+    const t = table([500, 500, 130]);
+    startHand(t, NOW);
+    expect(playPoker(t, 0, { a: 'raise', to: 100 }, NOW)).toBe(true);
+    expect(playPoker(t, 1, { a: 'call' }, NOW)).toBe(true);
+    // The big blind goes all in for 30 more: less than the 90 the last raise added.
+    expect(playPoker(t, 2, { a: 'raise', to: 130 }, NOW)).toBe(true);
+    expect(t.turn).toBe(0);
+    expect(pokerView(t, 'p0', NOW).mayRaise).toBe(false);
+    expect(playPoker(t, 0, { a: 'raise', to: 300 }, NOW)).toBe(false);
+    expect(playPoker(t, 0, { a: 'call' }, NOW)).toBe(true);
+    expect(playPoker(t, 1, { a: 'raise', to: 300 }, NOW)).toBe(false);
+    expect(playPoker(t, 1, { a: 'call' }, NOW)).toBe(true);
+    expect(t.street).toBe(1);
+
+    // A player who has not acted yet may still raise over a short all-in, and a full raise reopens it for all.
+    const u = table([500, 130, 500]);
+    startHand(u, NOW);
+    playPoker(u, 0, { a: 'raise', to: 100 }, NOW);
+    expect(playPoker(u, 1, { a: 'raise', to: 130 }, NOW)).toBe(true);
+    expect(pokerView(u, 'p2', NOW).mayRaise).toBe(true);
+    expect(playPoker(u, 2, { a: 'raise', to: 300 }, NOW)).toBe(true);
+    expect(pokerView(u, 'p0', NOW).mayRaise).toBe(true);
+    expect(chips(u)).toBe(1130);
+  });
+
+  it('short all-ins that add up to a full raise reopen the betting', () => {
+    const t = table([500, 150, 200, 500]);
+    startHand(t, NOW);
+    playPoker(t, 3, { a: 'raise', to: 100 }, NOW);
+    playPoker(t, 0, { a: 'call' }, NOW);
+    playPoker(t, 1, { a: 'raise', to: 150 }, NOW);
+    playPoker(t, 2, { a: 'raise', to: 200 }, NOW);
+    // 50 and 50 more: together past the 90 of the last full raise.
+    expect(t.turn).toBe(3);
+    expect(playPoker(t, 3, { a: 'raise', to: 400 }, NOW)).toBe(true);
+  });
+
   it('splits side pots: a short stack all in only plays for what it matched', () => {
     // Seat 0 (button) has the best hand but 100 chips; seat 1 beats seat 2.
     const t = table([100, 500, 500]);
