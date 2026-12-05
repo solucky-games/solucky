@@ -20,6 +20,7 @@ export * from './errors';
 export * from './poker';
 export * from './queens';
 export * from './queries';
+export * from './results';
 export * from './roulette';
 export * from './session';
 export * from './settle';
