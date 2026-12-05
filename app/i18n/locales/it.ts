@@ -1236,11 +1236,28 @@ const it: Dict = {
     noWins: 'Ancora nessuna vincita.',
     bets: 'Ultime puntate',
     noBets: 'Nessuna puntata da mostrare.',
+    record: 'Bilancio',
+    latest: 'Ultime partite',
+    outcome: { w: 'Vinta', l: 'Persa', d: 'Pareggio' },
   },
 
   share: {
     label: 'Condividi',
     copied: 'Link copiato',
+  },
+
+  leaderboard: {
+    title: 'Classifica',
+    description: 'I giocatori che hanno vinto di più su S☉Lucky, questa settimana e da sempre.',
+    week: 'Questa settimana',
+    all: 'Da sempre',
+    game: 'Gioco',
+    allGames: 'Tutti i giochi',
+    record: 'Vittorie {w} · Sconfitte {l} · Pareggi {d}',
+    empty: 'Ancora nessuna partita contata.',
+    failed: 'Impossibile caricare la classifica. Riprova tra un momento.',
+    counts:
+      'Conta le partite che il sito vede finire su Solana: un round della lotteria o della roulette conta il suo vincitore, un tavolo o una partita di Queens ogni giocatore. Le settimane iniziano il lunedì alle 00:00 UTC.',
   },
 
   siteChat: {
@@ -1755,6 +1772,9 @@ const it: Dict = {
         profile: 'Il tuo profilo',
         profileBody:
           'Se crei un profilo, il nostro server lo conserva associato all’indirizzo del tuo wallet: il tuo nome utente, la tua bandiera, la tua immagine (una generata, o quella che carichi, ridotta a 64 pixel) e quando hai confermato di avere 18 anni o più. È pubblico: chiunque può consultarlo a partire dal tuo indirizzo, e tutti sul sito lo vedono accanto alle tue puntate e alle tue vincite. Per accedere, il tuo wallet firma un messaggio che indica questo sito, il tuo indirizzo, la tua conferma 18+ e una scadenza 30 giorni dopo. Il tuo browser conserva quella firma e la invia quando visiti il sito; il nostro server la verifica e non la conserva. Puoi modificare il tuo profilo in qualsiasi momento; per farlo cancellare, scrivi a {email}.',
+        leaderboard: 'La classifica',
+        leaderboardBody:
+          'Il nostro server conta, per indirizzo del wallet, le partite che vede finire su Solana: vittorie, sconfitte, pareggi e quanto ha pagato ogni vittoria, in totale, questa settimana e per gioco, più le ultime 50 partite di ogni wallet. Un round della lotteria o della roulette conta solo il suo vincitore; un tavolo o una partita di Queens conta ogni giocatore. Tutto viene da dati pubblici di Solana ed è pubblico anche qui, nella classifica e nella pagina di ogni giocatore. Per far cancellare il tuo bilancio, scrivi a {email}.',
         chat: 'Le chat',
         chatBody:
           'Se scrivi nella chat di un tavolo o nella chat del sito, il nostro server conserva la tua riga con l’indirizzo del tuo wallet e l’ora, tra le ultime 50 righe di quella chat, e tutto il sito la vede con il tuo nome profilo e la tua immagine. L’operatore può rimuovere righe e bannare un wallet che viola le regole: un wallet bannato non può più scrivere, invitare nessuno né cambiare il profilo, e le sue righe escono dalla chat del sito.',

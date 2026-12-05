@@ -1,4 +1,4 @@
-import { gameFromSlug, GameKind, type GameSlug } from '@solucky/client';
+import { BACCARAT, BLACKJACK, gameFromSlug, GAME_SLUGS, GameKind, type GameSlug, POKER, QUEENS } from '@solucky/client';
 
 /** The site's headline game: its table is the home (`/`), its page `/info`, its card the site's own. */
 export const HOME_GAME: GameSlug = 'roulette';
@@ -10,6 +10,16 @@ export const LOTTERY_KINDS: readonly GameKind[] = [GameKind.Daily, GameKind.Hour
 /** The table games in the header, after the roulette: each has its room at `/<slug>`. */
 export const TABLE_GAMES = ['poker', 'blackjack', 'baccarat', 'queens'] as const;
 export type TableGame = (typeof TABLE_GAMES)[number];
+
+/** Every game in the header's order, by its kind: the leaderboard's games. */
+export const ALL_GAMES: readonly { kind: number; slug: GameSlug | TableGame }[] = [
+  { kind: GameKind.Roulette, slug: 'roulette' },
+  { kind: POKER, slug: 'poker' },
+  { kind: BLACKJACK, slug: 'blackjack' },
+  { kind: BACCARAT, slug: 'baccarat' },
+  { kind: QUEENS, slug: 'queens' },
+  ...LOTTERY_KINDS.map((kind) => ({ kind, slug: GAME_SLUGS[kind] })),
+];
 
 /** A game's table: the home game's is the site's home (`/`), the others are at `/<slug>`. */
 export function playPath(slug: string): string {

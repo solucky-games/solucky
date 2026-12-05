@@ -1240,11 +1240,28 @@ const de: Dict = {
     noWins: 'Noch keine Gewinne.',
     bets: 'Letzte Einsätze',
     noBets: 'Keine Einsätze zum Anzeigen.',
+    record: 'Bilanz',
+    latest: 'Letzte Spiele',
+    outcome: { w: 'Gewonnen', l: 'Verloren', d: 'Unentschieden' },
   },
 
   share: {
     label: 'Teilen',
     copied: 'Link kopiert',
+  },
+
+  leaderboard: {
+    title: 'Bestenliste',
+    description: 'Die Spieler, die bei S☉Lucky am meisten gewonnen haben, diese Woche und insgesamt.',
+    week: 'Diese Woche',
+    all: 'Insgesamt',
+    game: 'Spiel',
+    allGames: 'Alle Spiele',
+    record: 'Siege {w} · Niederlagen {l} · Unentschieden {d}',
+    empty: 'Noch keine Spiele gezählt.',
+    failed: 'Die Bestenliste konnte nicht geladen werden. Versuch es gleich noch einmal.',
+    counts:
+      'Gezählt werden die Spiele, die die Seite auf Solana enden sieht: Eine Lotterie- oder Roulette-Runde zählt ihren Gewinner, ein Tisch oder eine Queens-Partie jeden Spieler. Wochen beginnen montags um 00:00 UTC.',
   },
 
   siteChat: {
@@ -1764,6 +1781,9 @@ const de: Dict = {
         profile: 'Dein Profil',
         profileBody:
           'Wenn du ein Profil erstellst, speichert unser Server es unter deiner Wallet-Adresse: deinen Benutzernamen, deine Flagge, dein Bild (ein generiertes oder eines, das du hochlädst, verkleinert auf 64 Pixel) und wann du bestätigt hast, dass du 18 oder älter bist. Es ist öffentlich: Alle können es über deine Adresse abrufen, und alle auf der Website sehen es neben deinen Einsätzen und Gewinnen. Zum Anmelden signiert deine Wallet eine Nachricht, die diese Website, deine Adresse, deine 18+-Bestätigung und ein Ablaufdatum 30 Tage später nennt. Dein Browser behält diese Signatur und sendet sie mit, wenn du die Website besuchst; unser Server prüft sie und speichert sie nicht. Du kannst dein Profil jederzeit ändern; um es löschen zu lassen, schreib an {email}.',
+        leaderboard: 'Die Bestenliste',
+        leaderboardBody:
+          'Unser Server zählt nach Wallet-Adresse die Spiele, die er auf Solana enden sieht: Siege, Niederlagen, Unentschieden und was jeder Sieg ausgezahlt hat, insgesamt, diese Woche und pro Spiel, dazu die letzten 50 Spiele jeder Wallet. Eine Lotterie- oder Roulette-Runde zählt nur ihren Gewinner, ein Tisch oder eine Queens-Partie jeden Spieler. Alles stammt aus öffentlichen Solana-Daten und ist ebenfalls öffentlich, in der Bestenliste und auf der Seite jedes Spielers. Wenn du deine Bilanz löschen lassen möchtest, schreib an {email}.',
         chat: 'Chats',
         chatBody:
           'Wenn du im Chat eines Tisches oder im Chat der Seite schreibst, speichert unser Server deine Zeile mit deiner Wallet-Adresse und der Uhrzeit, unter den letzten 50 Zeilen dieses Chats, und alle auf der Seite sehen sie mit deinem Profilnamen und Bild. Der Betreiber kann Zeilen entfernen und eine Wallet sperren, die gegen die Regeln verstößt: Eine gesperrte Wallet kann nicht mehr schreiben, niemanden einladen und ihr Profil nicht ändern, und ihre Zeilen verschwinden aus dem Chat der Seite.',

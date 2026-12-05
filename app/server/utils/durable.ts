@@ -6,10 +6,12 @@
  * forwarding happens.
  */
 import { isAddress } from '@solana/kit';
+import type { GameResult } from '@solucky/client';
 import type { H3Event } from 'h3';
 
 import type { ServerMessage } from './live';
 import { whoOf } from './profile';
+import { saveResults } from './stats';
 
 interface Socket {
   send(data: string): unknown;
@@ -143,16 +145,28 @@ export async function winMessage(paid: PaidWire): Promise<ServerMessage> {
 }
 
 /**
- * Tells every player a prize was just paid. From outside the Durable Object
- * (the crank) the message goes through it (server/routes/_broadcast.post.ts),
- * which knows the winner's profile and holds the sockets; on Node it goes out here.
+ * From outside the Durable Object (the crank), posts to one of its own
+ * routes through the binding; false on Node, where there is none and the
+ * caller does the work itself.
+ */
+async function viaDurable(path: string, body: unknown): Promise<boolean> {
+  const binding = (globalThis as { __env__?: { $DurableObject?: DurableNamespace } }).__env__?.$DurableObject;
+  if (!binding) return false;
+  const stub = binding.get(binding.idFromName('server'));
+  await stub.fetch(`https://durable${path}`, { method: 'POST', body: JSON.stringify(body) });
+  return true;
+}
+
+/**
+ * Tells every player a prize was just paid. The message goes through the
+ * Durable Object (server/routes/_broadcast.post.ts), which knows the
+ * winner's profile and holds the sockets; on Node it goes out here.
  */
 export async function announceWin(paid: PaidWire) {
-  const binding = (globalThis as { __env__?: { $DurableObject?: DurableNamespace } }).__env__?.$DurableObject;
-  if (!binding) {
-    broadcast(await winMessage(paid));
-    return;
-  }
-  const stub = binding.get(binding.idFromName('server'));
-  await stub.fetch('https://durable/_broadcast', { method: 'POST', body: JSON.stringify(paid) });
+  if (!(await viaDurable('/_broadcast', paid))) broadcast(await winMessage(paid));
+}
+
+/** Counts the crank's finished games on the leaderboard, kept by the Durable Object (server/routes/_results.post.ts). */
+export async function recordResults(results: GameResult[]) {
+  if (results.length && !(await viaDurable('/_results', results))) await saveResults(results);
 }

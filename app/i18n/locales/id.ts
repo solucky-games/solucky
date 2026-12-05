@@ -1231,11 +1231,28 @@ const id: Dict = {
     noWins: 'Belum ada kemenangan.',
     bets: 'Taruhan terbaru',
     noBets: 'Tidak ada taruhan untuk ditampilkan.',
+    record: 'Rekor',
+    latest: 'Permainan terakhir',
+    outcome: { w: 'Menang', l: 'Kalah', d: 'Seri' },
   },
 
   share: {
     label: 'Bagikan',
     copied: 'Tautan disalin',
+  },
+
+  leaderboard: {
+    title: 'Papan peringkat',
+    description: 'Pemain yang paling banyak menang di S☉Lucky, minggu ini dan sepanjang masa.',
+    week: 'Minggu ini',
+    all: 'Sepanjang masa',
+    game: 'Permainan',
+    allGames: 'Semua permainan',
+    record: 'Menang {w} · Kalah {l} · Seri {d}',
+    empty: 'Belum ada permainan yang dihitung.',
+    failed: 'Papan peringkat tidak bisa dimuat. Coba lagi sebentar lagi.',
+    counts:
+      'Dihitung dari permainan yang dilihat situs berakhir di Solana: satu ronde lotre atau rolet menghitung pemenangnya, satu meja atau pertandingan Queens menghitung setiap pemain. Minggu dimulai hari Senin pukul 00.00 UTC.',
   },
 
   siteChat: {
@@ -1752,6 +1769,9 @@ const id: Dict = {
         profile: 'Profilmu',
         profileBody:
           'Jika kamu membuat profil, server kami menyimpannya di bawah alamat dompetmu: nama penggunamu, benderamu, gambarmu (gambar yang dibuat otomatis, atau yang kamu unggah, diperkecil menjadi 64 piksel), dan kapan kamu mengonfirmasi bahwa usiamu 18 tahun atau lebih. Profil ini publik: siapa pun bisa mencarinya lewat alamatmu, dan semua orang di situs melihatnya di samping taruhan dan kemenanganmu. Untuk masuk, dompetmu menandatangani pesan yang menyebutkan situs ini, alamatmu, konfirmasi 18+ milikmu, dan masa berlaku yang berakhir 30 hari kemudian. Browser-mu menyimpan tanda tangan itu dan mengirimkannya saat kamu berkunjung; server kami memeriksanya dan tidak menyimpannya. Kamu bisa mengubah profilmu kapan saja; untuk menghapusnya, kirim email ke {email}.',
+        leaderboard: 'Papan peringkat',
+        leaderboardBody:
+          'Server kami menghitung, per alamat dompet, permainan yang dilihatnya berakhir di Solana: menang, kalah, seri, dan berapa yang dibayar setiap kemenangan, secara total, minggu ini, dan per permainan, serta 50 permainan terakhir setiap dompet. Satu ronde lotre atau rolet hanya menghitung pemenangnya; satu meja atau pertandingan Queens menghitung setiap pemain. Semuanya berasal dari data publik Solana dan juga publik, di papan peringkat dan di halaman setiap pemain. Untuk menghapus rekormu, kirim email ke {email}.',
         chat: 'Obrolan',
         chatBody:
           'Jika kamu menulis di obrolan meja atau obrolan situs, server kami menyimpan barismu beserta alamat dompetmu dan waktunya, di antara 50 baris terakhir obrolan itu, dan semua orang di situs melihatnya dengan nama profil dan gambarmu. Operator bisa menghapus baris dan memblokir dompet yang melanggar aturan: dompet yang diblokir tidak bisa lagi menulis, mengundang siapa pun, atau mengubah profilnya, dan barisnya keluar dari obrolan situs.',

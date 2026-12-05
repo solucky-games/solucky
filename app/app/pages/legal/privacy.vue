@@ -66,6 +66,12 @@ const sections = computed(() =>
         <a :href="`mailto:${OPERATOR.email}`">{{ OPERATOR.email }}</a>
       </template>
     </i18n-t>
+    <h3>{{ t('legal.privacy.servers.leaderboard') }}</h3>
+    <i18n-t keypath="legal.privacy.servers.leaderboardBody" tag="p" scope="global">
+      <template #email>
+        <a :href="`mailto:${OPERATOR.email}`">{{ OPERATOR.email }}</a>
+      </template>
+    </i18n-t>
     <h3>{{ t('legal.privacy.servers.chat') }}</h3>
     <p>{{ t('legal.privacy.servers.chatBody') }}</p>
     <p>{{ t('legal.privacy.servers.reportBody') }}</p>

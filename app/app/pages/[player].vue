@@ -1,16 +1,8 @@
 <script setup lang="ts">
 import { type Account, type Address, isAddress } from '@solana/kit';
-import {
-  fetchOwnerTickets,
-  fetchRoundHeader,
-  fetchWins,
-  flagEmoji,
-  GAME_SLUGS,
-  type GameKind,
-  type Round,
-  type Ticket,
-} from '@solucky/client';
+import { fetchOwnerTickets, fetchRoundHeader, fetchWins, flagEmoji, type Round, type Ticket } from '@solucky/client';
 
+import { ALL_GAMES } from '~/utils/play';
 import { type Avatar, avatarSrc, NAME_PATTERN } from '~/utils/profile';
 
 /**
@@ -87,20 +79,43 @@ async function loadChain(who: Address) {
   if (who === owner.value)
     bets.value = latest.map((ticket) => ({ ticket, round: rounds.get(ticket.data.round) ?? null }));
 }
+type Tally = { w: number; l: number; d: number; won: number };
+/** Their leaderboard record (server/utils/stats.ts): totals by game (`*` for all) and their latest games. */
+const stats = ref<{
+  all: Record<string, Tally>;
+  week: Record<string, Tally>;
+  history: { g: number; ref: string; o: 'w' | 'l' | 'd'; won: number; at: number }[];
+} | null>(null);
 watch(
   owner,
   (who) => {
-    wins.value = bets.value = chainError.value = null;
+    wins.value = bets.value = chainError.value = stats.value = null;
     if (!who || import.meta.server) return;
     loadChain(who).catch((cause) => {
       if (who === owner.value) chainError.value = t('play.rpcError', { reason: friendlyError(cause, t) });
     });
+    $fetch<NonNullable<typeof stats.value>>(`/api/stats/${who}`)
+      .then((found) => {
+        if (who === owner.value) stats.value = found;
+      })
+      .catch(() => {});
   },
   { immediate: true },
 );
+const NONE: Tally = { w: 0, l: 0, d: 0, won: 0 };
+const totals = computed(() =>
+  stats.value
+    ? [
+        { label: t('leaderboard.week'), tally: stats.value.week['*'] ?? NONE },
+        { label: t('leaderboard.all'), tally: stats.value.all['*'] ?? NONE },
+      ]
+    : [],
+);
+const intl = useIntlLocale();
+const playedAt = (ms: number) => new Date(ms).toLocaleString(intl.value, { dateStyle: 'medium', timeStyle: 'short' });
 
 const NuxtLink = resolveComponent('NuxtLink');
-const gameName = (kind: number) => t(`games.${GAME_SLUGS[kind as GameKind]}.name`);
+const gameName = (kind: number) => t(`games.${ALL_GAMES.find((game) => game.kind === kind)?.slug}.name`);
 
 async function copy() {
   await navigator.clipboard.writeText(owner.value ?? '');
@@ -175,6 +190,46 @@ async function copy() {
       class="shadow-(--neu-in-sm)"
       :title="chainError"
     />
+
+    <LotterySurface v-if="stats?.history.length" class="rise p-5 sm:p-7" style="--rise: 1">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="kicker text-[0.7rem]">{{ t('player.record') }}</h2>
+        <UButton
+          :to="localePath('/leaderboard')"
+          :label="t('leaderboard.title')"
+          icon="i-lucide-trophy"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+        />
+      </div>
+      <dl class="mt-4 grid grid-cols-2 gap-3">
+        <div v-for="total in totals" :key="total.label" class="rounded-2xl px-4 py-3 shadow-(--neu-in-sm)">
+          <dt class="text-xs text-muted">{{ total.label }}</dt>
+          <dd class="mt-1 font-mono text-lg text-highlighted">◎{{ formatSol(total.tally.won, 3) }}</dd>
+          <dd class="font-mono text-xs text-muted">{{ t('leaderboard.record', total.tally) }}</dd>
+        </div>
+      </dl>
+      <h3 class="kicker mt-6 text-[0.65rem]">{{ t('player.latest') }}</h3>
+      <ul class="mt-3 space-y-2">
+        <li
+          v-for="game in stats.history.slice(0, 10)"
+          :key="game.ref"
+          class="flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-sm shadow-(--neu-in-sm)"
+        >
+          <span class="min-w-0">
+            <span class="block truncate font-medium">{{ gameName(game.g) }}</span>
+            <span class="block truncate text-xs text-muted">{{ playedAt(game.at) }}</span>
+          </span>
+          <span class="shrink-0 text-end">
+            <span class="block" :class="game.o === 'w' ? 'text-primary' : 'text-toned'">{{
+              t(`player.outcome.${game.o}`)
+            }}</span>
+            <span v-if="game.won" class="block font-mono text-xs text-secondary">◎{{ formatSol(game.won, 3) }}</span>
+          </span>
+        </li>
+      </ul>
+    </LotterySurface>
 
     <LotterySurface class="rise p-5 sm:p-7" style="--rise: 1">
       <h2 class="kicker text-[0.7rem]">{{ t('player.wins') }}</h2>

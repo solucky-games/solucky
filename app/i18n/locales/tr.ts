@@ -1230,11 +1230,28 @@ const tr: Dict = {
     noWins: 'Henüz kazanç yok.',
     bets: 'Son bahisler',
     noBets: 'Gösterilecek bahis yok.',
+    record: 'Karne',
+    latest: 'Son oyunlar',
+    outcome: { w: 'Kazandı', l: 'Kaybetti', d: 'Berabere' },
   },
 
   share: {
     label: 'Paylaş',
     copied: 'Bağlantı kopyalandı',
+  },
+
+  leaderboard: {
+    title: 'Sıralama',
+    description: 'S☉Lucky’de en çok kazanan oyuncular, bu hafta ve tüm zamanlar.',
+    week: 'Bu hafta',
+    all: 'Tüm zamanlar',
+    game: 'Oyun',
+    allGames: 'Tüm oyunlar',
+    record: 'Galibiyet {w} · Mağlubiyet {l} · Beraberlik {d}',
+    empty: 'Henüz sayılan oyun yok.',
+    failed: 'Sıralama yüklenemedi. Birazdan tekrar deneyin.',
+    counts:
+      'Sitenin Solana’da bittiğini gördüğü oyunlar sayılır: bir piyango ya da rulet turu kazananını, bir masa ya da Queens maçı her oyuncuyu sayar. Haftalar pazartesi 00:00 UTC’de başlar.',
   },
 
   siteChat: {
@@ -1748,6 +1765,9 @@ const tr: Dict = {
         profile: 'Profiliniz',
         profileBody:
           'Bir profil oluşturursanız sunucumuz onu cüzdan adresinizle birlikte saklar: kullanıcı adınız, bayrağınız, resminiz (oluşturulmuş bir resim ya da yüklediğiniz resim, 64 piksele küçültülmüş olarak) ve 18 yaşında veya daha büyük olduğunuzu onayladığınız zaman. Profil herkese açıktır: herkes onu adresinizle sorgulayabilir ve sitedeki herkes onu bahislerinizin ve kazançlarınızın yanında görür. Giriş yapmak için cüzdanınız; bu sitenin adını, adresinizi, 18+ onayınızı ve 30 gün sonra dolan bir geçerlilik süresini içeren bir mesajı imzalar. Tarayıcınız bu imzayı saklar ve ziyaret ettiğinizde gönderir; sunucumuz onu doğrular ve saklamaz. Profilinizi istediğiniz zaman değiştirebilirsiniz; silinmesini istiyorsanız {email} adresine e-posta gönderin.',
+        leaderboard: 'Sıralama',
+        leaderboardBody:
+          'Sunucumuz, Solana’da bittiğini gördüğü oyunları cüzdan adresine göre sayar: galibiyetler, mağlubiyetler, beraberlikler ve her galibiyetin ne ödediği; toplamda, bu hafta ve her oyun için; ayrıca her cüzdanın son 50 oyunu. Bir piyango ya da rulet turu yalnızca kazananını sayar; bir masa ya da Queens maçı her oyuncuyu sayar. Hepsi Solana’nın herkese açık verilerinden gelir ve sıralamada ve her oyuncunun sayfasında herkese açıktır. Karnenizin silinmesini istiyorsanız {email} adresine e-posta gönderin.',
         chat: 'Sohbetler',
         chatBody:
           'Bir masanın sohbetine ya da site sohbetine yazarsanız sunucumuz satırınızı cüzdan adresiniz ve saatiyle, o sohbetin son 50 satırı arasında saklar ve sitedeki herkes onu profil adınız ve resminizle görür. İşletmeci satırları kaldırabilir ve kuralları çiğneyen bir cüzdanı yasaklayabilir: yasaklı bir cüzdan artık yazamaz, kimseyi davet edemez ve profilini değiştiremez; satırları da site sohbetinden çıkar.',

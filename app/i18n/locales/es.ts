@@ -1235,11 +1235,28 @@ const es: Dict = {
     noWins: 'Aún no hay victorias.',
     bets: 'Últimas apuestas',
     noBets: 'No hay apuestas que mostrar.',
+    record: 'Historial',
+    latest: 'Últimas partidas',
+    outcome: { w: 'Ganada', l: 'Perdida', d: 'Empate' },
   },
 
   share: {
     label: 'Compartir',
     copied: 'Enlace copiado',
+  },
+
+  leaderboard: {
+    title: 'Clasificación',
+    description: 'Los jugadores que más han ganado en S☉Lucky, esta semana y desde siempre.',
+    week: 'Esta semana',
+    all: 'Desde siempre',
+    game: 'Juego',
+    allGames: 'Todos los juegos',
+    record: 'Victorias {w} · Derrotas {l} · Empates {d}',
+    empty: 'Aún no hay partidas contadas.',
+    failed: 'No se pudo cargar la clasificación. Vuelve a intentarlo en un momento.',
+    counts:
+      'Cuenta las partidas que el sitio ve terminar en Solana: una ronda de lotería o de ruleta cuenta a su ganador; una mesa o una partida de Queens, a todos los jugadores. Las semanas empiezan el lunes a las 00:00 UTC.',
   },
 
   siteChat: {
@@ -1754,6 +1771,9 @@ const es: Dict = {
         profile: 'Tu perfil',
         profileBody:
           'Si creas un perfil, nuestro servidor lo guarda asociado a la dirección de tu billetera: tu nombre de usuario, tu bandera, tu imagen (una generada, o la que subas, reducida a 64 píxeles) y cuándo confirmaste que tienes 18 años o más. Es público: cualquiera puede consultarlo con tu dirección, y todos en el sitio lo ven junto a tus apuestas y tus premios. Para iniciar sesión, tu billetera firma un mensaje que menciona este sitio, tu dirección, tu confirmación 18+ y una caducidad 30 días después. Tu navegador guarda esa firma y la envía cuando visitas el sitio; nuestro servidor la comprueba y no la guarda. Puedes cambiar tu perfil en cualquier momento; para que lo eliminemos, escribe a {email}.',
+        leaderboard: 'La clasificación',
+        leaderboardBody:
+          'Nuestro servidor cuenta, por dirección de billetera, las partidas que ve terminar en Solana: victorias, derrotas, empates y lo que pagó cada victoria, en total, esta semana y por juego, y las últimas 50 partidas de cada billetera. Una ronda de lotería o de ruleta solo cuenta a su ganador; una mesa o una partida de Queens cuenta a todos los jugadores. Todo sale de datos públicos de Solana y también es público, en la clasificación y en la página de cada jugador. Para que borremos tu historial, escribe a {email}.',
         chat: 'Chats',
         chatBody:
           'Si escribes en el chat de una mesa o en el chat del sitio, nuestro servidor guarda tu línea con tu dirección de billetera y la hora, entre las últimas 50 líneas de ese chat, y todo el sitio la ve con tu nombre de perfil y tu foto. El operador puede quitar líneas y banear una billetera que incumpla las normas: una billetera baneada ya no puede escribir, invitar a nadie ni cambiar su perfil, y sus líneas salen del chat del sitio.',

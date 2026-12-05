@@ -1233,11 +1233,28 @@ const pt: Dict = {
     noWins: 'Nenhuma vitória ainda.',
     bets: 'Últimas apostas',
     noBets: 'Nenhuma aposta para mostrar.',
+    record: 'Histórico',
+    latest: 'Últimas partidas',
+    outcome: { w: 'Vitória', l: 'Derrota', d: 'Empate' },
   },
 
   share: {
     label: 'Compartilhar',
     copied: 'Link copiado',
+  },
+
+  leaderboard: {
+    title: 'Classificação',
+    description: 'Os jogadores que mais ganharam no S☉Lucky, nesta semana e desde sempre.',
+    week: 'Nesta semana',
+    all: 'Desde sempre',
+    game: 'Jogo',
+    allGames: 'Todos os jogos',
+    record: 'Vitórias {w} · Derrotas {l} · Empates {d}',
+    empty: 'Nenhuma partida contada ainda.',
+    failed: 'Não foi possível carregar a classificação. Tente de novo em instantes.',
+    counts:
+      'Conta as partidas que o site vê terminar na Solana: uma rodada da loteria ou da roleta conta o vencedor, uma mesa ou uma partida de Queens conta cada jogador. As semanas começam na segunda-feira às 00:00 UTC.',
   },
 
   siteChat: {
@@ -1751,6 +1768,9 @@ const pt: Dict = {
         profile: 'Seu perfil',
         profileBody:
           'Se você criar um perfil, nosso servidor o guarda vinculado ao endereço da sua carteira: seu nome de usuário, sua bandeira, sua imagem (uma gerada, ou a que você enviar, reduzida a 64 pixels) e quando você confirmou que tem 18 anos ou mais. Ele é público: qualquer pessoa pode consultá-lo pelo seu endereço, e todo mundo no site o vê ao lado das suas apostas e dos seus prêmios. Para entrar, sua carteira assina uma mensagem que cita este site, seu endereço, sua confirmação 18+ e uma data de expiração 30 dias depois. Seu navegador guarda essa assinatura e a envia quando você visita o site; nosso servidor a verifica e não a guarda. Você pode alterar seu perfil a qualquer momento; para que ele seja apagado, envie um e-mail para {email}.',
+        leaderboard: 'A classificação',
+        leaderboardBody:
+          'Nosso servidor conta, por endereço de carteira, as partidas que vê terminar na Solana: vitórias, derrotas, empates e quanto cada vitória pagou, no total, nesta semana e por jogo, além das últimas 50 partidas de cada carteira. Uma rodada da loteria ou da roleta conta só o vencedor; uma mesa ou uma partida de Queens conta cada jogador. Tudo vem de dados públicos da Solana e também é público, na classificação e na página de cada jogador. Para apagar seu histórico, envie um e-mail para {email}.',
         chat: 'Chats',
         chatBody:
           'Se você escrever no chat de uma mesa ou no chat do site, nosso servidor guarda sua linha com o endereço da sua carteira e a hora, entre as últimas 50 linhas daquele chat, e todo o site a vê com seu nome de perfil e sua foto. O operador pode remover linhas e banir uma carteira que viole as regras: uma carteira banida não pode mais escrever, convidar ninguém nem mudar o perfil, e suas linhas saem do chat do site.',

@@ -1235,11 +1235,28 @@ const fr: Dict = {
     noWins: 'Aucune victoire pour l’instant.',
     bets: 'Dernières mises',
     noBets: 'Aucune mise à afficher.',
+    record: 'Bilan',
+    latest: 'Dernières parties',
+    outcome: { w: 'Gagnée', l: 'Perdue', d: 'Nulle' },
   },
 
   share: {
     label: 'Partager',
     copied: 'Lien copié',
+  },
+
+  leaderboard: {
+    title: 'Classement',
+    description: 'Les joueurs qui ont le plus gagné sur S☉Lucky, cette semaine et depuis toujours.',
+    week: 'Cette semaine',
+    all: 'Depuis toujours',
+    game: 'Jeu',
+    allGames: 'Tous les jeux',
+    record: 'Victoires {w} · Défaites {l} · Nuls {d}',
+    empty: 'Aucune partie comptée pour l’instant.',
+    failed: 'Impossible de charger le classement. Réessaie dans un instant.',
+    counts:
+      'Compte les parties que le site voit se terminer sur Solana : un tour de loterie ou de roulette compte son gagnant, une table ou une partie de Queens chaque joueur. Les semaines commencent le lundi à 00:00 UTC.',
   },
 
   siteChat: {
@@ -1760,6 +1777,9 @@ const fr: Dict = {
         profile: 'Ton profil',
         profileBody:
           'Si tu crées un profil, notre serveur l’enregistre sous l’adresse de ton portefeuille : ton nom d’utilisateur, ton drapeau, ton image (une image générée, ou celle que tu importes, réduite à 64 pixels) et la date à laquelle tu as confirmé avoir 18 ans ou plus. Il est public : n’importe qui peut le consulter à partir de ton adresse, et tout le monde sur le site le voit à côté de tes mises et de tes gains. Pour te connecter, ton portefeuille signe un message qui mentionne ce site, ton adresse, ta confirmation 18+ et une expiration 30 jours plus tard. Ton navigateur garde cette signature et l’envoie quand tu visites le site ; notre serveur la vérifie et ne la conserve pas. Tu peux modifier ton profil à tout moment ; pour le faire supprimer, écris à {email}.',
+        leaderboard: 'Le classement',
+        leaderboardBody:
+          'Notre serveur compte, par adresse de portefeuille, les parties qu’il voit se terminer sur Solana : victoires, défaites, nuls et ce que chaque victoire a rapporté, au total, cette semaine et par jeu, ainsi que les 50 dernières parties de chaque portefeuille. Un tour de loterie ou de roulette ne compte que son gagnant ; une table ou une partie de Queens compte chaque joueur. Tout vient de données publiques de Solana et est public aussi, dans le classement et sur la page de chaque joueur. Pour faire supprimer ton bilan, écris à {email}.',
         chat: 'Les chats',
         chatBody:
           'Si tu écris dans le chat d’une table ou dans le chat du site, notre serveur garde ta ligne avec l’adresse de ton portefeuille et l’heure, parmi les 50 dernières lignes de ce chat, et tout le site la voit avec ton nom de profil et ton image. L’opérateur peut retirer des lignes et bannir un portefeuille qui enfreint les règles : un portefeuille banni ne peut plus écrire, inviter personne ni modifier son profil, et ses lignes quittent le chat du site.',

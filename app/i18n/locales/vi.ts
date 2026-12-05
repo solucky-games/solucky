@@ -1226,11 +1226,28 @@ const vi: Dict = {
     noWins: 'Chưa có lần thắng nào.',
     bets: 'Cược gần đây',
     noBets: 'Không có cược nào để hiển thị.',
+    record: 'Thành tích',
+    latest: 'Ván gần đây',
+    outcome: { w: 'Thắng', l: 'Thua', d: 'Hòa' },
   },
 
   share: {
     label: 'Chia sẻ',
     copied: 'Đã sao chép liên kết',
+  },
+
+  leaderboard: {
+    title: 'Bảng xếp hạng',
+    description: 'Những người chơi thắng nhiều nhất trên S☉Lucky, tuần này và mọi thời điểm.',
+    week: 'Tuần này',
+    all: 'Mọi thời điểm',
+    game: 'Trò chơi',
+    allGames: 'Tất cả trò chơi',
+    record: 'Thắng {w} · Thua {l} · Hòa {d}',
+    empty: 'Chưa có ván nào được tính.',
+    failed: 'Không tải được bảng xếp hạng. Hãy thử lại sau giây lát.',
+    counts:
+      'Tính các ván mà trang thấy kết thúc trên Solana: một vòng xổ số hoặc roulette tính người thắng, một bàn hoặc một trận Queens tính mọi người chơi. Tuần bắt đầu lúc 00:00 UTC thứ Hai.',
   },
 
   siteChat: {
@@ -1740,6 +1757,9 @@ const vi: Dict = {
         profile: 'Hồ sơ của bạn',
         profileBody:
           'Nếu bạn tạo hồ sơ, máy chủ của chúng tôi lưu nó theo địa chỉ ví của bạn: tên người dùng, lá cờ, ảnh của bạn (ảnh được tạo tự động, hoặc ảnh bạn tải lên, thu nhỏ còn 64 pixel), và thời điểm bạn xác nhận mình từ 18 tuổi trở lên. Hồ sơ là công khai: ai cũng có thể tra cứu nó theo địa chỉ của bạn, và mọi người trên trang đều thấy nó bên cạnh các lượt cược và chiến thắng của bạn. Để đăng nhập, ví của bạn ký một tin nhắn ghi tên trang web này, địa chỉ của bạn, xác nhận 18+ của bạn và thời hạn hết hiệu lực sau 30 ngày. Trình duyệt của bạn giữ chữ ký đó và gửi nó khi bạn truy cập; máy chủ của chúng tôi kiểm tra nó và không lưu lại. Bạn có thể thay đổi hồ sơ bất cứ lúc nào; để yêu cầu xóa, hãy gửi email đến {email}.',
+        leaderboard: 'Bảng xếp hạng',
+        leaderboardBody:
+          'Máy chủ của chúng tôi đếm, theo địa chỉ ví, các ván mà nó thấy kết thúc trên Solana: số lần thắng, thua, hòa và số tiền mỗi lần thắng được trả, tính tổng, trong tuần này và theo từng trò chơi, cùng 50 ván gần nhất của mỗi ví. Một vòng xổ số hoặc roulette chỉ tính người thắng; một bàn hoặc một trận Queens tính mọi người chơi. Tất cả đến từ dữ liệu công khai của Solana và cũng công khai, trên bảng xếp hạng và trang của từng người chơi. Để xóa thành tích của bạn, hãy gửi email tới {email}.',
         chat: 'Trò chuyện',
         chatBody:
           'Nếu bạn viết trong khung trò chuyện của một bàn hoặc của trang, máy chủ của chúng tôi lưu dòng đó cùng địa chỉ ví và thời gian, trong 50 dòng gần nhất của khung đó, và mọi người trên trang đều thấy nó cùng tên hồ sơ và ảnh của bạn. Nhà vận hành có thể xóa dòng và cấm một ví vi phạm quy định: ví bị cấm không thể viết, mời ai hay đổi hồ sơ nữa, và các dòng của ví đó bị gỡ khỏi khung trò chuyện của trang.',

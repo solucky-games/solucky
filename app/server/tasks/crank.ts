@@ -3,6 +3,7 @@ import { solanaRpc } from '@solana/kit-plugin-rpc';
 import { payer } from '@solana/kit-plugin-signer';
 import {
   GameKind,
+  type GameResult,
   msUntilClose,
   type Paid,
   periodOf,
@@ -17,7 +18,7 @@ import {
   soluckyProgram,
 } from '@solucky/client';
 
-import { announceWin } from '../utils/durable';
+import { announceWin, recordResults } from '../utils/durable';
 import { notifyDraw } from '../utils/notify';
 import { serverRpcUrl } from '../utils/rpc';
 
@@ -78,25 +79,31 @@ export default defineTask({
     const onPaid = async ({ kind, period, owner, number, payout }: Paid) => {
       await announceWin({ kind, period, owner, number, payout: String(payout) }).catch(failed('win toast'));
     };
+    // The finished games each pass sees, for the leaderboard: sent after the tables, and at the end.
+    const results: GameResult[] = [];
+    const onResult = (result: GameResult) => results.push(result);
+    const sendResults = () => recordResults(results.splice(0)).catch(failed('leaderboard'));
     await pruneRounds(client, { programAddress, log }).catch(failed('pruning'));
     // Baccarat, once a run: a backup for the players' pages, which deal their own tables.
-    await settleTables(client, { programAddress, log }).catch(failed('baccarat'));
+    await settleTables(client, { programAddress, log, onResult }).catch(failed('baccarat'));
     // Queens too: its players' pages deal, claim and pay their own matches.
-    await settleMatches(client, { programAddress, log }).catch(failed('queens'));
+    await settleMatches(client, { programAddress, log, onResult }).catch(failed('queens'));
     // Poker: its places are reported by the dealer (server/utils/pokerRoom.ts); this refunds and closes.
-    await settlePokerTables(client, { programAddress, log }).catch(failed('poker'));
+    await settlePokerTables(client, { programAddress, log, onResult }).catch(failed('poker'));
     // Blackjack, the same: the dealer reports the side that won (server/utils/blackjackRoom.ts).
-    await settleBlackjackTables(client, { programAddress, log }).catch(failed('blackjack'));
+    await settleBlackjackTables(client, { programAddress, log, onResult }).catch(failed('blackjack'));
+    await sendResults();
 
     const deadline = Date.now() + RUN_MS;
     let passes = 0;
     while (Date.now() < deadline) {
-      const due = await settleRounds(client, { programAddress, log, onDraw, onPaid }).catch(failed('pass'));
+      const due = await settleRounds(client, { programAddress, log, onDraw, onPaid, onResult }).catch(failed('pass'));
       passes++;
       // The next minute's turn, plus a second for the cluster's clock to pass it.
       const turn = msUntilClose(GameKind.Roulette, periodOf(GameKind.Roulette)) + 1_000;
       await sleep(due > 0 ? 3_000 : Math.min(10_000, turn));
     }
+    await sendResults();
     return { result: `${passes} passes as ${signer.address}` };
   },
 });

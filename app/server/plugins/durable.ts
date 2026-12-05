@@ -58,6 +58,8 @@ export default defineNitroPlugin((nitro) => {
     useStorage().mount('poker', durableDriver('pk:'));
     // Baccarat's copies of its tables, watchers and chat (server/utils/baccaratRoom.ts).
     useStorage().mount('baccarat', durableDriver('bc:'));
+    // The leaderboard (server/utils/stats.ts).
+    useStorage().mount('stats', durableDriver('st:'));
     // The site's chat (server/utils/chat.ts).
     useStorage().mount('chat', durableDriver('ch:'));
     // Queens' watchers and what its players were last told (server/utils/queensRoom.ts).

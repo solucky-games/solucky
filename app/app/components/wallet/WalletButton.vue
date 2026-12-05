@@ -228,6 +228,16 @@ function editProfile() {
           :to="localePath(`/${me?.name ?? address}`)"
           @click="dashOpen = false"
         />
+        <UButton
+          :label="t('leaderboard.title')"
+          icon="i-lucide-trophy"
+          color="neutral"
+          variant="soft"
+          size="sm"
+          block
+          :to="localePath('/leaderboard')"
+          @click="dashOpen = false"
+        />
 
         <UButton
           v-if="canSignMessage"

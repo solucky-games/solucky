@@ -53,6 +53,13 @@ const links = computed(() =>
           {{ t('footer.age') }}
         </p>
         <!-- Links a finger can hit: each one at least 24px high. -->
+        <ULink
+          :to="localePath('/leaderboard')"
+          class="inline-flex items-center gap-1.5 py-0.5 pt-2 underline-offset-4 hover:text-primary hover:underline"
+        >
+          <UIcon name="i-lucide-trophy" class="size-3.5" />
+          {{ t('leaderboard.title') }}
+        </ULink>
         <nav :aria-label="t('footer.legal')" class="flex flex-wrap gap-x-4 pt-2">
           <ULink
             v-for="page in LEGAL_PAGES"

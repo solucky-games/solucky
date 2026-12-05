@@ -1271,12 +1271,31 @@ const en = {
     noWins: 'No wins yet.',
     bets: 'Latest bets',
     noBets: 'No bets to show.',
+    /** Their leaderboard record (server/utils/stats.ts) and latest games. */
+    record: 'Record',
+    latest: 'Latest games',
+    outcome: { w: 'Won', l: 'Lost', d: 'Drawn' },
   },
 
   /** The share button (ShareButton.vue): the share sheet, or the link copied where there is none. */
   share: {
     label: 'Share',
     copied: 'Link copied',
+  },
+
+  /** The leaderboard (pages/leaderboard.vue). `record` is a player’s wins, losses and draws. */
+  leaderboard: {
+    title: 'Leaderboard',
+    description: 'The players who won the most on S☉Lucky, this week and of all time.',
+    week: 'This week',
+    all: 'All time',
+    game: 'Game',
+    allGames: 'All games',
+    record: 'Wins {w} · Losses {l} · Draws {d}',
+    empty: 'No games counted yet.',
+    failed: 'The leaderboard could not be loaded. Try again in a moment.',
+    counts:
+      'Counted from the games the site sees end on Solana: a lottery or roulette round counts its winner, a table or a Queens match every player. Weeks start on Monday at 00:00 UTC.',
   },
 
   /** The site’s chat, behind a button in the header (AppChat.vue); its lines use poker’s chat words. */
@@ -1790,6 +1809,9 @@ const en = {
         profile: 'Your profile',
         profileBody:
           'If you make a profile, our server stores it under your wallet address: your username, your flag, your picture (a generated one, or the one you upload, shrunk to 64 pixels), and when you confirmed you are 18 or older. It is public: anyone can look it up by your address, and everyone on the site sees it next to your bets and wins. To sign in, your wallet signs a message that names this site, your address, your 18+ confirmation and an expiry 30 days later. Your browser keeps that signature and sends it when you visit; our server checks it and does not store it. You can change your profile at any time; to have it deleted, email {email}.',
+        leaderboard: 'The leaderboard',
+        leaderboardBody:
+          'Our server counts the games it sees end on Solana, by wallet address: wins, losses, draws and what each win paid, in total, this week and for each game, and each wallet’s latest 50 games. A lottery or roulette round counts only its winner; a table or a Queens match counts every player. It all comes from public Solana data and is public too, on the leaderboard and on each player’s page. To have your record deleted, email {email}.',
         chat: 'Chats',
         chatBody:
           'If you write in a table’s chat or in the site chat, our server keeps your line with your wallet address and the time, among the last 50 lines of that chat, and everyone on the site sees it with your profile name and picture. The operator can remove lines and ban a wallet that breaks the rules: a banned wallet can no longer write, invite anyone or change its profile, and its lines leave the site chat.',

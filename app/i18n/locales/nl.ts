@@ -1234,11 +1234,28 @@ const nl: Dict = {
     noWins: 'Nog geen winsten.',
     bets: 'Laatste inzetten',
     noBets: 'Geen inzetten om te tonen.',
+    record: 'Resultaten',
+    latest: 'Laatste spellen',
+    outcome: { w: 'Gewonnen', l: 'Verloren', d: 'Gelijk' },
   },
 
   share: {
     label: 'Delen',
     copied: 'Link gekopieerd',
+  },
+
+  leaderboard: {
+    title: 'Ranglijst',
+    description: 'De spelers die het meest wonnen op S☉Lucky, deze week en aller tijden.',
+    week: 'Deze week',
+    all: 'Aller tijden',
+    game: 'Spel',
+    allGames: 'Alle spellen',
+    record: 'Gewonnen {w} · Verloren {l} · Gelijk {d}',
+    empty: 'Nog geen spellen geteld.',
+    failed: 'De ranglijst kon niet worden geladen. Probeer het zo opnieuw.',
+    counts:
+      'Telt de spellen die de site op Solana ziet eindigen: een loterij- of rouletteronde telt de winnaar, een tafel of een Queens-partij elke speler. Weken beginnen op maandag om 00:00 UTC.',
   },
 
   siteChat: {
@@ -1752,6 +1769,9 @@ const nl: Dict = {
         profile: 'Je profiel',
         profileBody:
           'Als je een profiel maakt, slaat onze server het op onder je walletadres: je gebruikersnaam, je vlag, je afbeelding (een gegenereerde, of de afbeelding die je uploadt, verkleind tot 64 pixels), en wanneer je bevestigde dat je 18 jaar of ouder bent. Het is openbaar: iedereen kan het opzoeken met je adres, en iedereen op de site ziet het naast je inzetten en winsten. Om in te loggen ondertekent je wallet een bericht met de naam van deze site, je adres, je 18+-bevestiging en een vervaldatum 30 dagen later. Je browser bewaart die handtekening en stuurt die mee als je de site bezoekt; onze server controleert hem en slaat hem niet op. Je kunt je profiel op elk moment wijzigen; mail naar {email} om het te laten verwijderen.',
+        leaderboard: 'De ranglijst',
+        leaderboardBody:
+          'Onze server telt per walletadres de spellen die hij op Solana ziet eindigen: winst, verlies, gelijkspel en wat elke winst uitbetaalde, in totaal, deze week en per spel, plus de laatste 50 spellen van elke wallet. Een loterij- of rouletteronde telt alleen de winnaar; een tafel of een Queens-partij telt elke speler. Alles komt uit openbare Solana-gegevens en is ook openbaar, op de ranglijst en op de pagina van elke speler. Mail naar {email} om je resultaten te laten verwijderen.',
         chat: 'Chats',
         chatBody:
           'Als je schrijft in de chat van een tafel of in de chat van de site, bewaart onze server je regel met je walletadres en de tijd, tussen de laatste 50 regels van die chat, en iedereen op de site ziet hem met je profielnaam en afbeelding. De beheerder kan regels verwijderen en een wallet die de regels overtreedt blokkeren: een geblokkeerde wallet kan niet meer schrijven, niemand uitnodigen en zijn profiel niet wijzigen, en zijn regels verdwijnen uit de chat van de site.',
