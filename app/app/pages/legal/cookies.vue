@@ -16,6 +16,7 @@ const keys = [
   { key: 'solucky:country', id: 'country' },
   { key: 'solucky:sound', id: 'sound' },
   { key: 'solucky:lang', id: 'lang' },
+  { key: 'solucky:queens-look', id: 'queensLook' },
 ] as const;
 </script>
 

@@ -56,6 +56,42 @@ const BASE_FEE = 5_000n;
 const MOVE_UNITS = 120_000;
 const NOBODY = toAddress('11111111111111111111111111111111');
 
+/** The 3D board's looks to pick from: its pieces' set and its board, the first of each by default. */
+export const QUEENS_PIECE_SETS = ['casino', 'marble', 'simple'] as const;
+export const QUEENS_BOARDS = ['felt', 'wood', 'marble'] as const;
+export interface QueensLook {
+  pieces: (typeof QUEENS_PIECE_SETS)[number];
+  board: (typeof QUEENS_BOARDS)[number];
+}
+const LOOK_KEY = 'solucky:queens-look';
+const look = reactive<QueensLook>({ pieces: 'casino', board: 'felt' });
+let lookLoaded = false;
+
+/** The 3D board's look, kept in the browser as `<pieces>/<board>`. */
+export function useQueensLook() {
+  if (import.meta.client && !lookLoaded) {
+    lookLoaded = true;
+    try {
+      const [pieces, board] = (localStorage.getItem(LOOK_KEY) ?? '').split('/') as [never, never];
+      if (QUEENS_PIECE_SETS.includes(pieces)) look.pieces = pieces;
+      if (QUEENS_BOARDS.includes(board)) look.board = board;
+    } catch {
+      // The default look, for this visit.
+    }
+  }
+
+  function set(change: Partial<QueensLook>) {
+    Object.assign(look, change);
+    try {
+      localStorage.setItem(LOOK_KEY, `${look.pieces}/${look.board}`);
+    } catch {
+      // Applied for this visit only.
+    }
+  }
+
+  return { look: readonly(look), set };
+}
+
 /** A mode: the index of its stake and of its clock. */
 export interface QueensMode {
   stake: number;
