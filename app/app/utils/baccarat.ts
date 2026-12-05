@@ -9,8 +9,6 @@ import type { Who } from './profile';
 
 /** The most seats a side has (`TABLE_MAX_SIDE`). */
 export const BACCARAT_MAX_SIDE = 4;
-/** The table creator's share of every pot (`TABLE_ROYALTY_BPS`). */
-export const BACCARAT_ROYALTY_BPS = 1_000;
 /** The formats the open form offers: seats of Player, seats of Banker. */
 export const BACCARAT_FORMATS = [
   [1, 1],
