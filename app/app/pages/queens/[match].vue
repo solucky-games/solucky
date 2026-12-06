@@ -282,67 +282,76 @@ async function join() {
 
       <QueensSeat v-if="seats[1]" v-bind="seats[1]" :dark="seats[1].seat === 1" />
 
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <template v-if="status === MatchStatus.Waiting">
+      <!-- On a phone, a draw or resignation stays at the bottom of the screen while you play (main.css lifts what floats there). -->
+      <div
+        class="space-y-2"
+        :class="{
+          'buy-bar max-lg:sticky max-lg:bottom-3 max-lg:z-30 max-lg:rounded-[2rem] max-lg:bg-default max-lg:p-3 max-lg:shadow-(--neu)':
+            playing && seat !== null,
+        }"
+      >
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <template v-if="status === MatchStatus.Waiting">
+            <UButton
+              v-if="elsewhere"
+              :label="`${t('queens.someoneWaits')} · ${t('queens.join', { amount: formatSol(match.stake) })}`"
+              :loading="lobby.busy.value"
+              @click="swap"
+            />
+            <UButton
+              v-if="seat === 0"
+              color="neutral"
+              variant="soft"
+              :label="t('queens.cancel')"
+              :loading="busy"
+              @click="cancel"
+            />
+            <UButton
+              v-else-if="canJoin"
+              :label="t('queens.join', { amount: formatSol(match.stake) })"
+              :loading="lobby.busy.value"
+              @click="join"
+            />
+          </template>
+          <template v-else-if="playing && seat !== null">
+            <UButton
+              color="neutral"
+              variant="soft"
+              icon="i-lucide-handshake"
+              :label="theirOffer ? t('queens.acceptDraw') : myOffer ? t('queens.drawOffered') : t('queens.offerDraw')"
+              :disabled="busy || myOffer"
+              @click="table.offerDraw()"
+            />
+            <UButton
+              v-if="!confirmResign"
+              color="neutral"
+              variant="soft"
+              icon="i-lucide-flag"
+              :label="t('queens.resign')"
+              :disabled="busy"
+              @click="confirmResign = true"
+            />
+            <UButton
+              v-else
+              color="error"
+              icon="i-lucide-flag"
+              :label="t('queens.resignSure')"
+              :disabled="busy"
+              @click="resign"
+            />
+          </template>
           <UButton
-            v-if="elsewhere"
-            :label="`${t('queens.someoneWaits')} · ${t('queens.join', { amount: formatSol(match.stake) })}`"
+            v-else-if="over && seat !== null"
+            icon="i-lucide-rotate-ccw"
+            :label="rematch && rematch.data.players[0] !== wallet ? t('queens.acceptRematch') : t('queens.rematch')"
             :loading="lobby.busy.value"
-            @click="swap"
+            @click="askRematch"
           />
-          <UButton
-            v-if="seat === 0"
-            color="neutral"
-            variant="soft"
-            :label="t('queens.cancel')"
-            :loading="busy"
-            @click="cancel"
-          />
-          <UButton
-            v-else-if="canJoin"
-            :label="t('queens.join', { amount: formatSol(match.stake) })"
-            :loading="lobby.busy.value"
-            @click="join"
-          />
-        </template>
-        <template v-else-if="playing && seat !== null">
-          <UButton
-            color="neutral"
-            variant="soft"
-            icon="i-lucide-handshake"
-            :label="theirOffer ? t('queens.acceptDraw') : myOffer ? t('queens.drawOffered') : t('queens.offerDraw')"
-            :disabled="busy || myOffer"
-            @click="table.offerDraw()"
-          />
-          <UButton
-            v-if="!confirmResign"
-            color="neutral"
-            variant="soft"
-            icon="i-lucide-flag"
-            :label="t('queens.resign')"
-            :disabled="busy"
-            @click="confirmResign = true"
-          />
-          <UButton
-            v-else
-            color="error"
-            icon="i-lucide-flag"
-            :label="t('queens.resignSure')"
-            :disabled="busy"
-            @click="resign"
-          />
-        </template>
-        <UButton
-          v-else-if="over && seat !== null"
-          icon="i-lucide-rotate-ccw"
-          :label="rematch && rematch.data.players[0] !== wallet ? t('queens.acceptRematch') : t('queens.rematch')"
-          :loading="lobby.busy.value"
-          @click="askRematch"
-        />
+        </div>
+        <p v-if="theirOffer && playing" class="draw-offer text-center text-sm text-primary" role="status">
+          {{ t('queens.drawOfferedYou') }}
+        </p>
       </div>
-      <p v-if="theirOffer && playing" class="text-center text-sm text-primary" role="status">
-        {{ t('queens.drawOfferedYou') }}
-      </p>
     </template>
   </UContainer>
 </template>
