@@ -12,7 +12,7 @@ use crate::{
 /// treasury in the config, the rent and any royalty still owed to the
 /// creator. The players were paid by the deal, so a treasury that cannot be
 /// paid only holds up the rent.
-// ponytail: an creator who makes their own address uncreditable blocks only this close (one fee).
+// ponytail: a creator who makes their own address uncreditable blocks only this close (one fee).
 #[derive(Accounts)]
 pub struct CloseTable<'info> {
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
