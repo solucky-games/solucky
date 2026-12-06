@@ -129,11 +129,10 @@ useHead(() => ({
               description: t(`games.${s}.description`),
               url: absolute(localePath(infoPath(s))),
             })),
-            // The table games have their room for a page.
             ...TABLE_GAMES.map((s) => ({
               name: t(`games.${s}.name`),
               description: t(`games.${s}.description`),
-              url: absolute(localePath(playPath(s))),
+              url: absolute(localePath(infoPath(s))),
             })),
           ],
           howTitle: t(`landing.${slug.value}.how.title`),
