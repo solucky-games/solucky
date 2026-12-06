@@ -4,9 +4,9 @@ import { findDealerPda, getDealerEncoder, SOLUCKY_PROGRAM_ADDRESS } from '@soluc
 import {
   airdrop,
   createTestWallet,
-  installTestWallet,
   rpc,
   TEST_DEALER,
+  join,
   toasts,
   type TestWallet,
   watchForPageErrors,
@@ -18,21 +18,6 @@ async function installTestDealer() {
   const data = Buffer.from(getDealerEncoder().encode({ key: TEST_DEALER.address as never, bump })).toString('hex');
   await rpc('surfnet_setAccount', [dealer, { data, owner: SOLUCKY_PROGRAM_ADDRESS, lamports: 10_000_000 }]);
   await airdrop(TEST_DEALER.address, 1_000_000_000);
-}
-
-/** Opens the page with a funded wallet, connected and signed in under a name. */
-async function join(page: Page, wallet: TestWallet, path: string) {
-  await installTestWallet(page, wallet, { signMessage: true });
-  await page.goto(path);
-  await page.getByRole('banner').getByRole('button', { name: 'Connect wallet' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Test Wallet' }).click();
-  const form = page.getByRole('dialog', { name: 'Take a seat' });
-  const name = `e2e_${Math.random().toString(36).slice(2, 10)}`;
-  await form.getByLabel('Username').fill(name);
-  await form.getByLabel('I am 18 or older').check();
-  await form.getByRole('button', { name: 'Sign & join' }).click();
-  await expect(form).toBeHidden();
-  return name;
 }
 
 const balance = async (wallet: TestWallet) => (await rpc<{ value: number }>('getBalance', [wallet.address])).value;

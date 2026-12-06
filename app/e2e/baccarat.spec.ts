@@ -4,28 +4,13 @@ import { BACCARAT, findGamePda, getGameDecoder, tableSplit } from '@solucky/clie
 import {
   airdrop,
   createTestWallet,
-  installTestWallet,
   rpc,
   TEST_DEALER,
+  join,
   toasts,
   type TestWallet,
   watchForPageErrors,
 } from './support';
-
-/** Opens the page with a funded wallet, connected and signed in under a name. */
-async function join(page: Page, wallet: TestWallet, path: string) {
-  await installTestWallet(page, wallet, { signMessage: true });
-  await page.goto(path);
-  await page.getByRole('banner').getByRole('button', { name: 'Connect wallet' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Test Wallet' }).click();
-  const form = page.getByRole('dialog', { name: 'Take a seat' });
-  const name = `e2e_${Math.random().toString(36).slice(2, 10)}`;
-  await form.getByLabel('Username').fill(name);
-  await form.getByLabel('I am 18 or older').check();
-  await form.getByRole('button', { name: 'Sign & join' }).click();
-  await expect(form).toBeHidden();
-  return name;
-}
 
 const balance = async (wallet: TestWallet) => (await rpc<{ value: number }>('getBalance', [wallet.address])).value;
 
