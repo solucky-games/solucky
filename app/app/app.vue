@@ -33,7 +33,9 @@ const route = useRoute();
 const baseName = useRouteBaseName();
 const shareImage = computed(() => {
   const name = String(baseName(route));
-  const table = TABLE_GAMES.find((slug) => name.startsWith(slug));
+  const table = TABLE_GAMES.find(
+    (slug) => name.startsWith(slug) || (name === 'info-table' && route.params.game === slug),
+  );
   return shareImagePath(table ?? (section.value === null ? HOME_GAME : GAME_SLUGS[game.value]));
 });
 

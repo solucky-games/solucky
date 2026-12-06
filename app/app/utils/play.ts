@@ -11,6 +11,14 @@ export const LOTTERY_KINDS: readonly GameKind[] = [GameKind.Daily, GameKind.Hour
 export const TABLE_GAMES = ['poker', 'blackjack', 'baccarat', 'queens'] as const;
 export type TableGame = (typeof TABLE_GAMES)[number];
 
+/** Each table game's mark: its header tab, its own page. */
+export const TABLE_ICONS: Record<TableGame, string> = {
+  poker: 'i-lucide-spade',
+  blackjack: 'i-lucide-club',
+  baccarat: 'i-lucide-diamond',
+  queens: 'i-lucide-crown',
+};
+
 /** Every game in the header's order, by its kind: the leaderboard's games. */
 export const ALL_GAMES: readonly { kind: number; slug: GameSlug | TableGame }[] = [
   { kind: GameKind.Roulette, slug: 'roulette' },

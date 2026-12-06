@@ -185,8 +185,9 @@ function layOutRoom(words: RoomWords) {
   const text = document.querySelector('[data-og-text]')?.cloneNode(true) as HTMLElement | undefined;
   if (!logo || !text || !icon) throw new Error(`The ${words.slug} room changed: update scripts/og.ts to its markup.`);
 
-  // The logo, without the Beta badge: the card outlives it.
+  // The logo, without the Beta badge: the card outlives it. The headline, without its links.
   for (const el of logo.querySelectorAll('*')) if (el.textContent?.trim() === words.beta) el.remove();
+  for (const link of text.querySelectorAll('a')) link.remove();
   const address = document.createElement('p');
   address.className = 'og-address font-mono text-secondary';
   address.textContent = words.address;
