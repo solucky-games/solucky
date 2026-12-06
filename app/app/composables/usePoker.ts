@@ -63,6 +63,8 @@ export function usePoker(id: Ref<string | null>) {
   const game = ref<Game | null>(null);
   const notSetUp = ref(false);
   const paused = ref(false);
+  /** Why the game's settings could not be read; tried again every few seconds. */
+  const error = ref<string | null>(null);
   const busy = ref(false);
   const news = new Set<(news: PokerNews) => void>();
 
@@ -141,15 +143,29 @@ export function usePoker(id: Ref<string | null>) {
     paused.value = config.exists && config.data.paused;
   }
 
+  // Null once the page is gone: a read failing after that tries no more.
+  let retry: ReturnType<typeof setTimeout> | null | undefined;
+  function load() {
+    loadGame().then(
+      () => (error.value = null),
+      (cause: unknown) => {
+        error.value = t('play.rpcError', { reason: friendlyError(cause, t) });
+        if (retry !== null) retry = setTimeout(load, 5_000);
+      },
+    );
+  }
+
   let timer: ReturnType<typeof setInterval> | undefined;
   onMounted(() => {
     watchTable();
-    void loadGame().catch(() => {});
+    load();
     timer = setInterval(() => (now.value = Date.now()), 250);
   });
   onBeforeUnmount(() => {
     stop();
     clearInterval(timer);
+    clearTimeout(retry ?? undefined);
+    retry = null;
     send({ a: 'unwatch' });
   });
 
@@ -260,6 +276,7 @@ export function usePoker(id: Ref<string | null>) {
     hands,
     game,
     notSetUp,
+    error,
     paused,
     busy,
     wallet,

@@ -10,7 +10,7 @@ const { t } = useI18n();
 
 const latest = computed(() => [...props.hands].reverse());
 const line = (win: PokerHand['wins'][number]) => {
-  const name = win.who?.name ? `@${win.who.name}` : shortAddress(win.a, 4);
+  const name = nameOf(win.who?.name, win.a);
   const chips = formatNumber(win.amount);
   return win.cat === null
     ? t('poker.wins', { name, chips })

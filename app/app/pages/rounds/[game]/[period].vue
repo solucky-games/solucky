@@ -31,6 +31,7 @@ definePageMeta({ validate: (route) => gameFromSlug(String(route.params.game)) !=
 
 const route = useRoute();
 const { t } = useI18n();
+const { named } = useWho();
 const localePath = useLocalePath();
 const intl = useIntlLocale();
 const kind = useGame();
@@ -226,7 +227,7 @@ const facts = computed(() => {
                 class="font-mono text-sm hover:text-primary"
                 dir="ltr"
               >
-                {{ shortAddress(round.data.winner, 6) }}
+                {{ named(round.data.winner, 6) }}
               </ULink>
               <p class="text-sm text-muted">
                 {{ t('round.won', { payout: formatSol(round.data.payout), fee: formatSol(round.data.fee) }) }}
@@ -349,7 +350,7 @@ const facts = computed(() => {
                 class="col-span-4 font-mono hover:text-primary"
                 dir="ltr"
               >
-                {{ shortAddress(ticket.data.owner, 6) }}
+                {{ named(ticket.data.owner, 6) }}
               </ULink>
               <span class="col-span-1 text-center">{{ flagEmoji(countryFromBytes(ticket.data.country)) }}</span>
               <span class="col-span-3 text-end">{{ formatNumber(ticket.data.number) }}</span>

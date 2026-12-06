@@ -39,7 +39,6 @@ const opening = ref(false);
 /** The player the table being opened is for, and the one to invite once you sit at it. */
 const rival = ref<Who | null>(null);
 const toInvite = useState<Who[]>('blackjack:invite', () => []);
-const nameOf = (who: { name: string | null; a: string }) => (who.name ? `@${who.name}` : shortAddress(who.a, 4));
 
 const mine = computed(() => (view.value && view.value.you !== null ? view.value.seats[view.value.you] : null));
 const myTurn = computed(() => !!view.value && view.value.turn !== null && view.value.turn === view.value.you);
@@ -69,7 +68,11 @@ async function openTable(table: NewBlackjackTable) {
 
 function invite(who: Who) {
   blackjack.invite(who.a);
-  toast.add({ title: t('blackjack.invite.sent', { name: nameOf(who) }), icon: 'i-lucide-send', color: 'neutral' });
+  toast.add({
+    title: t('blackjack.invite.sent', { name: nameOf(who.name, who.a) }),
+    icon: 'i-lucide-send',
+    color: 'neutral',
+  });
 }
 // They are invited once the table knows you sit at it.
 watch(
@@ -120,7 +123,7 @@ const stopInvites = blackjack.onInvite((invite) => {
   sound.play('turn');
   toast.add({
     title: t('blackjack.invite.toast', {
-      name: nameOf(invite.from),
+      name: nameOf(invite.from.name, invite.from.a),
       format: versus(invite.terms),
       sol: sol(invite.terms.entry),
     }),
@@ -148,14 +151,14 @@ watch(view, (now, before) => {
     const was = before.seats[i];
     if (s && !was && s.a !== wallet.value)
       toast.add({
-        title: t('blackjack.news.sat', { name: nameOf(s.who ?? { name: null, a: s.a }) }),
+        title: t('blackjack.news.sat', { name: nameOf(s.who?.name, s.a) }),
         icon: 'i-lucide-armchair',
         color: 'neutral',
         ui,
       });
     else if (!s && was && was.a !== wallet.value)
       toast.add({
-        title: t('blackjack.news.left', { name: nameOf(was.who ?? { name: null, a: was.a }) }),
+        title: t('blackjack.news.left', { name: nameOf(was.who?.name, was.a) }),
         icon: 'i-lucide-log-out',
         color: 'neutral',
         ui,
@@ -203,10 +206,26 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
         <span class="text-lucky inline-block pb-1">{{ t('games.blackjack.name') }}</span>
       </h1>
       <p class="rise mt-3 max-w-xl text-pretty text-muted" style="--rise: 2">{{ t('blackjack.intro') }}</p>
+      <UButton
+        :to="localePath(infoPath('blackjack'))"
+        :label="t('home.howItWorks')"
+        color="neutral"
+        variant="link"
+        trailing-icon="i-lucide-arrow-right"
+        class="rise mt-1 rtl:[&_svg]:rotate-180"
+        style="--rise: 3"
+      />
     </header>
 
     <div class="mt-2 mb-6 space-y-3 empty:hidden">
-      <UAlert v-if="blackjack.notSetUp.value" :title="t('blackjack.notSetUp')" color="warning" variant="subtle" />
+      <UAlert
+        v-if="blackjack.error.value"
+        :title="blackjack.error.value"
+        color="error"
+        variant="subtle"
+        icon="i-lucide-cloud-off"
+      />
+      <UAlert v-else-if="blackjack.notSetUp.value" :title="t('blackjack.notSetUp')" color="warning" variant="subtle" />
       <UAlert v-else-if="blackjack.paused.value" :title="t('blackjack.paused')" color="warning" variant="subtle" />
     </div>
 
@@ -228,12 +247,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
               <ul class="flex flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
                 <li v-for="fact in facts" :key="fact">{{ fact }}</li>
               </ul>
+              <ShareButton size="sm" />
+              <WalletNotifyButton />
             </div>
 
             <template v-if="view">
               <BlackjackTable
                 class="enter px-3 py-12 sm:px-10"
-                data-og-desk
                 :view="view"
                 :clock="blackjack.clock.value"
                 :can-sit="canSit && !busy"
@@ -382,10 +402,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
         :min-entry="game.ticketPrice"
         :fee-bps="game.feeBps"
         :busy="busy"
-        :rival="rival && nameOf(rival)"
+        :rival="rival && nameOf(rival.name, rival.a)"
         :like="rematchOf?.terms"
         @submit="openTable"
       />
+
+      <template #fallback>
+        <USkeleton class="mt-6 h-[28rem] rounded-3xl" aria-busy="true" />
+      </template>
     </ClientOnly>
   </UContainer>
 </template>

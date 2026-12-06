@@ -1,6 +1,6 @@
 import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync } from 'node:crypto';
 
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import {
   compileTransaction,
   createKeyPairFromPrivateKeyBytes,
@@ -314,6 +314,21 @@ export function watchForPageErrors(page: Page): string[] {
   });
   page.on('pageerror', (error) => errors.push(error.message));
   return errors;
+}
+
+/** Opens the page with a funded wallet, connected and signed in under a name. */
+export async function join(page: Page, wallet: TestWallet, path: string) {
+  await installTestWallet(page, wallet, { signMessage: true });
+  await page.goto(path);
+  await page.getByRole('banner').getByRole('button', { name: 'Connect wallet' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Test Wallet' }).click();
+  const form = page.getByRole('dialog', { name: 'Take a seat' });
+  const name = `e2e_${Math.random().toString(36).slice(2, 10)}`;
+  await form.getByLabel('Username').fill(name);
+  await form.getByLabel('I am 18 or older').check();
+  await form.getByRole('button', { name: 'Sign & join' }).click();
+  await expect(form).toBeHidden();
+  return name;
 }
 
 /**

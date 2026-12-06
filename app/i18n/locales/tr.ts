@@ -58,13 +58,16 @@ const tr: Dict = {
     failed: 'Bildirimler değiştirilemedi. Yeniden deneyin.',
     lottery: 'Tur {round}: {drawn} çekildi. En yakın bilet, {winning}, ◎{prize} kazanıyor.',
     guess: 'Tur {round}: Sayı {winning} idi. Onu bulan tahmin ◎{prize} kazanıyor.',
-    pokerOn: 'Poker masalarım hakkında bana haber ver',
-    pokerOff: 'Poker bildirimlerini kapat',
-    pokerEnabledHint: 'Poker: Sıra size geldiğinde, bir masa başladığında ve bir ödül ödendiğinde haberiniz olur.',
-    pokerSignIn: 'Hangi masaların sizin olduğunu bilmemiz için önce cüzdanınızla giriş yapın.',
-    pokerTurn: 'Sıra sizde.',
-    pokerStart: 'Masanız başlıyor: İlk el dağıtılıyor.',
-    pokerWon: 'Masa bitti: ◎{prize} cüzdanınızda.',
+    tablesSignIn: 'Hangi masaların sizin olduğunu bilmemiz için önce cüzdanınızla giriş yapın.',
+    turn: 'Sıra sizde.',
+    start: 'Masanız başlıyor: İlk el dağıtılıyor.',
+    won: 'Masa bitti: ◎{prize} cüzdanınızda.',
+    tablesOn: 'Masalarım ve maçlarım için bildir',
+    tablesOff: 'Masalarım ve maçlarım için bildirimleri kapat',
+    tablesEnabledHint:
+      'Sıra size geldiğinde, masanız başladığında, kazandığınızda ve biri sizi davet ettiğinde ya da size meydan okuduğunda haber alırsınız.',
+    invite: '{name} sizi masasına davet ediyor.',
+    challenge: '{name} size bir maç için meydan okuyor.',
   },
 
   header: {
@@ -588,7 +591,6 @@ const tr: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Oynamanın üç yolu daha',
     discover: 'Keşfedin',
-    soon: 'Yakında',
     lottery: { short: 'Piyango' },
     poker: {
       name: 'Poker',
@@ -858,6 +860,13 @@ const tr: Dict = {
       empty: 'Henüz bir şey yazılmadı.',
       signIn: 'Yazmak için giriş yapın.',
       playersOnly: 'Buraya yalnızca masadaki oyuncular yazar.',
+      page: 'Oyuncu sayfası',
+      mute: 'Sessize al',
+      unmute: 'Sesi aç',
+      report: 'Bu satırı bildir',
+      reported: 'Bildirim işletmeciye gönderildi.',
+      reportFailed: 'Bildirim gönderilemedi.',
+      muted: 'Sessizde',
     },
     history: {
       title: 'Oynanan eller',
@@ -891,7 +900,7 @@ const tr: Dict = {
     intro:
       'Herkesin izleyebildiği masalar. Masanın giriş ücretini ödeyip boş bir koltuğa oturun, salondaki bir oyuncuya meydan okuyun ya da kendi masanızı açın.',
     rules:
-      '1 ila 3 oyunculu iki taraf, krupiye yok; her elde yeni bir deste. Sırayla kart çekin ya da durun: eli 21’e en yakın olan taraf eli kazanır, 21’i geçen elenir, blackjack diğer her 21’i yener ve eşit eller yeniden oynanır. Hamle başına {s} saniye; süre dolunca durursunuz. Masanın el sayısını ilk kazanan taraf potu alır.',
+      'Kartları sitenin sunucusu karıştırır ve dağıtır: Hiçbir kart asla zincir üstünde yer almaz. 1 ila 3 oyunculu iki taraf, krupiye yok; her elde yeni bir deste. Sırayla kart çekin ya da durun: eli 21’e en yakın olan taraf eli kazanır, 21’i geçen elenir, blackjack diğer her 21’i yener ve eşit eller yeniden oynanır. Hamle başına {s} saniye; süre dolunca durursunuz. Masanın el sayısını ilk kazanan taraf potu alır.',
     split:
       'Potun %{winners} kadarı kazanan tarafa gider ve eşit paylaşılır; %{creator} masayı açana, %{house} kasaya gider. Bir saat içinde ödenmeyen masa tüm giriş ücretlerini iade eder.',
     you: 'Siz',
@@ -930,7 +939,7 @@ const tr: Dict = {
     watching: 'Bu masayı izliyorsunuz',
     leave: 'Giriş ücretimle ayrıl',
     cancel: 'Masayı kapat',
-    notSetUp: 'Blackjack bu ağda henüz açık değil',
+    notSetUp: 'Blackjack bu ağda henüz açık değil.',
     paused: 'Oyunlar duraklatıldı: şu anda masa açılamaz ve dolamaz',
     lobby: {
       title: 'Masalar',
@@ -989,6 +998,9 @@ const tr: Dict = {
   },
 
   queens: {
+    challenge: 'Queens’te meydan oku',
+    challenging: '{player} oyuncusuna meydan okuyun: bir giriş ve bir süre seçin. Maç yalnızca onu bekler.',
+    anyone: 'Bunun yerine herkesle oyna',
     tag: 'Bire bir',
     board: 'Queens tahtası',
     light: 'açık',
@@ -1034,7 +1046,7 @@ const tr: Dict = {
       chain:
         'Solana’daki program, ikinci oyuncu katıldığında kimsenin bilmediği bir blok hash’inden taşları dağıtır, her hamleyi ve iki saati denetler ve ödemeyi yapar. Bir maç, bittikten sonra bir saat boyunca zincir üstünde kalır.',
     },
-    invited: 'Bir rövanş sizi bekliyor',
+    invited: 'Sizi bir meydan okuma bekliyor',
     waiting: 'Bir oyuncu bekleniyor…',
     dealing: 'Dağıtılıyor…',
     inPlay: 'Hamle {n}',
@@ -1058,6 +1070,18 @@ const tr: Dict = {
     startsIn: 'Saat {n} sn sonra başlıyor',
     yourMove: 'Sıra sizde',
     theirMove: 'Sıra rakipte',
+    check: 'Şah',
+    sending: 'Hamleniz gönderiliyor…',
+    styles: {
+      label: 'Taşlar ve tahta',
+      pieces: 'Taşlar',
+      board: 'Tahta',
+      marble: 'Mermer',
+      casino: 'Kumarhane',
+      simple: 'Sade',
+      wood: 'Ahşap',
+      felt: 'Çuha',
+    },
     youWon: '◎{amount} kazandınız',
     youLost: '◎{amount} kaybettiniz',
     cancel: 'İptal et ve giriş ücretini geri al',
@@ -1127,6 +1151,8 @@ const tr: Dict = {
     /** Under a table and in the form of a new one: where a pot goes. */
     split:
       'Kazanan taraf potun %{prize} kadarını paylaşır; masayı açan %{royalty}, kasa %{fee} alır. Beraberlikte tüm giriş ücretleri geri verilir.',
+    rules:
+      'Her eli programın kendisi dağıtır, dağıtım belirlendiğinde henüz gelmemiş bir Solana slotunun hash’iyle: Hiçbir sunucu kartları önceden görmez. Punto banco’nun olağan kart çekme kuralları geçerlidir ve 9’a en yakın el kazanır.',
     loading: 'Masa aranıyor…',
     offline: 'Bağlantı yok. Bağlantı gelince masa geri döner.',
     gone: 'Bu masa kapandı.',
@@ -1204,6 +1230,33 @@ const tr: Dict = {
     noWins: 'Henüz kazanç yok.',
     bets: 'Son bahisler',
     noBets: 'Gösterilecek bahis yok.',
+    record: 'Karne',
+    latest: 'Son oyunlar',
+    outcome: { w: 'Kazandı', l: 'Kaybetti', d: 'Berabere' },
+  },
+
+  share: {
+    label: 'Paylaş',
+    copied: 'Bağlantı kopyalandı',
+  },
+
+  leaderboard: {
+    title: 'Sıralama',
+    description: 'S☉Lucky’de en çok kazanan oyuncular, bu hafta ve tüm zamanlar.',
+    week: 'Bu hafta',
+    all: 'Tüm zamanlar',
+    game: 'Oyun',
+    allGames: 'Tüm oyunlar',
+    record: 'Galibiyet {w} · Mağlubiyet {l} · Beraberlik {d}',
+    empty: 'Henüz sayılan oyun yok.',
+    failed: 'Sıralama yüklenemedi. Birazdan tekrar deneyin.',
+    counts:
+      'Sitenin Solana’da bittiğini gördüğü oyunlar sayılır: bir piyango ya da rulet turu kazananını, bir masa ya da Queens maçı her oyuncuyu sayar. Haftalar pazartesi 00:00 UTC’de başlar.',
+  },
+
+  siteChat: {
+    title: 'Sohbet',
+    description: 'Sitedeki herkes okur; profili olan oyuncular yazar.',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1265,6 +1318,8 @@ const tr: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} size Queens’te meydan okuyor',
+    seeChallenge: 'Maçı gör',
     live: 'Canlı',
     connecting: 'Bağlanıyor',
     offline: 'Çevrimdışı',
@@ -1280,6 +1335,7 @@ const tr: Dict = {
     locked: '{who}: {number} sayısı kilitlendi',
     lockedMany: '{who}: {n} sayı kilitlendi',
     potNow: 'Havuz {n} biletle ◎{pot} oldu | Havuz {n} biletle ◎{pot} oldu',
+    potBets: 'Havuz {n} bahisle ◎{pot} oldu | Havuz {n} bahisle ◎{pot} oldu',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} giriş yaptı',
     signup: '{who} az önce S☉Lucky’ye katıldı',
@@ -1552,7 +1608,7 @@ const tr: Dict = {
       },
       cookies: {
         label: 'Çerezler ve depolama',
-        description: 'Çerez yok, izleyici yok: uygulamanın tarayıcınızda sakladığı altı ayar.',
+        description: 'Çerez yok, izleyici yok: uygulamanın tarayıcınızda sakladığı ayarlar.',
       },
       play: {
         label: 'Sorumlu oyun',
@@ -1682,7 +1738,7 @@ const tr: Dict = {
         title: 'Kısaca',
         account: 'Hesap, e-posta ya da kayıt yok. Bir cüzdanla oynarsınız.',
         cookies: 'Site hiçbir çerez yerleştirmez; analiz, reklam ya da izleme aracı yüklemez.',
-        database: 'Oyunculara ait bir veritabanı tutmayız ve sizinle ilgili verileri satmayız ya da paylaşmayız.',
+        database: 'Yalnızca bu sayfada yazanları saklarız; sizinle ilgili verileri satmayız ya da paylaşmayız.',
         public:
           'Biletleriniz tasarım gereği Solana’da herkese açıktır: oyunu herkesin kontrol edebilmesini sağlayan şey budur.',
         controller: 'Siteyi {operator} işletir ve sitenin işlediği verilerden sorumludur.',
@@ -1709,12 +1765,22 @@ const tr: Dict = {
         profile: 'Profiliniz',
         profileBody:
           'Bir profil oluşturursanız sunucumuz onu cüzdan adresinizle birlikte saklar: kullanıcı adınız, bayrağınız, resminiz (oluşturulmuş bir resim ya da yüklediğiniz resim, 64 piksele küçültülmüş olarak) ve 18 yaşında veya daha büyük olduğunuzu onayladığınız zaman. Profil herkese açıktır: herkes onu adresinizle sorgulayabilir ve sitedeki herkes onu bahislerinizin ve kazançlarınızın yanında görür. Giriş yapmak için cüzdanınız; bu sitenin adını, adresinizi, 18+ onayınızı ve 30 gün sonra dolan bir geçerlilik süresini içeren bir mesajı imzalar. Tarayıcınız bu imzayı saklar ve ziyaret ettiğinizde gönderir; sunucumuz onu doğrular ve saklamaz. Profilinizi istediğiniz zaman değiştirebilirsiniz; silinmesini istiyorsanız {email} adresine e-posta gönderin.',
+        leaderboard: 'Sıralama',
+        leaderboardBody:
+          'Sunucumuz, Solana’da bittiğini gördüğü oyunları cüzdan adresine göre sayar: galibiyetler, mağlubiyetler, beraberlikler ve her galibiyetin ne ödediği; toplamda, bu hafta ve her oyun için; ayrıca her cüzdanın son 50 oyunu. Bir piyango ya da rulet turu yalnızca kazananını sayar; bir masa ya da Queens maçı her oyuncuyu sayar. Hepsi Solana’nın herkese açık verilerinden gelir ve sıralamada ve her oyuncunun sayfasında herkese açıktır. Karnenizin silinmesini istiyorsanız {email} adresine e-posta gönderin.',
+        chat: 'Sohbetler',
+        chatBody:
+          'Bir masanın sohbetine ya da site sohbetine yazarsanız sunucumuz satırınızı cüzdan adresiniz ve saatiyle, o sohbetin son 50 satırı arasında saklar ve sitedeki herkes onu profil adınız ve resminizle görür. İşletmeci satırları kaldırabilir ve kuralları çiğneyen bir cüzdanı yasaklayabilir: yasaklı bir cüzdan artık yazamaz, kimseyi davet edemez ve profilini değiştiremez; satırları da site sohbetinden çıkar.',
+        reportBody:
+          'Bir sohbet satırını bildirirseniz sunucumuz cüzdan adresinizi satırla, yazarının adresiyle ve saatiyle birlikte, işletmecinin okuması için son 200 bildirim arasında saklar.',
         price: 'SOL fiyatı',
         priceBody:
           'Havuzları dolar cinsinden göstermek için sunucumuz SOL fiyatını Coinbase’den, Coinbase yanıt vermezse CoinGecko’dan alır ve bir dakika boyunca önbellekte tutar. Bu istekler sunucumuzdan gelir ve sizinle ilgili hiçbir bilgi taşımaz.',
         push: 'Çekiliş bildirimleri',
         pushBody:
           'Bir oyun için bildirimleri açarsanız, tarayıcınız sunucumuza bir anlık bildirim aboneliği verir: tarayıcınızın anlık bildirim hizmetindeki bir adres (tarayıcıya göre Google, Mozilla, Apple veya Microsoft tarafından işletilir) ve ona gönderilecek mesajları şifrelemek için anahtarlar. Bunu dilinizle ve seçtiğiniz oyunlarla birlikte saklarız, başka hiçbir şeyi değil: cüzdan adresi yok, IP adresi yok. Bu oyunlardan birinin bir turu kazanıldığında sunucumuz sonucu şifreli olarak bu hizmet üzerinden gönderir; hizmet de onu kendi politikası kapsamında tarayıcınıza iletir. Bildirimleri kapatmak aboneliği siler; anlık bildirim hizmeti aboneliğin artık var olmadığını bildirdiğinde de onu sileriz.',
+        pushTablesBody:
+          'Masalarınız ve maçlarınız için bildirimleri de açarsanız (bunun için giriş yapmanız gerekir), aboneliği cüzdan adresinizle de saklarız; böylece masalarınız ve maçlarınız size ulaşabilir: sıranız, başlayan bir masa, ödenen bir ödül, bir davet ya da bir meydan okuma. Kapattığınızda adres silinir.',
       },
       thirdParties: {
         title: 'Tarayıcınızın kullandığı hizmetler',
@@ -1732,7 +1798,7 @@ const tr: Dict = {
       },
       browser: {
         title: 'Tarayıcınızda neler kalır',
-        body: 'Uygulama, tarayıcınızın yerel depolamasında altı ayar saklar: temanız, son cüzdanınız, oturumunuz, ülke tercihiniz, ses ayarı ve diliniz. {cookies} sayfası bunları listeler.',
+        body: 'Uygulama, tarayıcınızın yerel depolamasında birkaç ayar saklar: temanız, son cüzdanınız, oturumunuz, ülke tercihiniz, ses ayarı, diliniz, Queens tahtasının görünümü ve sessize aldığınız oyuncular. {cookies} sayfası bunları listeler.',
         cache:
           'Uygulama, bağlantı olmadan da açılabilmek için ziyaret ettiğiniz sayfaların ve kendi dosyalarının kopyalarını tarayıcınızın önbellek deposunda da saklar. Sitenin her yeni sürümü bunların yerini alır.',
       },
@@ -1759,7 +1825,7 @@ const tr: Dict = {
 
     cookies: {
       description:
-        'Çerez yok, izleyici yok: uygulamanın tarayıcınızda sakladığı altı ayar ve bunları nasıl kaldıracağınız.',
+        'Çerez yok, izleyici yok: uygulamanın tarayıcınızda sakladığı ayarlar ve bunları nasıl kaldıracağınız.',
       none: {
         title: 'Çerez yok',
         p1: 'S☉Lucky hiçbir çerez yerleştirmez ve hiçbir analiz, reklam ya da izleme betiği yüklemez. Sitenin güvenlik politikası yalnızca kendi alan adından gelen betiklere izin verir.',
@@ -1802,6 +1868,14 @@ const tr: Dict = {
         lang: {
           holds: 'Seçtiğiniz dil; böylece uygulama size tekrar başka bir dil önermez.',
           when: 'Bir dil seçtiğinizde ya da siteyi kendi dilinizde okuma önerisine yanıt verdiğinizde.',
+        },
+        queensLook: {
+          holds: 'Queens’in 3B tahtası için seçtiğiniz taşlar ve tahta.',
+          when: 'Bunları bir Queens maçının üstünden seçtiğinizde.',
+        },
+        muted: {
+          holds: 'Sessize aldığınız oyuncular: sohbet satırları ve davetleri bu cihazda gizli kalır.',
+          when: 'Bir sohbette bir oyuncuyu sessize aldığınızda ya da sesini açtığınızda.',
         },
       },
       clear: {

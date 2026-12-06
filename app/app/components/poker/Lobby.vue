@@ -31,8 +31,7 @@ const status = (table: PokerSummary) =>
       : table.lateMs
         ? { label: t('poker.lobby.statusLate'), color: 'warning' as const }
         : { label: t('poker.lobby.statusPlaying'), color: 'primary' as const };
-const creator = (table: PokerSummary) =>
-  table.creator?.name ? `@${table.creator.name}` : shortAddress(table.creator?.a ?? '', 4);
+const creator = (table: PokerSummary) => nameOf(table.creator?.name, table.creator?.a ?? '');
 </script>
 
 <template>
@@ -49,6 +48,9 @@ const creator = (table: PokerSummary) =>
       />
     </div>
     <p v-if="tables && !tables.length" class="mt-4 text-sm text-muted">{{ t('poker.lobby.empty') }}</p>
+    <div v-else-if="!tables" class="mt-4 flex flex-col gap-2.5" aria-busy="true">
+      <USkeleton v-for="row in 3" :key="row" class="h-16 rounded-2xl" />
+    </div>
     <TransitionGroup v-else tag="ul" name="row" class="mt-4 flex flex-col gap-2.5">
       <li v-for="table in sorted" :key="table.id">
         <NuxtLink

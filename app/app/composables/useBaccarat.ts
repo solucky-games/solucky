@@ -41,6 +41,7 @@ const SIDES = [Side.Player, Side.Banker] as const;
 export function useBaccarat(id: Ref<string | null>) {
   const { t } = useI18n();
   const { status, onEvent } = useLive();
+  const { isMuted } = useMuted();
   const { client, programAddress } = useSolana();
   const { address: wallet, refreshBalance } = useWallet();
   const { signedIn, logIn } = useProfile();
@@ -58,6 +59,8 @@ export function useBaccarat(id: Ref<string | null>) {
   const treasury = ref<Address | null>(null);
   const notSetUp = ref(false);
   const paused = ref(false);
+  /** Why the game's settings could not be read; tried again every few seconds. */
+  const error = ref<string | null>(null);
   const busy = ref(false);
   const invites = new Set<(invite: BaccaratInvite) => void>();
 
@@ -79,8 +82,9 @@ export function useBaccarat(id: Ref<string | null>) {
     if (event.t !== 'bc') return;
     if ('l' in event) tables.value = event.l;
     else if ('p' in event) people.value = event.p;
-    else if ('inv' in event) for (const listener of invites) listener(event.inv);
-    else if (event.id !== (id.value ?? 'lobby')) return;
+    else if ('inv' in event) {
+      if (!isMuted(event.inv.from.a)) for (const listener of invites) listener(event.inv);
+    } else if (event.id !== (id.value ?? 'lobby')) return;
     else if ('v' in event) view.value = event.v;
     else if ('h' in event) hands.value = event.all ? event.h : [...hands.value, ...event.h].slice(-60);
     else chat.value = event.all ? event.c : [...chat.value, ...event.c].slice(-100);
@@ -115,12 +119,26 @@ export function useBaccarat(id: Ref<string | null>) {
     treasury.value = config.exists ? config.data.treasury : null;
   }
 
+  // Null once the page is gone: a read failing after that tries no more.
+  let retry: ReturnType<typeof setTimeout> | null | undefined;
+  function load() {
+    loadGame().then(
+      () => (error.value = null),
+      (cause: unknown) => {
+        error.value = t('play.rpcError', { reason: friendlyError(cause, t) });
+        if (retry !== null) retry = setTimeout(load, 5_000);
+      },
+    );
+  }
+
   onMounted(() => {
     enter();
-    void loadGame().catch(() => {});
+    load();
   });
   onBeforeUnmount(() => {
     stop();
+    clearTimeout(retry ?? undefined);
+    retry = null;
     send({ a: 'leave' });
   });
 
@@ -276,6 +294,7 @@ export function useBaccarat(id: Ref<string | null>) {
     hands,
     game,
     notSetUp,
+    error,
     paused,
     busy,
     wallet,

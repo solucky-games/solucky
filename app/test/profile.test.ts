@@ -1,8 +1,17 @@
 import { generateKeyPair, getAddressFromPublicKey, signBytes } from '@solana/kit';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { avatarSrc, NAME_PATTERN, pixelAvatar, seedOf, signInMessage } from '../app/utils/profile';
-import { parseImage, parseProfileInput, parseProof, type Proof, verifyProof } from '../server/utils/profile';
+import { avatarSrc, NAME_PATTERN, nameOf, pixelAvatar, seedOf, signInMessage } from '../app/utils/profile';
+import {
+  MAX_IDS,
+  mintedTo,
+  parseIds,
+  parseImage,
+  parseProfileInput,
+  parseProof,
+  type Proof,
+  verifyProof,
+} from '../server/utils/profile';
 import { parsePaid } from '../server/utils/durable';
 
 const HOST = 'solucky.me';
@@ -48,6 +57,28 @@ describe('profiles', () => {
       expect(NAME_PATTERN.test(name)).toBe(false);
   });
 
+  it('writes a player as @name, or a short address without one', () => {
+    const address = 'AULjrhTVZLbFgBnmJ5zyi9tG4YyqXsHJtzc4mrwbiMaz';
+    expect(nameOf('ana', address)).toBe('@ana');
+    expect(nameOf(null, address)).toBe('AULj…iMaz');
+    expect(nameOf(undefined, address)).toBe('AULj…iMaz');
+  });
+
+  it('looks up at most a hundred real addresses at once, each once', () => {
+    const address = 'AULjrhTVZLbFgBnmJ5zyi9tG4YyqXsHJtzc4mrwbiMaz';
+    expect(parseIds([address, address])).toEqual([address]);
+    expect(parseIds(Array.from({ length: MAX_IDS }, () => address))).toEqual([address]);
+    for (const bad of [
+      [],
+      [address, 'ana'],
+      [address, 7],
+      Array.from({ length: MAX_IDS + 1 }, () => address),
+      address,
+      null,
+    ])
+      expect(parseIds(bad)).toBeNull();
+  });
+
   it('keeps only real flags, seeds and pictures', () => {
     expect(parseProfileInput({ name: 'ana', cc: null, seed: 7 })).toEqual({ name: 'ana', cc: null, seed: 7 });
     expect(parseProfileInput({ name: 'ana', cc: 'ES' })).toEqual({ name: 'ana', cc: 'ES' });
@@ -74,6 +105,20 @@ describe('profiles', () => {
     const address = '11111111111111111111111111111111';
     expect(avatarSrc({ a: address, av: null })).toBe(pixelAvatar(seedOf(address)));
     expect(avatarSrc({ a: address, av: { v: 'abc' } })).toBe(`/api/pfp/${address}?v=abc`);
+  });
+
+  it('does not take a new name on trust when the chain cannot be read', async () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({
+      rpcUpstream: 'http://127.0.0.1:9',
+      public: { programId: '', cluster: 'devnet' },
+    }));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      expect(await mintedTo('ana', '11111111111111111111111111111111')).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
   });
 });
 

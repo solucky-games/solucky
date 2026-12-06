@@ -1,5 +1,5 @@
 import { OPERATOR } from '../../app/utils/legal';
-import { type Draw, drawMessage, isFollowable, type PokerPush, pokerMessage, type PushRecord } from './push';
+import { type Draw, drawMessage, isFollowable, type PushRecord, walletMessage, type WalletNews } from './push';
 import { sendPush } from './webpush';
 
 /**
@@ -37,12 +37,12 @@ export async function notifyDraw(draw: Draw) {
 }
 
 /**
- * Tells a poker player's browsers something about their table: the ones
- * that turned poker notifications on for that wallet (server/api/push).
+ * Tells a player's browsers something about their own table or match: the
+ * ones that turned those notifications on for that wallet (server/api/push).
  * Their move is only news for a minute. Does nothing without VAPID keys, and
- * never throws: the table goes on either way.
+ * never throws: the game goes on either way.
  */
-export async function notifyPoker(wallet: string, kind: PokerPush, table: string, prize?: string) {
+export async function notifyWallet(wallet: string, news: WalletNews) {
   try {
     const config = useRuntimeConfig();
     const { vapidKey } = config.public;
@@ -54,9 +54,9 @@ export async function notifyPoker(wallet: string, kind: PokerPush, table: string
       keys.map(async (key) => {
         const record = await storage.getItem(key);
         if (record?.wallet !== wallet) return;
-        const message = await pokerMessage(kind, table, record.locale, prize);
+        const message = await walletMessage(news, record.locale);
         const status = await sendPush(record.subscription, JSON.stringify(message), vapid, {
-          ttl: kind === 'turn' ? 60 : 3_600,
+          ttl: news.kind === 'turn' ? 60 : 3_600,
           topic: message.tag.slice(0, 32),
         }).catch(() => 0);
         if (status === 404 || status === 410) await storage.removeItem(key);
@@ -65,4 +65,15 @@ export async function notifyPoker(wallet: string, kind: PokerPush, table: string
   } catch {
     // A notification that cannot be sent is not worth a hand.
   }
+}
+
+// ponytail: in memory, so the Durable Object's sleep forgets and an invitation may reach a device twice; keep it in storage if that is abused.
+const invited = new Set<string>();
+
+/** Whether an invitation to table `id` may still reach `to` by push: once per table and player, whoever invites. */
+export function pushInvite(id: string, to: string): boolean {
+  const key = `${id}:${to}`;
+  if (invited.has(key)) return false;
+  invited.add(key);
+  return true;
 }

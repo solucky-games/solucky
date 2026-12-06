@@ -464,8 +464,8 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
         undefined,
         viaSession ? t('quick.noPrompt') : undefined,
       );
-      // The others read the round now; the server only tells the site about tickets.
-      if (signature) announceBet(GameKind.Roulette, period, []);
+      // The others read the round now, and the server tells the site from the transaction.
+      if (signature) announceBet(GameKind.Roulette, period, [], signature);
       await after(GameKind.Roulette);
       if (viaSession) await quick.refresh().catch(() => {});
       return signature;

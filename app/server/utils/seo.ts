@@ -12,7 +12,7 @@ import { GAME_SLUGS, type GameSlug } from '@solucky/client';
 
 import { TURN_SECONDS } from '../../app/utils/blackjack';
 import { LEGAL_PAGES, LEGAL_UPDATED, OPERATOR } from '../../app/utils/legal';
-import { HOME_GAME, infoPath, playPath, shareImagePath } from '../../app/utils/play';
+import { HOME_GAME, infoPath, playPath, shareImagePath, TABLE_GAMES } from '../../app/utils/play';
 import { DEFAULT_LOCALE, type Locale, type LocaleInfo, LOCALES } from '../../i18n/languages';
 import ar from '../../i18n/locales/ar';
 import de from '../../i18n/locales/de';
@@ -81,7 +81,8 @@ const POKER = '/poker';
 /**
  * The pages worth indexing, in every language: each game's table (the
  * roulette's is the home, `/`) and its own page (the roulette's is `/info`),
- * blackjack's and baccarat's rooms, Queens' lobby and poker's tables, then the legal pages.
+ * blackjack's and baccarat's rooms, Queens' lobby and poker's tables and each
+ * one's own page (`/info/poker`…), then the legal pages.
  */
 const HOME_FIRST = [HOME_GAME, ...GAME_SLUGS.filter((slug) => slug !== HOME_GAME)];
 export const INDEXED_PATHS: readonly { path: string; lastmod?: string }[] = [
@@ -91,6 +92,7 @@ export const INDEXED_PATHS: readonly { path: string; lastmod?: string }[] = [
   { path: BACCARAT },
   { path: QUEENS },
   { path: POKER },
+  ...TABLE_GAMES.map((slug) => ({ path: infoPath(slug) })),
   ...LEGAL_PAGES.map((page) => ({ path: page.to, lastmod: LEGAL_UPDATED })),
 ];
 
@@ -166,10 +168,10 @@ export function llmsTxt(facts: SiteFacts, d: Dict = en): string {
       (slug: GameSlug) =>
         `- [${d.games[slug].name}](${url(infoPath(slug))}): ${d.games[slug].description} [${d.nav.play}](${url(playPath(slug))})`,
     ),
-    `- [${d.games.blackjack.name}](${url(BLACKJACK)}): ${d.games.blackjack.description} ${fill(d.blackjack.rules, { s: TURN_SECONDS })}`,
-    `- [${d.games.baccarat.name}](${url(BACCARAT)}): ${d.games.baccarat.description}`,
-    `- [${d.games.queens.name}](${url(QUEENS)}): ${d.games.queens.description} ${d.queens.how.pay} ${d.queens.how.chain}`,
-    `- [${d.games.poker.name}](${url(POKER)}): ${d.games.poker.description} ${d.poker.rules}`,
+    `- [${d.games.blackjack.name}](${url(infoPath('blackjack'))}): ${d.games.blackjack.description} ${fill(d.blackjack.rules, { s: TURN_SECONDS })} [${d.nav.play}](${url(BLACKJACK)})`,
+    `- [${d.games.baccarat.name}](${url(infoPath('baccarat'))}): ${d.games.baccarat.description} ${d.baccarat.rules} [${d.nav.play}](${url(BACCARAT)})`,
+    `- [${d.games.queens.name}](${url(infoPath('queens'))}): ${d.games.queens.description} ${d.queens.how.pay} ${d.queens.how.chain} [${d.nav.play}](${url(QUEENS)})`,
+    `- [${d.games.poker.name}](${url(infoPath('poker'))}): ${d.games.poker.description} ${d.poker.rules} [${d.nav.play}](${url(POKER)})`,
   ];
   // Each game's four steps, in the dictionary's order.
   const how = GAME_SLUGS.map((slug: GameSlug) => {

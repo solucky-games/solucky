@@ -58,13 +58,16 @@ const id: Dict = {
     failed: 'Notifikasi tidak bisa diubah. Coba lagi.',
     lottery: 'Ronde {round}: angka {drawn} terundi. Tiket terdekat, {winning}, memenangkan ◎{prize}.',
     guess: 'Ronde {round}: angkanya {winning}. Tebakan yang menemukannya memenangkan ◎{prize}.',
-    pokerOn: 'Beri tahu aku tentang meja pokerku',
-    pokerOff: 'Matikan notifikasi poker',
-    pokerEnabledHint: 'Poker: kamu akan diberi tahu saat giliranmu, saat meja dimulai, dan saat hadiah dibayarkan.',
-    pokerSignIn: 'Masuk dulu dengan dompetmu, supaya kami tahu meja mana yang milikmu.',
-    pokerTurn: 'Giliranmu.',
-    pokerStart: 'Mejamu dimulai: tangan pertama sedang dibagikan.',
-    pokerWon: 'Meja sudah selesai: ◎{prize} sudah ada di dompetmu.',
+    tablesSignIn: 'Masuk dulu dengan dompetmu, supaya kami tahu meja mana yang milikmu.',
+    turn: 'Giliranmu.',
+    start: 'Mejamu dimulai: tangan pertama sedang dibagikan.',
+    won: 'Meja sudah selesai: ◎{prize} sudah ada di dompetmu.',
+    tablesOn: 'Beri tahu aku soal meja dan pertandinganku',
+    tablesOff: 'Matikan notifikasi meja dan pertandinganku',
+    tablesEnabledHint:
+      'Kamu akan diberi tahu saat giliranmu, saat mejamu dimulai, saat kamu menang, dan saat seseorang mengundang atau menantangmu.',
+    invite: '{name} mengundangmu ke mejanya.',
+    challenge: '{name} menantangmu bertanding.',
   },
 
   header: {
@@ -590,7 +593,6 @@ const id: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Tiga cara bermain lainnya',
     discover: 'Jelajahi',
-    soon: 'Segera',
     lottery: { short: 'Lotre' },
     poker: {
       name: 'Poker',
@@ -859,6 +861,13 @@ const id: Dict = {
       empty: 'Belum ada pesan.',
       signIn: 'Masuk untuk menulis.',
       playersOnly: 'Hanya pemain di meja yang menulis di sini.',
+      page: 'Halaman pemain',
+      mute: 'Bisukan',
+      unmute: 'Batalkan bisu',
+      report: 'Laporkan baris ini',
+      reported: 'Laporan terkirim ke operator.',
+      reportFailed: 'Laporan tidak bisa dikirim.',
+      muted: 'Dibisukan',
     },
     history: {
       title: 'Tangan yang dimainkan',
@@ -892,7 +901,7 @@ const id: Dict = {
     intro:
       'Meja yang bisa ditonton siapa saja. Ambil kursi kosong dengan membayar biaya masuk meja, tantang pemain di ruangan, atau buka mejamu sendiri.',
     rules:
-      'Dua kubu berisi 1 sampai 3 pemain dan tanpa bandar, dek baru di setiap tangan. Bergiliran ambil kartu atau berhenti: kubu dengan tangan paling dekat ke 21 memenangkan tangan itu, yang melewati 21 gugur, blackjack mengalahkan 21 lainnya, dan tangan yang seri dimainkan ulang. {s} detik per langkah, lalu kamu berhenti. Kubu pertama yang memenangkan jumlah tangan meja itu mengambil pot-nya.',
+      'Server situs yang mengocok dan membagikan kartu: tidak ada kartu yang pernah berada on-chain. Dua kubu berisi 1 sampai 3 pemain dan tanpa bandar, dek baru di setiap tangan. Bergiliran ambil kartu atau berhenti: kubu dengan tangan paling dekat ke 21 memenangkan tangan itu, yang melewati 21 gugur, blackjack mengalahkan 21 lainnya, dan tangan yang seri dimainkan ulang. {s} detik per langkah, lalu kamu berhenti. Kubu pertama yang memenangkan jumlah tangan meja itu mengambil pot-nya.',
     split:
       '{winners}% dari pot diberikan kepada kubu pemenang, dibagi rata, {creator}% kepada pembuka meja, dan {house}% kepada pengelola. Meja yang belum dibayar dalam satu jam mengembalikan setiap biaya masuk.',
     you: 'Kamu',
@@ -931,7 +940,7 @@ const id: Dict = {
     watching: 'Kamu sedang menonton meja ini',
     leave: 'Keluar dengan biaya masukku',
     cancel: 'Tutup meja',
-    notSetUp: 'Blackjack belum dibuka di jaringan ini',
+    notSetUp: 'Blackjack belum dibuka di jaringan ini.',
     paused: 'Permainan sedang dijeda: saat ini meja tidak bisa dibuka atau diisi',
     lobby: {
       title: 'Meja',
@@ -990,6 +999,9 @@ const id: Dict = {
   },
 
   queens: {
+    challenge: 'Tantang main Queens',
+    challenging: 'Tantang {player}: pilih taruhan dan waktu. Pertandingan hanya menunggu dia.',
+    anyone: 'Main melawan siapa saja',
     tag: 'Satu lawan satu',
     board: 'Papan Queens',
     light: 'terang',
@@ -1036,7 +1048,7 @@ const id: Dict = {
       chain:
         'Program di Solana membagikan buah catur dari hash blok yang tidak diketahui siapa pun saat pemain kedua bergabung, memeriksa setiap langkah dan kedua jam, lalu membayar. Pertandingan tetap on-chain selama satu jam setelah selesai.',
     },
-    invited: 'Tantangan ulang menunggumu',
+    invited: 'Ada tantangan menunggumu',
     waiting: 'Menunggu pemain…',
     dealing: 'Membagikan…',
     inPlay: 'Langkah {n}',
@@ -1060,6 +1072,18 @@ const id: Dict = {
     startsIn: 'Jam mulai dalam {n} dtk',
     yourMove: 'Giliranmu',
     theirMove: 'Giliran lawan',
+    check: 'Skak',
+    sending: 'Mengirim langkahmu…',
+    styles: {
+      label: 'Bidak dan papan',
+      pieces: 'Bidak',
+      board: 'Papan',
+      marble: 'Marmer',
+      casino: 'Kasino',
+      simple: 'Sederhana',
+      wood: 'Kayu',
+      felt: 'Laken',
+    },
     youWon: 'Kamu menang ◎{amount}',
     youLost: 'Kamu kalah ◎{amount}',
     cancel: 'Batalkan dan ambil kembali biaya masuk',
@@ -1128,6 +1152,8 @@ const id: Dict = {
     /** Under a table and in the form of a new one: where a pot goes. */
     split:
       'Kubu yang menang berbagi {prize}% dari pot, pembuat meja mengambil {royalty}% dan pengelola {fee}%. Hasil seri mengembalikan semua biaya masuk.',
+    rules:
+      'Program sendiri yang membagikan setiap tangan, dari hash sebuah slot Solana yang belum tiba saat pembagian ditetapkan: tidak ada server yang melihat kartu lebih dulu. Aturan penarikan kartu punto banco yang biasa berlaku, dan tangan yang paling dekat ke 9 menang.',
     loading: 'Mencari meja…',
     offline: 'Tidak terhubung. Meja kembali saat koneksi pulih.',
     gone: 'Meja ini sudah ditutup.',
@@ -1205,6 +1231,33 @@ const id: Dict = {
     noWins: 'Belum ada kemenangan.',
     bets: 'Taruhan terbaru',
     noBets: 'Tidak ada taruhan untuk ditampilkan.',
+    record: 'Rekor',
+    latest: 'Permainan terakhir',
+    outcome: { w: 'Menang', l: 'Kalah', d: 'Seri' },
+  },
+
+  share: {
+    label: 'Bagikan',
+    copied: 'Tautan disalin',
+  },
+
+  leaderboard: {
+    title: 'Papan peringkat',
+    description: 'Pemain yang paling banyak menang di S☉Lucky, minggu ini dan sepanjang masa.',
+    week: 'Minggu ini',
+    all: 'Sepanjang masa',
+    game: 'Permainan',
+    allGames: 'Semua permainan',
+    record: 'Menang {w} · Kalah {l} · Seri {d}',
+    empty: 'Belum ada permainan yang dihitung.',
+    failed: 'Papan peringkat tidak bisa dimuat. Coba lagi sebentar lagi.',
+    counts:
+      'Dihitung dari permainan yang dilihat situs berakhir di Solana: satu ronde lotre atau rolet menghitung pemenangnya, satu meja atau pertandingan Queens menghitung setiap pemain. Minggu dimulai hari Senin pukul 00.00 UTC.',
+  },
+
+  siteChat: {
+    title: 'Obrolan',
+    description: 'Semua orang di situs bisa membacanya; pemain dengan profil bisa menulis.',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1265,6 +1318,8 @@ const id: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} menantangmu main Queens',
+    seeChallenge: 'Lihat pertandingan',
     live: 'Langsung',
     connecting: 'Menghubungkan',
     offline: 'Terputus',
@@ -1280,6 +1335,7 @@ const id: Dict = {
     locked: '{who} mengunci {number}',
     lockedMany: '{who} mengunci {n} angka',
     potNow: 'Pot kini ◎{pot} dengan {n} tiket',
+    potBets: 'Pot kini ◎{pot} dengan {n} taruhan',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} masuk',
     signup: '{who} baru bergabung di S☉Lucky',
@@ -1555,7 +1611,7 @@ const id: Dict = {
       },
       cookies: {
         label: 'Cookie & penyimpanan',
-        description: 'Tanpa cookie, tanpa pelacak: enam pengaturan yang disimpan aplikasi di browser-mu.',
+        description: 'Tanpa cookie, tanpa pelacak: pengaturan yang disimpan aplikasi di browser-mu.',
       },
       play: {
         label: 'Bermain bertanggung jawab',
@@ -1685,7 +1741,8 @@ const id: Dict = {
         title: 'Singkatnya',
         account: 'Tidak ada akun, email, atau pendaftaran. Kamu bermain dengan dompet.',
         cookies: 'Situs ini tidak memasang cookie dan tidak memuat analitik, iklan, atau pelacak.',
-        database: 'Kami tidak menyimpan basis data pemain, dan kami tidak menjual atau membagikan data tentang dirimu.',
+        database:
+          'Kami hanya menyimpan yang dicantumkan halaman ini, dan kami tidak menjual atau membagikan data tentang dirimu.',
         public:
           'Tiketmu bersifat publik di Solana, memang dirancang begitu: itulah yang memungkinkan siapa pun memeriksa permainannya.',
         controller: '{operator} menjalankan situs ini dan bertanggung jawab atas data yang ditanganinya.',
@@ -1712,12 +1769,22 @@ const id: Dict = {
         profile: 'Profilmu',
         profileBody:
           'Jika kamu membuat profil, server kami menyimpannya di bawah alamat dompetmu: nama penggunamu, benderamu, gambarmu (gambar yang dibuat otomatis, atau yang kamu unggah, diperkecil menjadi 64 piksel), dan kapan kamu mengonfirmasi bahwa usiamu 18 tahun atau lebih. Profil ini publik: siapa pun bisa mencarinya lewat alamatmu, dan semua orang di situs melihatnya di samping taruhan dan kemenanganmu. Untuk masuk, dompetmu menandatangani pesan yang menyebutkan situs ini, alamatmu, konfirmasi 18+ milikmu, dan masa berlaku yang berakhir 30 hari kemudian. Browser-mu menyimpan tanda tangan itu dan mengirimkannya saat kamu berkunjung; server kami memeriksanya dan tidak menyimpannya. Kamu bisa mengubah profilmu kapan saja; untuk menghapusnya, kirim email ke {email}.',
+        leaderboard: 'Papan peringkat',
+        leaderboardBody:
+          'Server kami menghitung, per alamat dompet, permainan yang dilihatnya berakhir di Solana: menang, kalah, seri, dan berapa yang dibayar setiap kemenangan, secara total, minggu ini, dan per permainan, serta 50 permainan terakhir setiap dompet. Satu ronde lotre atau rolet hanya menghitung pemenangnya; satu meja atau pertandingan Queens menghitung setiap pemain. Semuanya berasal dari data publik Solana dan juga publik, di papan peringkat dan di halaman setiap pemain. Untuk menghapus rekormu, kirim email ke {email}.',
+        chat: 'Obrolan',
+        chatBody:
+          'Jika kamu menulis di obrolan meja atau obrolan situs, server kami menyimpan barismu beserta alamat dompetmu dan waktunya, di antara 50 baris terakhir obrolan itu, dan semua orang di situs melihatnya dengan nama profil dan gambarmu. Operator bisa menghapus baris dan memblokir dompet yang melanggar aturan: dompet yang diblokir tidak bisa lagi menulis, mengundang siapa pun, atau mengubah profilnya, dan barisnya keluar dari obrolan situs.',
+        reportBody:
+          'Jika kamu melaporkan baris obrolan, server kami menyimpan alamat dompetmu beserta baris itu, alamat penulisnya, dan waktunya, di antara 200 laporan terakhir, untuk dibaca operator.',
         price: 'Harga SOL',
         priceBody:
           'Untuk menampilkan pot dalam dolar, server kami mengambil harga SOL dari Coinbase, atau dari CoinGecko jika Coinbase tidak menjawab, lalu menyimpannya di cache selama satu menit. Permintaan ini berasal dari server kami dan tidak membawa apa pun tentang dirimu.',
         push: 'Notifikasi undian',
         pushBody:
           'Jika kamu mengaktifkan notifikasi untuk sebuah permainan, browser-mu memberi server kami sebuah langganan push: alamat di layanan push browser-mu (dijalankan oleh Google, Mozilla, Apple, atau Microsoft, tergantung browser-nya) dan kunci untuk mengenkripsi pesan ke sana. Kami menyimpannya bersama bahasamu dan permainan yang kamu pilih, dan tidak ada yang lain: tanpa alamat dompet, tanpa alamat IP. Saat ronde salah satu permainan itu dimenangkan, server kami mengirim hasilnya, terenkripsi, lewat layanan push itu, yang mengantarkannya ke browser-mu sesuai kebijakannya sendiri. Mematikan notifikasi menghapus langganan itu, dan kami juga menghapusnya saat layanan push memberi tahu bahwa langganan itu sudah tidak ada.',
+        pushTablesBody:
+          'Jika kamu juga menyalakan notifikasi meja dan pertandinganmu, yang memerlukan masuk, kami menyimpan langganan itu juga di bawah alamat dompetmu, agar meja dan pertandinganmu bisa menjangkaumu: giliranmu, meja yang dimulai, hadiah yang dibayar, undangan, atau tantangan. Mematikannya menghapus alamat itu.',
       },
       thirdParties: {
         title: 'Layanan yang digunakan browser-mu',
@@ -1735,7 +1802,7 @@ const id: Dict = {
       },
       browser: {
         title: 'Apa yang tetap ada di browser-mu',
-        body: 'Aplikasi menyimpan enam pengaturan di penyimpanan lokal browser-mu: tema, dompet terakhir, sesi masukmu, pilihan negara, pengaturan suara, dan bahasamu. Halaman {cookies} mencantumkannya.',
+        body: 'Aplikasi menyimpan beberapa pengaturan di penyimpanan lokal browser-mu: tema, dompet terakhir, sesi masukmu, pilihan negara, pengaturan suara, bahasamu, tampilan papan Queens, dan pemain yang kamu bisukan. Halaman {cookies} mencantumkannya.',
         cache:
           'Agar bisa dibuka tanpa koneksi, aplikasi juga menyimpan salinan halaman yang kamu kunjungi dan file-filenya sendiri di penyimpanan cache browser-mu. Setiap versi baru situs menggantikannya.',
       },
@@ -1762,7 +1829,7 @@ const id: Dict = {
 
     cookies: {
       description:
-        'Tanpa cookie, tanpa pelacak: enam pengaturan yang disimpan aplikasi di browser-mu, dan cara menghapusnya.',
+        'Tanpa cookie, tanpa pelacak: pengaturan yang disimpan aplikasi di browser-mu, dan cara menghapusnya.',
       none: {
         title: 'Tanpa cookie',
         p1: 'S☉Lucky tidak memasang cookie, dan tidak memuat skrip analitik, iklan, atau pelacakan. Kebijakan keamanan situs hanya mengizinkan skrip dari domainnya sendiri.',
@@ -1806,6 +1873,14 @@ const id: Dict = {
         lang: {
           holds: 'Bahasa yang kamu pilih, agar aplikasi tidak menawarkan bahasa lain lagi kepadamu.',
           when: 'Saat kamu memilih bahasa, atau menanggapi tawaran untuk membaca situs dalam bahasamu.',
+        },
+        queensLook: {
+          holds: 'Bidak dan papan yang kamu pilih untuk papan 3D Queens.',
+          when: 'Saat kamu memilihnya di atas pertandingan Queens.',
+        },
+        muted: {
+          holds: 'Pemain yang kamu bisukan: baris obrolan dan undangan mereka tetap tersembunyi di perangkat ini.',
+          when: 'Saat kamu membisukan atau membatalkan bisu seorang pemain di obrolan.',
         },
       },
       clear: {

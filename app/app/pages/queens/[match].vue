@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { type Address, isAddress } from '@solana/kit';
-import { armyOf, kindOf, MatchResult, MatchStatus, Piece, seatOf } from '@solucky/client';
+import { armyOf, inCheck, kindOf, kingSquare, MatchResult, MatchStatus, Piece, seatOf } from '@solucky/client';
 
 /**
  * A Queens match: the board between the two seats and their clocks. A
@@ -9,6 +9,7 @@ import { armyOf, kindOf, MatchResult, MatchStatus, Piece, seatOf } from '@soluck
  * played, then the result, what it paid, and a rematch.
  */
 const { t } = useI18n();
+const { named } = useWho();
 const route = useRoute();
 const localePath = useLocalePath();
 const title = computed(() => `${t('games.queens.name')} · S☉Lucky`);
@@ -19,7 +20,7 @@ const address = computed(() => {
   return isAddress(param) ? (param as Address) : null;
 });
 const table = useQueensMatch(address);
-const { match, missing, error, busy, seat, board, moves, myTurn, playing, clocks, startsIn, rematch } = table;
+const { match, missing, error, busy, seat, board, moves, unsent, myTurn, playing, clocks, startsIn, rematch } = table;
 const lobby = useQueens({ watching: false });
 const NOBODY = '11111111111111111111111111111111';
 const wallet = lobby.wallet;
@@ -27,10 +28,39 @@ const wallet = lobby.wallet;
 /** The board is seen from your seat, or from the opener's when watching. */
 const view = computed(() => seat.value ?? 0);
 const flat = ref(false);
+const { look, set: setLook } = useQueensLook();
+const pieceSets = computed(() => QUEENS_PIECE_SETS.map((value) => ({ value, label: t(`queens.styles.${value}`) })));
+const boardLooks = computed(() => QUEENS_BOARDS.map((value) => ({ value, label: t(`queens.styles.${value}`) })));
+const pieces = computed({ get: () => look.pieces, set: (pieces) => setLook({ pieces }) });
+const boardLook = computed({ get: () => look.board, set: (board) => setLook({ board }) });
 const selected = ref<number | null>(null);
 const targets = computed(() => moves.value.filter((m) => m.from === selected.value).map((m) => m.to));
 const last = computed(() => (match.value && match.value.plies > 0 ? Array.from(match.value.lastMove) : []));
 watch(myTurn, () => (selected.value = null));
+/** The king in check, on the board as shown: after your move on its way, it is the other side's turn. */
+const checked = computed(() => {
+  const data = match.value;
+  if (!data || !board.value || !playing.value) return null;
+  const turn = unsent.value ? 1 - data.turn : data.turn;
+  return inCheck(board.value, turn) ? kingSquare(board.value, turn) : null;
+});
+
+// A move lands: your turn rings, any other move clicks; a win plays its tune.
+const sound = useSound();
+watch(
+  () => match.value?.plies,
+  (plies, before) => {
+    if (plies === undefined || before === undefined || plies <= before) return;
+    sound.play(myTurn.value ? 'turn' : 'click');
+  },
+);
+watch(
+  () => match.value?.result,
+  (result, before) => {
+    const mine = seat.value === 0 ? MatchResult.Seat0 : MatchResult.Seat1;
+    if (before !== undefined && result !== before && seat.value !== null && result === mine) sound.play('win');
+  },
+);
 
 function pick(square: number) {
   if (!myTurn.value || !board.value) return;
@@ -70,13 +100,15 @@ const headline = computed(() => {
   if (data.status === MatchStatus.Dealing) return t('queens.dealing');
   if (!over.value) {
     if (startsIn.value > 0) return t('queens.startsIn', { n: Math.ceil(startsIn.value / 1000) });
-    if (seat.value === null) return t('queens.inPlay', { n: data.plies });
-    return data.turn === seat.value ? t('queens.yourMove') : t('queens.theirMove');
+    const check = checked.value !== null ? ` · ${t('queens.check')}` : '';
+    if (seat.value === null) return t('queens.inPlay', { n: data.plies }) + check;
+    if (unsent.value) return t('queens.sending') + check;
+    return (data.turn === seat.value ? t('queens.yourMove') : t('queens.theirMove')) + check;
   }
   if (data.result === MatchResult.Draw) return t('queens.drawn');
   if (seat.value === null)
     return t('queens.wonBy', {
-      player: shortAddress(data.players[data.result === MatchResult.Seat0 ? 0 : 1]!),
+      player: named(data.players[data.result === MatchResult.Seat0 ? 0 : 1]!),
       amount: formatSol(data.payout),
     });
   const won = data.result === (seat.value === 0 ? MatchResult.Seat0 : MatchResult.Seat1);
@@ -158,14 +190,38 @@ async function join() {
         icon="i-lucide-arrow-left"
         :label="t('queens.lobby')"
       />
-      <UButton
-        v-if="board"
-        color="neutral"
-        variant="ghost"
-        :icon="flat ? 'i-lucide-box' : 'i-lucide-grid-3x3'"
-        :label="flat ? t('queens.view3d') : t('queens.viewFlat')"
-        @click="flat = !flat"
-      />
+      <div v-if="board" class="flex items-center gap-1">
+        <ShareButton />
+        <ClientOnly>
+          <WalletNotifyButton />
+        </ClientOnly>
+        <UPopover v-if="!flat" :content="{ align: 'end', sideOffset: 8 }">
+          <UButton
+            color="neutral"
+            variant="ghost"
+            icon="i-lucide-palette"
+            :aria-label="t('queens.styles.label')"
+            :title="t('queens.styles.label')"
+          />
+          <template #content>
+            <div class="flex gap-6 p-4 text-sm">
+              <UFormField :label="t('queens.styles.pieces')">
+                <URadioGroup v-model="pieces" :items="pieceSets" />
+              </UFormField>
+              <UFormField :label="t('queens.styles.board')">
+                <URadioGroup v-model="boardLook" :items="boardLooks" />
+              </UFormField>
+            </div>
+          </template>
+        </UPopover>
+        <UButton
+          color="neutral"
+          variant="ghost"
+          :icon="flat ? 'i-lucide-box' : 'i-lucide-grid-3x3'"
+          :label="flat ? t('queens.view3d') : t('queens.viewFlat')"
+          @click="flat = !flat"
+        />
+      </div>
     </div>
 
     <UAlert
@@ -200,6 +256,7 @@ async function join() {
             :selected="selected"
             :targets="targets"
             :last="last"
+            :check="checked"
             @pick="pick"
             @unsupported="flat = true"
           />
@@ -212,6 +269,7 @@ async function join() {
           :selected="selected"
           :targets="targets"
           :last="last"
+          :check="checked"
           :disabled="!myTurn"
           @pick="pick"
         />
@@ -224,67 +282,76 @@ async function join() {
 
       <QueensSeat v-if="seats[1]" v-bind="seats[1]" :dark="seats[1].seat === 1" />
 
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <template v-if="status === MatchStatus.Waiting">
+      <!-- On a phone, a draw or resignation stays at the bottom of the screen while you play (main.css lifts what floats there). -->
+      <div
+        class="space-y-2"
+        :class="{
+          'buy-bar max-lg:sticky max-lg:bottom-3 max-lg:z-30 max-lg:rounded-[2rem] max-lg:bg-default max-lg:p-3 max-lg:shadow-(--neu)':
+            playing && seat !== null,
+        }"
+      >
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <template v-if="status === MatchStatus.Waiting">
+            <UButton
+              v-if="elsewhere"
+              :label="`${t('queens.someoneWaits')} · ${t('queens.join', { amount: formatSol(match.stake) })}`"
+              :loading="lobby.busy.value"
+              @click="swap"
+            />
+            <UButton
+              v-if="seat === 0"
+              color="neutral"
+              variant="soft"
+              :label="t('queens.cancel')"
+              :loading="busy"
+              @click="cancel"
+            />
+            <UButton
+              v-else-if="canJoin"
+              :label="t('queens.join', { amount: formatSol(match.stake) })"
+              :loading="lobby.busy.value"
+              @click="join"
+            />
+          </template>
+          <template v-else-if="playing && seat !== null">
+            <UButton
+              color="neutral"
+              variant="soft"
+              icon="i-lucide-handshake"
+              :label="theirOffer ? t('queens.acceptDraw') : myOffer ? t('queens.drawOffered') : t('queens.offerDraw')"
+              :disabled="busy || myOffer"
+              @click="table.offerDraw()"
+            />
+            <UButton
+              v-if="!confirmResign"
+              color="neutral"
+              variant="soft"
+              icon="i-lucide-flag"
+              :label="t('queens.resign')"
+              :disabled="busy"
+              @click="confirmResign = true"
+            />
+            <UButton
+              v-else
+              color="error"
+              icon="i-lucide-flag"
+              :label="t('queens.resignSure')"
+              :disabled="busy"
+              @click="resign"
+            />
+          </template>
           <UButton
-            v-if="elsewhere"
-            :label="`${t('queens.someoneWaits')} · ${t('queens.join', { amount: formatSol(match.stake) })}`"
+            v-else-if="over && seat !== null"
+            icon="i-lucide-rotate-ccw"
+            :label="rematch && rematch.data.players[0] !== wallet ? t('queens.acceptRematch') : t('queens.rematch')"
             :loading="lobby.busy.value"
-            @click="swap"
+            @click="askRematch"
           />
-          <UButton
-            v-if="seat === 0"
-            color="neutral"
-            variant="soft"
-            :label="t('queens.cancel')"
-            :loading="busy"
-            @click="cancel"
-          />
-          <UButton
-            v-else-if="canJoin"
-            :label="t('queens.join', { amount: formatSol(match.stake) })"
-            :loading="lobby.busy.value"
-            @click="join"
-          />
-        </template>
-        <template v-else-if="playing && seat !== null">
-          <UButton
-            color="neutral"
-            variant="soft"
-            icon="i-lucide-handshake"
-            :label="theirOffer ? t('queens.acceptDraw') : myOffer ? t('queens.drawOffered') : t('queens.offerDraw')"
-            :disabled="busy || myOffer"
-            @click="table.offerDraw()"
-          />
-          <UButton
-            v-if="!confirmResign"
-            color="neutral"
-            variant="soft"
-            icon="i-lucide-flag"
-            :label="t('queens.resign')"
-            :disabled="busy"
-            @click="confirmResign = true"
-          />
-          <UButton
-            v-else
-            color="error"
-            icon="i-lucide-flag"
-            :label="t('queens.resignSure')"
-            :disabled="busy"
-            @click="resign"
-          />
-        </template>
-        <UButton
-          v-else-if="over && seat !== null"
-          icon="i-lucide-rotate-ccw"
-          :label="rematch && rematch.data.players[0] !== wallet ? t('queens.acceptRematch') : t('queens.rematch')"
-          :loading="lobby.busy.value"
-          @click="askRematch"
-        />
+        </div>
+        <p v-if="theirOffer && playing" class="draw-offer text-center text-sm text-primary" role="status">
+          {{ t('queens.drawOfferedYou') }}
+        </p>
       </div>
-      <p v-if="theirOffer && playing" class="text-center text-sm text-primary" role="status">
-        {{ t('queens.drawOfferedYou') }}
-      </p>
     </template>
   </UContainer>
 </template>

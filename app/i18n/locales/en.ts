@@ -70,13 +70,16 @@ const en = {
     failed: 'Could not change notifications. Try again.',
     lottery: 'Round {round}: {drawn} was drawn. The closest ticket, {winning}, wins ◎{prize}.',
     guess: 'Round {round}: {winning} was the number. The guess that found it wins ◎{prize}.',
-    pokerOn: 'Notify me of my poker tables',
-    pokerOff: 'Stop poker notifications',
-    pokerEnabledHint: 'Poker: you will hear when it is your move, when a table starts and when a prize is paid.',
-    pokerSignIn: 'Sign in with your wallet first, so we know which tables are yours.',
-    pokerTurn: 'It is your move.',
-    pokerStart: 'Your table is starting: the first hand is being dealt.',
-    pokerWon: 'The table is over: ◎{prize} is in your wallet.',
+    tablesSignIn: 'Sign in with your wallet first, so we know which tables are yours.',
+    turn: 'It is your move.',
+    start: 'Your table is starting: the first hand is being dealt.',
+    won: 'The table is over: ◎{prize} is in your wallet.',
+    tablesOn: 'Notify me of my tables and matches',
+    tablesOff: 'Stop notifications for my tables and matches',
+    tablesEnabledHint:
+      'You will hear when it is your move, when your table starts, when you win and when someone invites or challenges you.',
+    invite: '{name} invites you to their table.',
+    challenge: '{name} challenges you to a match.',
   },
 
   header: {
@@ -487,7 +490,7 @@ const en = {
     delete: 'Delete last digit',
     dip: 'Lucky dip',
     searchCountry: 'Search a country',
-    notSetUp: 'This game is not set up on this cluster yet.',
+    notSetUp: 'This game is not set up on this network yet.',
     paused: 'Ticket sales are paused.',
     buy: 'Buy {number} for ◎{price}',
     takenToday: '{number} is taken',
@@ -602,11 +605,9 @@ const en = {
     /** On a game's page, over the cards of the three others. */
     others: 'Three more ways to play',
     discover: 'Discover',
-    /** In the header and on its page, a game that is not open yet. */
-    soon: 'Soon',
     /** The header's tab over the daily and hourly lotteries and Guess the number. */
     lottery: { short: 'Lottery' },
-    /** Games to come: a tab and a page each, nothing to play yet. */
+    /** The table games: a tab and a room each. */
     poker: {
       name: 'Poker',
       short: 'Poker',
@@ -878,6 +879,13 @@ const en = {
       empty: 'Nothing said yet.',
       signIn: 'Sign in to write.',
       playersOnly: 'Only the players at the table write here.',
+      page: 'Their page',
+      mute: 'Mute',
+      unmute: 'Unmute',
+      report: 'Report this line',
+      reported: 'Report sent to the operator.',
+      reportFailed: 'The report could not be sent.',
+      muted: 'Muted',
     },
     history: {
       title: 'Hands played',
@@ -913,7 +921,7 @@ const en = {
     intro:
       'Tables anyone can watch. Take a free seat for the table’s entry, challenge a player in the room, or open your own table.',
     rules:
-      'Two sides of 1 to 3 players and no dealer, a fresh deck each hand. Take turns to hit or stand: the side holding the hand closest to 21 wins it, going over 21 is out, a blackjack beats any other 21, and equal hands are played again. {s} seconds a move, then you stand. The first side to win the table’s hands takes its pot.',
+      'The site’s server shuffles and deals: no card is ever on-chain. Two sides of 1 to 3 players and no dealer, a fresh deck each hand. Take turns to hit or stand: the side holding the hand closest to 21 wins it, going over 21 is out, a blackjack beats any other 21, and equal hands are played again. {s} seconds a move, then you stand. The first side to win the table’s hands takes its pot.',
     /** How a pot is paid, under the rules: each a percentage. */
     split:
       '{winners}% of the pot goes to the winning side, shared equally, {creator}% to who opened the table and {house}% to the house. A table not paid within an hour gives every entry back.',
@@ -957,7 +965,7 @@ const en = {
     watching: 'You are watching this table',
     leave: 'Leave with my entry',
     cancel: 'Close the table',
-    notSetUp: 'Blackjack is not open on this network yet',
+    notSetUp: 'Blackjack is not open on this network yet.',
     paused: 'The games are paused: no table can open or fill now',
     lobby: {
       title: 'Tables',
@@ -1019,6 +1027,9 @@ const en = {
 
   /** Baccarat, one player against another, for SOL (pages/baccarat.vue, useBaccarat). */
   queens: {
+    challenge: 'Challenge to Queens',
+    challenging: 'Challenge {player}: pick an entry and a clock. The match waits for them alone.',
+    anyone: 'Play anyone instead',
     /** The page’s tag. */
     tag: 'One against another',
     board: 'Queens board',
@@ -1070,7 +1081,7 @@ const en = {
         'The program on Solana deals from a block hash nobody knows when the second player joins, checks every move and both clocks, and pays. A match stays on-chain for an hour after it ends.',
     },
     /** A match’s state, in the lists and over its board. */
-    invited: 'A rematch waits for you',
+    invited: 'A challenge waits for you',
     waiting: 'Waiting for a player…',
     dealing: 'Dealing…',
     inPlay: 'Move {n}',
@@ -1095,6 +1106,20 @@ const en = {
     startsIn: 'The clock starts in {n} s',
     yourMove: 'Your move',
     theirMove: 'Their move',
+    /** After the status line’s words while a king is in check, and while your move is on its way. */
+    check: 'Check',
+    sending: 'Sending your move…',
+    /** Over the 3D board: the pieces’ set and the board’s look to pick from. */
+    styles: {
+      label: 'Pieces and board',
+      pieces: 'Pieces',
+      board: 'Board',
+      marble: 'Marble',
+      casino: 'Casino',
+      simple: 'Simple',
+      wood: 'Wood',
+      felt: 'Felt',
+    },
     youWon: 'You won ◎{amount}',
     youLost: 'You lost ◎{amount}',
     cancel: 'Cancel and take the entry back',
@@ -1165,6 +1190,9 @@ const en = {
     /** Under a table and in the form of a new one: where a pot goes. */
     split:
       'The winning side shares {prize}% of the pot, the table’s creator takes {royalty}% and the house {fee}%. A tie gives every entry back.',
+    /** Under the room’s tables: who deals a hand, and how. */
+    rules:
+      'The program deals each hand itself, from the hash of a Solana slot still to come when the deal was set: no server sees the cards first. Punto banco’s usual drawing rules apply, and the hand closer to 9 wins.',
     loading: 'Looking for the table…',
     offline: 'Not connected. The table comes back with the connection.',
     gone: 'This table is closed.',
@@ -1243,6 +1271,37 @@ const en = {
     noWins: 'No wins yet.',
     bets: 'Latest bets',
     noBets: 'No bets to show.',
+    /** Their leaderboard record (server/utils/stats.ts) and latest games. */
+    record: 'Record',
+    latest: 'Latest games',
+    outcome: { w: 'Won', l: 'Lost', d: 'Drawn' },
+  },
+
+  /** The share button (ShareButton.vue): the share sheet, or the link copied where there is none. */
+  share: {
+    label: 'Share',
+    copied: 'Link copied',
+  },
+
+  /** The leaderboard (pages/leaderboard.vue). `record` is a player’s wins, losses and draws. */
+  leaderboard: {
+    title: 'Leaderboard',
+    description: 'The players who won the most on S☉Lucky, this week and of all time.',
+    week: 'This week',
+    all: 'All time',
+    game: 'Game',
+    allGames: 'All games',
+    record: 'Wins {w} · Losses {l} · Draws {d}',
+    empty: 'No games counted yet.',
+    failed: 'The leaderboard could not be loaded. Try again in a moment.',
+    counts:
+      'Counted from the games the site sees end on Solana: a lottery or roulette round counts its winner, a table or a Queens match every player. Weeks start on Monday at 00:00 UTC.',
+  },
+
+  /** The site’s chat, behind a button in the header (AppChat.vue); its lines use poker’s chat words. */
+  siteChat: {
+    title: 'Chat',
+    description: 'Everyone on the site reads it; players with a profile write.',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1304,6 +1363,8 @@ const en = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} challenges you to Queens',
+    seeChallenge: 'See the match',
     live: 'Live',
     connecting: 'Connecting',
     offline: 'Offline',
@@ -1319,6 +1380,8 @@ const en = {
     locked: '{who} locked in {number}',
     lockedMany: '{who} locked in {n} numbers',
     potNow: 'The pot is now ◎{pot} with {n} ticket | The pot is now ◎{pot} with {n} tickets',
+    /** The same for a roulette bet: its round counts bets, not tickets. */
+    potBets: 'The pot is now ◎{pot} with {n} bet | The pot is now ◎{pot} with {n} bets',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} logged in',
     signup: '{who} just joined S☉Lucky',
@@ -1591,7 +1654,7 @@ const en = {
       },
       cookies: {
         label: 'Cookies & storage',
-        description: 'No cookies, no trackers: the six settings the app keeps in your browser.',
+        description: 'No cookies, no trackers: the settings the app keeps in your browser.',
       },
       play: {
         label: 'Responsible play',
@@ -1720,7 +1783,7 @@ const en = {
         title: 'In short',
         account: 'There is no account, email or sign-up. You play with a wallet.',
         cookies: 'The site sets no cookies and loads no analytics, ads or trackers.',
-        database: 'We do not keep a database of players, and we do not sell or share data about you.',
+        database: 'We keep only what this page lists, and we do not sell or share data about you.',
         public: 'Your tickets are public on Solana, by design: that is what lets anyone check the game.',
         controller: '{operator} runs the site and is responsible for the data it handles.',
       },
@@ -1746,12 +1809,22 @@ const en = {
         profile: 'Your profile',
         profileBody:
           'If you make a profile, our server stores it under your wallet address: your username, your flag, your picture (a generated one, or the one you upload, shrunk to 64 pixels), and when you confirmed you are 18 or older. It is public: anyone can look it up by your address, and everyone on the site sees it next to your bets and wins. To sign in, your wallet signs a message that names this site, your address, your 18+ confirmation and an expiry 30 days later. Your browser keeps that signature and sends it when you visit; our server checks it and does not store it. You can change your profile at any time; to have it deleted, email {email}.',
+        leaderboard: 'The leaderboard',
+        leaderboardBody:
+          'Our server counts the games it sees end on Solana, by wallet address: wins, losses, draws and what each win paid, in total, this week and for each game, and each wallet’s latest 50 games. A lottery or roulette round counts only its winner; a table or a Queens match counts every player. It all comes from public Solana data and is public too, on the leaderboard and on each player’s page. To have your record deleted, email {email}.',
+        chat: 'Chats',
+        chatBody:
+          'If you write in a table’s chat or in the site chat, our server keeps your line with your wallet address and the time, among the last 50 lines of that chat, and everyone on the site sees it with your profile name and picture. The operator can remove lines and ban a wallet that breaks the rules: a banned wallet can no longer write, invite anyone or change its profile, and its lines leave the site chat.',
+        reportBody:
+          'If you report a line of chat, our server keeps your wallet address with the line, its author’s address and the time, among the last 200 reports, for the operator to read.',
         price: 'The SOL price',
         priceBody:
           'To show pots in dollars, our server fetches the SOL price from Coinbase, or from CoinGecko if Coinbase does not answer, and caches it for a minute. These requests come from our server and carry nothing about you.',
         push: 'Draw notifications',
         pushBody:
           'If you turn on notifications for a game, your browser gives our server a push subscription: an address at your browser’s push service (run by Google, Mozilla, Apple or Microsoft, depending on the browser) and the keys to encrypt messages for it. We store it with your language and the games you chose, and nothing else: no wallet address, no IP address. When a round of one of those games is won, our server sends the result, encrypted, through that push service, which delivers it to your browser under its own policy. Turning notifications off deletes the subscription, and we delete it too when the push service tells us it no longer exists.',
+        pushTablesBody:
+          'If you also turn on notifications for your tables and matches, which takes signing in, we keep the subscription under your wallet address too, so that your tables and matches can reach it: your move, a table starting, a prize paid, an invitation or a challenge. Turning them off removes the address.',
       },
       thirdParties: {
         title: 'Services your browser uses',
@@ -1769,7 +1842,7 @@ const en = {
       },
       browser: {
         title: 'What stays in your browser',
-        body: 'The app keeps six settings in your browser’s local storage: your theme, your last wallet, your sign-in, your country choice, the sound setting and your language. The {cookies} page lists them.',
+        body: 'The app keeps a few settings in your browser’s local storage: your theme, your last wallet, your sign-in, your country choice, the sound setting, your language, the look of the Queens board and the players you muted. The {cookies} page lists them.',
         cache:
           'So that it opens without a connection, the app also keeps copies of the pages you visit and of its own files in your browser’s cache storage. Each new version of the site replaces them.',
       },
@@ -1794,7 +1867,7 @@ const en = {
     },
 
     cookies: {
-      description: 'No cookies, no trackers: the six settings the app keeps in your browser, and how to remove them.',
+      description: 'No cookies, no trackers: the settings the app keeps in your browser, and how to remove them.',
       none: {
         title: 'No cookies',
         p1: 'S☉Lucky sets no cookies, and it loads no analytics, advertising or tracking scripts. The site’s security policy only allows scripts from its own domain.',
@@ -1837,6 +1910,14 @@ const en = {
         lang: {
           holds: 'The language you chose, so the app does not offer you another one again.',
           when: 'When you pick a language, or answer the offer to read the site in yours.',
+        },
+        queensLook: {
+          holds: 'The pieces and board you picked for the 3D Queens board.',
+          when: 'When you pick them over a Queens match.',
+        },
+        muted: {
+          holds: 'The players you muted, whose lines of chat and invitations stay hidden on this device.',
+          when: 'When you mute or unmute a player in a chat.',
         },
       },
       clear: {

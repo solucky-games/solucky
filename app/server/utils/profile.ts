@@ -106,8 +106,13 @@ export function parseProfileInput(value: unknown): ProfileInput | null {
 
 const profiles = () => useStorage('profiles');
 
-/** Whether `owner` holds `name` on-chain: the program's username account, lowercase. */
-export async function mintedTo(name: string, owner: string): Promise<boolean> {
+/**
+ * Whether `owner` holds `name` on-chain: the program's username account,
+ * lowercase. Null when the cluster could not be read (the public endpoints
+ * refuse Cloudflare Workers: the Worker needs NUXT_RPC_UPSTREAM): the name is
+ * then not taken on trust.
+ */
+export async function mintedTo(name: string, owner: string): Promise<boolean | null> {
   const config = useRuntimeConfig();
   const programAddress = config.public.programId ? toAddress(config.public.programId) : SOLUCKY_PROGRAM_ADDRESS;
   const [pda] = await findUsernamePda({ name: name.toLowerCase() }, { programAddress });
@@ -115,11 +120,8 @@ export async function mintedTo(name: string, owner: string): Promise<boolean> {
     const account = await fetchMaybeUsername(createSolanaRpc(serverRpcUrl(config)), pda, { commitment: 'confirmed' });
     return account.exists && account.data.owner === owner;
   } catch (error) {
-    // ponytail: fails open when the server cannot reach the cluster (the public
-    // endpoints refuse Cloudflare Workers); the app mints first anyway. Strict
-    // once the Worker has NUXT_RPC_UPSTREAM.
     console.warn('Username not checked on-chain: no RPC', error);
-    return true;
+    return null;
   }
 }
 
@@ -136,6 +138,16 @@ export async function findProfile(id: string): Promise<{ address: string; profil
       : null;
   const profile = address ? await getProfile(address) : null;
   return address && profile ? { address, profile } : null;
+}
+
+/** Most profiles one `POST /api/profiles` looks up. */
+export const MAX_IDS = 100;
+
+/** A batch of wallet addresses to look up, without repeats, or null if any is not an address. */
+export function parseIds(value: unknown): string[] | null {
+  if (!Array.isArray(value) || !value.length || value.length > MAX_IDS) return null;
+  if (!value.every((id) => typeof id === 'string' && isAddress(id))) return null;
+  return [...new Set(value as string[])];
 }
 
 /** How a player shows up: their profile if they have one, else their address and `cc`. */
@@ -160,8 +172,6 @@ export async function saveProfile(
 ): Promise<{ profile: Profile; created: boolean } | 'taken' | 'invalid'> {
   const storage = profiles();
   const key = input.name.toLowerCase();
-  // A player's page is `/<name>`: the site's own pages keep theirs.
-  if (isReservedName(key)) return 'taken';
   const version = input.image
     ? Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input.image)))
         .subarray(0, 8)
@@ -175,6 +185,8 @@ export async function saveProfile(
       storage.getItem<Profile>(`a:${address}`),
     ]);
     if (holder && holder !== address) return 'taken';
+    // A player's page is `/<name>`: the site's own pages keep theirs. A name reserved after it was claimed stays its holder's.
+    if (isReservedName(key) && holder !== address) return 'taken';
     const av: Avatar | undefined = version
       ? { v: version }
       : input.seed !== undefined

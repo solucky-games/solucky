@@ -428,6 +428,11 @@ body {
   body:has(.poker-bar) .float-bottom {
     bottom: calc(15.5rem + env(safe-area-inset-bottom));
   }
+
+  /* Queens' bar, a line taller while a draw is offered. */
+  body:has(.buy-bar .draw-offer) .float-bottom {
+    bottom: calc(8.25rem + env(safe-area-inset-bottom));
+  }
 }
 
 /*

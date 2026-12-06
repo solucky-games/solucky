@@ -1,5 +1,6 @@
 import { SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM, SolanaError } from '@solana/kit';
-import { describe, expect, it } from 'vitest';
+import { Piece, pieceOf } from '@solucky/client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { COUNTRY_CODES, countryName, countryOptions } from '../app/utils/countries';
 import { friendlyError, isUserRejection } from '../app/utils/errors';
@@ -18,6 +19,8 @@ import {
 } from '../app/utils/format';
 import { FAUCET_SOL, faucetUrl, networkHref } from '../app/utils/network';
 import { HOME_GAME, infoPath, playPath, shareImagePath } from '../app/utils/play';
+import { boardMove } from '../app/utils/queens';
+import { shareOrCopy } from '../app/utils/share';
 import { matchLocale } from '../i18n/languages';
 
 function programError(code: number) {
@@ -193,5 +196,54 @@ describe('network', () => {
     expect(networkHref('https://solucky.me', '/')).toBe('https://solucky.me/');
     expect(networkHref('', '/play')).toBeNull();
     expect(networkHref(undefined, '/play')).toBeNull();
+  });
+});
+
+describe('the 3D Queens board', () => {
+  const K = pieceOf(Piece.King, 0);
+  const q = pieceOf(Piece.Queen, 1);
+  const P = pieceOf(Piece.Pawn, 0);
+  const board = (pieces: Record<number, number>) => Uint8Array.from({ length: 64 }, (_, s) => pieces[s] ?? 0);
+
+  it('slides the piece that moved, from where it really stood', () => {
+    expect(boardMove(board({ 4: K, 60: q }), board({ 12: K, 60: q }))).toEqual({ from: 4, to: 12, taken: 0 });
+    // Taking the piece that has just moved: the slide starts on the taker's square, not the last move's.
+    expect(boardMove(board({ 4: K, 12: q }), board({ 12: K }))).toEqual({ from: 4, to: 12, taken: q });
+    expect(boardMove(board({ 52: P }), board({ 60: pieceOf(Piece.Queen, 0) }))).toEqual({ from: 52, to: 60, taken: 0 });
+  });
+
+  it('does not slide anything between boards one move cannot join', () => {
+    expect(boardMove(board({ 4: K }), board({ 4: K }))).toBeNull();
+    expect(boardMove(board({ 4: K, 60: q }), board({ 12: K, 52: q }))).toBeNull();
+    expect(boardMove(board({ 4: K, 60: q }), board({ 4: q, 60: K }))).toBeNull();
+    expect(boardMove(board({ 4: K }), board({ 12: q }))).toBeNull();
+  });
+});
+
+describe('the share button', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const link = { title: 'S☉Lucky', url: 'https://solucky.me/ana' };
+  const device = (share?: () => Promise<void>, copy = () => Promise.resolve()) => {
+    const writeText = vi.fn(copy);
+    vi.stubGlobal('navigator', { share, clipboard: { writeText } });
+    return writeText;
+  };
+
+  it('uses the share sheet, and stays quiet when the player closes it', async () => {
+    device(() => Promise.resolve());
+    expect(await shareOrCopy(link)).toBe('shared');
+    const copy = device(() => Promise.reject(new DOMException('closed', 'AbortError')));
+    expect(await shareOrCopy(link)).toBeNull();
+    expect(copy).not.toHaveBeenCalled();
+  });
+
+  it('copies the link without a share sheet, or when it fails', async () => {
+    const copy = device();
+    expect(await shareOrCopy(link)).toBe('copied');
+    expect(copy).toHaveBeenCalledWith(link.url);
+    device(() => Promise.reject(new DOMException('no', 'NotAllowedError')));
+    expect(await shareOrCopy(link)).toBe('copied');
+    device(undefined, () => Promise.reject(new Error('denied')));
+    expect(await shareOrCopy(link)).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { drawMessage, parseDraw, parseGames, parseSubscription, sameSecret } from '../server/utils/push';
+import { drawMessage, parseDraw, parseGames, parseSubscription, sameSecret, walletMessage } from '../server/utils/push';
 import { encryptPayload, fromBase64Url, p256Jwk, toBase64Url, vapidAuthorization } from '../server/utils/webpush';
 
 /** RFC 8291, section 5 and appendix A. */
@@ -116,5 +116,37 @@ describe('draw notifications', () => {
     expect(guess.body).toContain('#3');
     // Right to left: every value is isolated, as on the site.
     expect((await drawMessage(draw, 'ar')).body).toContain('\u20681\u00a0234\u00a0567\u2069');
+  });
+});
+
+describe('table and match notifications', () => {
+  const id = 'JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF';
+
+  it('tells a player of their own table, in their language, and opens it', async () => {
+    expect(await walletMessage({ kind: 'turn', game: 'poker', id }, 'en')).toEqual({
+      title: 'Poker',
+      body: 'It is your move.',
+      url: `/poker/${id}`,
+      tag: `poker-${id}`,
+    });
+    const won = await walletMessage({ kind: 'won', game: 'blackjack', id, prize: '250000000' }, 'es');
+    expect(won.url).toBe(`/es/blackjack/${id}`);
+    expect(won.body).toContain('◎0.25');
+    expect((await walletMessage({ kind: 'start', game: 'blackjack', id }, 'en')).body).toBe(
+      'Your table is starting: the first hand is being dealt.',
+    );
+    expect((await walletMessage({ kind: 'invite', game: 'baccarat', id, from: '@ana' }, 'en')).body).toBe(
+      '@ana invites you to their table.',
+    );
+    expect((await walletMessage({ kind: 'challenge', game: 'queens', id, from: '@ana' }, 'en')).body).toBe(
+      '@ana challenges you to a match.',
+    );
+    // Right to left: the name and the prize are isolated, as on the site.
+    expect((await walletMessage({ kind: 'invite', game: 'baccarat', id, from: '@ana' }, 'ar')).body).toContain(
+      '\u2068@ana\u2069',
+    );
+    expect((await walletMessage({ kind: 'won', game: 'poker', id, prize: '250000000' }, 'ar')).body).toContain(
+      '\u20680.25\u2069',
+    );
   });
 });

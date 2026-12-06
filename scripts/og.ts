@@ -3,22 +3,22 @@
  * own page's hero, laid out as a card and taken from a running site. The
  * home game's (the roulette's) is the site's own card, app/public/og.png;
  * the others are og-daily.png, og-hourly.png and og-guess.png
- * (`shareImagePath`). Retake them when a hero changes. Blackjack's,
- * og-blackjack.png, is a table with a hand dealt: the first one on the
- * room's floor, so one must be playing on that site.
+ * (`shareImagePath`). Retake them when a hero changes. The table games'
+ * (og-poker.png, og-blackjack.png, og-baccarat.png, og-queens.png) are their
+ * room's headline beside their tab's icon, and need nothing in play.
  *
  *   bun run og                               the app on http://127.0.0.1:3000
  *   bun run og https://solucky.me            the live site
- *   bun run og http://127.0.0.1:3000 daily   one card only (a game's slug, or blackjack)
+ *   bun run og http://127.0.0.1:3000 daily   one card only (a game's slug, or a table game's)
  *
  * A card keeps what lasts: the headline, the games, and the dial with its
  * draw time (or, for Guess the number, its open hunt), not the pot or the
  * countdown, which would be stale wherever the card is shared. It finds the
  * hero by its `data-hero*` marks in app/app/pages/[[game]].vue and the dial's
  * core by its `data-dial-*` marks in components/landing/HeroDialLive.vue,
- * and blackjack's words and felt by their `data-og-*` marks in
- * app/app/pages/blackjack/[[table]].vue; keep them
- * when changing those.
+ * and a room's words by their `data-og-text` mark (pages/poker/[[table]].vue,
+ * pages/blackjack/[[table]].vue, pages/baccarat/[[table]].vue,
+ * pages/queens/index.vue); keep them when changing those.
  *
  * Uses Playwright's Chromium (`bunx playwright install chromium`), or the
  * browser at CHROME_PATH.
@@ -28,7 +28,7 @@ import sharp from 'sharp';
 
 import { GAME_SLUGS, type GameSlug } from '@solucky/client';
 
-import { HOME_GAME, infoPath, playPath, shareImagePath } from '../app/app/utils/play';
+import { HOME_GAME, infoPath, shareImagePath } from '../app/app/utils/play';
 import en from '../app/i18n/locales/en';
 
 const site = (process.argv[2] ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
@@ -42,6 +42,9 @@ const CORES: Record<GameSlug, { label: string; big: string; small: string | null
   guess: { label: en.guess.noDeadline, big: '?', small: null },
   roulette: { label: en.dial.draw, big: '0–99', small: en.roulette.everyMinute },
 };
+
+/** The table games whose card is their room's headline and their tab's icon. */
+const ROOMS = ['poker', 'blackjack', 'baccarat', 'queens'] as const;
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 for (const slug of GAME_SLUGS) {
@@ -58,10 +61,11 @@ for (const slug of GAME_SLUGS) {
   await card(`${site}${infoPath(slug)}`, words, file);
   console.log(`app/public${shareImagePath(slug)}`);
 }
-if (!only || only === 'blackjack') {
-  const file = new URL(`../app/public${shareImagePath('blackjack')}`, import.meta.url).pathname;
-  await blackjackCard(`${site}${playPath('blackjack')}`, { address: 'solucky.me', beta: en.header.beta }, file);
-  console.log(`app/public${shareImagePath('blackjack')}`);
+for (const slug of ROOMS) {
+  if (only && slug !== only) continue;
+  const file = new URL(`../app/public${shareImagePath(slug)}`, import.meta.url).pathname;
+  await roomCard(`${site}/${slug}`, { address: 'solucky.me', beta: en.header.beta, slug }, file);
+  console.log(`app/public${shareImagePath(slug)}`);
 }
 await browser.close();
 
@@ -102,68 +106,6 @@ async function card(url: string, words: Words, file: string) {
   const shot = await page.screenshot();
   await page.close();
   await save(shot, file);
-}
-
-type BlackjackWords = { address: string; beta: string };
-
-/** Takes blackjack's card from the room: its words, and the first table on its floor with a hand dealt. */
-async function blackjackCard(url: string, words: BlackjackWords, file: string) {
-  const page = await cardPage();
-  await page.goto(url);
-  const text = await page.locator('[data-og-text]').evaluate((el) => el.outerHTML);
-  // There once the live socket is up and a table is on the floor.
-  await page
-    .getByRole('region', { name: en.blackjack.floor.title })
-    .getByRole('link')
-    .first()
-    .click({ timeout: 60_000 });
-  await page.locator('[data-og-desk]').getByRole('img').nth(1).waitFor({ timeout: 30_000 });
-  // The table's page has no headline: the room's comes along.
-  await page.evaluate((html) => document.body.insertAdjacentHTML('beforeend', html), text);
-  await page.evaluate(layOutBlackjack, words);
-  await page.waitForTimeout(1_000);
-  const shot = await page.screenshot();
-  await page.close();
-  await save(shot, file);
-}
-
-/** Runs in the page: blackjack's words on the left, its felt with a dealt hand on the right, without the clock or the names. */
-function layOutBlackjack(words: BlackjackWords) {
-  const clone = (selector: string) => document.querySelector(selector)?.cloneNode(true) as HTMLElement | undefined;
-  const [logo, text, desk] = ['header a[href="/"]', '[data-og-text]', '[data-og-desk]'].map(clone);
-  if (!logo || !text || !desk) throw new Error('The blackjack page changed: update scripts/og.ts to its markup.');
-
-  // The logo, without the Beta badge: the card outlives it.
-  for (const el of logo.querySelectorAll('*')) if (el.textContent?.trim() === words.beta) el.remove();
-  const address = document.createElement('p');
-  address.className = 'og-address font-mono text-secondary';
-  address.textContent = words.address;
-  logo.classList.add('og-logo');
-  text.classList.add('og-text');
-  desk.classList.add('og-desk');
-  const card = document.createElement('div');
-  card.className = 'og-card';
-  card.append(logo, text, desk, address);
-  document.body.append(card);
-
-  const style = document.createElement('style');
-  style.textContent = `
-    body > :not(.og-card) { display: none !important; }
-    html, body { overflow: hidden !important; }
-    .og-card { position: fixed; inset: 0; }
-    .og-logo { position: absolute; top: 56px; left: 72px; }
-    .og-text {
-      position: absolute; inset-block: 0; left: 72px; width: 460px;
-      justify-content: center; align-items: flex-start !important; text-align: start !important;
-    }
-    .og-text h1 { font-size: 88px; line-height: 1.05; }
-    .og-address { position: absolute; bottom: 48px; left: 72px; font-size: 19px; }
-    .og-desk { position: absolute !important; right: 48px; top: 50%; width: 600px; translate: 0 -50%; }
-    .og-desk > div { padding-block: 6% !important; }
-    .og-desk .card { width: 88px !important; }
-    .og-desk p, .og-desk .kicker { display: none !important; }
-  `;
-  document.head.append(style);
 }
 
 /** Runs in the page: lays the hero out as the card. */
@@ -219,4 +161,65 @@ function layOut(words: Words) {
   document.head.append(style);
   scrollTo(0, 0);
   dispatchEvent(new Event('resize'));
+}
+
+type RoomWords = { address: string; beta: string; slug: string };
+
+/** Takes a room's card: its headline and its tab's icon, nothing that changes. */
+async function roomCard(url: string, words: RoomWords, file: string) {
+  const page = await cardPage();
+  await page.goto(url);
+  await page.locator('[data-og-text]').waitFor();
+  await page.evaluate(layOutRoom, words);
+  await page.waitForTimeout(1_000);
+  const shot = await page.screenshot();
+  await page.close();
+  await save(shot, file);
+}
+
+/** Runs in the page: the room's words on the left, its tab's icon large on a raised disc on the right. */
+function layOutRoom(words: RoomWords) {
+  const tab = document.querySelector(`header a[href="/${words.slug}"]`);
+  const icon = tab?.querySelector('.iconify, svg')?.cloneNode(true) as HTMLElement | undefined;
+  const logo = document.querySelector('header a[href="/"]')?.cloneNode(true) as HTMLElement | undefined;
+  const text = document.querySelector('[data-og-text]')?.cloneNode(true) as HTMLElement | undefined;
+  if (!logo || !text || !icon) throw new Error(`The ${words.slug} room changed: update scripts/og.ts to its markup.`);
+
+  // The logo, without the Beta badge: the card outlives it. The headline, without its links.
+  for (const el of logo.querySelectorAll('*')) if (el.textContent?.trim() === words.beta) el.remove();
+  for (const link of text.querySelectorAll('a')) link.remove();
+  const address = document.createElement('p');
+  address.className = 'og-address font-mono text-secondary';
+  address.textContent = words.address;
+  const disc = document.createElement('div');
+  disc.className = 'og-disc';
+  icon.classList.add('og-icon', 'bg-lucky');
+  disc.append(icon);
+  logo.classList.add('og-logo');
+  text.classList.add('og-text');
+  const card = document.createElement('div');
+  card.className = 'og-card';
+  card.append(logo, text, disc, address);
+  document.body.append(card);
+
+  const style = document.createElement('style');
+  style.textContent = `
+    body > :not(.og-card) { display: none !important; }
+    html, body { overflow: hidden !important; }
+    .og-card { position: fixed; inset: 0; }
+    .og-logo { position: absolute; top: 56px; left: 72px; }
+    .og-text {
+      position: absolute; inset-block: 0; left: 72px; width: 600px;
+      justify-content: center; align-items: flex-start !important; text-align: start !important;
+    }
+    .og-text h1 { font-size: 96px; line-height: 1.05; }
+    .og-text p { font-size: 22px; max-width: 34rem; }
+    .og-address { position: absolute; bottom: 48px; left: 72px; font-size: 19px; }
+    .og-disc {
+      position: absolute; right: 120px; top: 50%; translate: 0 -50%; width: 360px; height: 360px;
+      display: grid; place-items: center; border-radius: 9999px; box-shadow: var(--neu-lg);
+    }
+    .og-icon { width: 200px !important; height: 200px !important; }
+  `;
+  document.head.append(style);
 }

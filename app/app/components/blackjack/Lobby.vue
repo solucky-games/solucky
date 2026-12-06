@@ -26,8 +26,7 @@ const BADGE = {
   playing: { key: 'statusPlaying', color: 'primary' },
   over: { key: 'statusOver', color: 'neutral' },
 } as const;
-const creator = (table: BlackjackView) =>
-  table.creator.name ? `@${table.creator.name}` : shortAddress(table.creator.a, 4);
+const creator = (table: BlackjackView) => nameOf(table.creator.name, table.creator.a);
 </script>
 
 <template>

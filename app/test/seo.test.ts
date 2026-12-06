@@ -69,6 +69,8 @@ describe('sitemapXml', () => {
     expect(sitemap).toContain(`<loc>${ORIGIN}/fr/baccarat</loc>`);
     expect(sitemap).toContain(`<loc>${ORIGIN}/fr/queens</loc>`);
     expect(sitemap).toContain(`<loc>${ORIGIN}/fr/poker</loc>`);
+    for (const slug of ['poker', 'blackjack', 'baccarat', 'queens'])
+      expect(sitemap).toContain(`<loc>${ORIGIN}/de/info/${slug}</loc>`);
     expect(sitemap).not.toContain('/roulette<');
     expect(sitemap).toContain(`<loc>${ORIGIN}/legal/terms</loc>`);
   });
@@ -118,12 +120,15 @@ describe('llmsTxt', () => {
   });
 
   it('lists blackjack with its rules', () => {
-    expect(text).toContain(`- [${en.games.blackjack.name}](${ORIGIN}/blackjack): ${en.games.blackjack.description}`);
+    expect(text).toContain(
+      `- [${en.games.blackjack.name}](${ORIGIN}/info/blackjack): ${en.games.blackjack.description}`,
+    );
+    expect(text).toContain(`[${en.nav.play}](${ORIGIN}/blackjack)`);
     expect(text).toContain('20 seconds a move');
   });
 
   it('lists Queens with how it pays', () => {
-    expect(text).toContain(`- [${en.games.queens.name}](${ORIGIN}/queens): ${en.games.queens.description}`);
+    expect(text).toContain(`- [${en.games.queens.name}](${ORIGIN}/info/queens): ${en.games.queens.description}`);
     expect(text).toContain(en.queens.how.pay);
   });
 

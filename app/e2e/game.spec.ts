@@ -139,11 +139,33 @@ test('the home is the roulette: a bet one wallet places lands on every table', a
   await expect(
     felt(watcher).getByRole('button', { name: new RegExp(`^${number}, top stake ◎0\\.1 by `) }),
   ).toBeVisible();
+  // The whole site hears of it, read from the bet's transaction.
+  await expect(watcher.getByText(`locked in ${number}`).first()).toBeVisible();
   expect(errors).toEqual([]);
   expect(watcherErrors).toEqual([]);
 });
 
-// The header lists the games: the roulette, the ones to come, and the Lottery,
+// The hourly lottery sells the hour's round as the daily sells the day's.
+test('a player buys a number in the hourly lottery', async ({ page }) => {
+  const wallet = createTestWallet();
+  await airdrop(wallet.address, 2_000_000_000);
+  const errors = watchForPageErrors(page);
+  await installTestWallet(page, wallet);
+  await page.goto('/hourly');
+  await connect(page, wallet);
+
+  // Not in the hour's last seconds: the ticket would be for a round no longer on sale.
+  const left = 3_600_000 - ((await clusterNow()) % 3_600_000);
+  if (left < 30_000) await page.waitForTimeout(left + 1_500);
+  const number = 100_000 + Math.floor(Math.random() * 20_000_000);
+  await page.keyboard.type(String(number));
+  await page.getByRole('button', { name: `Buy ${spaced(number)} for ◎0.1` }).click();
+  await expect(page.getByText(`Number ${spaced(number)} is yours. Good luck!`)).toBeVisible();
+  await expect(page.getByRole('list').getByText(spaced(number), { exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+// The header lists the games: the roulette, the table games, and the Lottery,
 // which groups the number games under a row of subtabs over their pages.
 test('the header groups the lotteries under subtabs', async ({ page }) => {
   const errors = watchForPageErrors(page);

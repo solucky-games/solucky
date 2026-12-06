@@ -7,6 +7,7 @@ import { countryFromBytes, flagEmoji, RoundStatus } from '@solucky/client';
  * then every number in play as it lands.
  */
 const { t } = useI18n();
+const { named } = useWho();
 const intl = useIntlLocale();
 const { lottery, tickets, myTickets, myChance, maxNumber, takenNumbers, round, checked, loading } = useLottery();
 const { address, connected } = useWallet();
@@ -176,7 +177,7 @@ const stubs = computed(() => {
                   :title="ticket.data.owner"
                   dir="ltr"
                 >
-                  {{ shortAddress(ticket.data.owner, 5) }}
+                  {{ named(ticket.data.owner, 5) }}
                 </ULink>
                 <span
                   class="text-center"

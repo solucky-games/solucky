@@ -3,6 +3,7 @@ import type { Account } from '@solana/kit';
 import { type Bet, countryFromBytes, flagEmoji, GameKind, type Ticket } from '@solucky/client';
 
 const { t } = useI18n();
+const { named } = useWho();
 const localePath = useLocalePath();
 const { kind, lottery, settled, pending, totals, busy, settle, reclaimable, reclaim, loading } = useLottery();
 const { connected, address } = useWallet();
@@ -146,7 +147,7 @@ async function reclaimAll() {
                     shortTitle(round.data.kind, round.data.period)
                   }}</span>
                   <span class="truncate font-mono text-secondary">◎{{ formatSol(round.data.pot, 2) }}</span>
-                  <span class="truncate font-mono" dir="ltr">{{ shortAddress(round.data.winner) }}</span>
+                  <span class="truncate font-mono" dir="ltr">{{ named(round.data.winner) }}</span>
                   <span class="text-center">{{ flagEmoji(countryFromBytes(round.data.winnerCountry)) }}</span>
                   <span class="text-end font-mono whitespace-nowrap">{{ formatNumber(round.data.winningNumber) }}</span>
                 </NuxtLink>

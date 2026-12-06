@@ -15,7 +15,7 @@ const mine = computed(() => props.view.turn !== null && props.view.turn === prop
 const owed = computed(() => Math.max(0, props.view.toCall - (me.value?.bet ?? 0)));
 /** Everything you can put in this round: what you bet already and your stack. */
 const all = computed(() => (me.value?.bet ?? 0) + (me.value?.stack ?? 0));
-const canRaise = computed(() => all.value > props.view.toCall);
+const canRaise = computed(() => props.view.mayRaise && all.value > props.view.toCall);
 const least = computed(() => Math.min(props.view.minRaise, all.value));
 const to = ref(0);
 // Each turn starts from the least raise.

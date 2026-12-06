@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { GAME_SLUGS, gameFromSlug, GameKind, isLottery } from '@solucky/client';
 
-import { HOME_GAME } from '~/utils/play';
+import { HOME_GAME, TABLE_GAMES } from '~/utils/play';
 
 // Each game's own page, how it plays and its rules: `/info` for the roulette,
 // `/info/daily`, `/info/hourly` and `/info/guess` for the others. The game's
@@ -123,11 +123,18 @@ useHead(() => ({
           profiles: [config.githubUrl, config.twitterUrl, config.discordUrl].filter(Boolean),
           repository: config.githubUrl,
           gamesTitle: t('games.title'),
-          games: GAME_SLUGS.map((s) => ({
-            name: t(`games.${s}.name`),
-            description: t(`games.${s}.description`),
-            url: absolute(localePath(infoPath(s))),
-          })),
+          games: [
+            ...GAME_SLUGS.map((s) => ({
+              name: t(`games.${s}.name`),
+              description: t(`games.${s}.description`),
+              url: absolute(localePath(infoPath(s))),
+            })),
+            ...TABLE_GAMES.map((s) => ({
+              name: t(`games.${s}.name`),
+              description: t(`games.${s}.description`),
+              url: absolute(localePath(infoPath(s))),
+            })),
+          ],
           howTitle: t(`landing.${slug.value}.how.title`),
           howDescription: t(`landing.${slug.value}.how.description`),
           steps: steps.value.map((step) => ({ name: step.title, text: step.description })),

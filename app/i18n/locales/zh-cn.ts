@@ -58,13 +58,15 @@ const zhcn: Dict = {
     failed: '无法更改通知，请重试。',
     lottery: '{round} 期：开出号码 {drawn}。最接近的彩票 {winning} 赢得 ◎{prize}。',
     guess: '{round} 期：号码是 {winning}。找到它的猜测赢得 ◎{prize}。',
-    pokerOn: '接收我的扑克牌桌通知',
-    pokerOff: '关闭扑克通知',
-    pokerEnabledHint: '扑克：轮到你行动、牌桌开始以及奖金发放时，你都会收到通知。',
-    pokerSignIn: '请先用钱包登录，这样我们才知道哪些牌桌是你的。',
-    pokerTurn: '轮到你行动了。',
-    pokerStart: '你的牌桌开始了：正在发第一手牌。',
-    pokerWon: '牌桌已结束：◎{prize} 已到你的钱包。',
+    tablesSignIn: '请先用钱包登录，这样我们才知道哪些牌桌是你的。',
+    turn: '轮到你行动了。',
+    start: '你的牌桌开始了：正在发第一手牌。',
+    won: '牌桌已结束：◎{prize} 已到你的钱包。',
+    tablesOn: '通知我的牌桌和对局',
+    tablesOff: '关闭我的牌桌和对局通知',
+    tablesEnabledHint: '轮到你、你的牌桌开始、你获胜，以及有人邀请或挑战你时，我们都会通知你。',
+    invite: '{name} 邀请你加入牌桌。',
+    challenge: '{name} 向你发起对局挑战。',
   },
 
   header: {
@@ -458,7 +460,7 @@ const zhcn: Dict = {
     delete: '删除最后一位',
     dip: '机选',
     searchCountry: '搜索国家',
-    notSetUp: '这个集群上还没有设置这个游戏。',
+    notSetUp: '这个网络上还没有设置这个游戏。',
     paused: '彩票销售已暂停。',
     buy: '以 ◎{price} 购买 {number}',
     takenToday: '{number} 已被选走',
@@ -568,7 +570,6 @@ const zhcn: Dict = {
       '每日和每小时彩票以及“猜数字”的号码从 0 到 {max}，轮盘上的号码从 0 到 99。在每日和每小时彩票以及“猜数字”中，赢家拿走奖池的 80%；平台手续费从剩余部分中扣除，余下的滚入下一期。轮盘把每期下注额的一半派发给赢家，并为周奖池注资。',
     others: '另外三种玩法',
     discover: '了解更多',
-    soon: '即将推出',
     lottery: { short: '彩票' },
     poker: {
       name: '扑克',
@@ -828,6 +829,13 @@ const zhcn: Dict = {
       empty: '还没有人发言。',
       signIn: '登录后即可发言。',
       playersOnly: '这里只有牌桌上的玩家可以发言。',
+      page: '玩家主页',
+      mute: '静音',
+      unmute: '取消静音',
+      report: '举报这条发言',
+      reported: '已将举报发送给运营方。',
+      reportFailed: '举报发送失败。',
+      muted: '已静音',
     },
     history: {
       title: '牌局记录',
@@ -860,7 +868,7 @@ const zhcn: Dict = {
     tag: '实时牌桌',
     intro: '任何人都可以观战的牌桌。支付牌桌的入场费坐上空座位，向房间里的玩家发起挑战，或者自己开一桌。',
     rules:
-      '双方各 1 至 3 位玩家，没有庄家，每手牌使用一副新牌。轮流要牌或停牌：手牌最接近 21 的一方赢下这手牌，超过 21 即出局，黑杰克胜过其他任何 21 点，点数相同则重打。每步 {s} 秒，超时自动停牌。先赢够牌桌规定手数的一方拿走底池。',
+      '洗牌和发牌由网站的服务器完成：任何牌都不会上链。双方各 1 至 3 位玩家，没有庄家，每手牌使用一副新牌。轮流要牌或停牌：手牌最接近 21 的一方赢下这手牌，超过 21 即出局，黑杰克胜过其他任何 21 点，点数相同则重打。每步 {s} 秒，超时自动停牌。先赢够牌桌规定手数的一方拿走底池。',
     split:
       '底池的 {winners}% 归获胜方平分，{creator}% 归开桌者，{house}% 归平台。牌桌若一小时内未派奖，所有入场费原数退回。',
     you: '你',
@@ -899,7 +907,7 @@ const zhcn: Dict = {
     watching: '你正在观战这张牌桌',
     leave: '取回入场费并离开',
     cancel: '关闭牌桌',
-    notSetUp: '二十一点尚未在此网络开放',
+    notSetUp: '二十一点尚未在此网络开放。',
     paused: '游戏已暂停：现在无法开桌或入座',
     lobby: {
       title: '牌桌',
@@ -958,6 +966,9 @@ const zhcn: Dict = {
   },
 
   queens: {
+    challenge: '发起 Queens 挑战',
+    challenging: '挑战 {player}：选择入场费和用时。这局只等待对方加入。',
+    anyone: '改为与任何人对局',
     /** The page’s tag. */
     tag: '一对一',
     board: 'Queens 棋盘',
@@ -1008,7 +1019,7 @@ const zhcn: Dict = {
         'Solana 上的程序根据第二位玩家加入时无人知晓的区块哈希发子，检查每一步棋和双方的棋钟，并进行派奖。对局结束后会在链上保留一小时。',
     },
     /** A match’s state, in the lists and over its board. */
-    invited: '有一场再战在等你',
+    invited: '有挑战在等你',
     waiting: '正在等待玩家…',
     dealing: '正在发子…',
     inPlay: '第 {n} 步',
@@ -1033,6 +1044,18 @@ const zhcn: Dict = {
     startsIn: '棋钟将在 {n} 秒后开始',
     yourMove: '轮到你走',
     theirMove: '轮到对方走',
+    check: '将军',
+    sending: '正在发送你的走法…',
+    styles: {
+      label: '棋子和棋盘',
+      pieces: '棋子',
+      board: '棋盘',
+      marble: '大理石',
+      casino: '赌场',
+      simple: '简约',
+      wood: '木质',
+      felt: '绒布',
+    },
     youWon: '你赢得 ◎{amount}',
     youLost: '你输掉 ◎{amount}',
     cancel: '取消并取回入场费',
@@ -1101,6 +1124,8 @@ const zhcn: Dict = {
     over: '这张牌桌的牌局已全部打完。',
     /** Under a table and in the form of a new one: where a pot goes. */
     split: '获胜一方共分奖池的 {prize}%，开桌者获得 {royalty}%，平台获得 {fee}%。和局时所有入场费退回。',
+    rules:
+      '每手牌都由程序自己发出，使用确定发牌时尚未到来的 Solana 插槽的哈希：任何服务器都无法提前看到牌。采用百家乐的常规补牌规则，点数更接近 9 的一方获胜。',
     loading: '正在查找牌桌…',
     offline: '未连接。连接恢复后牌桌会重新出现。',
     gone: '这张牌桌已关闭。',
@@ -1178,6 +1203,33 @@ const zhcn: Dict = {
     noWins: '还没有赢过。',
     bets: '最近的下注',
     noBets: '没有可显示的下注。',
+    record: '战绩',
+    latest: '最近的对局',
+    outcome: { w: '胜', l: '负', d: '平' },
+  },
+
+  share: {
+    label: '分享',
+    copied: '链接已复制',
+  },
+
+  leaderboard: {
+    title: '排行榜',
+    description: '在 S☉Lucky 赢得最多的玩家，本周与历史累计。',
+    week: '本周',
+    all: '历史累计',
+    game: '游戏',
+    allGames: '全部游戏',
+    record: '胜 {w} · 负 {l} · 平 {d}',
+    empty: '还没有计入的对局。',
+    failed: '排行榜加载失败，请稍后再试。',
+    counts:
+      '计入本站在 Solana 上看到结束的对局：彩票或轮盘的一轮计入赢家，牌桌或 Queens 对局计入每位玩家。每周从周一 00:00 UTC 开始。',
+  },
+
+  siteChat: {
+    title: '聊天',
+    description: '全站都能看到；有个人资料的玩家可以发言。',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1237,6 +1289,8 @@ const zhcn: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} 向你发起 Queens 挑战',
+    seeChallenge: '查看对局',
     live: '实时',
     connecting: '连接中',
     offline: '离线',
@@ -1252,6 +1306,7 @@ const zhcn: Dict = {
     locked: '{who} 选定了 {number}',
     lockedMany: '{who} 选定了 {n} 个号码',
     potNow: '奖池现为 ◎{pot}，共 {n} 张彩票',
+    potBets: '奖池现为 ◎{pot}，共 {n} 笔下注',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} 已登录',
     signup: '{who} 刚刚加入了 S☉Lucky',
@@ -1517,7 +1572,7 @@ const zhcn: Dict = {
       },
       cookies: {
         label: 'Cookie 与存储',
-        description: '没有 Cookie，没有追踪器：应用在你的浏览器中保存的六项设置。',
+        description: '没有 Cookie，没有追踪器：应用在你的浏览器中保存的各项设置。',
       },
       play: {
         label: '理性游戏',
@@ -1642,7 +1697,7 @@ const zhcn: Dict = {
         title: '简而言之',
         account: '没有账号、邮箱或注册。你用钱包参与。',
         cookies: '本网站不设置 Cookie，也不加载任何分析工具、广告或追踪器。',
-        database: '我们不保存玩家数据库，也不出售或分享关于你的数据。',
+        database: '我们只保存本页列出的内容，也不会出售或分享关于你的数据。',
         public: '你的彩票在 Solana 上是公开的，这是有意的设计：正因如此，任何人都能查验这个游戏。',
         controller: '{operator} 运营本网站，并对其处理的数据负责。',
       },
@@ -1668,12 +1723,22 @@ const zhcn: Dict = {
         profile: '你的个人资料',
         profileBody:
           '如果你创建个人资料，我们的服务器会以你的钱包地址保存它：你的用户名、你的旗帜、你的头像（自动生成的，或你上传并缩小到 64 像素的图片），以及你确认已年满 18 岁的时间。它是公开的：任何人都可以通过你的地址查到它，网站上的每个人都会在你的下注和中奖旁看到它。登录时，你的钱包会签署一条消息，其中写明本网站、你的地址、你的 18+ 确认以及 30 天后的到期时间。你的浏览器会保存该签名，并在你访问时发送；我们的服务器会验证它，但不会保存它。你可以随时更改你的个人资料；如需删除，请发送邮件至 {email}。',
+        leaderboard: '排行榜',
+        leaderboardBody:
+          '我们的服务器按钱包地址统计它在 Solana 上看到结束的对局：胜、负、平的次数以及每次获胜的奖金，分为累计、本周和各游戏，并保存每个钱包最近 50 局。彩票或轮盘的一轮只计入赢家；牌桌或 Queens 对局计入每位玩家。这些都来自 Solana 的公开数据，也同样公开显示在排行榜和每位玩家的页面上。如需删除你的战绩，请发送邮件至 {email}。',
+        chat: '聊天',
+        chatBody:
+          '如果你在牌桌聊天或全站聊天中发言，我们的服务器会把这行内容连同你的钱包地址和时间，保存在该聊天最近的 50 行中，全站都能看到它以及你的个人资料名称和头像。运营方可以删除发言，并封禁违反规则的钱包：被封禁的钱包无法再发言、邀请他人或修改个人资料，其发言也会从全站聊天中移除。',
+        reportBody:
+          '如果你举报一条聊天发言，我们的服务器会把你的钱包地址连同该发言、发言者的地址和时间，保存在最近的 200 条举报中，供运营方查看。',
         price: 'SOL 价格',
         priceBody:
           '为了以美元显示奖池，我们的服务器会从 Coinbase 获取 SOL 价格，如果 Coinbase 没有响应则从 CoinGecko 获取，并缓存一分钟。这些请求由我们的服务器发出，不携带任何关于你的信息。',
         push: '开奖通知',
         pushBody:
           '如果你为某个游戏开启通知，你的浏览器会向我们的服务器提供一个推送订阅：你浏览器的推送服务（根据浏览器不同，由 Google、Mozilla、Apple 或 Microsoft 运营）上的一个地址，以及用于为其加密消息的密钥。我们将它与你的语言和你选择的游戏一起保存，除此之外什么都不保存：没有钱包地址，也没有 IP 地址。当这些游戏中有一期产生赢家时，我们的服务器会通过该推送服务发送加密后的结果，由它按照自己的政策送达你的浏览器。关闭通知会删除该订阅；当推送服务告诉我们订阅已不存在时，我们也会将其删除。',
+        pushTablesBody:
+          '如果你还开启了牌桌和对局通知（需要登录），我们也会把订阅与你的钱包地址一起保存，以便你的牌桌和对局能通知到你：轮到你、牌桌开始、奖金已支付、邀请或挑战。关闭后，我们会删除该地址。',
       },
       thirdParties: {
         title: '你的浏览器使用的服务',
@@ -1690,7 +1755,7 @@ const zhcn: Dict = {
       },
       browser: {
         title: '保存在你浏览器中的内容',
-        body: '应用会在你浏览器的本地存储中保存六项设置：你的主题、你上次使用的钱包、你的登录信息、你选择的国家、音效设置和你的语言。{cookies}页面列出了这些设置。',
+        body: '应用会在你浏览器的本地存储中保存几项设置：你的主题、你上次使用的钱包、你的登录信息、你选择的国家、音效设置、你的语言、Queens 棋盘的外观和你设为静音的玩家。{cookies}页面列出了这些设置。',
         cache:
           '为了在没有网络时也能打开，应用还会在你浏览器的缓存存储中保存你访问过的页面及其自身文件的副本。网站的每个新版本都会替换它们。',
       },
@@ -1715,7 +1780,7 @@ const zhcn: Dict = {
     },
 
     cookies: {
-      description: '没有 Cookie，没有追踪器：应用在你的浏览器中保存的六项设置，以及如何删除它们。',
+      description: '没有 Cookie，没有追踪器：应用在你的浏览器中保存的各项设置，以及如何删除它们。',
       none: {
         title: '没有 Cookie',
         p1: 'S☉Lucky 不设置 Cookie，也不加载任何分析、广告或追踪脚本。本网站的安全策略只允许来自其自身域名的脚本。',
@@ -1757,6 +1822,14 @@ const zhcn: Dict = {
         lang: {
           holds: '你选择的语言，这样应用就不会再向你推荐其他语言。',
           when: '当你选择语言，或回应以你的语言阅读本网站的提示时。',
+        },
+        queensLook: {
+          holds: '你为 Queens 3D 棋盘选择的棋子和棋盘。',
+          when: '当你在 Queens 对局上方选择它们时。',
+        },
+        muted: {
+          holds: '你设为静音的玩家：他们的聊天发言和邀请在此设备上保持隐藏。',
+          when: '当你在聊天中将玩家静音或取消静音时。',
         },
       },
       clear: {

@@ -13,6 +13,7 @@ import { countryFromBytes, flagEmoji, GAME_SLUGS, GameKind, type Round } from '@
  * gets the same round at the same moment).
  */
 const { t } = useI18n();
+const { named } = useWho();
 const localePath = useLocalePath();
 const { kind, period, settled, loading, error } = useLottery();
 const { address } = useWallet();
@@ -140,7 +141,7 @@ onBeforeUnmount(() => {
                       <span class="text-lg" aria-hidden="true">{{
                         flagEmoji(countryFromBytes(data.winnerCountry))
                       }}</span>
-                      {{ shortAddress(data.winner, 6) }}
+                      {{ named(data.winner, 6) }}
                     </p>
                     <p class="text-lg font-semibold text-highlighted">{{ t('reveal.winner', { amount }) }}</p>
                   </template>
@@ -156,6 +157,14 @@ onBeforeUnmount(() => {
                 color="secondary"
                 variant="soft"
                 @click="open = false"
+              />
+              <ShareButton
+                v-if="mine"
+                :path="localePath(roundPath(data.kind, data.period))"
+                :text="title"
+                :label="t('share.label')"
+                color="secondary"
+                variant="soft"
               />
               <UButton ref="closeButton" :label="t('reveal.close')" color="neutral" variant="ghost" @click="close" />
             </div>

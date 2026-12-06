@@ -30,6 +30,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ add: [numbers: number[]] }>();
 const { t } = useI18n();
+const { named } = useWho();
 
 /** The other wallets' chip colors, all semantic: each wallet keeps one. */
 const TONES = ['var(--ui-primary)', 'var(--ui-info)', 'var(--ui-success)', 'var(--ui-warning)', 'var(--ui-error)'];
@@ -42,7 +43,7 @@ const cells = computed(() =>
     const own = props.mine[n] ?? 0n;
     const pending = props.slip.get(n) ?? 0n;
     const state = own === 0n ? null : own < top ? 'outbid' : ties > 1 ? 'tied' : 'leading';
-    const who = leader ? `${shortAddress(leader.owner)} ${flagEmoji(countryFromBytes(leader.country))}`.trim() : '';
+    const who = leader ? `${named(leader.owner)} ${flagEmoji(countryFromBytes(leader.country))}`.trim() : '';
     const number = formatNumber(n);
     const stake = formatSol(top, 4);
     return {

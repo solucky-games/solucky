@@ -74,6 +74,8 @@ export interface PokerView {
   /** What a call must match, and the lowest total a raise may reach. */
   toCall: number;
   minRaise: number;
+  /** Whether you may raise: not when only a short all-in was added since you last acted. */
+  mayRaise: boolean;
   seats: (PokerSeatView | null)[];
   /** Your seat, if you sit here. */
   you: number | null;
