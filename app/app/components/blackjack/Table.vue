@@ -49,7 +49,7 @@ const seats = computed(() =>
 const name = (i: number) => {
   const seat = props.view.seats[i];
   if (!seat) return '';
-  return seat.who?.name ? `@${seat.who.name}` : shortAddress(seat.a, 4);
+  return nameOf(seat.who?.name, seat.a);
 };
 const seated = computed(() => props.view.seats.filter(Boolean).length);
 const entry = computed(() => formatSol(BigInt(props.view.terms.entry)));

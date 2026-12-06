@@ -5,6 +5,8 @@
  */
 import { GAME_SLUGS } from '@solucky/client';
 
+import { shortAddress } from './format';
+
 /** A player's picture: a generated one's seed, or an uploaded image's version. */
 export type Avatar = { s: number } | { v: string };
 
@@ -18,6 +20,11 @@ export interface Who {
   av: Avatar | null;
 }
 
+/** A player as the pages write them: `@name`, or the short address without a profile. */
+export function nameOf(name: string | null | undefined, address: string, size = 4): string {
+  return name ? `@${name}` : shortAddress(address, size);
+}
+
 /** 3 to 15 letters, digits or underscores; unique whatever the case. */
 export const NAME_PATTERN = /^[A-Za-z0-9_]{3,15}$/;
 
@@ -27,13 +34,14 @@ export const NAME_PATTERN = /^[A-Za-z0-9_]{3,15}$/;
  */
 const RESERVED_NAMES = new Set<string>([
   ...GAME_SLUGS,
-  ...['poker', 'blackjack', 'baccarat', 'queens', 'lottery', 'info', 'legal', 'rounds', 'play', 'api'],
-  ...['admin', 'solucky', 'nexow'],
+  ...['poker', 'blackjack', 'baccarat', 'queens', 'lottery', 'info', 'legal', 'rounds', 'play', 'api', 'leaderboard'],
 ]);
+/** Nor any name that passes for the site's staff. */
+const STAFF = /admin|support|official|moderator|helpdesk|solucky|nexow/;
 
 export function isReservedName(name: string): boolean {
   const key = name.toLowerCase();
-  return key.startsWith('_') || RESERVED_NAMES.has(key);
+  return key.startsWith('_') || RESERVED_NAMES.has(key) || STAFF.test(key);
 }
 
 /** How long one signature keeps a device signed in. */

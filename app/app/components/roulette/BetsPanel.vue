@@ -7,6 +7,7 @@ import { countryFromBytes, flagEmoji } from '@solucky/client';
  * the lead or behind), then every player's bet as it lands.
  */
 const { t } = useI18n();
+const { named } = useWho();
 const intl = useIntlLocale();
 const { board, bets, myStakes, myChance, loading } = useLottery();
 const { address, connected } = useWallet();
@@ -106,7 +107,7 @@ const rows = computed(() =>
                   :title="row.owner"
                   dir="ltr"
                 >
-                  {{ shortAddress(row.owner, 5) }}
+                  {{ named(row.owner, 5) }}
                 </ULink>
                 <span class="text-center" :title="countryName(row.cc, intl, t('country.private'))">
                   {{ flagEmoji(row.cc) }}

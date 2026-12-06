@@ -59,14 +59,16 @@ const nl: Dict = {
     failed: 'Meldingen konden niet worden gewijzigd. Probeer het opnieuw.',
     lottery: 'Ronde {round}: {drawn} is getrokken. Het dichtstbijzijnde lot, {winning}, wint ◎{prize}.',
     guess: 'Ronde {round}: het getal was {winning}. De poging die het vond, wint ◎{prize}.',
-    pokerOn: 'Stuur me meldingen over mijn pokertafels',
-    pokerOff: 'Pokermeldingen uitzetten',
-    pokerEnabledHint:
-      'Poker: je hoort het als je aan zet bent, als een tafel begint en als een prijs wordt uitbetaald.',
-    pokerSignIn: 'Log eerst in met je wallet, zodat we weten welke tafels van jou zijn.',
-    pokerTurn: 'Je bent aan zet.',
-    pokerStart: 'Je tafel begint: de eerste hand wordt gedeeld.',
-    pokerWon: 'De tafel is afgelopen: ◎{prize} staat in je wallet.',
+    tablesSignIn: 'Log eerst in met je wallet, zodat we weten welke tafels van jou zijn.',
+    turn: 'Je bent aan zet.',
+    start: 'Je tafel begint: de eerste hand wordt gedeeld.',
+    won: 'De tafel is afgelopen: ◎{prize} staat in je wallet.',
+    tablesOn: 'Breng me op de hoogte van mijn tafels en partijen',
+    tablesOff: 'Meldingen van mijn tafels en partijen uitzetten',
+    tablesEnabledHint:
+      'Je hoort het wanneer je aan zet bent, wanneer je tafel begint, wanneer je wint en wanneer iemand je uitnodigt of uitdaagt.',
+    invite: '{name} nodigt je uit aan tafel.',
+    challenge: '{name} daagt je uit voor een partij.',
   },
 
   header: {
@@ -478,7 +480,7 @@ const nl: Dict = {
     delete: 'Laatste cijfer wissen',
     dip: 'Willekeurig',
     searchCountry: 'Zoek een land',
-    notSetUp: 'Dit spel is op dit cluster nog niet ingesteld.',
+    notSetUp: 'Dit spel is op dit netwerk nog niet ingesteld.',
     paused: 'De verkoop van loten is gepauzeerd.',
     buy: 'Koop {number} voor ◎{price}',
     takenToday: '{number} is bezet',
@@ -593,7 +595,6 @@ const nl: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Nog drie manieren om te spelen',
     discover: 'Ontdekken',
-    soon: 'Binnenkort',
     lottery: { short: 'Loterij' },
     poker: {
       name: 'Poker',
@@ -864,6 +865,13 @@ const nl: Dict = {
       empty: 'Nog niets gezegd.',
       signIn: 'Log in om te schrijven.',
       playersOnly: 'Alleen de spelers aan de tafel schrijven hier.',
+      page: 'Spelerspagina',
+      mute: 'Dempen',
+      unmute: 'Dempen opheffen',
+      report: 'Deze regel melden',
+      reported: 'Melding naar de beheerder gestuurd.',
+      reportFailed: 'De melding kon niet worden verstuurd.',
+      muted: 'Gedempt',
     },
     history: {
       title: 'Gespeelde handen',
@@ -897,7 +905,7 @@ const nl: Dict = {
     intro:
       'Tafels waar iedereen kan meekijken. Neem een vrije stoel voor de inleg van de tafel, daag een speler in de zaal uit of open je eigen tafel.',
     rules:
-      'Twee kanten van 1 tot 3 spelers en geen dealer, elke hand een nieuw kaartspel. Om de beurt een kaart nemen of passen: de kant met de hand die het dichtst bij 21 komt, wint de hand; wie over 21 gaat, ligt eruit; een blackjack verslaat elke andere 21, en gelijke handen worden opnieuw gespeeld. {s} seconden per zet, daarna pas je. De kant die als eerste de handen van de tafel wint, krijgt de pot.',
+      'De server van de site schudt en deelt: er staat nooit een kaart on-chain. Twee kanten van 1 tot 3 spelers en geen dealer, elke hand een nieuw kaartspel. Om de beurt een kaart nemen of passen: de kant met de hand die het dichtst bij 21 komt, wint de hand; wie over 21 gaat, ligt eruit; een blackjack verslaat elke andere 21, en gelijke handen worden opnieuw gespeeld. {s} seconden per zet, daarna pas je. De kant die als eerste de handen van de tafel wint, krijgt de pot.',
     split:
       '{winners}% van de pot gaat naar de winnende kant, gelijk verdeeld, {creator}% naar wie de tafel opende en {house}% naar het huis. Een tafel die niet binnen een uur is uitbetaald, geeft elke inleg terug.',
     you: 'Jij',
@@ -936,7 +944,7 @@ const nl: Dict = {
     watching: 'Je kijkt mee aan deze tafel',
     leave: 'Weggaan met mijn inleg',
     cancel: 'De tafel sluiten',
-    notSetUp: 'Blackjack is op dit netwerk nog niet open',
+    notSetUp: 'Blackjack is op dit netwerk nog niet open.',
     paused: 'De spellen zijn gepauzeerd: er kan nu geen tafel openen of vollopen',
     lobby: {
       title: 'Tafels',
@@ -995,6 +1003,9 @@ const nl: Dict = {
   },
 
   queens: {
+    challenge: 'Uitdagen voor Queens',
+    challenging: 'Daag {player} uit: kies een inzet en een klok. De partij wacht alleen op deze persoon.',
+    anyone: 'Liever tegen iedereen spelen',
     tag: 'Eén tegen één',
     board: 'Queens-bord',
     light: 'licht',
@@ -1040,7 +1051,7 @@ const nl: Dict = {
       chain:
         'Het programma op Solana deelt uit een blockhash die niemand kent wanneer de tweede speler meedoet, controleert elke zet en beide klokken, en betaalt uit. Een partij blijft na afloop nog een uur on-chain.',
     },
-    invited: 'Er wacht een revanche op je',
+    invited: 'Er wacht een uitdaging op je',
     waiting: 'Wachten op een speler…',
     dealing: 'Aan het delen…',
     inPlay: 'Zet {n}',
@@ -1064,6 +1075,18 @@ const nl: Dict = {
     startsIn: 'De klok start over {n} s',
     yourMove: 'Jij bent aan zet',
     theirMove: 'De ander is aan zet',
+    check: 'Schaak',
+    sending: 'Je zet wordt verstuurd…',
+    styles: {
+      label: 'Stukken en bord',
+      pieces: 'Stukken',
+      board: 'Bord',
+      marble: 'Marmer',
+      casino: 'Casino',
+      simple: 'Eenvoudig',
+      wood: 'Hout',
+      felt: 'Vilt',
+    },
     youWon: 'Je hebt ◎{amount} gewonnen',
     youLost: 'Je hebt ◎{amount} verloren',
     cancel: 'Annuleren en de inzet terugnemen',
@@ -1132,6 +1155,8 @@ const nl: Dict = {
     /** Under a table and in the form of a new one: where a pot goes. */
     split:
       'De winnende kant deelt {prize}% van de pot, de maker van de tafel krijgt {royalty}% en het huis {fee}%. Bij gelijkspel gaat elke inleg terug.',
+    rules:
+      'Het programma deelt elke hand zelf, uit de hash van een Solana-slot dat nog moest komen toen het delen werd vastgelegd: geen server ziet de kaarten eerst. De gewone trekregels van punto banco gelden, en de hand die het dichtst bij 9 komt wint.',
     loading: 'Tafel zoeken…',
     offline: 'Niet verbonden. De tafel komt terug met de verbinding.',
     gone: 'Deze tafel is gesloten.',
@@ -1209,6 +1234,33 @@ const nl: Dict = {
     noWins: 'Nog geen winsten.',
     bets: 'Laatste inzetten',
     noBets: 'Geen inzetten om te tonen.',
+    record: 'Resultaten',
+    latest: 'Laatste spellen',
+    outcome: { w: 'Gewonnen', l: 'Verloren', d: 'Gelijk' },
+  },
+
+  share: {
+    label: 'Delen',
+    copied: 'Link gekopieerd',
+  },
+
+  leaderboard: {
+    title: 'Ranglijst',
+    description: 'De spelers die het meest wonnen op S☉Lucky, deze week en aller tijden.',
+    week: 'Deze week',
+    all: 'Aller tijden',
+    game: 'Spel',
+    allGames: 'Alle spellen',
+    record: 'Gewonnen {w} · Verloren {l} · Gelijk {d}',
+    empty: 'Nog geen spellen geteld.',
+    failed: 'De ranglijst kon niet worden geladen. Probeer het zo opnieuw.',
+    counts:
+      'Telt de spellen die de site op Solana ziet eindigen: een loterij- of rouletteronde telt de winnaar, een tafel of een Queens-partij elke speler. Weken beginnen op maandag om 00:00 UTC.',
+  },
+
+  siteChat: {
+    title: 'Chat',
+    description: 'Iedereen op de site leest mee; spelers met een profiel schrijven.',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1270,6 +1322,8 @@ const nl: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} daagt je uit voor Queens',
+    seeChallenge: 'Bekijk de partij',
     live: 'Live',
     connecting: 'Verbinden',
     offline: 'Offline',
@@ -1285,6 +1339,7 @@ const nl: Dict = {
     locked: '{who} legt {number} vast',
     lockedMany: '{who} legt {n} getallen vast',
     potNow: 'De pot staat nu op ◎{pot} met {n} lot | De pot staat nu op ◎{pot} met {n} loten',
+    potBets: 'De pot staat nu op ◎{pot} met {n} inzet | De pot staat nu op ◎{pot} met {n} inzetten',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} is ingelogd',
     signup: '{who} heeft zich net bij S☉Lucky aangesloten',
@@ -1559,7 +1614,7 @@ const nl: Dict = {
       },
       cookies: {
         label: 'Cookies & opslag',
-        description: 'Geen cookies, geen trackers: de zes instellingen die de app in je browser bewaart.',
+        description: 'Geen cookies, geen trackers: de instellingen die de app in je browser bewaart.',
       },
       play: {
         label: 'Verantwoord spelen',
@@ -1688,7 +1743,7 @@ const nl: Dict = {
         title: 'In het kort',
         account: 'Er is geen account, e-mail of registratie. Je speelt met een wallet.',
         cookies: 'De site plaatst geen cookies en laadt geen analytics, advertenties of trackers.',
-        database: 'We houden geen database van spelers bij, en we verkopen of delen geen gegevens over jou.',
+        database: 'We bewaren alleen wat deze pagina noemt, en we verkopen of delen geen gegevens over jou.',
         public: 'Je loten zijn openbaar op Solana, en dat is zo bedoeld: daardoor kan iedereen het spel controleren.',
         controller: '{operator} beheert de site en is verantwoordelijk voor de gegevens die hij verwerkt.',
       },
@@ -1714,12 +1769,22 @@ const nl: Dict = {
         profile: 'Je profiel',
         profileBody:
           'Als je een profiel maakt, slaat onze server het op onder je walletadres: je gebruikersnaam, je vlag, je afbeelding (een gegenereerde, of de afbeelding die je uploadt, verkleind tot 64 pixels), en wanneer je bevestigde dat je 18 jaar of ouder bent. Het is openbaar: iedereen kan het opzoeken met je adres, en iedereen op de site ziet het naast je inzetten en winsten. Om in te loggen ondertekent je wallet een bericht met de naam van deze site, je adres, je 18+-bevestiging en een vervaldatum 30 dagen later. Je browser bewaart die handtekening en stuurt die mee als je de site bezoekt; onze server controleert hem en slaat hem niet op. Je kunt je profiel op elk moment wijzigen; mail naar {email} om het te laten verwijderen.',
+        leaderboard: 'De ranglijst',
+        leaderboardBody:
+          'Onze server telt per walletadres de spellen die hij op Solana ziet eindigen: winst, verlies, gelijkspel en wat elke winst uitbetaalde, in totaal, deze week en per spel, plus de laatste 50 spellen van elke wallet. Een loterij- of rouletteronde telt alleen de winnaar; een tafel of een Queens-partij telt elke speler. Alles komt uit openbare Solana-gegevens en is ook openbaar, op de ranglijst en op de pagina van elke speler. Mail naar {email} om je resultaten te laten verwijderen.',
+        chat: 'Chats',
+        chatBody:
+          'Als je schrijft in de chat van een tafel of in de chat van de site, bewaart onze server je regel met je walletadres en de tijd, tussen de laatste 50 regels van die chat, en iedereen op de site ziet hem met je profielnaam en afbeelding. De beheerder kan regels verwijderen en een wallet die de regels overtreedt blokkeren: een geblokkeerde wallet kan niet meer schrijven, niemand uitnodigen en zijn profiel niet wijzigen, en zijn regels verdwijnen uit de chat van de site.',
+        reportBody:
+          'Als je een chatregel meldt, bewaart onze server je walletadres met de regel, het adres van de schrijver en de tijd, tussen de laatste 200 meldingen, zodat de beheerder ze leest.',
         price: 'De SOL-koers',
         priceBody:
           'Om potten in dollars te tonen, haalt onze server de SOL-koers op bij Coinbase, of bij CoinGecko als Coinbase niet antwoordt, en slaat die een minuut in de cache op. Deze verzoeken komen van onze server en bevatten niets over jou.',
         push: 'Meldingen van trekkingen',
         pushBody:
           'Als je meldingen voor een spel aanzet, geeft je browser onze server een push-abonnement: een adres bij de pushdienst van je browser (van Google, Mozilla, Apple of Microsoft, afhankelijk van de browser) en de sleutels om berichten ervoor te versleutelen. We bewaren het met je taal en de spellen die je koos, en verder niets: geen walletadres, geen IP-adres. Als een ronde van een van die spellen gewonnen is, stuurt onze server de uitslag versleuteld via die pushdienst, die hem onder zijn eigen beleid bij je browser bezorgt. Meldingen uitzetten verwijdert het abonnement, en we verwijderen het ook als de pushdienst laat weten dat het niet meer bestaat.',
+        pushTablesBody:
+          'Als je ook meldingen van je tafels en partijen aanzet, waarvoor je moet inloggen, bewaren we het abonnement ook onder je walletadres, zodat je tafels en partijen je kunnen bereiken: je zet, een tafel die begint, een uitbetaalde prijs, een uitnodiging of een uitdaging. Zet je ze uit, dan verwijderen we het adres.',
       },
       thirdParties: {
         title: 'Diensten die je browser gebruikt',
@@ -1737,7 +1802,7 @@ const nl: Dict = {
       },
       browser: {
         title: 'Wat in je browser blijft',
-        body: 'De app bewaart zes instellingen in de lokale opslag van je browser: je thema, je laatste wallet, je login, je landkeuze, de geluidsinstelling en je taal. De pagina {cookies} somt ze op.',
+        body: 'De app bewaart enkele instellingen in de lokale opslag van je browser: je thema, je laatste wallet, je login, je landkeuze, de geluidsinstelling, je taal, het uiterlijk van het Queens-bord en de spelers die je hebt gedempt. De pagina {cookies} somt ze op.',
         cache:
           'Zodat ze ook zonder verbinding opent, bewaart de app kopieën van de pagina’s die je bezoekt en van haar eigen bestanden in de cacheopslag van je browser. Elke nieuwe versie van de site vervangt ze.',
       },
@@ -1764,7 +1829,7 @@ const nl: Dict = {
 
     cookies: {
       description:
-        'Geen cookies, geen trackers: de zes instellingen die de app in je browser bewaart, en hoe je ze verwijdert.',
+        'Geen cookies, geen trackers: de instellingen die de app in je browser bewaart, en hoe je ze verwijdert.',
       none: {
         title: 'Geen cookies',
         p1: 'S☉Lucky plaatst geen cookies en laadt geen analytics-, advertentie- of trackingscripts. Het beveiligingsbeleid van de site staat alleen scripts van het eigen domein toe.',
@@ -1808,6 +1873,14 @@ const nl: Dict = {
         lang: {
           holds: 'De taal die je koos, zodat de app je niet opnieuw een andere aanbiedt.',
           when: 'Als je een taal kiest, of reageert op het aanbod om de site in jouw taal te lezen.',
+        },
+        queensLook: {
+          holds: 'De stukken en het bord die je koos voor het 3D-bord van Queens.',
+          when: 'Als je ze kiest boven een Queens-partij.',
+        },
+        muted: {
+          holds: 'De spelers die je hebt gedempt: hun chatregels en uitnodigingen blijven verborgen op dit apparaat.',
+          when: 'Wanneer je een speler in een chat dempt of het dempen opheft.',
         },
       },
       clear: {

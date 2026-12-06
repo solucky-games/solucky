@@ -52,7 +52,7 @@ const seats = computed(() =>
 const name = (i: number) => {
   const seat = props.view.seats[i];
   if (!seat) return '';
-  return seat.who?.name ? `@${seat.who.name}` : shortAddress(seat.a, 4);
+  return nameOf(seat.who?.name, seat.a);
 };
 
 const wins = computed(() => new Map((props.view.last?.wins ?? []).map((win) => [win.seat, win])));

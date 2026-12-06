@@ -1,18 +1,15 @@
 import { isAddress } from '@solana/kit';
 
+import { requireOperator } from '../../utils/chat';
 import { forwardToDurable } from '../../utils/durable';
 import { resetImage } from '../../utils/profile';
-import { sameSecret } from '../../utils/push';
 
 /**
  * The operator takes down a picture that breaks the rules, with the site's
  * push secret (`NUXT_PUSH_SECRET`): the player gets a generated one instead.
  */
 export default defineEventHandler(async (event) => {
-  const secret = useRuntimeConfig(event).pushSecret;
-  if (!secret || !(await sameSecret(getRequestHeader(event, 'authorization'), `Bearer ${secret}`))) {
-    throw createError({ statusCode: 401 });
-  }
+  await requireOperator(event);
   const forwarded = await forwardToDurable(event);
   if (forwarded) return forwarded;
 

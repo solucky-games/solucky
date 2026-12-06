@@ -26,20 +26,16 @@ useHead(() => ({
 const colorMode = useColorMode();
 useHead({ meta: [{ name: 'theme-color', content: () => (colorMode.value === 'light' ? '#e7eaef' : '#1c1e23') }] });
 
-// A game's pages (its own page, its table, its rounds) share its card, and blackjack's room and tables their own; the other pages, the home page's.
+// A game's pages (its own page, its table, its rounds) share its card, and a table game's room, tables or matches theirs; the other pages, the home page's.
 const game = useGame();
 const section = usePageSection();
 const route = useRoute();
 const baseName = useRouteBaseName();
-const shareImage = computed(() =>
-  shareImagePath(
-    String(baseName(route)).startsWith('blackjack')
-      ? 'blackjack'
-      : section.value === null
-        ? HOME_GAME
-        : GAME_SLUGS[game.value],
-  ),
-);
+const shareImage = computed(() => {
+  const name = String(baseName(route));
+  const table = TABLE_GAMES.find((slug) => name.startsWith(slug));
+  return shareImagePath(table ?? (section.value === null ? HOME_GAME : GAME_SLUGS[game.value]));
+});
 
 // Defaults; each page sets its own title and summary over them.
 useSeoMeta({

@@ -15,7 +15,7 @@ export interface PushRecord {
   subscription: Subscription;
   games: GameKind[];
   locale: Locale;
-  /** The wallet whose poker tables this browser hears of, if its player asked (and signed in to prove it). */
+  /** The wallet whose tables and matches this browser hears of, if its player asked (and signed in to prove it). */
   wallet?: string;
 }
 
@@ -143,19 +143,28 @@ export async function drawMessage(draw: Draw, locale: Locale) {
   };
 }
 
-/** What a poker player is told away from the table: their move, the first hand, a prize paid. */
-export type PokerPush = 'turn' | 'start' | 'won';
+/** What a player hears of their own table or match while away from it. */
+export interface WalletNews {
+  kind: 'turn' | 'start' | 'won' | 'invite' | 'challenge';
+  /** The game, as the dictionaries name it. */
+  game: 'poker' | 'blackjack' | 'baccarat' | 'queens';
+  /** The table or match's address: the notification opens it. */
+  id: string;
+  /** Lamports won, for `won`. */
+  prize?: string;
+  /** Who invites or challenges, for `invite` and `challenge`. */
+  from?: string;
+}
 
-/** The notification for a poker table, in one language; it opens the table. `prize` is lamports. */
-export async function pokerMessage(kind: PokerPush, table: string, locale: Locale, prize?: string) {
+/** The notification of a player's table or match, in one language. */
+export async function walletMessage(news: WalletNews, locale: Locale) {
   const { games, push } = (await DICTIONARIES[locale]()).default;
   const rtl = localeInfo(locale).dir === 'rtl';
-  const amount = formatSol(BigInt(prize ?? 0));
-  const template = { turn: push.pokerTurn, start: push.pokerStart, won: push.pokerWon }[kind];
+  const value = news.kind === 'won' ? formatSol(BigInt(news.prize ?? 0)) : (news.from ?? '');
   return {
-    title: games.poker.name,
-    body: template.replace('{prize}', rtl ? `\u2068${amount}\u2069` : amount),
-    url: `${locale === DEFAULT_LOCALE ? '' : `/${locale}`}/poker/${table}`,
-    tag: `poker-${table}`,
+    title: games[news.game].name,
+    body: push[news.kind].replace(/\{(?:prize|name)\}/, rtl ? `\u2068${value}\u2069` : value),
+    url: `${locale === DEFAULT_LOCALE ? '' : `/${locale}`}/${news.game}/${news.id}`,
+    tag: `${news.game}-${news.id}`,
   };
 }

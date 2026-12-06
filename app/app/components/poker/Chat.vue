@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DropdownMenuItem } from '@nuxt/ui';
 import { flagEmoji } from '@solucky/client';
 
 import { POKER_CHAT_LENGTH, type PokerChat } from '~/utils/poker';
@@ -6,7 +7,9 @@ import { POKER_CHAT_LENGTH, type PokerChat } from '~/utils/poker';
 /**
  * A poker table's chat, live: two channels, the viewers' (anyone signed in
  * writes) and the players' (only those seated write; everyone reads). New
- * lines keep the list at its end unless the reader scrolled up.
+ * lines keep the list at its end unless the reader scrolled up. A name opens
+ * a menu: the player's page, mute (their lines stay hidden on this device)
+ * and report the line to the operator.
  */
 const props = defineProps<{
   lines: readonly PokerChat[];
@@ -55,7 +58,33 @@ function send() {
   text.value = '';
   pinned = true;
 }
-const name = (line: PokerChat) => (line.who.name ? `@${line.who.name}` : shortAddress(line.who.a, 4));
+const name = (line: PokerChat) => nameOf(line.who.name, line.who.a);
+
+const localePath = useLocalePath();
+const toast = useToast();
+const { isMuted, toggle } = useMuted();
+function menu(line: PokerChat): DropdownMenuItem[] {
+  const a = line.who.a;
+  const page = { label: t('poker.chat.page'), icon: 'i-lucide-user', to: localePath(`/${line.who.name ?? a}`) };
+  if (a === props.me) return [page];
+  const mute = {
+    label: t(isMuted(a) ? 'poker.chat.unmute' : 'poker.chat.mute'),
+    icon: isMuted(a) ? 'i-lucide-volume-2' : 'i-lucide-volume-x',
+    onSelect: () => toggle(a),
+  };
+  const report = { label: t('poker.chat.report'), icon: 'i-lucide-flag', onSelect: () => sendReport(line) };
+  return props.signedIn && !isMuted(a) ? [page, mute, report] : [page, mute];
+}
+async function sendReport(line: PokerChat) {
+  const proof = currentProof();
+  if (!proof) return;
+  try {
+    await $fetch('/api/report', { method: 'POST', body: { proof, a: line.who.a, m: line.m, at: line.at } });
+    toast.add({ title: t('poker.chat.reported'), color: 'success' });
+  } catch (error) {
+    toast.add({ title: t('poker.chat.reportFailed'), description: friendlyError(error, t), color: 'error' });
+  }
+}
 </script>
 
 <template>
@@ -72,10 +101,17 @@ const name = (line: PokerChat) => (line.who.name ? `@${line.who.name}` : shortAd
       <li v-for="line in shown" :key="`${line.at}${line.who.a}`" class="line flex items-start gap-2">
         <UAvatar :src="avatarSrc(line.who)" alt="" size="2xs" :ui="{ image: '[image-rendering:pixelated]' }" />
         <p class="min-w-0 text-sm leading-snug wrap-anywhere">
-          <span class="me-1 text-xs font-medium" :class="line.who.a === me ? 'text-primary' : 'text-muted'">
-            {{ flagEmoji(line.who.cc) }} <bdi>{{ name(line) }}</bdi>
-          </span>
-          <bdi>{{ line.m }}</bdi>
+          <UDropdownMenu :items="menu(line)" :content="{ align: 'start' }">
+            <button
+              type="button"
+              class="me-1 text-xs font-medium hover:underline"
+              :class="line.who.a === me ? 'text-primary' : 'text-muted'"
+            >
+              {{ flagEmoji(line.who.cc) }} <bdi>{{ name(line) }}</bdi>
+            </button>
+          </UDropdownMenu>
+          <span v-if="isMuted(line.who.a)" class="text-dimmed italic">{{ t('poker.chat.muted') }}</span>
+          <bdi v-else>{{ line.m }}</bdi>
         </p>
       </li>
     </ul>

@@ -72,7 +72,7 @@ async function endTable() {
   if (await baccarat.cancel()) await navigateTo(localePath('/baccarat'));
 }
 
-const name = (who: Who) => (who.name ? `@${who.name}` : shortAddress(who.a, 4));
+const name = (who: Who) => nameOf(who.name, who.a);
 const stopInvites = baccarat.onInvite((invite: BaccaratInvite) => {
   if (invite.id === id.value) return;
   toast.add({
@@ -92,7 +92,7 @@ onBeforeUnmount(stopInvites);
 
 <template>
   <UContainer class="py-8 sm:py-12">
-    <header class="flex flex-col items-center text-center">
+    <header data-og-text class="flex flex-col items-center text-center">
       <LandingSectionTag class="rise" style="--rise: 0" :label="t('baccarat.tag')" />
       <h1 class="rise mt-5 text-4xl font-light tracking-tight sm:text-6xl" style="--rise: 1">
         <span class="text-lucky inline-block pb-1">{{ t('games.baccarat.name') }}</span>
@@ -101,7 +101,14 @@ onBeforeUnmount(stopInvites);
     </header>
 
     <div class="mx-auto mt-6 max-w-xl space-y-3 empty:hidden">
-      <UAlert v-if="baccarat.notSetUp.value" :title="t('baccarat.notSetUp')" color="warning" variant="subtle" />
+      <UAlert
+        v-if="baccarat.error.value"
+        :title="baccarat.error.value"
+        color="error"
+        variant="subtle"
+        icon="i-lucide-cloud-off"
+      />
+      <UAlert v-else-if="baccarat.notSetUp.value" :title="t('baccarat.notSetUp')" color="warning" variant="subtle" />
       <UAlert v-else-if="baccarat.paused.value" :title="t('baccarat.paused')" color="warning" variant="subtle" />
     </div>
 
@@ -120,7 +127,9 @@ onBeforeUnmount(stopInvites);
                 size="sm"
                 class="rtl:[&_svg]:rotate-180"
               />
-              <p v-if="view" class="text-xs text-muted">{{ t('baccarat.by', { name: name(view.creator) }) }}</p>
+              <p v-if="view" class="flex-1 text-xs text-muted">{{ t('baccarat.by', { name: name(view.creator) }) }}</p>
+              <ShareButton size="sm" />
+              <WalletNotifyButton />
             </div>
 
             <template v-if="view">
@@ -134,7 +143,11 @@ onBeforeUnmount(stopInvites);
                 @deal="baccarat.deal()"
               />
 
-              <LotterySurface class="mt-6 p-4 sm:p-6">
+              <!-- On a phone, a seat to take or a table to start stays at the bottom of the screen (main.css lifts what floats there). -->
+              <LotterySurface
+                class="mt-6 p-4 sm:p-6"
+                :class="{ 'buy-bar max-lg:sticky max-lg:bottom-3 max-lg:z-30': sides.length || startable }"
+              >
                 <div class="flex flex-wrap items-center justify-center gap-2">
                   <UButton
                     v-for="at in sides"
@@ -213,6 +226,7 @@ onBeforeUnmount(stopInvites);
           <template v-else>
             <BaccaratFloor :tables="tables" :current="null" :can-open="canOpen" @open="opening = true" />
             <p v-if="!wallet" class="mt-4 text-center text-sm text-muted">{{ t('baccarat.connect') }}</p>
+            <p class="mx-auto mt-5 max-w-xl text-center text-xs text-pretty text-muted">{{ t('baccarat.rules') }}</p>
           </template>
         </div>
 
@@ -254,6 +268,10 @@ onBeforeUnmount(stopInvites);
         :busy="busy"
         @submit="openTable"
       />
+
+      <template #fallback>
+        <USkeleton class="mt-6 h-[28rem] rounded-3xl" aria-busy="true" />
+      </template>
     </ClientOnly>
   </UContainer>
 </template>

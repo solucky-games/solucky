@@ -55,9 +55,9 @@ export type ClientMessage =
   /**
    * Tickets were just bought in game `g` (a `GameKind`). With the round's
    * period `p` and the numbers `n`, the server reads them on-chain and tells
-   * everyone who bet.
+   * everyone who bet; for the roulette's stakes, from the transaction `s`.
    */
-  | { t: 'bet'; g: number; p?: number; n?: number[] }
+  | { t: 'bet'; g: number; p?: number; n?: number[]; s?: string }
   /**
    * Blackjack, as poker below: the room (its tables, and with a `proof` the
    * player among its people), a table to watch, a chain change to read, a
@@ -86,8 +86,11 @@ export type ClientMessage =
   | { t: 'bc'; a: 'sync'; m: string }
   | { t: 'bc'; a: 'say'; c: 'v' | 'p'; s: string }
   | { t: 'bc'; a: 'invite'; to: string }
-  /** Queens: the match at address `m` just changed on-chain (a seat taken, a move, its end). */
+  /** Queens: the match at address `m` just changed on-chain (opened, a seat taken, a move, its end): the server reads it. */
   | { t: 'qm'; m: string }
+  /** Queens: open a match, as the wallet the proof shows or as a spectator; or close it. */
+  | { t: 'qm'; a: 'watch'; m: string; proof?: Proof }
+  | { t: 'qm'; a: 'unwatch' }
   /** Poker: follow the list of tables. */
   | { t: 'pk'; a: 'lobby' }
   /** Poker: open the table at address `m`, as the wallet of the sign-in `proof` or as a spectator; or close it. */
@@ -97,7 +100,9 @@ export type ClientMessage =
   | { t: 'pk'; a: 'sync'; m: string }
   /** Poker: a move at the table being watched, or a line in its viewers' (`v`) or players' (`p`) chat. */
   | { t: 'pk'; a: 'act'; move: PokerMove }
-  | { t: 'pk'; a: 'say'; c: 'v' | 'p'; s: string };
+  | { t: 'pk'; a: 'say'; c: 'v' | 'p'; s: string }
+  /** A line in the site's chat, with the sign-in proof each time: a sleeping socket forgets who it was. */
+  | { t: 'chat'; s: string; proof: Proof };
 
 /** The game kinds a bet nudge can name (`GameKind`: 0 daily, 1 hourly, 2 guess, 3 roulette). */
 const GAMES = 4;
@@ -149,15 +154,18 @@ export type ServerMessage =
    * A Queens match changed: whoever has it open reads it from the chain now.
    * A nudge like `bet`, with no move in it, so a fake one costs a read.
    */
-  // ponytail: every match's nudges go to the whole site; give matches their own topics when there are many at once.
   | { t: 'qm'; m: string }
+  /** A player opened Queens match `m` for wallet `to` alone: a challenge. Everyone gets it; that wallet's pages show it. */
+  | { t: 'qc'; to: string; from: Who; m: string }
   /** Poker: the list of tables. */
   | { t: 'pk'; l: PokerSummary[] }
   /** Poker: the table `id` as you see it (null: there is none), lines of its chat (`all`: the whole of it), or its news. */
   | { t: 'pk'; id: string; v: PokerView | null }
   | { t: 'pk'; id: string; c: PokerChat[]; all?: boolean }
   | { t: 'pk'; id: string; h: PokerHand[]; all?: boolean }
-  | { t: 'pk'; id: string; n: PokerNews };
+  | { t: 'pk'; id: string; n: PokerNews }
+  /** Lines of the site's chat; `all`: the whole of it, after the operator removed some. */
+  | { t: 'chat'; c: PokerChat[]; all?: boolean };
 
 /** An ISO 3166 alpha-2 code, as the flag picker uses. Cloudflare's XX (unknown) and T1 (Tor) are not countries. */
 export function validCountry(value: unknown): string | null {
@@ -198,13 +206,41 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     (message.g as number) < GAMES
   ) {
     const numbers = isWhole(message.p) ? betNumbers(message.n) : undefined;
-    return { t: 'bet', g: message.g as number, ...(numbers && { p: message.p as number, n: numbers }) };
+    const signature =
+      typeof message.s === 'string' && /^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(message.s) ? message.s : null;
+    return {
+      t: 'bet',
+      g: message.g as number,
+      ...(numbers && { p: message.p as number, n: numbers }),
+      ...(signature && { s: signature }),
+    };
   }
   if (message.t === 'bj') return parseBlackjack(message);
   if (message.t === 'bc') return parseBaccarat(message);
-  if (message.t === 'qm' && isAddressLike(message.m)) return { t: 'qm', m: message.m };
+  if (message.t === 'qm') {
+    if (message.a === 'unwatch') return { t: 'qm', a: 'unwatch' };
+    if (!isAddressLike(message.m)) return null;
+    if (message.a !== 'watch') return { t: 'qm', m: message.m };
+    const proof = parseProof(message.proof) ?? undefined;
+    return { t: 'qm', a: 'watch', m: message.m, ...(proof && { proof }) };
+  }
   if (message.t === 'pk') return parsePoker(message);
+  if (message.t === 'chat') {
+    const s = chatText(message.s);
+    const proof = parseProof(message.proof);
+    return s && proof ? { t: 'chat', s, proof } : null;
+  }
   return null;
+}
+
+/** One line of plain text: control characters out, spaces collapsed; null if empty or too long. */
+function chatText(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const s = value
+    .replace(/[\p{Cc}\u2028\u2029]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return s && s.length <= POKER_CHAT_LENGTH ? s : null;
 }
 
 /** A base58 address. */
@@ -220,13 +256,9 @@ function parseRoom<T extends 'pk' | 'bj' | 'bc'>(t: T, message: Record<string, u
     const proof = parseProof(message.proof) ?? undefined;
     return { t, a, m: message.m, ...(proof && { proof }) } as const;
   }
-  if (a === 'say' && (message.c === 'v' || message.c === 'p') && typeof message.s === 'string') {
-    // One line of plain text: control characters out, spaces collapsed.
-    const s = message.s
-      .replace(/[\p{Cc}\u2028\u2029]/gu, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    return s && s.length <= POKER_CHAT_LENGTH ? ({ t, a, c: message.c, s } as const) : null;
+  if (a === 'say' && (message.c === 'v' || message.c === 'p')) {
+    const s = chatText(message.s);
+    return s ? ({ t, a, c: message.c, s } as const) : null;
   }
   return null;
 }

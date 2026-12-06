@@ -58,13 +58,16 @@ const vi: Dict = {
     failed: 'Không thể thay đổi thông báo. Hãy thử lại.',
     lottery: 'Vòng {round}: số {drawn} được quay ra. Vé gần nhất, {winning}, thắng ◎{prize}.',
     guess: 'Vòng {round}: con số là {winning}. Lượt đoán tìm ra nó thắng ◎{prize}.',
-    pokerOn: 'Báo cho tôi về các bàn poker của tôi',
-    pokerOff: 'Tắt thông báo poker',
-    pokerEnabledHint: 'Poker: bạn sẽ được báo khi đến lượt bạn, khi một bàn bắt đầu và khi giải thưởng được trả.',
-    pokerSignIn: 'Hãy đăng nhập bằng ví trước, để chúng tôi biết bàn nào là của bạn.',
-    pokerTurn: 'Đến lượt bạn.',
-    pokerStart: 'Bàn của bạn đang bắt đầu: ván đầu tiên đang được chia.',
-    pokerWon: 'Bàn đã kết thúc: ◎{prize} đã vào ví của bạn.',
+    tablesSignIn: 'Hãy đăng nhập bằng ví trước, để chúng tôi biết bàn nào là của bạn.',
+    turn: 'Đến lượt bạn.',
+    start: 'Bàn của bạn đang bắt đầu: ván đầu tiên đang được chia.',
+    won: 'Bàn đã kết thúc: ◎{prize} đã vào ví của bạn.',
+    tablesOn: 'Báo cho tôi về các bàn và ván đấu của tôi',
+    tablesOff: 'Tắt thông báo về bàn và ván đấu của tôi',
+    tablesEnabledHint:
+      'Bạn sẽ được báo khi đến lượt mình, khi bàn của bạn bắt đầu, khi bạn thắng và khi có người mời hoặc thách đấu bạn.',
+    invite: '{name} mời bạn vào bàn.',
+    challenge: '{name} thách đấu bạn một ván.',
   },
 
   header: {
@@ -474,7 +477,7 @@ const vi: Dict = {
     delete: 'Xóa chữ số cuối',
     dip: 'Chọn ngẫu nhiên',
     searchCountry: 'Tìm quốc gia',
-    notSetUp: 'Trò chơi này chưa được thiết lập trên cụm này.',
+    notSetUp: 'Trò chơi này chưa được thiết lập trên mạng này.',
     paused: 'Việc bán vé đang tạm dừng.',
     buy: 'Mua số {number} với giá ◎{price}',
     takenToday: 'Số {number} đã có người chọn',
@@ -588,7 +591,6 @@ const vi: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Thêm ba cách để chơi',
     discover: 'Khám phá',
-    soon: 'Sắp có',
     lottery: { short: 'Xổ số' },
     poker: {
       name: 'Poker',
@@ -855,6 +857,13 @@ const vi: Dict = {
       empty: 'Chưa ai nói gì.',
       signIn: 'Đăng nhập để viết.',
       playersOnly: 'Chỉ người chơi tại bàn mới được viết ở đây.',
+      page: 'Trang người chơi',
+      mute: 'Tắt tiếng',
+      unmute: 'Bật tiếng',
+      report: 'Báo cáo dòng này',
+      reported: 'Đã gửi báo cáo đến nhà vận hành.',
+      reportFailed: 'Không gửi được báo cáo.',
+      muted: 'Đã tắt tiếng',
     },
     history: {
       title: 'Các ván đã chơi',
@@ -888,7 +897,7 @@ const vi: Dict = {
     intro:
       'Những bàn ai cũng có thể xem. Ngồi vào ghế trống với phí vào bàn, thách đấu một người chơi trong phòng, hoặc mở bàn của riêng bạn.',
     rules:
-      'Hai phe, mỗi phe 1 đến 3 người chơi, không có người chia bài, một bộ bài mới cho mỗi ván. Lần lượt rút bài hoặc dừng: phe có bài gần 21 nhất thắng ván đó, vượt quá 21 là bị loại, blackjack thắng mọi tổng 21 khác, và bài bằng điểm thì chơi lại. {s} giây cho mỗi lượt, hết giờ thì bạn dừng. Phe đầu tiên thắng đủ số ván của bàn sẽ nhận pot.',
+      'Máy chủ của trang xào bài và chia bài: không lá bài nào nằm trên chuỗi. Hai phe, mỗi phe 1 đến 3 người chơi, không có người chia bài, một bộ bài mới cho mỗi ván. Lần lượt rút bài hoặc dừng: phe có bài gần 21 nhất thắng ván đó, vượt quá 21 là bị loại, blackjack thắng mọi tổng 21 khác, và bài bằng điểm thì chơi lại. {s} giây cho mỗi lượt, hết giờ thì bạn dừng. Phe đầu tiên thắng đủ số ván của bàn sẽ nhận pot.',
     split:
       '{winners}% pot thuộc về phe thắng, chia đều, {creator}% cho người mở bàn và {house}% cho nhà cái. Bàn không được trả thưởng trong vòng một giờ sẽ hoàn lại mọi phí vào bàn.',
     you: 'Bạn',
@@ -927,7 +936,7 @@ const vi: Dict = {
     watching: 'Bạn đang xem bàn này',
     leave: 'Rời bàn và lấy lại phí vào',
     cancel: 'Đóng bàn',
-    notSetUp: 'Blackjack chưa mở trên mạng này',
+    notSetUp: 'Blackjack chưa mở trên mạng này.',
     paused: 'Các trò chơi đang tạm dừng: lúc này không thể mở bàn hay ngồi thêm vào bàn',
     lobby: {
       title: 'Các bàn',
@@ -986,6 +995,9 @@ const vi: Dict = {
   },
 
   queens: {
+    challenge: 'Thách đấu Queens',
+    challenging: 'Thách đấu {player}: chọn mức cược và thời gian. Ván đấu chỉ chờ người này.',
+    anyone: 'Chơi với bất kỳ ai',
     tag: 'Một chọi một',
     board: 'Bàn cờ Queens',
     light: 'sáng',
@@ -1031,7 +1043,7 @@ const vi: Dict = {
       chain:
         'Chương trình trên Solana chia quân từ hash của một khối mà không ai biết khi người chơi thứ hai tham gia, kiểm tra từng nước đi và cả hai đồng hồ, rồi trả thưởng. Một ván ở lại trên chuỗi trong một giờ sau khi kết thúc.',
     },
-    invited: 'Một ván tái đấu đang chờ bạn',
+    invited: 'Có lời thách đấu đang chờ bạn',
     waiting: 'Đang chờ người chơi…',
     dealing: 'Đang chia quân…',
     inPlay: 'Nước {n}',
@@ -1055,6 +1067,18 @@ const vi: Dict = {
     startsIn: 'Đồng hồ chạy sau {n} giây',
     yourMove: 'Lượt của bạn',
     theirMove: 'Lượt của đối thủ',
+    check: 'Chiếu',
+    sending: 'Đang gửi nước đi của bạn…',
+    styles: {
+      label: 'Quân và bàn cờ',
+      pieces: 'Quân cờ',
+      board: 'Bàn cờ',
+      marble: 'Đá cẩm thạch',
+      casino: 'Sòng bài',
+      simple: 'Đơn giản',
+      wood: 'Gỗ',
+      felt: 'Nỉ',
+    },
     youWon: 'Bạn thắng ◎{amount}',
     youLost: 'Bạn thua ◎{amount}',
     cancel: 'Hủy và lấy lại tiền tham gia',
@@ -1123,6 +1147,8 @@ const vi: Dict = {
     /** Under a table and in the form of a new one: where a pot goes. */
     split:
       'Cửa thắng chia nhau {prize}% quỹ thưởng, người tạo bàn nhận {royalty}% và nhà cái {fee}%. Hòa thì mọi phí vào bàn được trả lại.',
+    rules:
+      'Chính chương trình chia mỗi ván, từ hash của một slot Solana chưa đến khi việc chia bài được ấn định: không máy chủ nào thấy bài trước. Áp dụng luật rút bài thông thường của punto banco, và tay bài gần 9 hơn thắng.',
     loading: 'Đang tìm bàn…',
     offline: 'Chưa kết nối. Bàn sẽ trở lại khi có kết nối.',
     gone: 'Bàn này đã đóng.',
@@ -1200,6 +1226,33 @@ const vi: Dict = {
     noWins: 'Chưa có lần thắng nào.',
     bets: 'Cược gần đây',
     noBets: 'Không có cược nào để hiển thị.',
+    record: 'Thành tích',
+    latest: 'Ván gần đây',
+    outcome: { w: 'Thắng', l: 'Thua', d: 'Hòa' },
+  },
+
+  share: {
+    label: 'Chia sẻ',
+    copied: 'Đã sao chép liên kết',
+  },
+
+  leaderboard: {
+    title: 'Bảng xếp hạng',
+    description: 'Những người chơi thắng nhiều nhất trên S☉Lucky, tuần này và mọi thời điểm.',
+    week: 'Tuần này',
+    all: 'Mọi thời điểm',
+    game: 'Trò chơi',
+    allGames: 'Tất cả trò chơi',
+    record: 'Thắng {w} · Thua {l} · Hòa {d}',
+    empty: 'Chưa có ván nào được tính.',
+    failed: 'Không tải được bảng xếp hạng. Hãy thử lại sau giây lát.',
+    counts:
+      'Tính các ván mà trang thấy kết thúc trên Solana: một vòng xổ số hoặc roulette tính người thắng, một bàn hoặc một trận Queens tính mọi người chơi. Tuần bắt đầu lúc 00:00 UTC thứ Hai.',
+  },
+
+  siteChat: {
+    title: 'Trò chuyện',
+    description: 'Mọi người trên trang đều đọc được; người chơi có hồ sơ có thể viết.',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1260,6 +1313,8 @@ const vi: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} thách đấu bạn chơi Queens',
+    seeChallenge: 'Xem ván đấu',
     live: 'Trực tiếp',
     connecting: 'Đang kết nối',
     offline: 'Ngoại tuyến',
@@ -1275,6 +1330,7 @@ const vi: Dict = {
     locked: '{who} đã chốt số {number}',
     lockedMany: '{who} đã chốt {n} số',
     potNow: 'Quỹ thưởng hiện là ◎{pot} với {n} vé',
+    potBets: 'Quỹ thưởng hiện là ◎{pot} với {n} lượt cược',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} đã đăng nhập',
     signup: '{who} vừa tham gia S☉Lucky',
@@ -1545,7 +1601,7 @@ const vi: Dict = {
       },
       cookies: {
         label: 'Cookie và lưu trữ',
-        description: 'Không cookie, không trình theo dõi: sáu thiết lập mà ứng dụng lưu trong trình duyệt của bạn.',
+        description: 'Không cookie, không trình theo dõi: các thiết lập mà ứng dụng lưu trong trình duyệt của bạn.',
       },
       play: {
         label: 'Chơi có trách nhiệm',
@@ -1675,7 +1731,7 @@ const vi: Dict = {
         title: 'Tóm tắt',
         account: 'Không có tài khoản, email hay đăng ký. Bạn chơi bằng một ví.',
         cookies: 'Trang web không đặt cookie và không tải công cụ phân tích, quảng cáo hay trình theo dõi nào.',
-        database: 'Chúng tôi không lưu cơ sở dữ liệu người chơi, và chúng tôi không bán hay chia sẻ dữ liệu về bạn.',
+        database: 'Chúng tôi chỉ lưu những gì trang này liệt kê, và không bán hay chia sẻ dữ liệu về bạn.',
         public: 'Vé của bạn công khai trên Solana, theo thiết kế: đó là điều cho phép bất kỳ ai kiểm tra trò chơi.',
         controller: '{operator} vận hành trang web và chịu trách nhiệm về dữ liệu mà trang web xử lý.',
       },
@@ -1701,12 +1757,22 @@ const vi: Dict = {
         profile: 'Hồ sơ của bạn',
         profileBody:
           'Nếu bạn tạo hồ sơ, máy chủ của chúng tôi lưu nó theo địa chỉ ví của bạn: tên người dùng, lá cờ, ảnh của bạn (ảnh được tạo tự động, hoặc ảnh bạn tải lên, thu nhỏ còn 64 pixel), và thời điểm bạn xác nhận mình từ 18 tuổi trở lên. Hồ sơ là công khai: ai cũng có thể tra cứu nó theo địa chỉ của bạn, và mọi người trên trang đều thấy nó bên cạnh các lượt cược và chiến thắng của bạn. Để đăng nhập, ví của bạn ký một tin nhắn ghi tên trang web này, địa chỉ của bạn, xác nhận 18+ của bạn và thời hạn hết hiệu lực sau 30 ngày. Trình duyệt của bạn giữ chữ ký đó và gửi nó khi bạn truy cập; máy chủ của chúng tôi kiểm tra nó và không lưu lại. Bạn có thể thay đổi hồ sơ bất cứ lúc nào; để yêu cầu xóa, hãy gửi email đến {email}.',
+        leaderboard: 'Bảng xếp hạng',
+        leaderboardBody:
+          'Máy chủ của chúng tôi đếm, theo địa chỉ ví, các ván mà nó thấy kết thúc trên Solana: số lần thắng, thua, hòa và số tiền mỗi lần thắng được trả, tính tổng, trong tuần này và theo từng trò chơi, cùng 50 ván gần nhất của mỗi ví. Một vòng xổ số hoặc roulette chỉ tính người thắng; một bàn hoặc một trận Queens tính mọi người chơi. Tất cả đến từ dữ liệu công khai của Solana và cũng công khai, trên bảng xếp hạng và trang của từng người chơi. Để xóa thành tích của bạn, hãy gửi email tới {email}.',
+        chat: 'Trò chuyện',
+        chatBody:
+          'Nếu bạn viết trong khung trò chuyện của một bàn hoặc của trang, máy chủ của chúng tôi lưu dòng đó cùng địa chỉ ví và thời gian, trong 50 dòng gần nhất của khung đó, và mọi người trên trang đều thấy nó cùng tên hồ sơ và ảnh của bạn. Nhà vận hành có thể xóa dòng và cấm một ví vi phạm quy định: ví bị cấm không thể viết, mời ai hay đổi hồ sơ nữa, và các dòng của ví đó bị gỡ khỏi khung trò chuyện của trang.',
+        reportBody:
+          'Nếu bạn báo cáo một dòng trò chuyện, máy chủ của chúng tôi lưu địa chỉ ví của bạn cùng dòng đó, địa chỉ người viết và thời gian, trong 200 báo cáo gần nhất, để nhà vận hành đọc.',
         price: 'Giá SOL',
         priceBody:
           'Để hiển thị quỹ thưởng bằng đô la, máy chủ của chúng tôi lấy giá SOL từ Coinbase, hoặc từ CoinGecko nếu Coinbase không phản hồi, và lưu vào bộ nhớ đệm trong một phút. Các yêu cầu này xuất phát từ máy chủ của chúng tôi và không mang thông tin gì về bạn.',
         push: 'Thông báo kết quả quay số',
         pushBody:
           'Nếu bạn bật thông báo cho một trò chơi, trình duyệt sẽ đưa cho máy chủ của chúng tôi một đăng ký push: một địa chỉ tại dịch vụ push của trình duyệt (do Google, Mozilla, Apple hoặc Microsoft vận hành, tùy trình duyệt) và các khóa để mã hóa tin nhắn gửi đến đó. Chúng tôi lưu nó cùng ngôn ngữ của bạn và các trò chơi bạn chọn, ngoài ra không gì khác: không địa chỉ ví, không địa chỉ IP. Khi có người thắng một vòng của một trong các trò chơi đó, máy chủ của chúng tôi gửi kết quả, đã mã hóa, qua dịch vụ push ấy, và dịch vụ sẽ chuyển nó đến trình duyệt của bạn theo chính sách riêng của mình. Tắt thông báo sẽ xóa đăng ký, và chúng tôi cũng xóa nó khi dịch vụ push cho biết đăng ký không còn tồn tại.',
+        pushTablesBody:
+          'Nếu bạn bật thêm thông báo về bàn và ván đấu của mình, việc này cần đăng nhập, chúng tôi cũng lưu đăng ký đó theo địa chỉ ví của bạn để bàn và ván đấu có thể báo cho bạn: lượt của bạn, bàn bắt đầu, giải thưởng đã trả, lời mời hoặc lời thách đấu. Tắt đi thì địa chỉ bị xóa.',
       },
       thirdParties: {
         title: 'Các dịch vụ trình duyệt của bạn sử dụng',
@@ -1724,7 +1790,7 @@ const vi: Dict = {
       },
       browser: {
         title: 'Những gì lưu lại trong trình duyệt của bạn',
-        body: 'Ứng dụng lưu sáu thiết lập trong bộ nhớ cục bộ của trình duyệt: giao diện, ví dùng gần nhất, phiên đăng nhập, lựa chọn quốc gia, thiết lập âm thanh và ngôn ngữ của bạn. Trang {cookies} liệt kê chúng.',
+        body: 'Ứng dụng lưu một vài thiết lập trong bộ nhớ cục bộ của trình duyệt: giao diện, ví dùng gần nhất, phiên đăng nhập, lựa chọn quốc gia, thiết lập âm thanh, ngôn ngữ của bạn, giao diện bàn cờ Queens và những người chơi bạn đã tắt tiếng. Trang {cookies} liệt kê chúng.',
         cache:
           'Để mở được khi không có kết nối, ứng dụng còn lưu bản sao của các trang bạn truy cập và các tệp của chính nó trong bộ nhớ đệm của trình duyệt. Mỗi phiên bản mới của trang sẽ thay thế chúng.',
       },
@@ -1750,7 +1816,7 @@ const vi: Dict = {
 
     cookies: {
       description:
-        'Không cookie, không trình theo dõi: sáu thiết lập mà ứng dụng lưu trong trình duyệt của bạn, và cách xóa chúng.',
+        'Không cookie, không trình theo dõi: các thiết lập mà ứng dụng lưu trong trình duyệt của bạn, và cách xóa chúng.',
       none: {
         title: 'Không cookie',
         p1: 'S☉Lucky không đặt cookie, và không tải bất kỳ script phân tích, quảng cáo hay theo dõi nào. Chính sách bảo mật của trang web chỉ cho phép script từ chính tên miền của nó.',
@@ -1793,6 +1859,14 @@ const vi: Dict = {
         lang: {
           holds: 'Ngôn ngữ bạn đã chọn, để ứng dụng không gợi ý ngôn ngữ khác cho bạn nữa.',
           when: 'Khi bạn chọn một ngôn ngữ, hoặc trả lời gợi ý đọc trang web bằng ngôn ngữ của bạn.',
+        },
+        queensLook: {
+          holds: 'Bộ quân và bàn cờ bạn chọn cho bàn cờ 3D của Queens.',
+          when: 'Khi bạn chọn chúng phía trên một ván Queens.',
+        },
+        muted: {
+          holds: 'Những người chơi bạn đã tắt tiếng: các dòng trò chuyện và lời mời của họ bị ẩn trên thiết bị này.',
+          when: 'Khi bạn tắt hoặc bật tiếng một người chơi trong khung trò chuyện.',
         },
       },
       clear: {

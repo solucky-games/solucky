@@ -56,6 +56,42 @@ const BASE_FEE = 5_000n;
 const MOVE_UNITS = 120_000;
 const NOBODY = toAddress('11111111111111111111111111111111');
 
+/** The 3D board's looks to pick from: its pieces' set and its board, the first of each by default. */
+export const QUEENS_PIECE_SETS = ['casino', 'marble', 'simple'] as const;
+export const QUEENS_BOARDS = ['felt', 'wood', 'marble'] as const;
+export interface QueensLook {
+  pieces: (typeof QUEENS_PIECE_SETS)[number];
+  board: (typeof QUEENS_BOARDS)[number];
+}
+const LOOK_KEY = 'solucky:queens-look';
+const look = reactive<QueensLook>({ pieces: 'casino', board: 'felt' });
+let lookLoaded = false;
+
+/** The 3D board's look, kept in the browser as `<pieces>/<board>`. */
+export function useQueensLook() {
+  if (import.meta.client && !lookLoaded) {
+    lookLoaded = true;
+    try {
+      const [pieces, board] = (localStorage.getItem(LOOK_KEY) ?? '').split('/') as [never, never];
+      if (QUEENS_PIECE_SETS.includes(pieces)) look.pieces = pieces;
+      if (QUEENS_BOARDS.includes(board)) look.board = board;
+    } catch {
+      // The default look, for this visit.
+    }
+  }
+
+  function set(change: Partial<QueensLook>) {
+    Object.assign(look, change);
+    try {
+      localStorage.setItem(LOOK_KEY, `${look.pieces}/${look.board}`);
+    } catch {
+      // Applied for this visit only.
+    }
+  }
+
+  return { look: readonly(look), set };
+}
+
 /** A mode: the index of its stake and of its clock. */
 export interface QueensMode {
   stake: number;
@@ -236,6 +272,8 @@ export function useQueens({ watching = true } = {}) {
         ),
       t('queens.tx.opened'),
     );
+    // The server reads it and tells the invited player.
+    if (landed && invited !== NOBODY) sendLive({ t: 'qm', m: queensMatch });
     return landed ? queensMatch : null;
   }
 
@@ -325,15 +363,16 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
   const { client, programAddress } = useSolana();
   const { address: wallet, refreshBalance } = useWallet();
   const { run } = useTransaction();
-  const { onEvent } = useLive();
+  const { status: live, onEvent } = useLive();
+  const { signedIn } = useProfile();
   const moveKey = useMoveKey();
 
   const match = ref<Match | null>(null);
   /** The address holds no match: never opened, cancelled, or closed an hour after it ended. */
   const missing = ref(false);
   const error = ref<string | null>(null);
-  /** A move of yours on its way: shown on the board until the chain has it. */
-  const pending = ref<QueensMove | null>(null);
+  /** A move of yours on its way, played at ply `ply`: shown on the board until the chain has it. */
+  const pending = ref<(QueensMove & { ply: number }) | null>(null);
   const busy = ref(false);
   /** The cluster's slot when the match was last read, and when that was here. */
   const read = ref({ slot: 0n, at: 0 });
@@ -389,14 +428,16 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
     return seatIn(data, wallet.value);
   });
   const playing = computed(() => match.value?.status === MatchStatus.Playing);
+  /** Your move on its way, while the chain is still at its ply: a read that already holds it must not play it twice. */
+  const unsent = computed(() => (pending.value && match.value?.plies === pending.value.ply ? pending.value : null));
   const myTurn = computed(
-    () => playing.value && seat.value !== null && match.value!.turn === seat.value && !pending.value,
+    () => playing.value && seat.value !== null && match.value!.turn === seat.value && !unsent.value,
   );
   /** The board, with your move on its way already made. */
   const board = computed(() => {
     const data = match.value;
     if (!data) return null;
-    return pending.value ? applyMove(data.board, pending.value.from, pending.value.to) : Uint8Array.from(data.board);
+    return unsent.value ? applyMove(data.board, unsent.value.from, unsent.value.to) : Uint8Array.from(data.board);
   });
   /** What you may play now. The first move of a match may not give check. */
   const moves = computed<QueensMove[]>(() => {
@@ -475,7 +516,7 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
     const queensMatch = matchAddress.value;
     if (!data || !queensMatch || !moves.value.some((m) => m.from === from && m.to === to)) return false;
     const ply = data.plies;
-    pending.value = { from, to };
+    pending.value = { from, to, ply };
     try {
       return await seatAction(
         t('queens.tx.moving'),
@@ -597,9 +638,22 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
     const off = onEvent((event) => {
       if (event.t === 'qm' && event.m === matchAddress.value && !busy.value) void refresh();
     });
+    // The server sends this match's nudges to the pages that have it open, and hears whose they are:
+    // a player with it open is not told of their move by push.
+    watch(
+      [live, matchAddress, wallet, signedIn],
+      () => {
+        const proof = currentProof();
+        if (live.value !== 'live') return;
+        if (!matchAddress.value) return sendLive({ t: 'qm', a: 'unwatch' });
+        sendLive({ t: 'qm', a: 'watch', m: matchAddress.value, ...(proof?.address === wallet.value && { proof }) });
+      },
+      { immediate: true },
+    );
     onScopeDispose(() => {
       clearInterval(timer);
       off();
+      sendLive({ t: 'qm', a: 'unwatch' });
     });
   }
 
@@ -611,7 +665,7 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
     seat,
     board,
     moves,
-    pending,
+    unsent,
     myTurn,
     playing,
     clocks,

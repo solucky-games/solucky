@@ -252,10 +252,11 @@ export default defineNuxtConfig({
       push: process.env.NITRO_PRESET?.startsWith('cloudflare')
         ? { driver: 'cloudflare-kv-binding', binding: 'PUSH' }
         : { driver: 'fs', base: './.data/push' },
-      // Player profiles: on Cloudflare the live table's Durable Object
-      // mounts its own storage here (server/plugins/durable.ts).
+      // Player profiles and the leaderboard: on Cloudflare the live table's
+      // Durable Object mounts its own storage here (server/plugins/durable.ts).
       ...(!process.env.NITRO_PRESET?.startsWith('cloudflare') && {
         profiles: { driver: 'fs', base: './.data/profiles' },
+        stats: { driver: 'fs', base: './.data/stats' },
       }),
     },
   },

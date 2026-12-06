@@ -50,6 +50,14 @@ import {
   fetchTables,
   fetchTicketByIndex,
 } from './queries';
+import {
+  type GameResult,
+  resultOfBlackjackTable,
+  resultOfMatch,
+  resultOfPokerTable,
+  resultOfRound,
+  resultOfTable,
+} from './results';
 import { formatPeriod, GAME_SLUGS, GameKind, isLottery, periodEnd, periodOf } from './time';
 
 /** What settling needs from a client: an RPC and the program plugin, with a funded payer behind it. */
@@ -70,6 +78,12 @@ export type SettleOptions = {
   onDraw?: (round: Round) => Promise<void> | void;
   /** Called right after a winner is paid: the only step that knows who won (live win toasts). */
   onPaid?: (paid: Paid) => Promise<void> | void;
+  /**
+   * Called with each finished game the pass sees (the leaderboard): a round
+   * once, as its fee is collected; a match or table on every pass until it
+   * closes, an hour later, so the same `ref` comes many times.
+   */
+  onResult?: (result: GameResult) => void;
 };
 
 /** A prize just paid: the round, the winning ticket's owner and number, and the payout. */
@@ -108,7 +122,7 @@ async function step(
   round: Account<Round>,
   slot: bigint,
   treasury: Address,
-  { programAddress = SOLUCKY_PROGRAM_ADDRESS, onDraw, onPaid }: SettleOptions,
+  { programAddress = SOLUCKY_PROGRAM_ADDRESS, onDraw, onPaid, onResult }: SettleOptions,
 ) {
   const { kind, status, targetSlot, ticketCount, checked } = round.data;
   const label = roundLabel(round.data);
@@ -144,6 +158,8 @@ async function step(
       return `${label}: paid the winner ${ticket.data.owner} (number ${ticket.data.number})`;
     }
     case RoundStatus.Settled: {
+      const result = resultOfRound(round.address, round.data);
+      if (result) onResult?.(result);
       await ix.collectFee({ round: round.address, treasury }).sendTransaction();
       return `${label}: collected the ◎${Number(round.data.fee) / 1e9} fee`;
     }
@@ -256,7 +272,7 @@ export async function pruneRounds(client: SettleClient, options: SettleOptions =
  * ago, the house's take to the treasury. Returns how many tables it moved.
  */
 export async function settleTables(client: SettleClient, options: SettleOptions = {}): Promise<number> {
-  const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log } = options;
+  const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log, onResult } = options;
   const [tables, clock, config] = await Promise.all([
     fetchTables(client.rpc, {}, programAddress),
     fetchSysvarClock(client.rpc, { commitment: 'confirmed' }),
@@ -267,6 +283,8 @@ export async function settleTables(client: SettleClient, options: SettleOptions 
   let moved = 0;
   for (const { address, data } of tables) {
     const label = `baccarat ${address}`;
+    const result = resultOfTable(address, data);
+    if (result) onResult?.(result);
     try {
       if (isDealable(data, clock.slot) && client.sendTransaction) {
         await client.sendTransaction([dealTableInstruction(address, data, { programAddress })]);
@@ -298,7 +316,7 @@ export async function settleTables(client: SettleClient, options: SettleOptions 
  * Returns how many matches it moved.
  */
 export async function settleMatches(client: SettleClient, options: SettleOptions = {}): Promise<number> {
-  const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log } = options;
+  const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log, onResult } = options;
   const [matches, clock, config] = await Promise.all([
     fetchMatches(client.rpc, {}, programAddress),
     fetchSysvarClock(client.rpc, { commitment: 'confirmed' }),
@@ -310,6 +328,8 @@ export async function settleMatches(client: SettleClient, options: SettleOptions
   for (const { address: queensMatch, data } of matches) {
     const label = `queens ${queensMatch}`;
     const [opener, joiner] = data.players as [Address, Address];
+    const result = resultOfMatch(queensMatch, data);
+    if (result) onResult?.(result);
     try {
       if (data.status === MatchStatus.Waiting && clock.slot > data.expiresSlot && client.payer) {
         await ix.cancelMatch({ signer: client.payer, queensMatch, opener }).sendTransaction();
@@ -342,7 +362,7 @@ export async function settleMatches(client: SettleClient, options: SettleOptions
  * reported by the site's dealer, never here. Returns how many tables it moved.
  */
 export async function settlePokerTables(client: SettleClient, options: SettleOptions = {}): Promise<number> {
-  const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log } = options;
+  const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log, onResult } = options;
   const [tables, clock, config] = await Promise.all([
     fetchPokerTables(client.rpc, {}, programAddress),
     fetchSysvarClock(client.rpc, { commitment: 'confirmed' }),
@@ -352,6 +372,8 @@ export async function settlePokerTables(client: SettleClient, options: SettleOpt
   let moved = 0;
   for (const { address, data } of tables) {
     const label = `poker ${address}`;
+    const result = resultOfPokerTable(address, data);
+    if (result) onResult?.(result);
     try {
       if (isPokerRefundable(data, now) && client.sendTransaction) {
         const refund = getRefundPokerTableInstruction({ pokerTable: address }, { programAddress });
@@ -378,7 +400,7 @@ export async function settlePokerTables(client: SettleClient, options: SettleOpt
  * reported by the site's dealer, never here. Returns how many tables it moved.
  */
 export async function settleBlackjackTables(client: SettleClient, options: SettleOptions = {}): Promise<number> {
-  const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log } = options;
+  const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log, onResult } = options;
   const [tables, clock, config] = await Promise.all([
     fetchBlackjackTables(client.rpc, {}, programAddress),
     fetchSysvarClock(client.rpc, { commitment: 'confirmed' }),
@@ -388,6 +410,8 @@ export async function settleBlackjackTables(client: SettleClient, options: Settl
   let moved = 0;
   for (const { address, data } of tables) {
     const label = `blackjack ${address}`;
+    const result = resultOfBlackjackTable(address, data);
+    if (result) onResult?.(result);
     try {
       if (isBlackjackRefundable(data, now) && client.sendTransaction) {
         const refund = getRefundBlackjackTableInstruction({ blackjackTable: address }, { programAddress });

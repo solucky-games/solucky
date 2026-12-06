@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Account } from '@solana/kit';
+import { type Account, isAddress } from '@solana/kit';
 import { type Match, MatchResult, MatchStatus, QUEENS_CLOCKS, SLOT_MS } from '@solucky/client';
 
 /**
@@ -8,6 +8,7 @@ import { type Match, MatchResult, MatchStatus, QUEENS_CLOCKS, SLOT_MS } from '@s
  * how the game plays.
  */
 const { t } = useI18n();
+const { named } = useWho();
 const localePath = useLocalePath();
 const title = computed(() => `${t('games.queens.name')} · S☉Lucky`);
 const description = computed(() => t('games.queens.description'));
@@ -20,8 +21,16 @@ const STAKES = [0, 1, 2] as const;
 const minutes = QUEENS_CLOCKS.map((slots) => (Number(slots) * SLOT_MS) / 60_000);
 const matchPath = (address: string) => localePath(`/queens/${address}`);
 
+// `?vs=<address>` (a player's page): the next match opened waits for that player alone.
+const route = useRoute();
+const vs = computed(() => {
+  const value = route.query.vs;
+  return typeof value === 'string' && isAddress(value) && value !== wallet.value ? value : null;
+});
+
 async function play(stake: number, time: number) {
-  const address = await queens.play({ stake, time });
+  const mode = { stake, time };
+  const address = vs.value ? await queens.openMatch(mode, vs.value) : await queens.play(mode);
   if (address) await navigateTo(matchPath(address));
 }
 
@@ -39,7 +48,7 @@ function statusOf({ data }: Account<Match>): string {
 function resultOf(data: Match): string {
   if (data.result === MatchResult.Draw) return t('queens.drawn');
   const winner = data.players[data.result === MatchResult.Seat0 ? 0 : 1]!;
-  return t('queens.wonBy', { player: shortAddress(winner), amount: formatSol(data.payout) });
+  return t('queens.wonBy', { player: named(winner), amount: formatSol(data.payout) });
 }
 
 const rules = ['deal', 'moves', 'first', 'win', 'draw', 'clock', 'pay', 'chain'] as const;
@@ -47,7 +56,7 @@ const rules = ['deal', 'moves', 'first', 'win', 'draw', 'clock', 'pay', 'chain']
 
 <template>
   <UContainer class="space-y-8 py-8 sm:py-12">
-    <header class="flex flex-col items-center text-center">
+    <header data-og-text class="flex flex-col items-center text-center">
       <LandingSectionTag class="rise" style="--rise: 0" :label="t('queens.tag')" />
       <h1 class="rise mt-5 text-4xl font-light tracking-tight sm:text-6xl" style="--rise: 1">
         <span class="text-lucky inline-block pb-1">{{ t('games.queens.name') }}</span>
@@ -97,6 +106,15 @@ const rules = ['deal', 'moves', 'first', 'win', 'draw', 'clock', 'pay', 'chain']
 
     <section v-if="game" class="rise mx-auto max-w-3xl" style="--rise: 3" :aria-label="t('queens.modes')">
       <h2 class="kicker mb-3 text-xs text-muted">{{ t('queens.modes') }}</h2>
+      <UAlert
+        v-if="vs"
+        color="primary"
+        variant="subtle"
+        icon="i-lucide-crown"
+        class="mb-3 shadow-(--neu-in-sm)"
+        :title="t('queens.challenging', { player: named(vs) })"
+        :actions="[{ label: t('queens.anyone'), to: localePath('/queens'), color: 'neutral', variant: 'ghost' }]"
+      />
       <div class="grid grid-cols-3 gap-3">
         <template v-for="stake in STAKES" :key="stake">
           <UButton
@@ -115,9 +133,9 @@ const rules = ['deal', 'moves', 'first', 'win', 'draw', 'clock', 'pay', 'chain']
             <span class="text-sm text-muted">{{ t('queens.minutes', { n: m }) }}</span>
             <span
               class="kicker text-[0.6rem]"
-              :class="queens.waitingIn({ stake, time }) ? 'text-primary' : 'text-dimmed'"
+              :class="!vs && queens.waitingIn({ stake, time }) ? 'text-primary' : 'text-dimmed'"
             >
-              {{ queens.waitingIn({ stake, time }) ? t('queens.someoneWaits') : t('queens.openOne') }}
+              {{ !vs && queens.waitingIn({ stake, time }) ? t('queens.someoneWaits') : t('queens.openOne') }}
             </span>
           </UButton>
         </template>
@@ -136,7 +154,7 @@ const rules = ['deal', 'moves', 'first', 'win', 'draw', 'clock', 'pay', 'chain']
             <NuxtLink :to="matchPath(m.address)" class="block rounded-2xl px-4 py-3 shadow-(--neu-in-sm)">
               <span class="block text-sm font-medium">{{ modeOf(m.data) }}</span>
               <span class="block font-mono text-xs text-muted" dir="ltr">
-                {{ shortAddress(m.data.players[0]!) }} · {{ shortAddress(m.data.players[1]!) }}
+                {{ named(m.data.players[0]!) }} · {{ named(m.data.players[1]!) }}
               </span>
             </NuxtLink>
           </li>

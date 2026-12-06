@@ -22,11 +22,13 @@ import {
   fetchBlackjackTables,
   fetchMaybeBlackjackTable,
   getSettleBlackjackTableInstructionAsync,
+  potSplit,
   withWallets,
 } from '@solucky/client';
 
 import type { BlackjackChat, BlackjackMove, BlackjackView } from '../../app/utils/blackjack';
 import { sideOfSeat } from '../../app/utils/blackjack';
+import { nameOf } from '../../app/utils/profile';
 import {
   type BlackjackTable,
   dealHand,
@@ -38,8 +40,11 @@ import {
   viewOf,
   wakeAt,
 } from './blackjack';
+import { chatLine, isBanned } from './chat';
 import { liveSockets, wakeBy } from './durable';
 import type { ServerMessage } from './live';
+import { roomWatchers, send, type Watcher } from './room';
+import { notifyWallet, pushInvite } from './notify';
 import { chain, dealerClient } from './pokerRoom';
 import { whoOf } from './profile';
 
@@ -51,16 +56,6 @@ interface Room extends BlackjackTable {
   removeAt: number | null;
 }
 
-/** A socket: the table it watches, the wallet it proved, and whether it is in the room. */
-interface Watcher {
-  m: string | null;
-  a: string | null;
-  l: boolean;
-}
-
-/** A table's sockets (or the room's), each with the wallet it proved. */
-type Watchers = Record<string, string | null>;
-
 const NO_KEY = '11111111111111111111111111111111';
 const RETRY_MS = 30_000;
 /** A paid table stays in the room this long, to read how it ended. */
@@ -70,6 +65,7 @@ const LOBBY_REFRESH_MS = 60_000;
 const LOBBY = 'lobby';
 
 const store = () => useStorage('blackjack');
+const { watchersOf, watcherOf, toAll, mark } = roomWatchers(store);
 const load = (id: string) => store().getItem<Room>(`t:${id}`);
 
 // One change at a time per table: two players pressing at once must not overwrite each other's move.
@@ -93,27 +89,6 @@ async function readChain(id: string): Promise<ChainTable | false | null> {
   } catch {
     return null;
   }
-}
-
-function send(peer: string, message: ServerMessage, sockets = liveSockets()) {
-  try {
-    sockets.get(peer)?.send(JSON.stringify(message));
-  } catch {
-    // A socket closing as we send.
-  }
-}
-
-/** The sockets on a table (or in the room) that are still open; the ones gone are forgotten. */
-async function watchersOf(id: string, sockets = liveSockets()): Promise<Watchers> {
-  const all = (await store().getItem<Watchers>(`w:${id}`)) ?? {};
-  const here = Object.fromEntries(Object.entries(all).filter(([peer]) => sockets.has(peer)));
-  if (Object.keys(here).length !== Object.keys(all).length) await store().setItem(`w:${id}`, here);
-  return here;
-}
-
-async function toAll(id: string, message: ServerMessage) {
-  const sockets = liveSockets();
-  for (const peer of Object.keys(await watchersOf(id, sockets))) send(peer, message, sockets);
 }
 
 /** Sends everyone on a table the table as they see it. */
@@ -181,7 +156,15 @@ function withTable(id: string, change: (table: Room, now: number) => Promise<unk
     if (!table) return;
     const now = Date.now();
     const before = publicOf(table);
-    if ((await change(table, now)) !== false) await settleIn(table, before, now);
+    const { turn, hand } = table;
+    if ((await change(table, now)) === false) return;
+    await settleIn(table, before, now);
+    // A player whose move it is, away from the table, hears it on their device.
+    if (table.turn !== null && (table.turn !== turn || table.hand !== hand)) {
+      const mover = table.seats[table.turn]!.a;
+      if (!Object.values(await watchersOf(id)).includes(mover))
+        await notifyWallet(mover, { kind: 'turn', game: 'blackjack', id });
+    }
   });
 }
 
@@ -248,6 +231,8 @@ async function start(table: Room, now: number) {
       table.retryAt = now + RETRY_MS;
       return;
     }
+    for (const seat of table.seats)
+      if (seat) await notifyWallet(seat.a, { kind: 'start', game: 'blackjack', id: table.id });
   }
   dealHand(table, now);
 }
@@ -272,6 +257,9 @@ async function settle(table: Room, now: number) {
     const winners = data.seats.filter((_, i) => i < table.seats.length && sideOfSeat(i, table.terms.sides) === side);
     await client.sendTransaction([withWallets(instruction, winners)]);
     table.paid = true;
+    const pot = BigInt(table.terms.entry) * BigInt(table.seats.length);
+    const prize = String(potSplit(pot, table.terms.feeBps, winners.length).payout);
+    for (const winner of winners) await notifyWallet(winner, { kind: 'won', game: 'blackjack', id: table.id, prize });
   } catch (error) {
     console.warn(`blackjack ${table.id}: settle failed: ${error instanceof Error ? error.message : String(error)}`);
     table.retryAt = now + RETRY_MS;
@@ -308,19 +296,6 @@ export async function wakeBlackjack() {
     else next = Math.min(next, wake);
   }
   if (next !== Infinity) await wakeBy(next, wakeBlackjack);
-}
-
-const watcherOf = async (peer: string): Promise<Watcher> =>
-  (await store().getItem<Watcher>(`p:${peer}`)) ?? { m: null, a: null, l: false };
-
-/** Adds a socket to a table's (or the room's) watchers, or with `address` undefined takes it off. */
-async function mark(peer: string, id: string, address?: string | null) {
-  await inTurn(`w:${id}`, async () => {
-    const all = (await store().getItem<Watchers>(`w:${id}`)) ?? {};
-    const watchers = Object.fromEntries(Object.entries(all).filter(([p]) => p !== peer));
-    if (address !== undefined) watchers[peer] = address;
-    await store().setItem(`w:${id}`, watchers);
-  });
 }
 
 let lobbyReadAt = 0;
@@ -402,7 +377,8 @@ export async function sayBlackjack(peer: string, channel: 'v' | 'p', text: strin
   await inTurn(`c:${id}`, async () => {
     const table = m ? await load(m) : null;
     if (m ? !table || (channel === 'p' && seatOf(table, a) === -1) : channel !== 'v') return;
-    const line: BlackjackChat = { c: channel, who: await whoOf(a), m: text, at: Date.now() };
+    const line = await chatLine(a, channel, text);
+    if (!line) return;
     const chat = (await store().getItem<BlackjackChat[]>(`c:${id}`)) ?? [];
     await store().setItem(`c:${id}`, [...chat, line].slice(-CHAT_KEPT));
     await toAll(id, { t: 'bj', id, c: [line] });
@@ -413,9 +389,16 @@ export async function sayBlackjack(peer: string, channel: 'v' | 'p', text: strin
 export async function inviteBlackjack(peer: string, to: string) {
   const { m, a } = await watcherOf(peer);
   const table = m && a ? await load(m) : null;
-  if (!table || table.status !== 'open' || seatOf(table, a!) === -1 || a === to) return;
-  const message: ServerMessage = { t: 'bj', inv: { from: await whoOf(a!), id: table.id, terms: table.terms } };
+  if (!table || table.status !== 'open' || seatOf(table, a!) === -1 || a === to || (await isBanned(a!))) return;
+  const from = await whoOf(a!);
+  const message: ServerMessage = { t: 'bj', inv: { from, id: table.id, terms: table.terms } };
   const sockets = liveSockets();
+  let heard = false;
   for (const [socket, address] of Object.entries(await watchersOf(LOBBY, sockets)))
-    if (address === to) send(socket, message, sockets);
+    if (address === to) {
+      send(socket, message, sockets);
+      heard = true;
+    }
+  if (!heard && pushInvite(table.id, to))
+    await notifyWallet(to, { kind: 'invite', game: 'blackjack', id: table.id, from: nameOf(from.name, from.a) });
 }

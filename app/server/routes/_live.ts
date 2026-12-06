@@ -24,7 +24,7 @@ import {
   unwatchBaccarat,
   watchBaccarat,
 } from '../utils/baccaratRoom';
-import { readPlay } from '../utils/bets';
+import { readBet, readPlay } from '../utils/bets';
 import {
   actBlackjack,
   inviteBlackjack,
@@ -34,9 +34,11 @@ import {
   unwatchBlackjack,
   watchBlackjack,
 } from '../utils/blackjackRoom';
+import { saySite } from '../utils/chat';
 import { localPeers } from '../utils/durable';
 import { allow, LIVE_TOPIC, parseClientMessage, type ServerMessage } from '../utils/live';
 import { actPoker, lobbyPoker, sayPoker, syncPoker, unwatchPoker, watchPoker } from '../utils/pokerRoom';
+import { nudgeQueens, unwatchQueens, watchQueens } from '../utils/queensRoom';
 import { type Proof, verifyProof, whoOf } from '../utils/profile';
 
 type Hooks = NonNullable<Parameters<typeof defineWebSocketHandler>[0]>;
@@ -88,6 +90,12 @@ export default defineWebSocketHandler({
     const message = parseClientMessage(raw.text());
     if (!message) return;
 
+    if (message.t === 'chat') {
+      if (!allow(state.chat, Date.now(), 5, 0.25)) return;
+      if (await verifyProof(message.proof, new URL(peer.request.url ?? 'http://localhost').host))
+        await saySite(message.proof.address, message.s);
+      return;
+    }
     if (message.t === 'pk' || message.t === 'bj' || message.t === 'bc') {
       // A line of chat (or an invitation) every four seconds, five at once; two other messages a second, twelve at once.
       const chat = message.a === 'say' || message.a === 'invite';
@@ -150,14 +158,26 @@ export default defineWebSocketHandler({
 
     if (message.t === 'bet') {
       publish(peer, { t: 'bet', id: peer.id, g: message.g });
-      if (message.p === undefined || !message.n) return;
-      const play = await readPlay(message.g, message.p, message.n).catch(() => null);
+      const play = message.s
+        ? await readBet(message.s).catch(() => null)
+        : message.p !== undefined && message.n
+          ? await readPlay(message.g, message.p, message.n).catch(() => null)
+          : null;
       if (play) publish(peer, play);
       return;
     }
 
     if (message.t === 'qm') {
-      publish(peer, message);
+      if (!('a' in message)) await nudgeQueens(message.m);
+      else if (message.a === 'unwatch') await unwatchQueens(peer.id);
+      else
+        await watchQueens(
+          peer.id,
+          message.m,
+          message.proof && (await verifyProof(message.proof, new URL(peer.request.url ?? 'http://localhost').host))
+            ? message.proof.address
+            : null,
+        );
       return;
     }
   },
@@ -168,6 +188,7 @@ export default defineWebSocketHandler({
     // A seat at poker or blackjack is its wallet's: only the socket's place among the watchers goes.
     await unwatchPoker(peer.id, true);
     await unwatchBlackjack(peer.id, true);
+    await unwatchQueens(peer.id);
     await unwatchBaccarat(peer.id, true);
   },
 });

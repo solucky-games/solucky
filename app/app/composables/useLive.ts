@@ -30,7 +30,7 @@ export type LiveEvent =
   | { t: 'bet'; g: number }
   /** A player with a profile signed in. */
   | { t: 'login'; who: Who; online: number }
-  | Extract<ServerMessage, { t: 'signup' | 'play' | 'win' | 'bj' | 'bc' | 'qm' | 'pk' }>;
+  | Extract<ServerMessage, { t: 'signup' | 'play' | 'win' | 'bj' | 'bc' | 'qm' | 'qc' | 'pk' | 'chat' }>;
 
 type ServerMessage =
   | { t: 'hello'; id: string; online: number; peers: LivePeer[] }
@@ -63,12 +63,16 @@ type ServerMessage =
   | { t: 'bc'; inv: BaccaratInvite }
   /** The Queens match at address `m` changed on-chain (useQueens reads it). */
   | { t: 'qm'; m: string }
+  /** A player opened Queens match `m` for wallet `to` alone (AppLive tells that wallet). */
+  | { t: 'qc'; to: string; from: Who; m: string }
   /** Poker (usePoker): the list of tables, or the table `id` as you see it, lines of its chat, or its news. */
   | { t: 'pk'; l: PokerSummary[] }
   | { t: 'pk'; id: string; v: PokerView | null }
   | { t: 'pk'; id: string; c: PokerChat[]; all?: boolean }
   | { t: 'pk'; id: string; h: PokerHand[]; all?: boolean }
-  | { t: 'pk'; id: string; n: PokerNews };
+  | { t: 'pk'; id: string; n: PokerNews }
+  /** The site's chat (AppChat): new lines, or all of them after the operator removed some. */
+  | { t: 'chat'; c: PokerChat[]; all?: boolean };
 
 const HEARTBEAT_MS = 20_000;
 /** The keypad counts as "in use" this long after the last key. */
@@ -124,13 +128,14 @@ export function announceSignIn() {
 
 /**
  * Tells the table this tab's tickets in game `kind` just confirmed, so the
- * others read that round now, and names the round and the numbers: the
- * server reads them on-chain and tells the whole site who bet.
+ * others read that round now, and names the round and the numbers (the
+ * roulette's stakes: their transaction): the server reads them on-chain and
+ * tells the whole site who bet.
  */
-export function announceBet(kind: number, period: number, numbers: readonly number[]) {
+export function announceBet(kind: number, period: number, numbers: readonly number[], signature?: string) {
   if (socket?.readyState !== WebSocket.OPEN) return;
   // The server reads at most 20 at once: a batch's first chunk speaks for it.
-  socket.send(JSON.stringify({ t: 'bet', g: kind, p: period, n: numbers.slice(0, 20) }));
+  socket.send(JSON.stringify({ t: 'bet', g: kind, p: period, n: numbers.slice(0, 20), s: signature }));
 }
 
 export function useLive() {
@@ -190,7 +195,9 @@ export function useLive() {
       case 'bj':
       case 'bc':
       case 'qm':
+      case 'qc':
       case 'pk':
+      case 'chat':
         emit(message);
         break;
     }

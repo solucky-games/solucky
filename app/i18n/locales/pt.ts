@@ -59,14 +59,16 @@ const pt: Dict = {
     failed: 'Não foi possível alterar as notificações. Tente de novo.',
     lottery: 'Rodada {round}: saiu o {drawn}. O bilhete mais próximo, {winning}, ganha ◎{prize}.',
     guess: 'Rodada {round}: o número era {winning}. O palpite que o encontrou ganha ◎{prize}.',
-    pokerOn: 'Avise-me sobre as minhas mesas de pôquer',
-    pokerOff: 'Desativar as notificações de pôquer',
-    pokerEnabledHint:
-      'Pôquer: você vai receber um aviso quando for a sua vez, quando uma mesa começar e quando um prêmio for pago.',
-    pokerSignIn: 'Entre primeiro com sua carteira, para sabermos quais mesas são suas.',
-    pokerTurn: 'É a sua vez.',
-    pokerStart: 'Sua mesa está começando: a primeira mão está sendo distribuída.',
-    pokerWon: 'A mesa terminou: você tem ◎{prize} na sua carteira.',
+    tablesSignIn: 'Entre primeiro com sua carteira, para sabermos quais mesas são suas.',
+    turn: 'É a sua vez.',
+    start: 'Sua mesa está começando: a primeira mão está sendo distribuída.',
+    won: 'A mesa terminou: você tem ◎{prize} na sua carteira.',
+    tablesOn: 'Avise-me das minhas mesas e partidas',
+    tablesOff: 'Desativar os avisos das minhas mesas e partidas',
+    tablesEnabledHint:
+      'Avisaremos quando for a sua vez, quando sua mesa começar, quando você ganhar e quando alguém convidar ou desafiar você.',
+    invite: '{name} convida você para a mesa.',
+    challenge: '{name} desafia você para uma partida.',
   },
 
   header: {
@@ -479,7 +481,7 @@ const pt: Dict = {
     delete: 'Apagar o último dígito',
     dip: 'Surpresinha',
     searchCountry: 'Buscar um país',
-    notSetUp: 'Este jogo ainda não está configurado neste cluster.',
+    notSetUp: 'Este jogo ainda não está configurado nesta rede.',
     paused: 'A venda de bilhetes está pausada.',
     buy: 'Comprar o {number} por ◎{price}',
     takenToday: 'O {number} já foi escolhido',
@@ -595,7 +597,6 @@ const pt: Dict = {
     /** On a game's page, over the cards of the three others. */
     others: 'Mais três jeitos de jogar',
     discover: 'Descobrir',
-    soon: 'Em breve',
     lottery: { short: 'Loteria' },
     poker: {
       name: 'Pôquer',
@@ -863,6 +864,13 @@ const pt: Dict = {
       empty: 'Nada foi dito ainda.',
       signIn: 'Entre para escrever.',
       playersOnly: 'Só os jogadores da mesa escrevem aqui.',
+      page: 'Página do jogador',
+      mute: 'Silenciar',
+      unmute: 'Reativar',
+      report: 'Denunciar esta linha',
+      reported: 'Denúncia enviada ao operador.',
+      reportFailed: 'Não foi possível enviar a denúncia.',
+      muted: 'Silenciado',
     },
     history: {
       title: 'Mãos jogadas',
@@ -896,7 +904,7 @@ const pt: Dict = {
     intro:
       'Mesas que qualquer pessoa pode assistir. Ocupe um lugar livre pagando a entrada da mesa, desafie um jogador da sala ou abra a sua própria mesa.',
     rules:
-      'Dois lados de 1 a 3 jogadores e sem dealer, um baralho novo a cada mão. Em turnos, peça carta ou pare: o lado com a mão mais perto de 21 vence a mão, passar de 21 deixa você fora, um blackjack vence qualquer outro 21 e mãos iguais são jogadas de novo. {s} segundos por jogada; depois, você para. O primeiro lado a vencer as mãos da mesa leva o pote dela.',
+      'O servidor do site embaralha e distribui: nenhuma carta fica on-chain, nunca. Dois lados de 1 a 3 jogadores e sem dealer, um baralho novo a cada mão. Em turnos, peça carta ou pare: o lado com a mão mais perto de 21 vence a mão, passar de 21 deixa você fora, um blackjack vence qualquer outro 21 e mãos iguais são jogadas de novo. {s} segundos por jogada; depois, você para. O primeiro lado a vencer as mãos da mesa leva o pote dela.',
     split:
       '{winners}% do pote vai para o lado vencedor, em partes iguais, {creator}% para quem abriu a mesa e {house}% para a casa. Uma mesa que não é paga em uma hora devolve todas as entradas.',
     you: 'Você',
@@ -935,7 +943,7 @@ const pt: Dict = {
     watching: 'Você está assistindo a esta mesa',
     leave: 'Sair com minha entrada',
     cancel: 'Fechar a mesa',
-    notSetUp: 'O blackjack ainda não está aberto nesta rede',
+    notSetUp: 'O blackjack ainda não está aberto nesta rede.',
     paused: 'Os jogos estão pausados: nenhuma mesa pode abrir nem encher agora',
     lobby: {
       title: 'Mesas',
@@ -994,6 +1002,9 @@ const pt: Dict = {
   },
 
   queens: {
+    challenge: 'Desafiar no Queens',
+    challenging: 'Desafie {player}: escolha uma entrada e um relógio. A partida espera só por essa pessoa.',
+    anyone: 'Jogar contra qualquer um',
     tag: 'Um contra um',
     board: 'Tabuleiro de Queens',
     light: 'claras',
@@ -1039,7 +1050,7 @@ const pt: Dict = {
       chain:
         'O programa na Solana distribui as peças a partir de um hash de bloco que ninguém conhece quando o segundo jogador entra, confere cada lance e os dois relógios, e paga. Uma partida fica on-chain por uma hora depois de terminar.',
     },
-    invited: 'Uma revanche espera por você',
+    invited: 'Um desafio espera por você',
     waiting: 'Aguardando um jogador…',
     dealing: 'Distribuindo…',
     inPlay: 'Lance {n}',
@@ -1063,6 +1074,18 @@ const pt: Dict = {
     startsIn: 'O relógio começa em {n} s',
     yourMove: 'Sua vez',
     theirMove: 'Vez do adversário',
+    check: 'Xeque',
+    sending: 'Enviando sua jogada…',
+    styles: {
+      label: 'Peças e tabuleiro',
+      pieces: 'Peças',
+      board: 'Tabuleiro',
+      marble: 'Mármore',
+      casino: 'Cassino',
+      simple: 'Simples',
+      wood: 'Madeira',
+      felt: 'Feltro',
+    },
     youWon: 'Você ganhou ◎{amount}',
     youLost: 'Você perdeu ◎{amount}',
     cancel: 'Cancelar e recuperar a entrada',
@@ -1131,6 +1154,8 @@ const pt: Dict = {
     /** Under a table and in the form of a new one: where a pot goes. */
     split:
       'O lado vencedor divide {prize}% do pote, quem criou a mesa fica com {royalty}% e a casa com {fee}%. Um empate devolve todas as entradas.',
+    rules:
+      'O próprio programa distribui cada mão, a partir do hash de um slot da Solana que ainda estava por vir quando a distribuição foi marcada: nenhum servidor vê as cartas antes. Valem as regras habituais de terceira carta do punto banco, e ganha a mão mais próxima de 9.',
     loading: 'Procurando a mesa…',
     offline: 'Sem conexão. A mesa volta com a conexão.',
     gone: 'Esta mesa está fechada.',
@@ -1208,6 +1233,33 @@ const pt: Dict = {
     noWins: 'Nenhuma vitória ainda.',
     bets: 'Últimas apostas',
     noBets: 'Nenhuma aposta para mostrar.',
+    record: 'Histórico',
+    latest: 'Últimas partidas',
+    outcome: { w: 'Vitória', l: 'Derrota', d: 'Empate' },
+  },
+
+  share: {
+    label: 'Compartilhar',
+    copied: 'Link copiado',
+  },
+
+  leaderboard: {
+    title: 'Classificação',
+    description: 'Os jogadores que mais ganharam no S☉Lucky, nesta semana e desde sempre.',
+    week: 'Nesta semana',
+    all: 'Desde sempre',
+    game: 'Jogo',
+    allGames: 'Todos os jogos',
+    record: 'Vitórias {w} · Derrotas {l} · Empates {d}',
+    empty: 'Nenhuma partida contada ainda.',
+    failed: 'Não foi possível carregar a classificação. Tente de novo em instantes.',
+    counts:
+      'Conta as partidas que o site vê terminar na Solana: uma rodada da loteria ou da roleta conta o vencedor, uma mesa ou uma partida de Queens conta cada jogador. As semanas começam na segunda-feira às 00:00 UTC.',
+  },
+
+  siteChat: {
+    title: 'Chat',
+    description: 'Todo o site lê; jogadores com perfil escrevem.',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1269,6 +1321,8 @@ const pt: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} desafia você no Queens',
+    seeChallenge: 'Ver a partida',
     live: 'Ao vivo',
     connecting: 'Conectando',
     offline: 'Offline',
@@ -1284,6 +1338,7 @@ const pt: Dict = {
     locked: '{who} garantiu o {number}',
     lockedMany: '{who} garantiu {n} números',
     potNow: 'O pote agora é de ◎{pot} com {n} bilhete | O pote agora é de ◎{pot} com {n} bilhetes',
+    potBets: 'O pote agora é de ◎{pot} com {n} aposta | O pote agora é de ◎{pot} com {n} apostas',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} fez login',
     signup: '{who} acabou de entrar no S☉Lucky',
@@ -1557,7 +1612,7 @@ const pt: Dict = {
       },
       cookies: {
         label: 'Cookies e armazenamento',
-        description: 'Sem cookies, sem rastreadores: as seis configurações que o app guarda no seu navegador.',
+        description: 'Sem cookies, sem rastreadores: as configurações que o app guarda no seu navegador.',
       },
       play: {
         label: 'Jogo responsável',
@@ -1686,7 +1741,7 @@ const pt: Dict = {
         title: 'Em resumo',
         account: 'Não há conta, e-mail nem cadastro. Você joga com uma carteira.',
         cookies: 'O site não grava cookies e não carrega ferramentas de análise, anúncios nem rastreadores.',
-        database: 'Não mantemos um banco de dados de jogadores, e não vendemos nem compartilhamos dados sobre você.',
+        database: 'Guardamos apenas o que esta página lista, e não vendemos nem compartilhamos dados sobre você.',
         public:
           'Seus bilhetes são públicos na Solana, por design: é isso que permite que qualquer pessoa confira o jogo.',
         controller: 'A {operator} opera o site e é responsável pelos dados que ele trata.',
@@ -1713,12 +1768,22 @@ const pt: Dict = {
         profile: 'Seu perfil',
         profileBody:
           'Se você criar um perfil, nosso servidor o guarda vinculado ao endereço da sua carteira: seu nome de usuário, sua bandeira, sua imagem (uma gerada, ou a que você enviar, reduzida a 64 pixels) e quando você confirmou que tem 18 anos ou mais. Ele é público: qualquer pessoa pode consultá-lo pelo seu endereço, e todo mundo no site o vê ao lado das suas apostas e dos seus prêmios. Para entrar, sua carteira assina uma mensagem que cita este site, seu endereço, sua confirmação 18+ e uma data de expiração 30 dias depois. Seu navegador guarda essa assinatura e a envia quando você visita o site; nosso servidor a verifica e não a guarda. Você pode alterar seu perfil a qualquer momento; para que ele seja apagado, envie um e-mail para {email}.',
+        leaderboard: 'A classificação',
+        leaderboardBody:
+          'Nosso servidor conta, por endereço de carteira, as partidas que vê terminar na Solana: vitórias, derrotas, empates e quanto cada vitória pagou, no total, nesta semana e por jogo, além das últimas 50 partidas de cada carteira. Uma rodada da loteria ou da roleta conta só o vencedor; uma mesa ou uma partida de Queens conta cada jogador. Tudo vem de dados públicos da Solana e também é público, na classificação e na página de cada jogador. Para apagar seu histórico, envie um e-mail para {email}.',
+        chat: 'Chats',
+        chatBody:
+          'Se você escrever no chat de uma mesa ou no chat do site, nosso servidor guarda sua linha com o endereço da sua carteira e a hora, entre as últimas 50 linhas daquele chat, e todo o site a vê com seu nome de perfil e sua foto. O operador pode remover linhas e banir uma carteira que viole as regras: uma carteira banida não pode mais escrever, convidar ninguém nem mudar o perfil, e suas linhas saem do chat do site.',
+        reportBody:
+          'Se você denunciar uma linha do chat, nosso servidor guarda o endereço da sua carteira com a linha, o endereço do autor e a hora, entre as últimas 200 denúncias, para o operador ler.',
         price: 'O preço do SOL',
         priceBody:
           'Para mostrar os potes em dólares, nosso servidor busca o preço do SOL na Coinbase, ou na CoinGecko se a Coinbase não responder, e o mantém em cache por um minuto. Essas solicitações partem do nosso servidor e não levam nada sobre você.',
         push: 'Notificações dos sorteios',
         pushBody:
           'Se você ativar as notificações de um jogo, seu navegador entrega ao nosso servidor uma inscrição push: um endereço no serviço push do seu navegador (operado pelo Google, pela Mozilla, pela Apple ou pela Microsoft, conforme o navegador) e as chaves para criptografar mensagens para ele. Nós a guardamos com o seu idioma e os jogos que você escolheu, e nada mais: nenhum endereço de carteira, nenhum endereço IP. Quando uma rodada de um desses jogos é ganha, nosso servidor envia o resultado, criptografado, por esse serviço push, que o entrega ao seu navegador conforme a própria política. Desativar as notificações apaga a inscrição, e nós também a apagamos quando o serviço push nos informa que ela não existe mais.',
+        pushTablesBody:
+          'Se você também ativar os avisos das suas mesas e partidas, o que exige login, guardamos a assinatura também sob o endereço da sua carteira, para que suas mesas e partidas possam alcançar você: sua vez, uma mesa começando, um prêmio pago, um convite ou um desafio. Ao desativá-los, o endereço é removido.',
       },
       thirdParties: {
         title: 'Serviços que seu navegador usa',
@@ -1736,7 +1801,7 @@ const pt: Dict = {
       },
       browser: {
         title: 'O que fica no seu navegador',
-        body: 'O app guarda seis configurações no armazenamento local do seu navegador: seu tema, sua última carteira, seu login, sua escolha de país, a configuração de som e seu idioma. A página {cookies} lista todas elas.',
+        body: 'O app guarda algumas configurações no armazenamento local do seu navegador: seu tema, sua última carteira, seu login, sua escolha de país, a configuração de som, seu idioma, a aparência do tabuleiro de Queens e os jogadores que você silenciou. A página {cookies} lista todas elas.',
         cache:
           'Para abrir sem conexão, o app também guarda cópias das páginas que você visita e dos próprios arquivos no armazenamento de cache do seu navegador. Cada nova versão do site as substitui.',
       },
@@ -1763,7 +1828,7 @@ const pt: Dict = {
 
     cookies: {
       description:
-        'Sem cookies, sem rastreadores: as seis configurações que o app guarda no seu navegador, e como removê-las.',
+        'Sem cookies, sem rastreadores: as configurações que o app guarda no seu navegador, e como removê-las.',
       none: {
         title: 'Sem cookies',
         p1: 'O S☉Lucky não grava cookies e não carrega scripts de análise, publicidade ou rastreamento. A política de segurança do site só permite scripts do próprio domínio.',
@@ -1806,6 +1871,15 @@ const pt: Dict = {
         lang: {
           holds: 'O idioma que você escolheu, para que o app não ofereça outro de novo.',
           when: 'Quando você escolhe um idioma, ou responde à sugestão de ler o site no seu.',
+        },
+        queensLook: {
+          holds: 'As peças e o tabuleiro que você escolheu para o tabuleiro 3D de Queens.',
+          when: 'Quando você os escolhe numa partida de Queens.',
+        },
+        muted: {
+          holds:
+            'Os jogadores que você silenciou: as linhas de chat e os convites deles ficam ocultos neste dispositivo.',
+          when: 'Quando você silencia ou reativa um jogador em um chat.',
         },
       },
       clear: {

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { GAME_SLUGS, type GameKind } from '@solucky/client';
 
-import type { SoonGame } from '~/utils/play';
+import type { TableGame } from '~/utils/play';
 
 /**
- * The games, in the header: the roulette, the games to come (`SOON_GAMES`,
- * marked "Soon") and the Lottery, which groups the number games; with `sub`,
+ * The games, in the header: the roulette, the table games (`TABLE_GAMES`)
+ * and the Lottery, which groups the number games; with `sub`,
  * the Lottery's own games (`LOTTERY_KINDS`), the row the layout shows over
  * their pages. A game's tab carries its mark, its name, its pot and the time
  * to its draw (`AppGameTabsLive`); the Lottery's, its games' pots added up.
@@ -27,14 +27,13 @@ type Tab = {
   here: 'page' | 'true' | undefined;
   /** A game: its mark and its live readout. */
   kind?: GameKind;
-  /** A group's or a coming game's mark. */
+  /** A group's or a table game's mark. */
   icon?: string;
   /** A group: the games whose pots it adds up. */
   kinds?: readonly GameKind[];
-  soon?: boolean;
 };
 
-const SOON_ICONS: Record<SoonGame, string> = {
+const TABLE_ICONS: Record<TableGame, string> = {
   poker: 'i-lucide-spade',
   blackjack: 'i-lucide-club',
   baccarat: 'i-lucide-diamond',
@@ -72,7 +71,7 @@ const tabs = computed<Tab[]>(() => {
   const lottery = gameTab(inLottery ? game.value : LOTTERY_KINDS[0]!);
   return [
     gameTab(HOME_KIND),
-    ...SOON_GAMES.map((slug): Tab => {
+    ...TABLE_GAMES.map((slug): Tab => {
       const to = localePath(`/${slug}`);
       // A game's own pages too (`/poker/<table>`, `/queens/<match>`).
       const name = String(baseName(route) ?? '');
@@ -83,8 +82,7 @@ const tabs = computed<Tab[]>(() => {
         to,
         current,
         here: here(current, to),
-        icon: SOON_ICONS[slug],
-        soon: !OPEN_GAMES.has(slug),
+        icon: TABLE_ICONS[slug],
       };
     }),
     {
@@ -138,9 +136,8 @@ const tabs = computed<Tab[]>(() => {
           </span>
           <span class="relative min-w-0 text-start leading-tight">
             <span class="block truncate text-[0.8rem] font-medium">{{ g.label }}</span>
-            <span v-if="g.soon" class="block truncate font-mono text-[0.65rem] text-muted">{{ t('games.soon') }}</span>
-            <!-- An open card game has no pot to show: its name alone. -->
-            <ClientOnly v-else-if="g.kind !== undefined || g.kinds">
+            <!-- A table game has no pot to show: its name alone. -->
+            <ClientOnly v-if="g.kind !== undefined || g.kinds">
               <LazyAppGameTabsLive
                 :key="`${g.key}:${g.current}`"
                 :kind="g.kind"

@@ -1,7 +1,9 @@
 /**
  * Health check for operators. Fails when a finished lottery round is still not
  * settled some time after it ended, or a Guess winner is still unpaid (usually
- * a stopped crank), when the crank's wallet runs low, or when buying a ticket
+ * a stopped crank), when a card table or a Queens match waits for the crank's
+ * refund, payout or close longer than the grace too, when the crank's wallet
+ * or the card tables' dealer key runs low, or when buying a ticket
  * fails in simulation (a broken program, client or config: what players would
  * hit first). Read-only: it needs no keypair and simulates without signatures.
  *
@@ -31,16 +33,29 @@ import { fetchSysvarClock } from '@solana/sysvars';
 import {
   countryToBytes,
   describeError,
+  fetchBlackjackTables,
+  fetchMatches,
   fetchMaybeConfig,
+  fetchMaybeDealer,
   fetchMaybeGame,
+  fetchPokerTables,
   fetchRounds,
+  fetchTables,
   findConfigPda,
+  findDealerPda,
   GAME_SLUGS,
   GameKind,
   getBuyTicketInstructionAsync,
   getPlaceBetsWithAccountsInstruction,
+  isBlackjackClosable,
+  isBlackjackRefundable,
+  isClosable,
   isLottery,
+  isMatchClosable,
+  isPokerClosable,
+  isPokerRefundable,
   lamportsToSol,
+  MatchStatus,
   maskOf,
   maxNumberFor,
   periodEnd,
@@ -110,7 +125,9 @@ async function checkBuying(payer: Address) {
   for (const kind of GAMES) {
     const game = await fetchMaybeGame(rpc, await gamePda(kind));
     if (!game.exists) continue;
-    const period = isLottery(kind) ? periodOf(kind, now) : game.data.currentRound;
+    // The clock read now: the roulette's round turns every minute, and the checks above take time.
+    const at = Number((await fetchSysvarClock(rpc, { commitment: 'confirmed' })).unixTimestamp) * 1000;
+    const period = isLottery(kind) ? periodOf(kind, at) : game.data.currentRound;
     const buyer = createNoopSigner(payer);
     const country = countryToBytes(null);
     const instruction =
@@ -169,7 +186,40 @@ if (args.crank) {
   }
 }
 
-log(`${RPC_URL}: ${rounds.length} round(s) on-chain`);
+// The dealer key pays to start and settle poker and blackjack tables.
+const dealer = await fetchMaybeDealer(rpc, (await findDealerPda({ programAddress: PROGRAM_ADDRESS }))[0], {
+  commitment: 'confirmed',
+});
+if (dealer.exists) {
+  const { value } = await rpc.getBalance(dealer.data.key, { commitment: 'confirmed' }).send();
+  if (lamportsToSol(value) < Number(args['min-balance'])) {
+    problems.push(`the dealer ${dealer.data.key} only has ◎${lamportsToSol(value)} left`);
+  }
+}
+
+// What the crank's fallbacks (settle.ts) would have moved `grace` minutes ago and did not.
+const then = now - graceMs;
+const [poker, blackjack, baccarat, matches] = await Promise.all([
+  fetchPokerTables(rpc, {}, PROGRAM_ADDRESS),
+  fetchBlackjackTables(rpc, {}, PROGRAM_ADDRESS),
+  fetchTables(rpc, {}, PROGRAM_ADDRESS),
+  fetchMatches(rpc, {}, PROGRAM_ADDRESS),
+]);
+const stuck = (label: string) =>
+  problems.push(`${label}: still waiting for the crank ${args.grace} min after it was due`);
+for (const { address, data } of poker)
+  if (isPokerRefundable(data, then) || isPokerClosable(data, then)) stuck(`poker ${address}`);
+for (const { address, data } of blackjack)
+  if (isBlackjackRefundable(data, then) || isBlackjackClosable(data, then)) stuck(`blackjack ${address}`);
+for (const { address, data } of baccarat) if (isClosable(data, then)) stuck(`baccarat ${address}`);
+for (const { address, data } of matches) {
+  const unpaid = data.status === MatchStatus.Over && Number(data.endedAt) * 1000 < then;
+  if (unpaid || isMatchClosable(data, then)) stuck(`queens ${address}`);
+}
+
+log(
+  `${RPC_URL}: ${rounds.length} round(s), ${poker.length + blackjack.length + baccarat.length} table(s), ${matches.length} match(es) on-chain`,
+);
 
 if (problems.length === 0) {
   log('all good');

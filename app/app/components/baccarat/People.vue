@@ -24,7 +24,7 @@ function invite(who: Who) {
   invited.value = new Set(invited.value).add(who.a);
   emit('invite', who);
 }
-const name = (who: Who) => (who.name ? `@${who.name}` : shortAddress(who.a, 4));
+const name = (who: Who) => nameOf(who.name, who.a);
 const sorted = computed(() => [...props.people].sort((a, b) => Number(b.a === props.me) - Number(a.a === props.me)));
 </script>
 

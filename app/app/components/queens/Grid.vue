@@ -12,6 +12,8 @@ const props = defineProps<{
   selected: number | null;
   targets: readonly number[];
   last: readonly number[];
+  /** The square of a king in check. */
+  check?: number | null;
   disabled?: boolean;
 }>();
 const emit = defineEmits<{ pick: [square: number] }>();
@@ -23,7 +25,8 @@ const squares = computed(() =>
     const kind = kindOf(piece);
     const name = squareName(square);
     const target = props.targets.includes(square);
-    const said =
+    const check = props.check === square;
+    const what =
       kind === Piece.Empty
         ? t('queens.squareEmpty', { square: name })
         : t('queens.squarePiece', {
@@ -31,12 +34,14 @@ const squares = computed(() =>
             side: t(seatOf(piece) === 0 ? 'queens.light' : 'queens.dark'),
             piece: t(`queens.pieces.${QUEENS_PIECE_KEYS[kind]}`),
           });
+    const said = check ? `${what}, ${t('queens.check')}` : what;
     return {
       square,
       kind,
       seat: seatOf(piece),
       dark: (Math.floor(square / 8) + (square % 8)) % 2 === 0,
       target,
+      check,
       // A square the picked piece may go to says so.
       label: target ? t('queens.squareTarget', { square: said }) : said,
     };
@@ -57,7 +62,7 @@ const squares = computed(() =>
       type="button"
       class="square relative grid aspect-square place-items-center rounded-md text-[min(8vw,2.75rem)] leading-none"
       :class="[
-        s.dark ? 'bg-elevated' : 'bg-default',
+        s.check ? 'bg-error/25' : s.dark ? 'bg-elevated' : 'bg-default',
         s.seat === 0 ? 'text-highlighted' : 'text-secondary',
         { 'shadow-(--neu-in-sm)': props.last.includes(s.square), 'shadow-(--neu-sm) z-1': props.selected === s.square },
       ]"

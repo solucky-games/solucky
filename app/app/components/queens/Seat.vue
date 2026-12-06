@@ -13,6 +13,7 @@ const props = defineProps<{
   won: boolean;
 }>();
 const { t } = useI18n();
+const { named } = useWho();
 </script>
 
 <template>
@@ -28,7 +29,7 @@ const { t } = useI18n();
     >
     <div class="min-w-0 flex-1">
       <p class="flex items-center gap-2 truncate text-sm font-medium">
-        <span class="truncate font-mono" dir="ltr">{{ shortAddress(props.player) }}</span>
+        <span class="truncate font-mono" dir="ltr">{{ named(props.player) }}</span>
         <span v-if="props.you" class="kicker text-[0.6rem] text-primary">{{ t('queens.you') }}</span>
         <UIcon
           v-if="props.won"

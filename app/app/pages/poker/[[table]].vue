@@ -89,12 +89,11 @@ const facts = computed(() => {
   ].filter((fact): fact is string => !!fact);
 });
 
-const who = (news: { who: { name: string | null; a: string } | null; a: string }) =>
-  news.who?.name ? `@${news.who.name}` : shortAddress(news.a, 4);
+const who = (news: { who: { name: string | null; a: string } | null; a: string }) => nameOf(news.who?.name, news.a);
 const places = computed(() =>
   (view.value?.places ?? []).map((address, i) => {
     const at = view.value!.seats.find((s) => s?.a === address);
-    return t('poker.place', { n: i + 1, name: at?.who?.name ? `@${at.who.name}` : shortAddress(address, 4) });
+    return t('poker.place', { n: i + 1, name: nameOf(at?.who?.name, address) });
   }),
 );
 
@@ -167,7 +166,14 @@ watch(
     </header>
 
     <div class="mt-2 space-y-3">
-      <UAlert v-if="poker.notSetUp.value" :title="t('poker.notSetUp')" color="warning" variant="subtle" />
+      <UAlert
+        v-if="poker.error.value"
+        :title="poker.error.value"
+        color="error"
+        variant="subtle"
+        icon="i-lucide-cloud-off"
+      />
+      <UAlert v-else-if="poker.notSetUp.value" :title="t('poker.notSetUp')" color="warning" variant="subtle" />
       <UAlert v-else-if="poker.paused.value" :title="t('poker.paused')" color="warning" variant="subtle" />
     </div>
 
@@ -188,7 +194,8 @@ watch(
             <ul class="flex flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
               <li v-for="fact in facts" :key="fact">{{ fact }}</li>
             </ul>
-            <PokerNotifyButton />
+            <ShareButton size="sm" />
+            <WalletNotifyButton />
           </div>
 
           <template v-if="view">
@@ -310,6 +317,10 @@ watch(
         :busy="busy"
         @submit="openTable"
       />
+
+      <template #fallback>
+        <USkeleton class="mt-6 h-[28rem] rounded-3xl" aria-busy="true" />
+      </template>
     </ClientOnly>
   </UContainer>
 </template>

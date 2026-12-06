@@ -9,6 +9,7 @@ import type { FeedItem } from '~/composables/useTableFeed';
 const props = defineProps<{ feed: readonly FeedItem[] }>();
 
 const { t, localeProperties } = useI18n();
+const { named } = useWho();
 const intl = useIntlLocale();
 const { status, online, others, picking } = useLive();
 
@@ -70,7 +71,7 @@ const duration = computed(() => `${Math.max(18, props.feed.length * 4)}s`);
               <template v-if="item.kind === 'ticket'">
                 <UIcon name="i-lucide-ticket" class="size-3.5 text-primary" />
                 {{ flagEmoji(item.cc) }}
-                <span class="font-mono">{{ item.mine ? t('live.you') : shortAddress(item.owner ?? '', 4) }}</span>
+                <span class="font-mono">{{ item.mine ? t('live.you') : named(item.owner ?? '') }}</span>
                 <span class="inline-block text-muted rtl:-scale-x-100">→</span>
                 <span class="font-mono font-semibold text-highlighted">{{ formatNumber(item.number ?? 0) }}</span>
               </template>

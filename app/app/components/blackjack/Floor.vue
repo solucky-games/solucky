@@ -18,8 +18,7 @@ const localePath = useLocalePath();
 /** The tables still taking players first, then by age (the room lists them as they came). */
 const RANK = { open: 0, playing: 1, over: 2 };
 const sorted = computed(() => [...(props.tables ?? [])].sort((a, b) => RANK[a.status] - RANK[b.status]));
-const creator = (table: BlackjackView) =>
-  table.creator.name ? `@${table.creator.name}` : shortAddress(table.creator.a, 4);
+const creator = (table: BlackjackView) => nameOf(table.creator.name, table.creator.a);
 const free = (table: BlackjackView) => table.status === 'open' && table.seats.some((seat) => !seat);
 </script>
 

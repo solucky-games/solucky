@@ -58,13 +58,15 @@ const zhtw: Dict = {
     failed: '無法變更通知，請再試一次。',
     lottery: '{round} 期：開出號碼 {drawn}。最接近的彩券 {winning} 贏得 ◎{prize}。',
     guess: '{round} 期：號碼是 {winning}。找到它的猜測贏得 ◎{prize}。',
-    pokerOn: '接收我的撲克牌桌通知',
-    pokerOff: '關閉撲克通知',
-    pokerEnabledHint: '撲克：輪到你行動、牌桌開始以及獎金發放時，你都會收到通知。',
-    pokerSignIn: '請先用錢包登入，這樣我們才知道哪些牌桌是你的。',
-    pokerTurn: '輪到你行動了。',
-    pokerStart: '你的牌桌開始了：正在發第一手牌。',
-    pokerWon: '牌桌已結束：◎{prize} 已進入你的錢包。',
+    tablesSignIn: '請先用錢包登入，這樣我們才知道哪些牌桌是你的。',
+    turn: '輪到你行動了。',
+    start: '你的牌桌開始了：正在發第一手牌。',
+    won: '牌桌已結束：◎{prize} 已進入你的錢包。',
+    tablesOn: '通知我的牌桌和對局',
+    tablesOff: '關閉我的牌桌和對局通知',
+    tablesEnabledHint: '輪到你、你的牌桌開始、你獲勝，以及有人邀請或挑戰你時，我們都會通知你。',
+    invite: '{name} 邀請你加入牌桌。',
+    challenge: '{name} 向你發起對局挑戰。',
   },
 
   header: {
@@ -458,7 +460,7 @@ const zhtw: Dict = {
     delete: '刪除最後一位數字',
     dip: '電腦選號',
     searchCountry: '搜尋國家',
-    notSetUp: '這個叢集上還沒有設定這個遊戲。',
+    notSetUp: '這個網路上還沒有設定這個遊戲。',
     paused: '彩券銷售已暫停。',
     buy: '以 ◎{price} 購買 {number}',
     takenToday: '{number} 已被選走',
@@ -568,7 +570,6 @@ const zhtw: Dict = {
       '每日和每小時彩券以及「猜數字」的號碼從 0 到 {max}，輪盤上的號碼從 0 到 99。在每日和每小時彩券以及「猜數字」中，贏家拿走獎池的 80%；平台手續費從剩下的部分扣除，其餘累積到下一期。輪盤把每期下注額的一半派發給贏家，並為週獎池注資。',
     others: '另外三種玩法',
     discover: '了解更多',
-    soon: '即將推出',
     lottery: { short: '彩券' },
     poker: {
       name: '撲克',
@@ -828,6 +829,13 @@ const zhtw: Dict = {
       empty: '還沒有人發言。',
       signIn: '登入後即可發言。',
       playersOnly: '這裡只有牌桌上的玩家可以發言。',
+      page: '玩家頁面',
+      mute: '靜音',
+      unmute: '取消靜音',
+      report: '檢舉這則發言',
+      reported: '已將檢舉送給營運方。',
+      reportFailed: '檢舉送出失敗。',
+      muted: '已靜音',
     },
     history: {
       title: '牌局紀錄',
@@ -860,7 +868,7 @@ const zhtw: Dict = {
     tag: '即時牌桌',
     intro: '任何人都可以觀戰的牌桌。支付牌桌的入場費坐上空座位，向房間裡的玩家發起挑戰，或者自己開一桌。',
     rules:
-      '雙方各 1 至 3 位玩家，沒有莊家，每手牌使用一副新牌。輪流要牌或停牌：手牌最接近 21 的一方贏下這手牌，超過 21 即出局，黑傑克勝過其他任何 21 點，點數相同則重打。每步 {s} 秒，逾時自動停牌。先贏滿牌桌規定手數的一方拿走底池。',
+      '洗牌和發牌由網站的伺服器完成：任何牌都不會上鏈。雙方各 1 至 3 位玩家，沒有莊家，每手牌使用一副新牌。輪流要牌或停牌：手牌最接近 21 的一方贏下這手牌，超過 21 即出局，黑傑克勝過其他任何 21 點，點數相同則重打。每步 {s} 秒，逾時自動停牌。先贏滿牌桌規定手數的一方拿走底池。',
     split:
       '底池的 {winners}% 歸獲勝方平分，{creator}% 歸開桌者，{house}% 歸平台。牌桌若一小時內未派彩，所有入場費全數退回。',
     you: '你',
@@ -899,7 +907,7 @@ const zhtw: Dict = {
     watching: '你正在觀戰這張牌桌',
     leave: '取回入場費並離開',
     cancel: '關閉牌桌',
-    notSetUp: '二十一點尚未在此網路開放',
+    notSetUp: '二十一點尚未在此網路開放。',
     paused: '遊戲已暫停：現在無法開桌或入座',
     lobby: {
       title: '牌桌',
@@ -958,6 +966,9 @@ const zhtw: Dict = {
   },
 
   queens: {
+    challenge: '發起 Queens 挑戰',
+    challenging: '挑戰 {player}：選擇入場費和用時。這局只等對方加入。',
+    anyone: '改為與任何人對局',
     /** The page’s tag. */
     tag: '一對一',
     board: 'Queens 棋盤',
@@ -1008,7 +1019,7 @@ const zhtw: Dict = {
         'Solana 上的程式根據第二位玩家加入時無人知曉的區塊雜湊發子，檢查每一步棋和雙方的棋鐘，並進行派彩。對局結束後會在鏈上保留一小時。',
     },
     /** A match’s state, in the lists and over its board. */
-    invited: '有一場再戰在等你',
+    invited: '有挑戰在等你',
     waiting: '正在等待玩家…',
     dealing: '正在發子…',
     inPlay: '第 {n} 步',
@@ -1033,6 +1044,18 @@ const zhtw: Dict = {
     startsIn: '棋鐘將在 {n} 秒後開始',
     yourMove: '輪到你走',
     theirMove: '輪到對方走',
+    check: '將軍',
+    sending: '正在送出你的走法…',
+    styles: {
+      label: '棋子和棋盤',
+      pieces: '棋子',
+      board: '棋盤',
+      marble: '大理石',
+      casino: '賭場',
+      simple: '簡約',
+      wood: '木質',
+      felt: '絨布',
+    },
     youWon: '你贏得 ◎{amount}',
     youLost: '你輸掉 ◎{amount}',
     cancel: '取消並取回入場費',
@@ -1101,6 +1124,8 @@ const zhtw: Dict = {
     over: '這張牌桌的牌局已全部打完。',
     /** Under a table and in the form of a new one: where a pot goes. */
     split: '獲勝一方共分獎池的 {prize}%，開桌者獲得 {royalty}%，平台獲得 {fee}%。和局時所有入場費退回。',
+    rules:
+      '每手牌都由程式自己發出，使用確定發牌時尚未到來的 Solana 插槽的雜湊值：任何伺服器都無法提前看到牌。採用百家樂的常規補牌規則，點數更接近 9 的一方獲勝。',
     loading: '正在尋找牌桌…',
     offline: '未連線。連線恢復後牌桌會重新出現。',
     gone: '這張牌桌已關閉。',
@@ -1178,6 +1203,33 @@ const zhtw: Dict = {
     noWins: '還沒有贏過。',
     bets: '最近的下注',
     noBets: '沒有可顯示的下注。',
+    record: '戰績',
+    latest: '最近的對局',
+    outcome: { w: '勝', l: '負', d: '和' },
+  },
+
+  share: {
+    label: '分享',
+    copied: '已複製連結',
+  },
+
+  leaderboard: {
+    title: '排行榜',
+    description: '在 S☉Lucky 贏得最多的玩家，本週與歷來累計。',
+    week: '本週',
+    all: '歷來累計',
+    game: '遊戲',
+    allGames: '所有遊戲',
+    record: '勝 {w} · 負 {l} · 和 {d}',
+    empty: '還沒有計入的對局。',
+    failed: '無法載入排行榜，請稍後再試。',
+    counts:
+      '計入本站在 Solana 上看到結束的對局：彩券或輪盤的一輪計入贏家，牌桌或 Queens 對局計入每位玩家。每週從週一 00:00 UTC 開始。',
+  },
+
+  siteChat: {
+    title: '聊天',
+    description: '全站都看得到；有個人檔案的玩家可以發言。',
   },
 
   /** The top of the play page: the round, its pot and its clock. */
@@ -1237,6 +1289,8 @@ const zhtw: Dict = {
 
   /** The strip across the top of the play page. */
   live: {
+    challenged: '{who} 向你發起 Queens 挑戰',
+    seeChallenge: '查看對局',
     live: '即時',
     connecting: '連線中',
     offline: '離線',
@@ -1252,6 +1306,7 @@ const zhtw: Dict = {
     locked: '{who} 選定了 {number}',
     lockedMany: '{who} 選定了 {n} 個號碼',
     potNow: '獎池目前為 ◎{pot}，共 {n} 張彩券',
+    potBets: '獎池目前為 ◎{pot}，共 {n} 筆下注',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} 已登入',
     signup: '{who} 剛剛加入了 S☉Lucky',
@@ -1517,7 +1572,7 @@ const zhtw: Dict = {
       },
       cookies: {
         label: 'Cookie 與儲存',
-        description: '沒有 Cookie，沒有追蹤器：應用程式在你的瀏覽器中保存的六項設定。',
+        description: '沒有 Cookie，沒有追蹤器：應用程式在你的瀏覽器中保存的各項設定。',
       },
       play: {
         label: '理性遊玩',
@@ -1642,7 +1697,7 @@ const zhtw: Dict = {
         title: '簡而言之',
         account: '沒有帳號、電子郵件或註冊。你用錢包遊玩。',
         cookies: '本網站不設定 Cookie，也不載入任何分析工具、廣告或追蹤器。',
-        database: '我們不保存玩家資料庫，也不販售或分享關於你的資料。',
+        database: '我們只保存本頁列出的內容，也不會出售或分享關於你的資料。',
         public: '你的彩券在 Solana 上是公開的，這是刻意的設計：正因如此，任何人都能查證這個遊戲。',
         controller: '{operator} 經營本網站，並對其處理的資料負責。',
       },
@@ -1668,12 +1723,22 @@ const zhtw: Dict = {
         profile: '你的個人檔案',
         profileBody:
           '如果你建立個人檔案，我們的伺服器會以你的錢包地址保存它：你的使用者名稱、你的旗幟、你的大頭貼（自動產生的，或你上傳並縮小為 64 像素的圖片），以及你確認已年滿 18 歲的時間。它是公開的：任何人都可以用你的地址查到它，網站上的每個人都會在你的下注和中獎旁看到它。登入時，你的錢包會簽署一則訊息，其中寫明本網站、你的地址、你的 18+ 確認以及 30 天後的到期時間。你的瀏覽器會保存該簽章，並在你造訪時傳送；我們的伺服器會驗證它，但不會保存它。你可以隨時變更你的個人檔案；如需刪除，請寄信至 {email}。',
+        leaderboard: '排行榜',
+        leaderboardBody:
+          '我們的伺服器依錢包地址統計它在 Solana 上看到結束的對局：勝、負、和的次數以及每次獲勝的獎金，分為累計、本週與各遊戲，並保存每個錢包最近 50 局。彩券或輪盤的一輪只計入贏家；牌桌或 Queens 對局計入每位玩家。這些都來自 Solana 的公開資料，也同樣公開顯示在排行榜和每位玩家的頁面上。如需刪除你的戰績，請寄信至 {email}。',
+        chat: '聊天',
+        chatBody:
+          '如果你在牌桌聊天或全站聊天中發言，我們的伺服器會把這行內容連同你的錢包地址和時間，保存在該聊天最近的 50 行中，全站都看得到它以及你的個人檔案名稱和頭像。營運方可以刪除發言，並封鎖違反規則的錢包：被封鎖的錢包無法再發言、邀請他人或修改個人檔案，其發言也會從全站聊天中移除。',
+        reportBody:
+          '如果你檢舉一則聊天發言，我們的伺服器會把你的錢包地址連同該發言、發言者的地址和時間，保存在最近的 200 則檢舉中，供營運方查看。',
         price: 'SOL 價格',
         priceBody:
           '為了以美元顯示獎池，我們的伺服器會從 Coinbase 取得 SOL 價格，如果 Coinbase 沒有回應則改從 CoinGecko 取得，並快取一分鐘。這些請求由我們的伺服器發出，不帶有任何關於你的資訊。',
         push: '開獎通知',
         pushBody:
           '如果你為某個遊戲開啟通知，你的瀏覽器會提供我們的伺服器一個推播訂閱：你瀏覽器的推播服務（依瀏覽器不同，由 Google、Mozilla、Apple 或 Microsoft 營運）上的一個位址，以及用來為其加密訊息的金鑰。我們會將它與你的語言和你選擇的遊戲一起保存，除此之外什麼都不保存：沒有錢包位址，也沒有 IP 位址。當這些遊戲中有一期產生贏家時，我們的伺服器會透過該推播服務傳送加密後的結果，由它依照自己的政策送達你的瀏覽器。關閉通知會刪除該訂閱；當推播服務告訴我們訂閱已不存在時，我們也會將其刪除。',
+        pushTablesBody:
+          '如果你也開啟了牌桌和對局通知（需要登入），我們也會把訂閱與你的錢包地址一起保存，讓你的牌桌和對局能通知到你：輪到你、牌桌開始、獎金已支付、邀請或挑戰。關閉後，我們會刪除該地址。',
       },
       thirdParties: {
         title: '你的瀏覽器使用的服務',
@@ -1690,7 +1755,7 @@ const zhtw: Dict = {
       },
       browser: {
         title: '保存在你瀏覽器中的內容',
-        body: '應用程式會在你瀏覽器的本機儲存空間中保存六項設定：你的主題、你上次使用的錢包、你的登入資訊、你選擇的國家、音效設定和你的語言。{cookies}頁面列出了這些設定。',
+        body: '應用程式會在你瀏覽器的本機儲存空間中保存幾項設定：你的主題、你上次使用的錢包、你的登入資訊、你選擇的國家、音效設定、你的語言、Queens 棋盤的外觀和你設為靜音的玩家。{cookies}頁面列出了這些設定。',
         cache:
           '為了在沒有網路時也能開啟，應用程式還會在你瀏覽器的快取儲存空間中保存你造訪過的頁面及其本身檔案的副本。網站的每個新版本都會取代它們。',
       },
@@ -1715,7 +1780,7 @@ const zhtw: Dict = {
     },
 
     cookies: {
-      description: '沒有 Cookie，沒有追蹤器：應用程式在你的瀏覽器中保存的六項設定，以及如何移除它們。',
+      description: '沒有 Cookie，沒有追蹤器：應用程式在你的瀏覽器中保存的各項設定，以及如何移除它們。',
       none: {
         title: '沒有 Cookie',
         p1: 'S☉Lucky 不設定 Cookie，也不載入任何分析、廣告或追蹤腳本。本網站的安全性政策只允許來自自身網域的腳本。',
@@ -1757,6 +1822,14 @@ const zhtw: Dict = {
         lang: {
           holds: '你選擇的語言，讓應用程式不會再向你推薦其他語言。',
           when: '當你選擇語言，或回應以你的語言閱讀本網站的提示時。',
+        },
+        queensLook: {
+          holds: '你為 Queens 3D 棋盤選擇的棋子和棋盤。',
+          when: '當你在 Queens 對局上方選擇它們時。',
+        },
+        muted: {
+          holds: '你設為靜音的玩家：他們的聊天發言和邀請在此裝置上保持隱藏。',
+          when: '當你在聊天中將玩家設為靜音或取消靜音時。',
         },
       },
       clear: {

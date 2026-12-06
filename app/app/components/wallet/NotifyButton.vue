@@ -1,9 +1,10 @@
 <script setup lang="ts">
 /**
- * Poker notifications, on or off: your move while you are away from the
- * table, a table starting, a prize paid. The browser's push subscription is
- * kept under your wallet (server/api/push), which the sign-in proves, so
- * only your own tables reach it. Hidden where the browser has no Web Push.
+ * Notifications of your tables and matches, on or off: your move while you
+ * are away, a table starting, a prize paid, an invitation. The browser's push
+ * subscription is kept under your wallet (server/api/push), which the
+ * sign-in proves, so only your own reach it. Hidden where the browser has no
+ * Web Push.
  */
 const { t, locale } = useI18n();
 const toast = useToast();
@@ -27,13 +28,13 @@ onMounted(async () => {
   const current = await subscription(false);
   if (!current) return;
   const saved = await $fetch('/api/push', { query: { endpoint: current.endpoint } });
-  on.value = saved.poker;
+  on.value = saved.tables;
   games.value = saved.games;
 });
 
 async function toggle() {
   const proof = currentProof();
-  if (!on.value && !proof) return toast.add({ title: t('push.pokerSignIn'), icon: 'i-lucide-bell-off' });
+  if (!on.value && !proof) return toast.add({ title: t('push.tablesSignIn'), icon: 'i-lucide-bell-off' });
   busy.value = true;
   try {
     // The first one asks for the browser's permission.
@@ -41,13 +42,13 @@ async function toggle() {
     if (!current) return;
     const saved = await $fetch('/api/push', {
       method: 'PUT',
-      body: { subscription: current.toJSON(), games: games.value, locale: locale.value, poker: !on.value, proof },
+      body: { subscription: current.toJSON(), games: games.value, locale: locale.value, tables: !on.value, proof },
     });
-    on.value = saved.poker;
-    if (!saved.poker && !saved.games.length) await current.unsubscribe();
+    on.value = saved.tables;
+    if (!saved.tables && !saved.games.length) await current.unsubscribe();
     toast.add(
       on.value
-        ? { title: t('push.enabled'), description: t('push.pokerEnabledHint'), icon: 'i-lucide-bell-ring' }
+        ? { title: t('push.enabled'), description: t('push.tablesEnabledHint'), icon: 'i-lucide-bell-ring' }
         : { title: t('push.disabled'), icon: 'i-lucide-bell-off' },
     );
   } catch {
@@ -60,10 +61,10 @@ async function toggle() {
 </script>
 
 <template>
-  <UTooltip v-if="supported" :text="on ? t('push.pokerOff') : t('push.pokerOn')">
+  <UTooltip v-if="supported" :text="on ? t('push.tablesOff') : t('push.tablesOn')">
     <UButton
       :icon="on ? 'i-lucide-bell-ring' : 'i-lucide-bell'"
-      :aria-label="on ? t('push.pokerOff') : t('push.pokerOn')"
+      :aria-label="on ? t('push.tablesOff') : t('push.tablesOn')"
       :aria-pressed="on"
       :color="on ? 'primary' : 'neutral'"
       variant="outline"
