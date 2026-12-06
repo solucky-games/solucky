@@ -120,7 +120,9 @@ describe('llmsTxt', () => {
   });
 
   it('lists blackjack with its rules', () => {
-    expect(text).toContain(`- [${en.games.blackjack.name}](${ORIGIN}/info/blackjack): ${en.games.blackjack.description}`);
+    expect(text).toContain(
+      `- [${en.games.blackjack.name}](${ORIGIN}/info/blackjack): ${en.games.blackjack.description}`,
+    );
     expect(text).toContain(`[${en.nav.play}](${ORIGIN}/blackjack)`);
     expect(text).toContain('20 seconds a move');
   });
