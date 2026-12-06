@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { GAME_SLUGS, type GameKind } from '@solucky/client';
 
-import type { TableGame } from '~/utils/play';
-
 /**
  * The games, in the header: the roulette, the table games (`TABLE_GAMES`)
  * and the Lottery, which groups the number games; with `sub`,
@@ -31,13 +29,6 @@ type Tab = {
   icon?: string;
   /** A group: the games whose pots it adds up. */
   kinds?: readonly GameKind[];
-};
-
-const TABLE_ICONS: Record<TableGame, string> = {
-  poker: 'i-lucide-spade',
-  blackjack: 'i-lucide-club',
-  baccarat: 'i-lucide-diamond',
-  queens: 'i-lucide-crown',
 };
 
 const { t } = useI18n();
@@ -73,9 +64,10 @@ const tabs = computed<Tab[]>(() => {
     gameTab(HOME_KIND),
     ...TABLE_GAMES.map((slug): Tab => {
       const to = localePath(`/${slug}`);
-      // A game's own pages too (`/poker/<table>`, `/queens/<match>`).
+      // A game's own pages too (`/poker/<table>`, `/queens/<match>`, `/info/poker`).
       const name = String(baseName(route) ?? '');
-      const current = name === slug || name.startsWith(`${slug}-`);
+      const current =
+        name === slug || name.startsWith(`${slug}-`) || (name === 'info-table' && route.params.game === slug);
       return {
         key: slug,
         label: t(`games.${slug}.short`),

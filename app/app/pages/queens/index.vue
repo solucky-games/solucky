@@ -62,6 +62,15 @@ const rules = ['deal', 'moves', 'first', 'win', 'draw', 'clock', 'pay', 'chain']
         <span class="text-lucky inline-block pb-1">{{ t('games.queens.name') }}</span>
       </h1>
       <p class="rise mt-3 max-w-xl text-pretty text-muted" style="--rise: 2">{{ description }}</p>
+      <UButton
+        :to="localePath(infoPath('queens'))"
+        :label="t('home.howItWorks')"
+        color="neutral"
+        variant="link"
+        trailing-icon="i-lucide-arrow-right"
+        class="rise mt-1 rtl:[&_svg]:rotate-180"
+        style="--rise: 3"
+      />
     </header>
 
     <UAlert

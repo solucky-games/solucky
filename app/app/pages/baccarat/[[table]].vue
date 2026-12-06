@@ -98,6 +98,16 @@ onBeforeUnmount(stopInvites);
         <span class="text-lucky inline-block pb-1">{{ t('games.baccarat.name') }}</span>
       </h1>
       <p v-if="!id" class="rise mt-3 max-w-xl text-pretty text-muted" style="--rise: 2">{{ description }}</p>
+      <UButton
+        v-if="!id"
+        :to="localePath(infoPath('baccarat'))"
+        :label="t('home.howItWorks')"
+        color="neutral"
+        variant="link"
+        trailing-icon="i-lucide-arrow-right"
+        class="rise mt-1 rtl:[&_svg]:rotate-180"
+        style="--rise: 3"
+      />
     </header>
 
     <div class="mx-auto mt-6 max-w-xl space-y-3 empty:hidden">

@@ -206,6 +206,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
         <span class="text-lucky inline-block pb-1">{{ t('games.blackjack.name') }}</span>
       </h1>
       <p class="rise mt-3 max-w-xl text-pretty text-muted" style="--rise: 2">{{ t('blackjack.intro') }}</p>
+      <UButton
+        :to="localePath(infoPath('blackjack'))"
+        :label="t('home.howItWorks')"
+        color="neutral"
+        variant="link"
+        trailing-icon="i-lucide-arrow-right"
+        class="rise mt-1 rtl:[&_svg]:rotate-180"
+        style="--rise: 3"
+      />
     </header>
 
     <div class="mt-2 mb-6 space-y-3 empty:hidden">

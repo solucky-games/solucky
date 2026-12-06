@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { GAME_SLUGS } from '@solucky/client';
 import { describe, expect, it } from 'vitest';
 
-import { HOME_GAME } from '../app/utils/play';
+import { HOME_GAME, TABLE_GAMES } from '../app/utils/play';
 import { isReservedName } from '../app/utils/profile';
 
 const pages = new URL('../app/pages/', import.meta.url);
@@ -14,6 +14,12 @@ describe('player pages', () => {
     const table = readFileSync(new URL('[[game]].vue', pages), 'utf8');
     const games = /path: '\/:game\(([^)]+)\)\?'/.exec(table)?.[1]?.split('|');
     expect(games).toEqual(GAME_SLUGS.filter((slug) => slug !== HOME_GAME));
+  });
+
+  it('leave the table games their own pages', () => {
+    const page = readFileSync(new URL('info/table.vue', pages), 'utf8');
+    const games = /path: '\/info\/:game\(([^)]+)\)'/.exec(page)?.[1]?.split('|');
+    expect(games).toEqual([...TABLE_GAMES]);
   });
 
   it('cannot take the name of a page', () => {
