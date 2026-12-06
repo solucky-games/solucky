@@ -89,7 +89,9 @@ test('a player challenges another to a blackjack table, played to its pot while 
   await expect(async () => {
     for (const page of [a!, b!]) {
       const stand = page.getByRole('button', { name: 'Stand' });
-      if (await stand.isEnabled().catch(() => false)) await stand.click();
+      // A seat with nothing to do (a natural, or the table over) has no button: waiting for one would never end.
+      if (await stand.isEnabled({ timeout: 1_000 }).catch(() => false))
+        await stand.click({ timeout: 1_000 }).catch(() => {});
     }
     await expect(result).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 120_000 });
@@ -137,7 +139,9 @@ test('four players fill a two against two blackjack table and the winning side s
   await expect(async () => {
     for (const page of pages) {
       const stand = page.getByRole('button', { name: 'Stand' });
-      if (await stand.isEnabled().catch(() => false)) await stand.click();
+      // A seat with nothing to do (a natural, or the table over) has no button: waiting for one would never end.
+      if (await stand.isEnabled({ timeout: 1_000 }).catch(() => false))
+        await stand.click({ timeout: 1_000 }).catch(() => {});
     }
     await expect(result).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 180_000 });
