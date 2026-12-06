@@ -245,7 +245,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
             <template v-if="view">
               <BlackjackTable
                 class="enter px-3 py-12 sm:px-10"
-                data-og-desk
                 :view="view"
                 :clock="blackjack.clock.value"
                 :can-sit="canSit && !busy"

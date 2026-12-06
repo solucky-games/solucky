@@ -56,7 +56,7 @@ const rules = ['deal', 'moves', 'first', 'win', 'draw', 'clock', 'pay', 'chain']
 
 <template>
   <UContainer class="space-y-8 py-8 sm:py-12">
-    <header class="flex flex-col items-center text-center">
+    <header data-og-text class="flex flex-col items-center text-center">
       <LandingSectionTag class="rise" style="--rise: 0" :label="t('queens.tag')" />
       <h1 class="rise mt-5 text-4xl font-light tracking-tight sm:text-6xl" style="--rise: 1">
         <span class="text-lucky inline-block pb-1">{{ t('games.queens.name') }}</span>
