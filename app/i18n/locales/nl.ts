@@ -711,6 +711,16 @@ const nl: Dict = {
     recent: 'Laatste draaien',
     everyMinute: 'Elke minuut',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    stats: {
+      title: 'De draaien in cijfers',
+      from: 'Uit de laatste draai | Uit de laatste {n} draaien',
+      empty: 'De cijfers verschijnen hier zodra het balletje een paar keer is gestopt.',
+      hot: 'Waar het het vaakst stopte',
+      hotNone: 'Nog geen enkel getal is twee keer gevallen.',
+      biggest: 'Grootste winst',
+      at: '{round}, nummer {number}',
+      fair: 'Elke draai wordt apart getrokken: de vorige veranderen niets aan de volgende.',
+    },
     weekly: {
       title: 'Weekpot',
       grows:

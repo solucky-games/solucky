@@ -705,6 +705,16 @@ const tr: Dict = {
     recent: 'Son dönüşler',
     everyMinute: 'Her dakika',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    stats: {
+      title: 'Rakamlarla dönüşler',
+      from: 'Son dönüşe göre | Son {n} dönüşe göre',
+      empty: 'Top birkaç kez durduktan sonra rakamlar burada görünür.',
+      hot: 'En çok durduğu yer',
+      hotNone: 'Henüz hiçbir sayı iki kez gelmedi.',
+      biggest: 'En büyük kazanç',
+      at: '{round}, {number} sayısı',
+      fair: 'Her dönüş ayrı çekilir: öncekiler bir sonrakini değiştirmez.',
+    },
     weekly: {
       title: 'Haftalık havuz',
       grows:

@@ -712,6 +712,16 @@ const it: Dict = {
     recent: 'Ultimi giri',
     everyMinute: 'Ogni minuto',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    stats: {
+      title: 'I giri in cifre',
+      from: 'Dall’ultimo giro | Dagli ultimi {n} giri',
+      empty: 'Le cifre compaiono qui dopo che la pallina si è fermata qualche volta.',
+      hot: 'Dove si è fermata più spesso',
+      hotNone: 'Nessun numero è ancora uscito due volte.',
+      biggest: 'Vincita più alta',
+      at: '{round}, numero {number}',
+      fair: 'Ogni giro viene estratto a sé: quelli precedenti non cambiano il successivo.',
+    },
     weekly: {
       title: 'Montepremi settimanale',
       grows:

@@ -711,6 +711,16 @@ const pt: Dict = {
     recent: 'Últimos giros',
     everyMinute: 'A cada minuto',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    stats: {
+      title: 'Os giros em números',
+      from: 'Do último giro | Dos últimos {n} giros',
+      empty: 'Os números aparecem aqui depois que a bola parar algumas vezes.',
+      hot: 'Onde mais parou',
+      hotNone: 'Nenhum número saiu duas vezes ainda.',
+      biggest: 'Maior prêmio',
+      at: '{round}, número {number}',
+      fair: 'Cada giro é sorteado por si só: os anteriores não mudam o próximo.',
+    },
     weekly: {
       title: 'Pote semanal',
       grows:

@@ -721,6 +721,17 @@ const en = {
     /** The numbers the ball stopped on, spin after spin, under the wheel. */
     recent: 'Last spins',
     everyMinute: 'Every minute',
+    /** The past spins in numbers, beside the table (Spins.vue). */
+    stats: {
+      title: 'Spins in numbers',
+      from: 'From the last spin | From the last {n} spins',
+      empty: 'The numbers show up here once the ball has stopped a few times.',
+      hot: 'Where it stopped most',
+      hotNone: 'No number has come up twice yet.',
+      biggest: 'Biggest win',
+      at: '{round}, number {number}',
+      fair: 'Each spin is drawn on its own: the spins before it don’t change the next one.',
+    },
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     weekly: {
       title: 'Weekly pot',

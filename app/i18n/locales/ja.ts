@@ -703,6 +703,16 @@ const ja: Dict = {
     recent: '直近のスピン',
     everyMinute: '毎分',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    stats: {
+      title: 'スピンの記録',
+      from: '直近{n}回のスピンから',
+      empty: 'ボールが何度か止まると、ここに数字が表示されます。',
+      hot: 'よく止まった番号',
+      hotNone: '2回出た番号はまだありません。',
+      biggest: '最高額の当選',
+      at: '{round}・番号{number}',
+      fair: '各スピンは個別に抽選されます。過去の結果が次に影響することはありません。',
+    },
     weekly: {
       title: '週間ポット',
       grows:

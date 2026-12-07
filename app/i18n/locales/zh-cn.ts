@@ -680,6 +680,16 @@ const zhcn: Dict = {
     recent: '最近开出',
     everyMinute: '每分钟',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    stats: {
+      title: '转动数据',
+      from: '基于最近 {n} 次转动',
+      empty: '小球停下几次后，数据就会显示在这里。',
+      hot: '停得最多的号码',
+      hotNone: '还没有号码出现过两次。',
+      biggest: '最大奖金',
+      at: '{round}，号码 {number}',
+      fair: '每次转动都单独开出：之前的结果不会影响下一次。',
+    },
     weekly: {
       title: '周奖池',
       grows: '每期的一半扣除平台手续费后进入周奖池。周六或周日（UTC）的一次开奖会派发其中的 90%。',

@@ -714,6 +714,16 @@ const de: Dict = {
     recent: 'Letzte Drehungen',
     everyMinute: 'Jede Minute',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    stats: {
+      title: 'Die Drehungen in Zahlen',
+      from: 'Aus der letzten Drehung | Aus den letzten {n} Drehungen',
+      empty: 'Die Zahlen erscheinen hier, sobald die Kugel ein paarmal liegen geblieben ist.',
+      hot: 'Wo sie am häufigsten liegen blieb',
+      hotNone: 'Noch keine Zahl ist zweimal gekommen.',
+      biggest: 'Größter Gewinn',
+      at: '{round}, Zahl {number}',
+      fair: 'Jede Drehung wird für sich gezogen: Die vorigen ändern nichts an der nächsten.',
+    },
     weekly: {
       title: 'Wochenpot',
       grows:

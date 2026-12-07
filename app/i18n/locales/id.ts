@@ -708,6 +708,16 @@ const id: Dict = {
     recent: 'Putaran terakhir',
     everyMinute: 'Setiap menit',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    stats: {
+      title: 'Putaran dalam angka',
+      from: 'Dari {n} putaran terakhir',
+      empty: 'Angka-angkanya muncul di sini setelah bola berhenti beberapa kali.',
+      hot: 'Paling sering berhenti di',
+      hotNone: 'Belum ada angka yang keluar dua kali.',
+      biggest: 'Kemenangan terbesar',
+      at: '{round}, angka {number}',
+      fair: 'Setiap putaran diundi sendiri-sendiri: putaran sebelumnya tidak mengubah putaran berikutnya.',
+    },
     weekly: {
       title: 'Pot mingguan',
       grows:

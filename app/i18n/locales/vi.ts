@@ -704,6 +704,16 @@ const vi: Dict = {
     recent: 'Các lượt quay gần đây',
     everyMinute: 'Mỗi phút',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    stats: {
+      title: 'Các lượt quay qua con số',
+      from: 'Từ {n} lượt quay gần nhất',
+      empty: 'Các con số sẽ hiện ở đây sau khi viên bi dừng vài lần.',
+      hot: 'Số bi dừng nhiều nhất',
+      hotNone: 'Chưa có số nào ra hai lần.',
+      biggest: 'Thắng lớn nhất',
+      at: '{round}, số {number}',
+      fair: 'Mỗi lượt quay được rút riêng: các lượt trước không thay đổi lượt tiếp theo.',
+    },
     weekly: {
       title: 'Quỹ thưởng tuần',
       grows:

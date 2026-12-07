@@ -711,6 +711,16 @@ const es: Dict = {
     recent: 'Últimas tiradas',
     everyMinute: 'Cada minuto',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    stats: {
+      title: 'Las tiradas en cifras',
+      from: 'De la última tirada | De las últimas {n} tiradas',
+      empty: 'Las cifras aparecen aquí cuando la bola se haya detenido unas cuantas veces.',
+      hot: 'Donde más se detuvo',
+      hotNone: 'Todavía ningún número ha salido dos veces.',
+      biggest: 'Mayor premio',
+      at: '{round}, número {number}',
+      fair: 'Cada tirada se sortea por separado: las anteriores no cambian la siguiente.',
+    },
     weekly: {
       title: 'Pozo semanal',
       grows:

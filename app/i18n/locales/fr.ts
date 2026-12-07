@@ -712,6 +712,16 @@ const fr: Dict = {
     recent: 'Derniers tours',
     everyMinute: 'Chaque minute',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    stats: {
+      title: 'Les tours en chiffres',
+      from: 'Sur le dernier tour | Sur les {n} derniers tours',
+      empty: 'Les chiffres s’affichent ici une fois que la bille s’est arrêtée quelques fois.',
+      hot: 'Là où elle s’est le plus arrêtée',
+      hotNone: 'Aucun numéro n’est encore sorti deux fois.',
+      biggest: 'Plus gros gain',
+      at: '{round}, numéro {number}',
+      fair: 'Chaque tour est tiré à part : les précédents ne changent rien au suivant.',
+    },
     weekly: {
       title: 'Cagnotte hebdomadaire',
       grows:

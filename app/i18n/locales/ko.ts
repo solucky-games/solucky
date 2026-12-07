@@ -701,6 +701,16 @@ const ko: Dict = {
     recent: '최근 스핀',
     everyMinute: '매분',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    stats: {
+      title: '숫자로 보는 스핀',
+      from: '최근 {n}회 스핀 기준',
+      empty: '공이 몇 번 멈추고 나면 여기에 숫자가 나타나요.',
+      hot: '가장 자주 멈춘 번호',
+      hotNone: '아직 두 번 나온 번호가 없어요.',
+      biggest: '최고 당첨금',
+      at: '{round}, {number}번',
+      fair: '스핀은 매번 따로 추첨돼요. 이전 결과는 다음 스핀에 영향을 주지 않아요.',
+    },
     weekly: {
       title: '주간 상금',
       grows:
