@@ -10,6 +10,7 @@ import {
   clientFor,
   initialize,
   loadSigner,
+  LOCAL_RPC,
   log,
   MAX_NUMBER,
   PROGRAM_ADDRESS,
@@ -24,7 +25,7 @@ const PROGRAM_PATH = new URL('../target/deploy/solucky.so', import.meta.url).pat
 const CHUNK = 256 * 1024;
 
 export function assertLocalRpc(): void {
-  if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(RPC_URL)) {
+  if (!LOCAL_RPC) {
     console.error(`Refusing to run against ${RPC_ORIGIN}: this only runs on a local Surfpool.`);
     process.exit(1);
   }
