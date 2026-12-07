@@ -3,7 +3,8 @@ import type { Account } from '@solana/kit';
 import { POCKETS, type Round } from '@solucky/client';
 
 /**
- * The roulette's past spins in numbers: where the ball stopped most often,
+ * The roulette's past spins in numbers, a tab of the panel beside its table
+ * (BetsPanel.vue): where the ball stopped most often,
  * how the spins split between the felt's outside bets (each with 0 between
  * its two sides), and the biggest win. Rounds are closed an hour after they
  * end, so these are the spins still on-chain.
@@ -49,21 +50,15 @@ const biggest = computed(() =>
 </script>
 
 <template>
-  <LotterySurface as="section" class="p-5 sm:p-7" :aria-label="t('roulette.stats.title')">
-    <header class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <h2 class="kicker flex items-center gap-2">
-        <UIcon name="i-lucide-chart-no-axes-column" class="size-4 text-primary" />
-        {{ t('roulette.stats.title') }}
-      </h2>
-      <p v-if="drawn.length" class="text-xs text-muted">
-        {{ t('roulette.stats.from', { n: formatNumber(drawn.length) }, drawn.length) }}
-      </p>
-    </header>
+  <section :aria-label="t('roulette.stats.title')">
+    <p v-if="drawn.length" class="text-xs text-muted">
+      {{ t('roulette.stats.from', { n: formatNumber(drawn.length) }, drawn.length) }}
+    </p>
 
     <div v-if="loading" class="mt-5 space-y-3">
       <USkeleton v-for="i in 4" :key="i" class="h-5 w-full" />
     </div>
-    <p v-else-if="!drawn.length" class="mt-4 text-sm text-pretty text-muted">{{ t('roulette.stats.empty') }}</p>
+    <p v-else-if="!drawn.length" class="text-sm text-pretty text-muted">{{ t('roulette.stats.empty') }}</p>
     <template v-else>
       <div class="mt-5">
         <p class="kicker text-[0.6rem]">{{ t('roulette.stats.hot') }}</p>
@@ -128,7 +123,7 @@ const biggest = computed(() =>
 
       <p class="mt-6 text-xs text-pretty text-muted">{{ t('roulette.stats.fair') }}</p>
     </template>
-  </LotterySurface>
+  </section>
 </template>
 
 <style scoped>

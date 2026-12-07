@@ -1,14 +1,18 @@
 <script setup lang="ts">
+import type { Owner } from '~/utils/roulette';
+
 /**
  * The roulette's casino wheel: a wooden rim around the ball track, its
  * numbers in order between brass frets (0 green, then red and black in
- * turn, 99 next to 0, as the program measures the distance), and a brass
- * turret in the middle. It turns slowly while bets are open. `spinning`
+ * turn, 99 next to 0, as the program measures the distance), a band outside
+ * the pockets showing whose each one is, and a dish in the middle for the
+ * table's clock and result (the default slot). It turns slowly while bets are open. `spinning`
  * sends the ball round the track against the wheel; once `result` names a
  * pocket, the ball slows, drops off the track, bounces and comes to rest in
  * it (`landed`), then rides there with the wheel. Under reduced motion the
- * wheel stands still and the ball is simply in its pocket. Decorative to
- * screen readers, which hear the result from the table's live region.
+ * wheel stands still and the ball is simply in its pocket. The wheel is
+ * decorative to screen readers, which hear the result from the table's live
+ * region; the dish's content is read.
  */
 const props = defineProps<{
   /** How many pockets the wheel has. */
@@ -17,8 +21,8 @@ const props = defineProps<{
   spinning: boolean;
   /** The pocket the ball comes to rest in; a new `key` is a new draw. */
   result: { key: string; number: number } | null;
-  /** Pockets lit on the rim: the ones the player's bets would win. */
-  covered?: ReadonlySet<number>;
+  /** Whose each pocket is, by number: a band outside it, gold for yours, ivory for another player's. */
+  owners?: readonly Owner[];
 }>();
 const emit = defineEmits<{ landed: [number: number] }>();
 
@@ -59,15 +63,16 @@ const pockets = computed(() =>
     };
   }),
 );
-/** The covered pockets' edge, a thin arc outside each. */
-const lit = computed(() =>
-  [...(props.covered ?? [])].map((n) => {
-    const from = at((n - 0.45) * step.value, POCKET_OUT + 2.2);
-    const to = at((n + 0.45) * step.value, POCKET_OUT + 2.2);
-    return { n, d: `M ${from.x} ${from.y} A ${POCKET_OUT + 2.2} ${POCKET_OUT + 2.2} 0 0 1 ${to.x} ${to.y}` };
+/** The owned pockets' band, an arc outside each, edge to edge so a territory reads as one stretch. */
+const BAND = POCKET_OUT + 2.1;
+const bands = computed(() =>
+  (props.owners ?? []).flatMap((owner, n) => {
+    if (!owner) return [];
+    const from = at((n - 0.5) * step.value, BAND);
+    const to = at((n + 0.5) * step.value, BAND);
+    return [{ n, owner, d: `M ${from.x} ${from.y} A ${BAND} ${BAND} 0 0 1 ${to.x} ${to.y}` }];
   }),
 );
-const arms = [0, 90, 180, 270];
 
 /** Where the ball came to rest, once it has: that pocket is ringed. */
 const restingOn = ref<number | null>(null);
@@ -225,10 +230,6 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
           <stop offset="0" style="stop-color: var(--casino-wood)" />
           <stop offset="0.85" style="stop-color: var(--casino-wood-deep)" />
         </radialGradient>
-        <radialGradient id="roulette-brass" cx="0.35" cy="0.3" r="0.8">
-          <stop offset="0" style="stop-color: var(--casino-brass)" />
-          <stop offset="1" style="stop-color: var(--casino-brass-deep)" />
-        </radialGradient>
         <radialGradient id="roulette-ball" cx="0.35" cy="0.3" r="0.75">
           <stop offset="0" style="stop-color: var(--casino-ivory)" />
           <stop offset="1" style="stop-color: var(--ui-text-dimmed)" />
@@ -277,25 +278,17 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
           {{ p.n }}
         </text>
         <path
-          v-for="c in lit"
-          :key="`c${c.n}`"
-          :d="c.d"
+          v-for="b in bands"
+          :key="`b${b.n}`"
+          :d="b.d"
           fill="none"
-          class="stroke-(--ui-secondary)"
-          stroke-width="1.6"
-          stroke-linecap="round"
+          :class="b.owner === 'mine' ? 'stroke-(--ui-secondary)' : 'stroke-(--casino-ivory)/55'"
+          stroke-width="2.6"
         />
         <path v-if="restingAt" :d="restingAt" fill="none" class="stroke-(--casino-brass)" stroke-width="1.1" />
 
         <circle :r="POCKET_IN" fill="url(#roulette-cone)" />
         <circle :r="POCKET_IN" fill="none" class="stroke-(--casino-brass)" stroke-width="0.8" />
-        <circle r="40" fill="none" class="stroke-(--casino-brass-deep)/60" stroke-width="0.5" />
-        <g v-for="angle in arms" :key="angle" :transform="`rotate(${angle})`">
-          <line y1="-6" y2="-24" class="stroke-(--casino-brass)" stroke-width="2.4" stroke-linecap="round" />
-          <circle cy="-25" r="2.6" fill="url(#roulette-brass)" />
-        </g>
-        <circle r="9" fill="url(#roulette-brass)" />
-        <circle r="3.2" class="fill-(--casino-brass-deep)" />
       </g>
 
       <!-- The ball. -->
@@ -303,6 +296,13 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
         <circle r="3.6" fill="url(#roulette-ball)" class="ball" />
       </g>
     </svg>
+    <!-- The dish in the middle: the clock, the call, the number the ball stopped on. -->
+    <div
+      class="absolute inset-[27%] grid place-items-center rounded-full bg-default/85 text-center shadow-(--neu-in)"
+      dir="auto"
+    >
+      <slot />
+    </div>
   </div>
 </template>
 

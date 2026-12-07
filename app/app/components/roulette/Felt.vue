@@ -1,19 +1,25 @@
 <script setup lang="ts">
 import type { Account } from '@solana/kit';
 import { type Bet, type Board, countryFromBytes, flagEmoji } from '@solucky/client';
+import type { Owner } from '~/utils/roulette';
 
 /**
- * The roulette's table: its numbers on green felt, ten to a row, in the
- * wheel's colors (0 green, then red and black in turn), read left to right in
- * every language. Each number shows its top stake as a chip in the color of
+ * The roulette's table: its numbers on green felt, ten to a row, read left
+ * to right in every language, each with a pip of its pocket's color (0
+ * green, then red and black in turn). Each number is tinted by whose it is,
+ * as the wheel's band shows it: gold where the bet that wins if the ball
+ * stops there is yours, ivory where it is another player's. Each number shows its top stake as a chip in the color of
  * the wallet that leads it (yours ringed in ivory, a count when several share
  * the lead), a mark when your own stake there is behind, and a dashed edge
  * with what your chips are about to add. Tap a number to add the selected
  * chip to it, or an outside bet under the numbers (thirds, halves, even,
  * red, black, odd) to add it to every number of the area (`add`). The drawn
- * number gets the ball, and the winning number a brass ring. On a touch
- * screen the finger hides the small cells, so the one pressed shows its
- * number over it, as a phone's keyboard shows a key.
+ * number gets the ball, and the winning number a brass ring. The numbers
+ * where the chip in hand would win the most of the wheel get a dashed brass
+ * edge (`best`); a mouse over a number tells the table (`hover`), which shows what
+ * you would own with it. On a touch screen the finger hides the small cells,
+ * so the one pressed shows its number over it, with your chance there, as a
+ * phone's keyboard shows a key.
  */
 const props = defineProps<{
   ring: number;
@@ -29,10 +35,17 @@ const props = defineProps<{
   /** Where the ball rests, and the bet closest to it, of the last spin. */
   drawn: number | null;
   winning: number | null;
+  /** Whose each number is, and your chance on each with the chip in hand added (`null` until it is known). */
+  owners: readonly Owner[];
+  chances: readonly number[] | null;
+  /** The numbers where the chip in hand wins the most of the wheel. */
+  best: ReadonlySet<number>;
 }>();
-const emit = defineEmits<{ add: [numbers: number[]] }>();
+const emit = defineEmits<{ add: [numbers: number[]]; hover: [n: number | null] }>();
 const { t } = useI18n();
 const { named } = useWho();
+const intl = useIntlLocale();
+const percent = computed(() => new Intl.NumberFormat(intl.value, { style: 'percent', maximumFractionDigits: 0 }));
 
 /** The other wallets' chip colors, all semantic: each wallet keeps one. */
 const TONES = ['var(--ui-primary)', 'var(--ui-info)', 'var(--ui-success)', 'var(--ui-warning)', 'var(--ui-error)'];
@@ -57,6 +70,8 @@ const cells = computed(() =>
       state,
       who,
       chip: chipLabel(top),
+      owner: props.owners[n] ?? null,
+      tip: props.chances ? `${n} · ${percent.value.format(props.chances[n] ?? 0)}` : String(n),
       tone: leader && state === null ? TONES[chipTone(leader.owner, TONES.length)] : undefined,
       label: pending
         ? t('roulette.selected', { number, stake: formatSol(pending, 4) })
@@ -87,6 +102,10 @@ const areas = computed(() =>
 function press(numbers: number[]) {
   if (props.open) emit('add', numbers);
 }
+
+function enter(event: PointerEvent, n: number) {
+  if (props.open && event.pointerType === 'mouse') emit('hover', n);
+}
 </script>
 
 <template>
@@ -96,6 +115,7 @@ function press(numbers: number[]) {
       role="group"
       :aria-label="t('roulette.table', { max: formatNumber(props.ring - 1) })"
       @touchstart.passive="() => {}"
+      @pointerleave="emit('hover', null)"
     >
       <button
         v-for="cell in cells"
@@ -103,15 +123,22 @@ function press(numbers: number[]) {
         type="button"
         class="cell"
         :class="[
-          `cell-${cell.color}`,
-          { free: props.open, pending: cell.pending > 0n, winning: cell.n === props.winning },
+          cell.owner && `owner-${cell.owner}`,
+          {
+            free: props.open,
+            pending: cell.pending > 0n,
+            winning: cell.n === props.winning,
+            best: props.open && !cell.pending && props.best.has(cell.n),
+          },
         ]"
         :aria-label="cell.label"
         :aria-disabled="!props.open"
         :title="cell.who || undefined"
-        :data-n="cell.n"
+        :data-tip="cell.tip"
         @click="press([cell.n])"
+        @pointerenter="enter($event, cell.n)"
       >
+        <span class="pip" :class="`pip-${cell.color}`" aria-hidden="true" />
         <span class="number font-mono">{{ cell.n }}</span>
         <Transition name="chip">
           <span
@@ -172,22 +199,71 @@ function press(numbers: number[]) {
   aspect-ratio: 1;
   place-items: center;
   border-radius: 0.35rem;
+  background: var(--casino-felt);
   color: var(--casino-ivory);
   transition:
+    background-color 0.35s,
     filter 0.2s,
     transform 0.2s var(--ease-spring);
 }
 
+/* Beside the wheel, a little wider than tall, so the table and its dock fit the screen. */
+@media (min-width: 64rem) {
+  .cell {
+    aspect-ratio: 6 / 5;
+  }
+}
+
+/* Whose the number is: the wheel's band, washed into the felt. */
+.cell.owner-mine {
+  background: color-mix(in oklab, var(--ui-secondary) 30%, var(--casino-felt));
+}
+
+.cell.owner-other {
+  background: color-mix(in oklab, var(--casino-ivory) 12%, var(--casino-felt));
+}
+
+/* The pocket's color, a pip in the corner. */
+.pip {
+  position: absolute;
+  top: 9%;
+  left: 9%;
+  width: 16%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--casino-ivory) 45%, transparent);
+}
+
+.pip-red,
 .cell-red {
   background: var(--casino-red);
 }
 
+.pip-black,
 .cell-black {
   background: var(--casino-black);
 }
 
-.cell-green {
+.pip-green {
   background: var(--casino-green);
+}
+
+/* Where the chip in hand wins the most of the wheel: a dashed brass edge (the last winner's is solid). */
+.cell.best {
+  outline: 2px dashed var(--casino-brass);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cell.best {
+    animation: best 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes best {
+  50% {
+    outline-color: color-mix(in oklab, var(--casino-brass) 30%, transparent);
+  }
 }
 
 .cell.free {
@@ -211,7 +287,7 @@ function press(numbers: number[]) {
 /* The number under the finger, above it while pressed. Safari only applies :active with a touch listener (on the grid). */
 @media (hover: none) {
   .cell.free:active::after {
-    content: attr(data-n);
+    content: attr(data-tip);
     position: absolute;
     bottom: calc(100% + 0.5rem);
     left: 50%;
@@ -219,13 +295,14 @@ function press(numbers: number[]) {
     min-width: 3rem;
     padding: 0.4rem 0.6rem;
     border-radius: 0.8rem;
-    background: inherit;
+    background: var(--casino-felt-deep);
     color: var(--casino-ivory);
     font-family: var(--font-mono);
     font-size: 1.5rem;
     font-weight: 600;
     line-height: 1;
     text-align: center;
+    white-space: nowrap;
     translate: -50% 0;
     box-shadow:
       0 0 0 2px var(--casino-ivory),

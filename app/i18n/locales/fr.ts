@@ -683,7 +683,6 @@ const fr: Dict = {
     tied: '{number}, tes ◎{stake} partagent la tête',
     outbid: '{number}, tes ◎{mine} sont derrière ◎{stake}',
     selected: '{number}, ◎{stake} dans tes jetons',
-    slip: 'Tes jetons',
     tapHint: 'Choisissez un jeton, puis touchez le tapis.',
     hint: 'Choisis un jeton, puis touche des numéros, une section ou une couleur : chaque touche ajoute le jeton à chaque numéro couvert. Le numéro misé le plus proche de la bille, autour de la roue, gagne. Sur ce numéro, la mise la plus élevée remporte le lot, et les mises les plus élevées à égalité se le partagent.',
     place: 'Miser ◎{price}',
@@ -693,10 +692,20 @@ const fr: Dict = {
     placed: 'Tes ◎{amount} sont sur la table.',
     clear: 'Effacer',
     undo: 'Annuler',
+    lost: 'Mise la plus proche : le {number}, pas la tienne. Ta chance était de {chance}.',
+    takes: 'Mise la plus proche : le {number}. {who} remporte ◎{prize}',
+    repeat: 'Rejouer la dernière mise',
+    double: 'Doubler',
+    best: 'Meilleure place',
+    bestHint:
+      'Place ton jeton là où il gagne la plus grande part de la roue en ce moment ; des mises plus tardives peuvent changer cela.',
+    preview: '{number} : {chance} de chance',
+    territory:
+      'Chaque numéro prend la teinte de la mise qui gagne si la bille s’y arrête : or si c’est la tienne, ivoire si c’est celle d’un autre joueur.',
+    watch: 'Voir le tour',
     chips: 'Jeton',
     chip: 'Jeton de ◎{amount}',
     custom: 'Autre montant (SOL)',
-    onNumbers: '◎{total} sur {n} numéro | ◎{total} sur {n} numéros',
     deposit: 'Comprend un dépôt de ◎{rent} pour ta mise, rendu après le tirage.',
     leading: 'En tête',
     sharing: 'En tête à égalité',
@@ -714,6 +723,7 @@ const fr: Dict = {
     everyMinute: 'Chaque minute',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     stats: {
+      tab: 'Tours',
       title: 'Les tours en chiffres',
       from: 'Sur le dernier tour | Sur les {n} derniers tours',
       empty: 'Les chiffres s’affichent ici une fois que la bille s’est arrêtée quelques fois.',

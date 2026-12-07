@@ -692,7 +692,6 @@ const en = {
     tied: '{number}, your ◎{stake} shares the lead',
     outbid: '{number}, your ◎{mine} is behind ◎{stake}',
     selected: '{number}, ◎{stake} in your chips',
-    slip: 'Your chips',
     tapHint: 'Pick a chip, then tap the felt.',
     hint: 'Pick a chip, then tap numbers, a section or a colour: each tap adds the chip to every number it covers. The number with a bet closest to the ball, around the wheel, wins. On it, the highest stake takes the prize, and equal highest stakes split it.',
     place: 'Place ◎{price}',
@@ -702,10 +701,21 @@ const en = {
     placed: 'Your ◎{amount} is on the table.',
     clear: 'Clear',
     undo: 'Undo',
+    /** Under the wheel, after a spin you had bets on and did not win. */
+    lost: 'Closest bet: {number}, not yours. Your chance was {chance}.',
+    takes: 'Closest bet: {number}. {who} takes ◎{prize}',
+    repeat: 'Repeat last bet',
+    double: 'Double',
+    best: 'Best spot',
+    bestHint: 'Adds your chip where it wins the most of the wheel right now; later bets can change it.',
+    preview: '{number}: {chance} chance',
+    /** Over your chance, in the dock's help: the wheel's band and the felt's tints. */
+    territory:
+      'Each number is tinted by the bet that wins if the ball stops there: gold where it is yours, ivory where it is another player’s.',
+    watch: 'Watch the spin',
     chips: 'Chip',
     chip: '◎{amount} chip',
     custom: 'Other amount (SOL)',
-    onNumbers: '◎{total} on {n} number | ◎{total} on {n} numbers',
     deposit: 'Includes a ◎{rent} deposit for your bet, returned after the draw.',
     leading: 'Leading',
     sharing: 'Sharing the lead',
@@ -724,6 +734,7 @@ const en = {
     everyMinute: 'Every minute',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
+      tab: 'Spins',
       title: 'Spins in numbers',
       from: 'From the last spin | From the last {n} spins',
       empty: 'The numbers show up here once the ball has stopped a few times.',

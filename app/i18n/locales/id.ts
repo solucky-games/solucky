@@ -679,7 +679,6 @@ const id: Dict = {
     tied: '{number}, ◎{stake} milikmu ikut memimpin',
     outbid: '{number}, ◎{mine} milikmu tertinggal dari ◎{stake}',
     selected: '{number}, ◎{stake} di chip-mu',
-    slip: 'Chip-mu',
     tapHint: 'Pilih chip, lalu ketuk meja.',
     hint: 'Pilih chip, lalu ketuk angka, satu bagian, atau satu warna: setiap ketukan menambahkan chip itu ke setiap angka yang dicakupnya. Angka yang dipasangi taruhan dan paling dekat dengan bola, mengelilingi roda, yang menang. Di angka itu, taruhan tertinggi mendapat hadiahnya, dan taruhan tertinggi yang sama besar membaginya.',
     place: 'Pasang ◎{price}',
@@ -689,10 +688,20 @@ const id: Dict = {
     placed: '◎{amount} milikmu sudah di meja.',
     clear: 'Hapus',
     undo: 'Urungkan',
+    lost: 'Taruhan terdekat: {number}, bukan milik Anda. Peluang Anda {chance}.',
+    takes: 'Taruhan terdekat: {number}. {who} mendapat ◎{prize}',
+    repeat: 'Ulangi taruhan terakhir',
+    double: 'Gandakan',
+    best: 'Tempat terbaik',
+    bestHint:
+      'Menaruh chip Anda di tempat yang saat ini memenangkan bagian roda terbesar; taruhan yang datang kemudian bisa mengubahnya.',
+    preview: '{number}: peluang {chance}',
+    territory:
+      'Setiap angka diwarnai menurut taruhan yang menang jika bola berhenti di sana: emas jika milik Anda, gading jika milik pemain lain.',
+    watch: 'Tonton putarannya',
     chips: 'Chip',
     chip: 'Chip ◎{amount}',
     custom: 'Jumlah lain (SOL)',
-    onNumbers: '◎{total} di {n} angka',
     deposit: 'Termasuk deposit ◎{rent} untuk taruhanmu, dikembalikan setelah undian.',
     leading: 'Memimpin',
     sharing: 'Ikut memimpin',
@@ -710,6 +719,7 @@ const id: Dict = {
     everyMinute: 'Setiap menit',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     stats: {
+      tab: 'Putaran',
       title: 'Putaran dalam angka',
       from: 'Dari {n} putaran terakhir',
       empty: 'Angka-angkanya muncul di sini setelah bola berhenti beberapa kali.',

@@ -685,7 +685,6 @@ const de: Dict = {
     tied: '{number}, deine ◎{stake} teilen sich die Führung',
     outbid: '{number}, deine ◎{mine} liegen hinter ◎{stake}',
     selected: '{number}, ◎{stake} unter deinen Chips',
-    slip: 'Deine Chips',
     tapHint: 'Wähle einen Chip und tippe dann auf den Tisch.',
     hint: 'Wähle einen Chip und tippe dann auf Zahlen, einen Abschnitt oder eine Farbe: Jedes Tippen legt den Chip auf jede abgedeckte Zahl. Die Zahl mit einem Einsatz, die der Kugel rund um das Rad am nächsten liegt, gewinnt. Auf ihr erhält der höchste Einsatz den Gewinn, und gleich hohe Höchsteinsätze teilen ihn sich.',
     place: '◎{price} setzen',
@@ -695,10 +694,20 @@ const de: Dict = {
     placed: 'Deine ◎{amount} liegen auf dem Tisch.',
     clear: 'Leeren',
     undo: 'Rückgängig',
+    lost: 'Nächstgelegener Einsatz: {number}, nicht deiner. Deine Chance lag bei {chance}.',
+    takes: 'Nächstgelegener Einsatz: {number}. {who} erhält ◎{prize}',
+    repeat: 'Letzten Einsatz wiederholen',
+    double: 'Verdoppeln',
+    best: 'Bester Platz',
+    bestHint:
+      'Setzt deinen Chip dorthin, wo er gerade den größten Teil des Rads gewinnt; spätere Einsätze können das ändern.',
+    preview: '{number}: {chance} Chance',
+    territory:
+      'Jede Zahl ist in der Farbe des Einsatzes getönt, der gewinnt, wenn die Kugel dort liegen bleibt: Gold für deinen, Elfenbein für den eines anderen Spielers.',
+    watch: 'Drehung ansehen',
     chips: 'Chip',
     chip: 'Chip zu ◎{amount}',
     custom: 'Anderer Betrag (SOL)',
-    onNumbers: '◎{total} auf {n} Zahl | ◎{total} auf {n} Zahlen',
     deposit: 'Enthält eine Kaution von ◎{rent} für deinen Einsatz, die du nach der Ziehung zurückbekommst.',
     leading: 'In Führung',
     sharing: 'Geteilte Führung',
@@ -716,6 +725,7 @@ const de: Dict = {
     everyMinute: 'Jede Minute',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     stats: {
+      tab: 'Drehungen',
       title: 'Die Drehungen in Zahlen',
       from: 'Aus der letzten Drehung | Aus den letzten {n} Drehungen',
       empty: 'Die Zahlen erscheinen hier, sobald die Kugel ein paarmal liegen geblieben ist.',

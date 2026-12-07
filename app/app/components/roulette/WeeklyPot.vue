@@ -2,7 +2,7 @@
 import { DAY_MS, GameKind, periodOf } from '@solucky/client';
 
 /**
- * The roulette's weekly pot, in its header: what it holds, and when it pays. From Monday to
+ * The roulette's weekly pot, in the table's strip: what it holds, and when it pays. From Monday to
  * Friday it only grows, with the clock to the weekend; on Saturday and
  * Sunday (UTC) each draw has one chance in the rounds the weekend has left
  * to pay 90% of it to that round's winners, and the last round always does.
@@ -29,7 +29,7 @@ const live = computed(() => weekly.value.left !== null);
         {{ t('roulette.weekly.title') }}
       </p>
     </UTooltip>
-    <p class="readout mt-1.5 text-3xl leading-none" dir="ltr">◎{{ formatSol(Math.round(potShown), 3) }}</p>
+    <p class="readout mt-1 text-2xl leading-none sm:text-3xl" dir="ltr">◎{{ formatSol(Math.round(potShown), 3) }}</p>
     <p v-if="weekly.left !== null" class="mt-2 max-w-64 text-xs text-pretty text-highlighted">
       {{
         weekly.left === 1
