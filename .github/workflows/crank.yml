@@ -46,5 +46,6 @@ jobs:
           SOLANA_WS_URL: ${{ vars.SOLANA_WS_URL }}
           SOLANA_AUTH_TOKEN: ${{ secrets.SOLANA_AUTH_TOKEN }}
           SOLANA_KEYPAIR_JSON: ${{ secrets.SOLANA_KEYPAIR_JSON }}
+          SOLUCKY_PROGRAM_ID: ${{ vars.SOLUCKY_PROGRAM_ID }}
           SOLUCKY_APP_URL: ${{ vars.SOLUCKY_APP_URL }}
           SOLUCKY_PUSH_SECRET: ${{ secrets.SOLUCKY_PUSH_SECRET }}
