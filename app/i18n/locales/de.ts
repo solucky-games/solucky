@@ -676,6 +676,8 @@ const de: Dict = {
     closestWins:
       'Nächstgelegener Einsatz: {number}. Der höchste Einsatz darauf erhält ◎{prize} | Nächstgelegener Einsatz: {number}. {n} Höchsteinsätze erhalten je ◎{prize}',
     weeklyWon: 'Davon ◎{amount} aus dem Wochenpot',
+    paid: 'An deine Wallet ausgezahlt.',
+    paying: 'Wird an deine Wallet ausgezahlt, sobald die Runde abgewickelt ist.',
     table: 'Roulettetisch, Zahlen 0 bis {max}',
     free: '{number}, keine Einsätze',
     taken: '{number}, höchster Einsatz ◎{stake} von {who}',

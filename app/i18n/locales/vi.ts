@@ -666,6 +666,8 @@ const vi: Dict = {
     landed: 'Viên bi dừng ở số {number}',
     closestWins: 'Cược gần nhất: số {number}. Số cược cao nhất: {n}, mỗi cược nhận ◎{prize}',
     weeklyWon: 'Bao gồm ◎{amount} từ quỹ thưởng tuần',
+    paid: 'Đã trả vào ví của bạn.',
+    paying: 'Sẽ trả vào ví của bạn khi vòng được tất toán.',
     table: 'Bàn roulette, các số từ 0 đến {max}',
     free: 'Số {number}, chưa có cược',
     taken: 'Số {number}, mức cược cao nhất ◎{stake} của {who}',

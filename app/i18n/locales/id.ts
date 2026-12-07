@@ -670,6 +670,8 @@ const id: Dict = {
     landed: 'Bola berhenti di {number}',
     closestWins: 'Taruhan terdekat: {number}. Tiap taruhan tertinggi ({n}) mendapat ◎{prize}',
     weeklyWon: 'Termasuk ◎{amount} dari pot mingguan',
+    paid: 'Dibayarkan ke dompet Anda.',
+    paying: 'Dibayarkan ke dompet Anda saat ronde diselesaikan.',
     table: 'Meja rolet, angka 0 sampai {max}',
     free: '{number}, belum ada taruhan',
     taken: '{number}, taruhan tertinggi ◎{stake} oleh {who}',

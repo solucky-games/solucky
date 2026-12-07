@@ -642,6 +642,8 @@ const zhcn: Dict = {
     landed: '小球停在了 {number}',
     closestWins: '最接近的下注：{number}。{n} 个最高注额各赢得 ◎{prize}',
     weeklyWon: '其中 ◎{amount} 来自周奖池',
+    paid: '已支付到你的钱包。',
+    paying: '该期结算后支付到你的钱包。',
     table: '轮盘桌，号码从 0 到 {max}',
     free: '{number}，无人下注',
     taken: '{number}，最高注额 ◎{stake}，来自 {who}',

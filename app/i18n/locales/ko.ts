@@ -663,6 +663,8 @@ const ko: Dict = {
     landed: '공이 {number}에서 멈췄어요',
     closestWins: '가장 가까운 베팅: {number}번. 최고 베팅액 {n}건이 각각 ◎{prize} 획득',
     weeklyWon: '주간 상금 ◎{amount} 포함',
+    paid: '지갑으로 지급됐어요.',
+    paying: '라운드가 정산되면 지갑으로 지급돼요.',
     table: '룰렛 테이블, 0부터 {max}까지의 번호',
     free: '{number}, 베팅 없음',
     taken: '{number}, 최고 베팅액 ◎{stake}, {who}',

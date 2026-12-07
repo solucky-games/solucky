@@ -674,6 +674,8 @@ const fr: Dict = {
     closestWins:
       'Mise la plus proche : le {number}. Sa mise la plus élevée remporte ◎{prize} | Mise la plus proche : le {number}. Ses {n} mises les plus élevées remportent ◎{prize} chacune',
     weeklyWon: 'Dont ◎{amount} de la cagnotte hebdomadaire',
+    paid: 'Versé sur ton portefeuille.',
+    paying: 'Versé sur ton portefeuille quand la manche est réglée.',
     table: 'Table de roulette, numéros de 0 à {max}',
     free: '{number}, aucune mise',
     taken: '{number}, mise la plus élevée de ◎{stake}, par {who}',

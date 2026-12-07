@@ -667,6 +667,8 @@ const tr: Dict = {
     closestWins:
       'En yakın bahis: {number}. En yüksek bahis ◎{prize} alıyor | En yakın bahis: {number}. En yüksek {n} bahsin her biri ◎{prize} alıyor',
     weeklyWon: 'Haftalık havuzdan gelen ◎{amount} dahil',
+    paid: 'Cüzdanınıza ödendi.',
+    paying: 'Tur sonuçlandırıldığında cüzdanınıza ödenir.',
     table: 'Rulet masası, 0 ile {max} arası sayılar',
     free: '{number}, bahis yok',
     taken: '{number}, en yüksek bahis ◎{stake}, {who}',

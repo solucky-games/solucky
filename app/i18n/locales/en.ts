@@ -682,6 +682,9 @@ const en = {
     closestWins:
       'Closest bet: {number}. Its top stake takes ◎{prize} | Closest bet: {number}. {n} top stakes take ◎{prize} each',
     weeklyWon: 'Including ◎{amount} from the weekly pot',
+    /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
+    paid: 'Paid to your wallet.',
+    paying: 'Paid to your wallet when the round is settled.',
     table: 'Roulette table, numbers 0 to {max}',
     free: '{number}, no bets',
     taken: '{number}, top stake ◎{stake} by {who}',

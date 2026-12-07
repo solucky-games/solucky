@@ -673,6 +673,8 @@ const pt: Dict = {
     closestWins:
       'Aposta mais próxima: {number}. A maior aposta nele leva ◎{prize} | Aposta mais próxima: {number}. As {n} maiores apostas levam ◎{prize} cada',
     weeklyWon: 'Inclui ◎{amount} do pote semanal',
+    paid: 'Pago na sua carteira.',
+    paying: 'Pago na sua carteira quando a rodada for liquidada.',
     table: 'Mesa de roleta, números de 0 a {max}',
     free: '{number}, sem apostas',
     taken: '{number}, maior aposta de ◎{stake}, por {who}',

@@ -673,6 +673,8 @@ const es: Dict = {
     closestWins:
       'Apuesta más cercana: el {number}. Su apuesta más alta se lleva ◎{prize} | Apuesta más cercana: el {number}. Sus {n} apuestas más altas se llevan ◎{prize} cada una',
     weeklyWon: 'Incluye ◎{amount} del pozo semanal',
+    paid: 'Pagado a tu billetera.',
+    paying: 'Se paga a tu billetera cuando se liquida la ronda.',
     table: 'Mesa de ruleta, números del 0 al {max}',
     free: '{number}, sin apuestas',
     taken: '{number}, apuesta más alta de ◎{stake}, de {who}',

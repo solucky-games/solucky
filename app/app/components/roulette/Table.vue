@@ -267,6 +267,8 @@ watch([period, myBet], ([p, bet]) => {
 });
 
 const cheered = new Set<string>();
+/** The last spin you won, once the ball has stopped on it: its block under the wheel says so. */
+const won = ref<string | null>(null);
 function onLanded() {
   if (!lastDrawn.value) return;
   landedKey.value = lastDrawn.value.address;
@@ -279,6 +281,7 @@ watch([shown, outcome], ([r, result]) => {
   const n = r.data.winningNumber;
   const mine = staked.get(r.data.period)?.[n] ?? 0n;
   if (!address.value || mine === 0n || mine !== result.top[n]) return;
+  won.value = r.address;
   sound.play('pot');
   burst.value?.fire(40, false);
   toast.add({
@@ -348,6 +351,34 @@ const call = computed(() => {
 
           <div class="min-h-[4.5rem] text-center" aria-live="polite">
             <p v-if="spinning || landing" class="kicker text-secondary">{{ t('roulette.spinning') }}</p>
+            <!-- Your win: what you get, where it goes, and a way to tell it. -->
+            <template v-else-if="shown && won === shown.address">
+              <p class="kicker text-[0.6rem]">
+                {{ t('roulette.last') }} · {{ roundTitle(shown.data.kind, shown.data.period) }}
+              </p>
+              <p class="mt-1 flex items-center justify-center gap-2">
+                <UIcon name="i-lucide-trophy" class="size-6 shrink-0 text-secondary" />
+                <span class="text-lucky text-2xl font-medium">
+                  {{ t('reveal.youWon', { amount: formatSol(shown.data.payout, 3) }) }}
+                </span>
+              </p>
+              <p class="text-sm text-pretty text-muted">
+                {{ t('roulette.landed', { number: formatNumber(shown.data.drawnNumber) }) }} ·
+                {{ t(shown.data.status === RoundStatus.Settled ? 'roulette.paid' : 'roulette.paying') }}
+              </p>
+              <p v-if="outcome && outcome.weekly > 0n" class="text-sm text-secondary">
+                {{ t('roulette.weeklyWon', { amount: formatSol(outcome.weekly, 3) }) }}
+              </p>
+              <ShareButton
+                :path="localePath(roundPath(shown.data.kind, shown.data.period))"
+                :text="t('reveal.youWon', { amount: formatSol(shown.data.payout, 3) })"
+                :label="t('share.label')"
+                size="sm"
+                color="secondary"
+                variant="soft"
+                class="mt-3"
+              />
+            </template>
             <template v-else-if="shown">
               <p class="kicker text-[0.6rem]">
                 {{ t('roulette.last') }} · {{ roundTitle(shown.data.kind, shown.data.period) }}

@@ -673,6 +673,8 @@ const nl: Dict = {
     closestWins:
       'Dichtstbijzijnde inzet: {number}. De hoogste inzet erop wint ◎{prize} | Dichtstbijzijnde inzet: {number}. {n} hoogste inzetten winnen elk ◎{prize}',
     weeklyWon: 'Inclusief ◎{amount} uit de weekpot',
+    paid: 'Uitbetaald naar je wallet.',
+    paying: 'Wordt naar je wallet uitbetaald zodra de ronde is afgewikkeld.',
     table: 'Roulettetafel, getallen 0 tot {max}',
     free: '{number}, geen inzetten',
     taken: '{number}, hoogste inzet ◎{stake} van {who}',

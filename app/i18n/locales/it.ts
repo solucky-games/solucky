@@ -674,6 +674,8 @@ const it: Dict = {
     closestWins:
       'Puntata più vicina: il numero {number}. La sua puntata più alta si aggiudica ◎{prize} | Puntata più vicina: il numero {number}. Le {n} puntate più alte si aggiudicano ◎{prize} ciascuna',
     weeklyWon: 'Di cui ◎{amount} dal montepremi settimanale',
+    paid: 'Pagato sul tuo wallet.',
+    paying: 'Pagato sul tuo wallet quando il round viene liquidato.',
     table: 'Tavolo della roulette, numeri da 0 a {max}',
     free: '{number}, nessuna puntata',
     taken: '{number}, puntata più alta ◎{stake} di {who}',

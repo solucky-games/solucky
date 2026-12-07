@@ -665,6 +665,8 @@ const ja: Dict = {
     landed: 'ボールは{number}で止まりました',
     closestWins: '最も近いベット：{number}。最高額のベット（{n}口）がそれぞれ◎{prize}を獲得',
     weeklyWon: 'うち◎{amount}は週間ポットから',
+    paid: 'ウォレットに支払われました。',
+    paying: 'ラウンドの精算後、ウォレットに支払われます。',
     table: 'ルーレットテーブル、0から{max}までの番号',
     free: '{number}、ベットなし',
     taken: '{number}、最高額は{who}の◎{stake}',
