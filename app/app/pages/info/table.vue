@@ -76,11 +76,7 @@ const rules = computed(() => RULES[game.value].map((key) => t(key, { s: TURN_SEC
       <UContainer>
         <LandingSectionHead :tag="t('home.how.tag')" :title="name" />
         <ol class="reveal-stagger mx-auto grid max-w-2xl gap-5">
-          <li
-            v-for="(rule, i) in rules"
-            :key="i"
-            class="flex gap-5 rounded-[2rem] bg-default p-6 shadow-(--neu)"
-          >
+          <li v-for="(rule, i) in rules" :key="i" class="flex gap-5 rounded-[2rem] bg-default p-6 shadow-(--neu)">
             <span class="font-mono text-sm text-dimmed" dir="ltr">0{{ i + 1 }}</span>
             <p class="text-pretty text-muted">{{ rule }}</p>
           </li>

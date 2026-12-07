@@ -10,12 +10,13 @@ export type Cluster = 'mainnet' | 'devnet' | 'testnet' | 'localnet';
 
 /**
  * Each cluster's endpoint when the site sets none. Solana's public Mainnet
- * endpoint refuses browsers (HTTP 403), so Mainnet goes through the site's
- * own proxy (server/api/rpc.post.ts), which has no websocket.
+ * endpoint refuses browsers (HTTP 403) and the public Devnet one rate-limits
+ * each visitor (HTTP 429), so both go through the site's own proxy
+ * (server/api/rpc.post.ts, to `NUXT_RPC_UPSTREAM`), which has no websocket.
  */
 const CLUSTERS: Record<Cluster, { rpcUrl: string; label: string; explorerQuery: string }> = {
   mainnet: { rpcUrl: '/api/rpc', label: 'Mainnet', explorerQuery: '' },
-  devnet: { rpcUrl: 'https://api.devnet.solana.com', label: 'Devnet', explorerQuery: '?cluster=devnet' },
+  devnet: { rpcUrl: '/api/rpc', label: 'Devnet', explorerQuery: '?cluster=devnet' },
   testnet: { rpcUrl: 'https://api.testnet.solana.com', label: 'Testnet', explorerQuery: '?cluster=testnet' },
   localnet: {
     rpcUrl: 'http://127.0.0.1:8899',

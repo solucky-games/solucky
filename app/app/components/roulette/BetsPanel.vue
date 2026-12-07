@@ -2,9 +2,10 @@
 import { countryFromBytes, flagEmoji } from '@solucky/client';
 
 /**
- * The bets of the roulette's round on sale: the connected wallet's stakes,
- * number by number, each with where it stands (leading its number, sharing
- * the lead or behind), then every player's bet as it lands.
+ * Beside the roulette's table, in two tabs: the bets of the round on sale
+ * (the connected wallet's stakes, number by number, each with where it
+ * stands: leading its number, sharing the lead or behind; then every
+ * player's bet as it lands), and the past spins in numbers.
  */
 const { t } = useI18n();
 const { named } = useWho();
@@ -12,6 +13,12 @@ const intl = useIntlLocale();
 const { board, bets, myStakes, myChance, loading } = useLottery();
 const { address, connected } = useWallet();
 const { explorer } = useSolana();
+
+const tab = ref<'bets' | 'spins'>('bets');
+const tabs = computed(() => [
+  { label: t('stat.bets'), value: 'bets', badge: bets.value.length || undefined },
+  { label: t('roulette.stats.tab'), value: 'spins' },
+]);
 
 /** Your stakes, the highest first. */
 const stakes = computed(() =>
@@ -45,8 +52,10 @@ const rows = computed(() =>
 
 <template>
   <LotterySurface>
-    <div class="flex h-full flex-col gap-7 p-5 sm:p-7">
-      <section>
+    <div class="flex h-full flex-col gap-6 p-5 sm:p-7">
+      <UTabs v-model="tab" :items="tabs" :content="false" variant="pill" size="sm" color="neutral" />
+      <RouletteSpins v-if="tab === 'spins'" />
+      <section v-if="tab === 'bets'">
         <header class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 class="kicker flex items-center gap-2">
             <UIcon name="i-lucide-coins" class="size-4 text-primary" />
@@ -70,19 +79,22 @@ const rows = computed(() =>
           </li>
         </ul>
         <p v-else class="mt-4 text-sm text-pretty text-muted">
-          {{ connected ? t('roulette.yourNone') : t('tickets.connect') }}
+          {{ connected ? t('roulette.yourNone') : t('roulette.connect') }}
         </p>
       </section>
 
-      <section class="flex min-h-0 flex-1 flex-col">
+      <section v-if="tab === 'bets'" class="flex min-h-0 flex-1 flex-col">
         <h2 class="kicker mb-3 flex items-center gap-2">
           <span class="live-dot" aria-hidden="true" />
           {{ t('stat.bets') }}
           <span class="ms-auto font-mono tabular-nums" dir="ltr">{{ formatNumber(rows.length) }}</span>
         </h2>
-        <!-- The list scrolls in its well and never makes the panel taller (see LotteryTicketsPanel). -->
-        <div class="relative h-80 lg:h-auto lg:min-h-72 lg:flex-1">
-          <div class="absolute inset-0 overflow-y-auto overscroll-contain rounded-[1.25rem] p-2.5 shadow-(--neu-in-sm)">
+        <!-- On a phone the well is as tall as its bets, up to a point, then scrolls. Wider, it fills what the
+             column has left beside the table and scrolls in it, never making the panel taller. -->
+        <div class="lg:relative lg:min-h-28 lg:flex-1">
+          <div
+            class="max-h-80 overflow-y-auto overscroll-contain rounded-[1.25rem] p-2.5 shadow-(--neu-in-sm) lg:absolute lg:inset-0 lg:max-h-none"
+          >
             <div v-if="loading" class="space-y-2 p-1">
               <USkeleton v-for="i in 6" :key="i" class="h-5 w-full" />
             </div>
@@ -91,6 +103,7 @@ const rows = computed(() =>
               icon="i-lucide-coins"
               :title="t('roulette.noBets')"
               variant="naked"
+              size="sm"
               class="h-full"
             />
             <ol v-else class="space-y-0.5 text-xs">

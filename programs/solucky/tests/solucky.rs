@@ -789,6 +789,21 @@ impl Env {
         ))
     }
 
+    fn fund_pot(&mut self, funder: &Keypair, kind: u8, amount: u64) -> TxResult {
+        self.send(
+            ix(
+                instruction::FundPot { amount },
+                accounts::FundPot {
+                    funder: funder.pubkey(),
+                    game: game_pda(kind),
+                    system_program: system_program::ID,
+                },
+            ),
+            funder,
+            &[],
+        )
+    }
+
     /// Draws, pays and collects a lottery round, ready to be pruned.
     fn settle(&mut self, kind: u8, period: u32) -> Ticket {
         let winner = self.close_and_draw(kind, period);
@@ -5137,4 +5152,33 @@ mod blackjack_tables {
             (BlackjackStatus::Refunded, 0)
         );
     }
+}
+
+#[test]
+fn anyone_can_fund_a_lottery_games_carry_and_stray_lamports_join_it() {
+    let mut env = Env::new();
+    let funder = env.player();
+    let game = game_pda(ROULETTE);
+    let (before, carry) = (env.balance(&game), env.game(ROULETTE).carry);
+    let paid = env.balance(&funder.pubkey());
+
+    assert_ok(env.fund_pot(&funder, ROULETTE, 3 * SOL));
+    assert_eq!(env.game(ROULETTE).carry, carry + 3 * SOL);
+    assert_eq!(env.balance(&game), before + 3 * SOL);
+    assert_eq!(env.balance(&funder.pubkey()), paid - 3 * SOL - TX_FEE);
+
+    // A plain transfer raises the balance but not the carry, until the next
+    // funding counts it.
+    env.svm.airdrop(&game, 2 * SOL).unwrap();
+    assert_eq!(env.game(ROULETTE).carry, carry + 3 * SOL);
+    assert_ok(env.fund_pot(&funder, ROULETTE, 0));
+    assert_eq!(env.game(ROULETTE).carry, carry + 5 * SOL);
+    assert_eq!(env.balance(&game), env.rent(&game) + carry + 5 * SOL);
+
+    let admin = env.admin.insecure_clone();
+    assert_ok(env.set_game(&admin, solucky::BACCARAT, PRICE, FEE_BPS));
+    assert_error(
+        env.fund_pot(&funder, solucky::BACCARAT, SOL),
+        SoluckyError::InvalidGame,
+    );
 }

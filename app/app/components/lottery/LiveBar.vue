@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { flagEmoji } from '@solucky/client';
+import { flagEmoji, GameKind } from '@solucky/client';
 import type { FeedItem } from '~/composables/useTableFeed';
 
 /**
  * The strip across the top of the table: is the live link up, who is here,
- * who is picking a number right now, and a ticker of what just happened.
+ * who is picking a number right now, and a ticker of what just happened:
+ * tickets, or at the roulette, bets (one number, or how many).
  */
 const props = defineProps<{ feed: readonly FeedItem[] }>();
 
@@ -12,6 +13,8 @@ const { t, localeProperties } = useI18n();
 const { named } = useWho();
 const intl = useIntlLocale();
 const { status, online, others, picking } = useLive();
+const game = useGame();
+const roulette = computed(() => game.value === GameKind.Roulette);
 
 const label = computed(() => t(`live.${status.value}`));
 /** The ticker scrolls left to right in every language; each item reads in the page's direction. */
@@ -69,11 +72,15 @@ const duration = computed(() => `${Math.max(18, props.feed.length * 4)}s`);
           <template v-for="copy in 2" :key="copy">
             <span v-for="item in props.feed" :key="`${copy}-${item.key}`" class="item" :dir="itemDir">
               <template v-if="item.kind === 'ticket'">
-                <UIcon name="i-lucide-ticket" class="size-3.5 text-primary" />
+                <UIcon :name="roulette ? 'i-lucide-coins' : 'i-lucide-ticket'" class="size-3.5 text-primary" />
                 {{ flagEmoji(item.cc) }}
                 <span class="font-mono">{{ item.mine ? t('live.you') : named(item.owner ?? '') }}</span>
                 <span class="inline-block text-muted rtl:-scale-x-100">→</span>
-                <span class="font-mono font-semibold text-highlighted">{{ formatNumber(item.number ?? 0) }}</span>
+                <span class="font-mono font-semibold text-highlighted">{{
+                  item.count && item.count > 1
+                    ? t('roulette.numbers', { n: item.count }, item.count)
+                    : formatNumber(item.number ?? 0)
+                }}</span>
               </template>
               <template v-else>
                 <UIcon name="i-lucide-user-round-plus" class="size-3.5 text-secondary" />
@@ -83,8 +90,8 @@ const duration = computed(() => `${Math.max(18, props.feed.length * 4)}s`);
             </span>
           </template>
         </div>
-        <p v-else class="truncate text-sm text-muted" :dir="itemDir">
-          {{ t('live.empty') }}
+        <p v-else class="text-sm text-pretty text-muted" :dir="itemDir">
+          {{ t(roulette ? 'live.emptyBets' : 'live.empty') }}
         </p>
       </div>
     </div>
@@ -176,6 +183,10 @@ const duration = computed(() => `${Math.max(18, props.feed.length * 4)}s`);
 
 .ticker {
   overflow: hidden;
+}
+
+/* The moving ticker fades in and out at its ends; the line shown while it is empty does not. */
+.ticker:has(.track) {
   mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 

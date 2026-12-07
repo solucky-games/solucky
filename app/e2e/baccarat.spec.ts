@@ -44,7 +44,8 @@ test('two players play a hand of baccarat while a third watches', async ({ brows
 
   const [, bobName] = await Promise.all([join(a, alice, '/baccarat'), join(b, bob, '/baccarat')]);
   await watcher.goto('/baccarat');
-  // Both are in the room, by name.
+  // Both are in the room, by name, in the panel beside the floor.
+  await a.getByRole('tab', { name: /In the room/ }).click();
   await expect(a.getByTestId('baccarat-people').getByText(`@${bobName}`)).toBeVisible();
 
   await a.getByTestId('baccarat-open').click();
@@ -60,6 +61,7 @@ test('two players play a hand of baccarat while a third watches', async ({ brows
   // The watcher finds it on the floor; Bob gets an invitation.
   await watcher.getByTestId(`baccarat-floor-${table}`).click();
   await expect(watcher.getByTestId('baccarat-table')).toBeVisible();
+  await a.getByRole('tab', { name: /In the room/ }).click();
   await a
     .getByTestId('baccarat-people')
     .getByRole('listitem')
@@ -69,7 +71,8 @@ test('two players play a hand of baccarat while a third watches', async ({ brows
   await toasts(b).getByRole('button', { name: 'See the table' }).click();
   await expect(b).toHaveURL(new RegExp(`${path}$`));
 
-  // The room's chat: the watcher reads, and cannot write.
+  // The table's chat: the watcher reads, and cannot write.
+  await a.getByRole('tab', { name: /Chat/ }).click();
   await a.getByPlaceholder('Say something…').fill('good luck');
   await a.getByRole('button', { name: 'Send' }).click();
   await expect(watcher.getByTestId('poker-chat').getByText('good luck')).toBeVisible();

@@ -8,6 +8,8 @@ export interface FeedItem {
   at: number;
   owner?: string;
   number?: number;
+  /** A roulette bet: how many numbers it stakes. */
+  count?: number;
   mine?: boolean;
 }
 
@@ -64,7 +66,7 @@ export function useTableFeed() {
         },
         { immediate: true },
       );
-      // The roulette: a player's first stake of the round, with one of its numbers.
+      // The roulette: a player's first stake of the round, with one of its numbers and how many it covers.
       const freshBets = ticketWatcher();
       watch(
         [bets, () => `${kind.value}:${period.value}`, loading],
@@ -78,6 +80,7 @@ export function useTableFeed() {
               at: Date.now(),
               owner: bet.data.owner,
               number: bet.data.stakes.findIndex((stake) => stake > 0n),
+              count: bet.data.stakes.filter((stake) => stake > 0n).length,
               mine: bet.data.owner === address.value,
             });
           }

@@ -17,6 +17,8 @@ const props = defineProps<{
 const emit = defineEmits<{ invite: [who: Who]; signIn: [] }>();
 const { t } = useI18n();
 const localePath = useLocalePath();
+// Resolved here, where Nuxt turns it into an import: in the template it finds nothing.
+const NuxtLink = resolveComponent('NuxtLink');
 
 /** The players invited from this page: once each. */
 const invited = ref(new Set<string>());
@@ -39,7 +41,7 @@ const sorted = computed(() => [...props.people].sort((a, b) => Number(b.a === pr
       <li v-for="who in sorted" :key="who.a" class="flex items-center gap-2 rounded-xl px-2 py-1.5">
         <UAvatar :src="avatarSrc(who)" alt="" size="xs" :ui="{ image: '[image-rendering:pixelated]' }" />
         <component
-          :is="who.name ? resolveComponent('NuxtLink') : 'span'"
+          :is="who.name ? NuxtLink : 'span'"
           :to="who.name ? localePath(`/${who.name}`) : undefined"
           class="min-w-0 flex-1 truncate text-sm"
           :class="who.a === me ? 'text-primary' : 'text-default'"

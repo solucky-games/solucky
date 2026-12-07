@@ -180,6 +180,12 @@ pub mod solucky {
         instructions::prune_round::handle_prune_round(ctx)
     }
 
+    /// Adds lamports to a lottery game's carry (the roulette's weekly pot),
+    /// and counts any its balance holds beyond rent and carry.
+    pub fn fund_pot(ctx: Context<FundPot>, amount: u64) -> Result<()> {
+        instructions::fund_pot::handle_fund_pot(ctx, amount)
+    }
+
     /// Opens a baccarat table with its terms; with a `side`, its creator
     /// takes a seat.
     pub fn open_table(

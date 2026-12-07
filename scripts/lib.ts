@@ -3,13 +3,15 @@
  * keypair, with the S☉Lucky program plugin installed.
  *
  * Environment:
- *   SOLANA_RPC_URL       RPC endpoint, without any auth token (default: devnet); safe to log
+ *   SOLANA_RPC_URL       RPC endpoint (default: devnet); the scripts print only its origin,
+ *                        since some providers (Helius) take their key in the query
  *   SOLANA_WS_URL        its WebSocket endpoint (default: SOLANA_RPC_URL with ws(s)://)
  *   SOLANA_AUTH_TOKEN    the provider's auth token (QuickNode): sent as an `x-token` header,
  *                        and as the last path segment of the WebSocket URL
  *   SOLANA_KEYPAIR       path to a keypair JSON file (default: ~/.config/solana/id.json)
  *   SOLANA_KEYPAIR_JSON  the keypair's byte array itself, for CI secrets; wins over the file
- *   SOLUCKY_PROGRAM_ID   program address (default: the address in the IDL)
+ *   SOLUCKY_PROGRAM_ID   program address (default: the address in the IDL); ignored on a local
+ *                        Surfpool, which runs target/deploy's build at the address in its code
  *   SOLUCKY_MAX_NUMBER   highest ticket number in every game, for `admin init` and `localnet`
  *                        (default: 21000000)
  *   SOLANA_PRIORITY_FEE  priority fee in micro-lamports per compute unit (default: none); set
@@ -49,8 +51,11 @@ import {
   soluckyProgram,
 } from '@solucky/client';
 
-/** The RPC endpoint, without the auth token: the scripts print it, and the monitor posts it to alerts. */
 export const RPC_URL = process.env.SOLANA_RPC_URL || 'https://api.devnet.solana.com';
+/** `RPC_URL` for logs and alerts: no path or query, where a provider's key may be. */
+export const RPC_ORIGIN = new URL(RPC_URL).origin;
+/** Whether `RPC_URL` is a local Surfpool. */
+export const LOCAL_RPC = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(RPC_URL);
 /** How to reach the endpoint: the token travels in a header, never in `RPC_URL`. */
 export const RPC_ENDPOINT = rpcEndpoint({
   url: RPC_URL,
@@ -60,9 +65,8 @@ export const RPC_ENDPOINT = rpcEndpoint({
 });
 /** `createSolanaRpc` settings for `RPC_URL`. */
 export const RPC_CONFIG = RPC_ENDPOINT.headers ? { headers: RPC_ENDPOINT.headers } : undefined;
-export const PROGRAM_ADDRESS = process.env.SOLUCKY_PROGRAM_ID
-  ? address(process.env.SOLUCKY_PROGRAM_ID)
-  : SOLUCKY_PROGRAM_ADDRESS;
+export const PROGRAM_ADDRESS =
+  process.env.SOLUCKY_PROGRAM_ID && !LOCAL_RPC ? address(process.env.SOLUCKY_PROGRAM_ID) : SOLUCKY_PROGRAM_ADDRESS;
 
 export const MAX_NUMBER = Number(process.env.SOLUCKY_MAX_NUMBER || 21_000_000);
 if (!Number.isSafeInteger(MAX_NUMBER) || MAX_NUMBER <= 0 || MAX_NUMBER > 0xffff_ffff) {

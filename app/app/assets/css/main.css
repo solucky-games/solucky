@@ -429,6 +429,16 @@ body {
     bottom: calc(15.5rem + env(safe-area-inset-bottom));
   }
 
+  /* The roulette's dock: the chips, your chance, the quick bets and the button. */
+  body:has(.buy-bar.roulette-dock) .float-bottom {
+    bottom: calc(10.25rem + env(safe-area-inset-bottom));
+  }
+
+  /* A line taller while its pill follows the spin. */
+  body:has(.roulette-dock .dock-pill) .float-bottom {
+    bottom: calc(12.75rem + env(safe-area-inset-bottom));
+  }
+
   /* Queens' bar, a line taller while a draw is offered. */
   body:has(.buy-bar .draw-offer) .float-bottom {
     bottom: calc(8.25rem + env(safe-area-inset-bottom));

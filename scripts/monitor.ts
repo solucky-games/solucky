@@ -63,7 +63,7 @@ import {
   RoundStatus,
 } from '@solucky/client';
 
-import { gamePda, GAMES, log, PROGRAM_ADDRESS, roundLabel, RPC_CONFIG, RPC_URL } from './lib';
+import { gamePda, GAMES, log, PROGRAM_ADDRESS, roundLabel, RPC_CONFIG, RPC_ORIGIN, RPC_URL } from './lib';
 import { isDue } from './settle';
 
 const { values: args } = parseArgs({
@@ -218,7 +218,7 @@ for (const { address, data } of matches) {
 }
 
 log(
-  `${RPC_URL}: ${rounds.length} round(s), ${poker.length + blackjack.length + baccarat.length} table(s), ${matches.length} match(es) on-chain`,
+  `${RPC_ORIGIN}: ${rounds.length} round(s), ${poker.length + blackjack.length + baccarat.length} table(s), ${matches.length} match(es) on-chain`,
 );
 
 if (problems.length === 0) {
@@ -229,7 +229,7 @@ if (problems.length === 0) {
 for (const problem of problems) log(`PROBLEM ${problem}`);
 const webhook = process.env.ALERT_WEBHOOK_URL;
 if (webhook) {
-  const text = `S☉Lucky needs attention (${RPC_URL}):\n${problems.map((p) => `• ${p}`).join('\n')}`;
+  const text = `S☉Lucky needs attention (${RPC_ORIGIN}):\n${problems.map((p) => `• ${p}`).join('\n')}`;
   const response = await fetch(webhook, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

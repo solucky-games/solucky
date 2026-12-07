@@ -5,9 +5,9 @@
  * `final` seconds (ten minutes by default, ten seconds on the roulette), and
  * warms up in the six times as long before. Screen readers get the time in
  * words, once a minute (once a second in the last minute), rather than every
- * second.
+ * second. `seconds` shows the seconds alone, for a round shorter than a minute.
  */
-const props = withDefaults(defineProps<{ ms: number; size?: 'md' | 'lg'; final?: number }>(), {
+const props = withDefaults(defineProps<{ ms: number; size?: 'md' | 'lg'; final?: number; seconds?: boolean }>(), {
   size: 'md',
   final: 600,
 });
@@ -17,10 +17,12 @@ const intl = useIntlLocale();
 const total = computed(() => Math.max(0, Math.floor(props.ms / 1000)));
 const parts = computed(() => {
   const pad = (n: number) => String(n).padStart(2, '0');
+  const s = { key: 's', label: t('countdown.s'), value: pad(total.value % 60) };
+  if (props.seconds) return [s];
   return [
     { key: 'h', label: t('countdown.h'), value: pad(Math.floor(total.value / 3600)) },
     { key: 'm', label: t('countdown.m'), value: pad(Math.floor((total.value % 3600) / 60)) },
-    { key: 's', label: t('countdown.s'), value: pad(total.value % 60) },
+    s,
   ];
 });
 const mood = computed(() => (total.value < props.final ? 'final' : total.value < props.final * 6 ? 'warm' : 'calm'));
