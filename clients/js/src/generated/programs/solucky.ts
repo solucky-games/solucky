@@ -96,6 +96,7 @@ import {
   getDealMatchInstruction,
   getDealTableInstruction,
   getDrawRoundInstruction,
+  getFundPotInstruction,
   getInitializeInstructionAsync,
   getJoinBlackjackTableInstructionAsync,
   getJoinMatchInstructionAsync,
@@ -149,6 +150,7 @@ import {
   parseDealMatchInstruction,
   parseDealTableInstruction,
   parseDrawRoundInstruction,
+  parseFundPotInstruction,
   parseInitializeInstruction,
   parseJoinBlackjackTableInstruction,
   parseJoinMatchInstruction,
@@ -202,6 +204,7 @@ import {
   type DealMatchInput,
   type DealTableInput,
   type DrawRoundInput,
+  type FundPotInput,
   type InitializeAsyncInput,
   type JoinBlackjackTableAsyncInput,
   type JoinMatchAsyncInput,
@@ -239,6 +242,7 @@ import {
   type ParsedDealMatchInstruction,
   type ParsedDealTableInstruction,
   type ParsedDrawRoundInstruction,
+  type ParsedFundPotInstruction,
   type ParsedInitializeInstruction,
   type ParsedJoinBlackjackTableInstruction,
   type ParsedJoinMatchInstruction,
@@ -456,6 +460,7 @@ export enum SoluckyEvent {
   PokerRefunded,
   PokerSettled,
   PokerStarted,
+  PotFunded,
   PrizeClaimed,
   RoundClosed,
   RoundDrawn,
@@ -655,6 +660,15 @@ export function identifySoluckyEvent(event: { data: ReadonlyUint8Array } | Reado
   if (
     containsBytes(
       data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([167, 33, 106, 47, 69, 169, 85, 68])),
+      0,
+    )
+  ) {
+    return SoluckyEvent.PotFunded;
+  }
+  if (
+    containsBytes(
+      data,
       fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([213, 150, 192, 76, 199, 33, 212, 38])),
       0,
     )
@@ -787,6 +801,7 @@ export enum SoluckyInstruction {
   DealMatch,
   DealTable,
   DrawRound,
+  FundPot,
   Initialize,
   JoinBlackjackTable,
   JoinMatch,
@@ -1029,6 +1044,15 @@ export function identifySoluckyInstruction(
     )
   ) {
     return SoluckyInstruction.DrawRound;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([128, 40, 51, 21, 246, 133, 100, 196])),
+      0,
+    )
+  ) {
+    return SoluckyInstruction.FundPot;
   }
   if (
     containsBytes(
@@ -1330,6 +1354,7 @@ export type ParsedSoluckyInstruction<TProgram extends string = 'JCupk8SMKzCzApb7
   | ({ instructionType: SoluckyInstruction.DealMatch } & ParsedDealMatchInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.DealTable } & ParsedDealTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.DrawRound } & ParsedDrawRoundInstruction<TProgram>)
+  | ({ instructionType: SoluckyInstruction.FundPot } & ParsedFundPotInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.Initialize } & ParsedInitializeInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.JoinBlackjackTable } & ParsedJoinBlackjackTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.JoinMatch } & ParsedJoinMatchInstruction<TProgram>)
@@ -1463,6 +1488,10 @@ export function parseSoluckyInstruction<TProgram extends string>(
     case SoluckyInstruction.DrawRound: {
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.DrawRound, ...parseDrawRoundInstruction(instruction) };
+    }
+    case SoluckyInstruction.FundPot: {
+      assertIsInstructionWithAccounts(instruction);
+      return { instructionType: SoluckyInstruction.FundPot, ...parseFundPotInstruction(instruction) };
     }
     case SoluckyInstruction.Initialize: {
       assertIsInstructionWithAccounts(instruction);
@@ -1727,6 +1756,10 @@ export type SoluckyPluginInstructions = {
     input: DrawRoundInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getDrawRoundInstruction> & SelfPlanAndSendFunctions;
+  fundPot: (
+    input: FundPotInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getFundPotInstruction> & SelfPlanAndSendFunctions;
   initialize: (
     input: InitializeAsyncInput,
     config?: { programAddress?: Address | HasAddress },
@@ -2045,6 +2078,13 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
             addSelfPlanAndSendFunctions(
               client,
               getDrawRoundInstruction(input, {
+                programAddress: instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
+          fundPot: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getFundPotInstruction(input, {
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),

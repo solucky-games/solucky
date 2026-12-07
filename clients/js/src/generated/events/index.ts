@@ -26,6 +26,7 @@ export * from './pokerOpened';
 export * from './pokerRefunded';
 export * from './pokerSettled';
 export * from './pokerStarted';
+export * from './potFunded';
 export * from './prizeClaimed';
 export * from './roundClosed';
 export * from './roundDrawn';

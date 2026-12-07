@@ -1706,6 +1706,61 @@
       "args": []
     },
     {
+      "name": "fund_pot",
+      "docs": [
+        "Adds lamports to a lottery game's carry: the roulette's weekly pot."
+      ],
+      "discriminator": [
+        128,
+        40,
+        51,
+        21,
+        246,
+        133,
+        100,
+        196
+      ],
+      "accounts": [
+        {
+          "name": "funder",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "game",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  103,
+                  97,
+                  109,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "game.kind",
+                "account": "Game"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "initialize",
       "docs": [
         "Creates the config. Only the program's upgrade authority can call it."
@@ -4242,6 +4297,19 @@
       ]
     },
     {
+      "name": "PotFunded",
+      "discriminator": [
+        167,
+        33,
+        106,
+        47,
+        69,
+        169,
+        85,
+        68
+      ]
+    },
+    {
       "name": "PrizeClaimed",
       "discriminator": [
         213,
@@ -6248,6 +6316,33 @@
                 3
               ]
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "PotFunded",
+      "docs": [
+        "Lamports were added to a lottery game's carry (the roulette's weekly pot)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "funder",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "carry",
+            "type": "u64"
           }
         ]
       }
