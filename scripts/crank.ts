@@ -9,7 +9,7 @@
  */
 import { parseArgs } from 'node:util';
 
-import { createSoluckyClient, log, PROGRAM_ADDRESS, RPC_URL } from './lib';
+import { createSoluckyClient, log, PROGRAM_ADDRESS, RPC_ORIGIN } from './lib';
 import {
   pruneRounds,
   settleBlackjackTables,
@@ -30,7 +30,7 @@ const { values: args } = parseArgs({
 const client = await createSoluckyClient();
 const interval = Number(args.interval) * 1000;
 const deadline = Date.now() + Number(args.timeout) * 1000;
-log(`crank on ${RPC_URL} for ${PROGRAM_ADDRESS} as ${client.payer.address}`);
+log(`crank on ${RPC_ORIGIN} for ${PROGRAM_ADDRESS} as ${client.payer.address}`);
 
 for (;;) {
   await pruneRounds(client).catch((error: unknown) => log(`pruning failed: ${String(error)}`));

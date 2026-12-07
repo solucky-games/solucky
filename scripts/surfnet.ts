@@ -13,6 +13,7 @@ import {
   log,
   MAX_NUMBER,
   PROGRAM_ADDRESS,
+  RPC_ORIGIN,
   RPC_URL,
   type SoluckyClient,
 } from './lib';
@@ -24,7 +25,7 @@ const CHUNK = 256 * 1024;
 
 export function assertLocalRpc(): void {
   if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(RPC_URL)) {
-    console.error(`Refusing to run against ${RPC_URL}: this only runs on a local Surfpool.`);
+    console.error(`Refusing to run against ${RPC_ORIGIN}: this only runs on a local Surfpool.`);
     process.exit(1);
   }
 }

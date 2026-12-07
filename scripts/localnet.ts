@@ -13,7 +13,7 @@ import { parseArgs } from 'node:util';
 
 import { address } from '@solana/kit';
 
-import { clientFor, log, PROGRAM_ADDRESS, RPC_URL } from './lib';
+import { clientFor, log, PROGRAM_ADDRESS, RPC_ORIGIN } from './lib';
 import { assertLocalRpc, fund, localOperator, prepareLocalnet, SOL } from './surfnet';
 
 const { values: args } = parseArgs({
@@ -28,4 +28,4 @@ for (const wallet of args.fund) {
   await fund(client, address(wallet), 10n * SOL);
   log(`funded ${wallet} with ◎10`);
 }
-log(`ready: program ${PROGRAM_ADDRESS} on ${RPC_URL}, numbers 0 to ${config.data.maxNumber}`);
+log(`ready: program ${PROGRAM_ADDRESS} on ${RPC_ORIGIN}, numbers 0 to ${config.data.maxNumber}`);

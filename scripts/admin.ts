@@ -54,7 +54,7 @@ import {
   MAX_NUMBER,
   PROGRAM_ADDRESS,
   roundLabel,
-  RPC_URL,
+  RPC_ORIGIN,
 } from './lib';
 
 const { positionals, values: args } = parseArgs({
@@ -92,7 +92,7 @@ const command = positionals[0] ?? 'status';
 const TABLE_GAMES = { baccarat: BACCARAT, queens: QUEENS, poker: POKER, blackjack: BLACKJACK } as const;
 
 async function status() {
-  log(`RPC ${RPC_URL}, program ${PROGRAM_ADDRESS}`);
+  log(`RPC ${RPC_ORIGIN}, program ${PROGRAM_ADDRESS}`);
   const config = await client.solucky.accounts.config.fetchMaybe(configAddress);
   if (!config.exists) {
     log('No config yet: run `bun run admin init --treasury <address>`');

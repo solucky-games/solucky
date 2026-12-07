@@ -3,7 +3,8 @@
  * keypair, with the S☉Lucky program plugin installed.
  *
  * Environment:
- *   SOLANA_RPC_URL       RPC endpoint, without any auth token (default: devnet); safe to log
+ *   SOLANA_RPC_URL       RPC endpoint (default: devnet); the scripts print only its origin,
+ *                        since some providers (Helius) take their key in the query
  *   SOLANA_WS_URL        its WebSocket endpoint (default: SOLANA_RPC_URL with ws(s)://)
  *   SOLANA_AUTH_TOKEN    the provider's auth token (QuickNode): sent as an `x-token` header,
  *                        and as the last path segment of the WebSocket URL
@@ -49,8 +50,9 @@ import {
   soluckyProgram,
 } from '@solucky/client';
 
-/** The RPC endpoint, without the auth token: the scripts print it, and the monitor posts it to alerts. */
 export const RPC_URL = process.env.SOLANA_RPC_URL || 'https://api.devnet.solana.com';
+/** `RPC_URL` for logs and alerts: no path or query, where a provider's key may be. */
+export const RPC_ORIGIN = new URL(RPC_URL).origin;
 /** How to reach the endpoint: the token travels in a header, never in `RPC_URL`. */
 export const RPC_ENDPOINT = rpcEndpoint({
   url: RPC_URL,
