@@ -5155,7 +5155,7 @@ mod blackjack_tables {
 }
 
 #[test]
-fn anyone_can_fund_a_lottery_games_carry_but_not_a_tables() {
+fn anyone_can_fund_a_lottery_games_carry_and_stray_lamports_join_it() {
     let mut env = Env::new();
     let funder = env.player();
     let game = game_pda(ROULETTE);
@@ -5166,6 +5166,14 @@ fn anyone_can_fund_a_lottery_games_carry_but_not_a_tables() {
     assert_eq!(env.game(ROULETTE).carry, carry + 3 * SOL);
     assert_eq!(env.balance(&game), before + 3 * SOL);
     assert_eq!(env.balance(&funder.pubkey()), paid - 3 * SOL - TX_FEE);
+
+    // A plain transfer raises the balance but not the carry, until the next
+    // funding counts it.
+    env.svm.airdrop(&game, 2 * SOL).unwrap();
+    assert_eq!(env.game(ROULETTE).carry, carry + 3 * SOL);
+    assert_ok(env.fund_pot(&funder, ROULETTE, 0));
+    assert_eq!(env.game(ROULETTE).carry, carry + 5 * SOL);
+    assert_eq!(env.balance(&game), env.rent(&game) + carry + 5 * SOL);
 
     let admin = env.admin.insecure_clone();
     assert_ok(env.set_game(&admin, solucky::BACCARAT, PRICE, FEE_BPS));

@@ -1708,7 +1708,8 @@
     {
       "name": "fund_pot",
       "docs": [
-        "Adds lamports to a lottery game's carry: the roulette's weekly pot."
+        "Adds lamports to a lottery game's carry (the roulette's weekly pot),",
+        "and counts any its balance holds beyond rent and carry."
       ],
       "discriminator": [
         128,

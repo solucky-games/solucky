@@ -12,8 +12,8 @@ use crate::{
 
 /// Anyone can add lamports to a lottery game's carry: the roulette's weekly
 /// pot, or what joins the next draw of the daily or hourly lottery or Guess.
-/// A plain transfer to the game would not count: the carry is the field, not
-/// the balance.
+/// The game's balance is its rent plus its carry, so lamports someone sent it
+/// with a plain transfer, which no instruction counts, join the carry too.
 #[derive(Accounts)]
 pub struct FundPot<'info> {
     #[account(mut)]
@@ -24,7 +24,10 @@ pub struct FundPot<'info> {
 }
 
 pub fn handle_fund_pot(ctx: Context<FundPot>, amount: u64) -> Result<()> {
-    require!(ctx.accounts.game.kind <= ROULETTE, SoluckyError::InvalidGame);
+    require!(
+        ctx.accounts.game.kind <= ROULETTE,
+        SoluckyError::InvalidGame
+    );
 
     transfer(
         CpiContext::new(
@@ -37,7 +40,8 @@ pub fn handle_fund_pot(ctx: Context<FundPot>, amount: u64) -> Result<()> {
         amount,
     )?;
     let game = &mut ctx.accounts.game;
-    game.carry = game.carry.checked_add(amount).ok_or(SoluckyError::Overflow)?;
+    let rent = Rent::get()?.minimum_balance(game.to_account_info().data_len());
+    game.carry = game.get_lamports().saturating_sub(rent);
 
     emit!(PotFunded {
         kind: game.kind,
