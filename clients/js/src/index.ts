@@ -13,6 +13,7 @@ export * from './generated';
 export * from './baccarat';
 export * from './batch';
 export * from './blackjack';
+export * from './chips';
 export * from './country';
 export * from './draw';
 export * from './endpoint';
@@ -22,7 +23,6 @@ export * from './queens';
 export * from './queries';
 export * from './results';
 export * from './roulette';
-export * from './session';
 export * from './settle';
 export * from './time';
 

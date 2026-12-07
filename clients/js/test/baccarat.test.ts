@@ -6,6 +6,7 @@ import {
   BACCARAT,
   cardCode,
   dealTableInstruction,
+  findPursePda,
   getTableEncoder,
   getTableSize,
   handTotal,
@@ -53,7 +54,6 @@ function table(fields: Partial<Table> = {}): Table {
     pot: 0n,
     payout: 0n,
     fee: 0n,
-    royalty: 0n,
     dealtAt: 0n,
     bump: 255,
     ...fields,
@@ -111,9 +111,10 @@ describe('baccarat', () => {
     expect(isStartable(table())).toBe(false);
   });
 
-  test('a deal pays the seated wallets, listed after its accounts in seat order', () => {
-    const deal = dealTableInstruction(ALICE, table());
-    expect(deal.accounts.slice(-3).map((account) => account.address)).toEqual([ALICE, CAROL, BOB]);
+  test('a deal pays the seated players’ purses, listed after its accounts in seat order', async () => {
+    const deal = await dealTableInstruction(ALICE, table());
+    const purses = await Promise.all([ALICE, CAROL, BOB].map(async (owner) => (await findPursePda({ owner }))[0]));
+    expect(deal.accounts.slice(-3).map((account) => account.address)).toEqual(purses);
   });
 
   test('a joined table deals once its slot passed; a dealt one closes an hour later', () => {

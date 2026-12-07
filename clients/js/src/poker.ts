@@ -7,24 +7,20 @@
 import { AccountRole, type Address, type Instruction } from '@solana/kit';
 
 import {
+  findPursePda,
   P_O_K_E_R,
-  POKER_CHIP,
   POKER_LIFE_SECONDS,
-  POKER_MIN_PRIZE,
   type PokerTable,
   PokerStatus,
   type PokerTerms,
   PRUNE_DELAY_SECONDS,
+  SOLUCKY_PROGRAM_ADDRESS,
 } from './generated';
 
 /** Poker's game kind: its `Game` holds the lowest buy-in and the fee. It has tables, never rounds. */
 export const POKER = P_O_K_E_R;
 
 const DEFAULT_KEY = '11111111111111111111111111111111';
-
-/** Lamports as chips, and chips as lamports. */
-export const chipsOf = (lamports: bigint): number => Number(lamports / POKER_CHIP);
-export const lamportsOfChips = (chips: number): bigint => BigInt(Math.round(chips)) * POKER_CHIP;
 
 const share = (amount: bigint, bps: number) => (amount * BigInt(bps)) / 10_000n;
 
@@ -49,29 +45,24 @@ export function prizeSplit(
   return { fee, royalty, prize, payouts };
 }
 
-/**
- * Whether the program takes these prizes: at the smallest table, two players
- * at the lowest buy-in, the last paid place is still worth paying.
- */
-export function prizesPayable(
-  terms: Pick<PokerTerms, 'minBuyIn' | 'royaltyBps' | 'payoutBps'>,
-  feeBps: number,
-): boolean {
-  const { prize } = prizeSplit(terms.minBuyIn * 2n, feeBps, terms, 2);
-  const last = terms.payoutBps.filter((bps) => bps > 0).at(-1) ?? 0;
-  return share(prize, last) >= POKER_MIN_PRIZE;
-}
-
 /** The wallets at a table's taken seats, in seat order. */
 export function seatedAt(table: Pick<PokerTable, 'seats'>): Address[] {
   return table.seats.filter((seat) => seat !== DEFAULT_KEY);
 }
 
-/** An instruction with wallets to pay after its accounts: the places of a settle, the seats of a refund. */
-export function withWallets<T extends Instruction>(instruction: T, wallets: readonly Address[]): T {
+/**
+ * An instruction with the purses of `owners` to pay after its accounts: the
+ * places of a settle, the seats of a deal, a cancel or a refund.
+ */
+export async function withPurses<T extends Instruction>(
+  instruction: T,
+  owners: readonly Address[],
+  { programAddress = SOLUCKY_PROGRAM_ADDRESS }: { programAddress?: Address } = {},
+): Promise<T> {
+  const purses = await Promise.all(owners.map(async (owner) => (await findPursePda({ owner }, { programAddress }))[0]));
   return {
     ...instruction,
-    accounts: [...(instruction.accounts ?? []), ...wallets.map((address) => ({ address, role: AccountRole.WRITABLE }))],
+    accounts: [...(instruction.accounts ?? []), ...purses.map((address) => ({ address, role: AccountRole.WRITABLE }))],
   };
 }
 
