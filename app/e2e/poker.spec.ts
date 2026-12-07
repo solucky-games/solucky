@@ -10,6 +10,8 @@ import {
   toasts,
   type TestWallet,
   watchForPageErrors,
+  giveChips,
+  chipsOf,
 } from './support';
 
 /** Makes the test server's key the program's dealer on the local chain, with SOL for its fees. */
@@ -25,12 +27,12 @@ async function sit(page: Page, seat: number) {
   await page.getByRole('button', { name: `Sit at seat ${seat}` }).click();
   await page
     .getByRole('dialog', { name: 'Buy chips' })
-    .getByRole('button', { name: /^Buy in for ◎/ })
+    .getByRole('button', { name: /^Buy in for \d/ })
     .click();
   await expect(toasts(page).getByText('Chips bought')).toBeVisible();
 }
 
-const balance = async (wallet: TestWallet) => (await rpc<{ value: number }>('getBalance', [wallet.address])).value;
+const balance = async (wallet: TestWallet) => (await chipsOf(wallet.address)).chips;
 
 // A table from its opening to its prize: one player opens it with their terms
 // and sits, another buys in, a third page watches without a wallet and never
@@ -41,6 +43,7 @@ test('two players play a poker table to its prize while a third watches', async 
   await installTestDealer();
   const [alice, bob] = [createTestWallet(), createTestWallet()];
   await Promise.all([alice, bob].map((wallet) => airdrop(wallet.address, 2_000_000_000)));
+  await Promise.all([alice, bob].map((wallet) => giveChips(wallet.address, 100_000n)));
   const [a, b, watcher] = await Promise.all([1, 2, 3].map(async () => (await browser.newContext()).newPage()));
   const errors = [a, b, watcher].map((page) => watchForPageErrors(page!));
 
@@ -109,13 +112,13 @@ test('two players play a poker table to its prize while a third watches', async 
     await watcher!.waitForTimeout(500);
   }
 
-  // The table pays the winner's wallet: the chips sold, less the house's 5% and Alice's 5%.
+  // The table pays the winner in chips: the chips sold, less the house's 5% and Alice's 5%.
   await expect(places).toContainText(/1\. @e2e_/);
-  await expect(toasts(watcher!).getByText(/@e2e_\w+ wins ◎0\.18/)).toBeVisible({ timeout: 60_000 });
+  await expect(toasts(watcher!).getByText(/@e2e_\w+ wins 180 chips/)).toBeVisible({ timeout: 60_000 });
   const winner = (await places.textContent())!.includes(`1. @${aliceName}`) ? alice : bob;
-  await expect(toasts(winner === alice ? a! : b!).getByText(/You won ◎0\.18/)).toBeVisible();
-  expect((await balance(winner)) - before[winner.address]!).toBe(winner === alice ? 190_000_000 : 180_000_000);
+  await expect(toasts(winner === alice ? a! : b!).getByText(/You won 180 chips/)).toBeVisible();
+  expect((await balance(winner)) - before[winner.address]!).toBe(winner === alice ? 190n : 180n);
   // Alice's royalty, whoever won.
-  if (winner === bob) expect((await balance(alice)) - before[alice.address]!).toBe(10_000_000);
+  if (winner === bob) expect((await balance(alice)) - before[alice.address]!).toBe(10n);
   expect(errors).toEqual([[], [], []]);
 });

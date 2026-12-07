@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-import { airdrop, createTestWallet, join, toasts, watchForPageErrors } from './support';
+import { airdrop, createTestWallet, join, toasts, watchForPageErrors, giveChips } from './support';
 
 const chat = (page: Page) => page.getByRole('dialog', { name: 'Chat' });
 const status = (page: Page) => page.getByTestId('queens-status');
@@ -13,6 +13,7 @@ const status = (page: Page) => page.getByTestId('queens-status');
 test('two players talk in the site chat, and one challenges the other to Queens', async ({ browser }) => {
   const [alice, bob] = [createTestWallet(), createTestWallet()];
   await Promise.all([alice, bob].map((wallet) => airdrop(wallet.address, 2_000_000_000)));
+  await Promise.all([alice, bob].map((wallet) => giveChips(wallet.address, 100_000n)));
   const [a, b] = await Promise.all([1, 2].map(async () => (await browser.newContext()).newPage()));
   const errors = [a!, b!].map(watchForPageErrors);
   const aliceName = await join(a!, alice, '/daily');
@@ -55,7 +56,7 @@ test('two players talk in the site chat, and one challenges the other to Queens'
   await expect(toasts(b!).getByText(`@${aliceName} challenges you to Queens`)).toBeVisible();
   await toasts(b!).getByRole('link', { name: 'See the match' }).click();
   await expect(b!).toHaveURL(a!.url());
-  await b!.getByRole('button', { name: /^Join for ◎0\.1/ }).click();
+  await b!.getByRole('button', { name: /^Join for 100 chips/ }).click();
   for (const page of [a!, b!]) await expect(status(page)).toHaveText(/The clock starts in|Your move|Their move/);
   expect(errors.flat()).toEqual([]);
 });

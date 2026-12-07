@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { findUsernamePda, getUsernameDecoder } from '@solucky/client';
 
-import { airdrop, createTestWallet, installTestWallet, rpc, spaced, watchForPageErrors } from './support';
+import { airdrop, createTestWallet, installTestWallet, rpc, spaced, watchForPageErrors, giveChips } from './support';
 
 // Two players at the table. One watches; the other walks in and buys a
 // number. The watcher sees the newcomer join over the live socket, then the
@@ -9,6 +9,7 @@ import { airdrop, createTestWallet, installTestWallet, rpc, spaced, watchForPage
 test('a player at the table sees another join and buy, live', async ({ browser }) => {
   const player = createTestWallet();
   await airdrop(player.address, 2_000_000_000);
+  await giveChips(player.address, 100_000n);
   const number = 100_000 + Math.floor(Math.random() * 20_000_000);
 
   const watcher = await (await browser.newContext()).newPage();
@@ -27,7 +28,7 @@ test('a player at the table sees another join and buy, live', async ({ browser }
   await page.getByRole('dialog').getByRole('button', { name: 'Test Wallet' }).click();
   await expect(page.getByRole('banner').getByText(player.address.slice(0, 4))).toBeVisible();
   await page.keyboard.type(String(number));
-  await page.getByRole('button', { name: `Buy ${spaced(number)} for ◎0.1` }).click();
+  await page.getByRole('button', { name: `Buy ${spaced(number)} for 100 chips` }).click();
   await expect(page.getByText(`Number ${spaced(number)} is yours. Good luck!`)).toBeVisible();
 
   // A string, not a RegExp: only string matching treats the app's no-break
@@ -44,6 +45,7 @@ test('a player at the table sees another join and buy, live', async ({ browser }
 test('a player signs up and the whole site hears it, by name', async ({ browser }) => {
   const player = createTestWallet();
   await airdrop(player.address, 2_000_000_000);
+  await giveChips(player.address, 100_000n);
   const name = `e2e_${Math.random().toString(36).slice(2, 10)}`;
   const number = 100_000 + Math.floor(Math.random() * 20_000_000);
 
@@ -78,7 +80,7 @@ test('a player signs up and the whole site hears it, by name', async ({ browser 
   expect(getUsernameDecoder().decode(Buffer.from(account.value!.data[0], 'base64')).owner).toBe(player.address);
 
   await page.keyboard.type(String(number));
-  await page.getByRole('button', { name: `Buy ${spaced(number)} for ◎0.1` }).click();
+  await page.getByRole('button', { name: `Buy ${spaced(number)} for 100 chips` }).click();
   await expect(page.getByText(`Number ${spaced(number)} is yours. Good luck!`)).toBeVisible();
   await expect(watcher.getByText(`@${name} locked in ${spaced(number)}`).first()).toBeVisible();
 
