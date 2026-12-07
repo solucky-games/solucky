@@ -1179,6 +1179,12 @@ const zhcn: Dict = {
       title: '已打的牌局',
       empty: '还没有牌局。',
     },
+    phase: {
+      seats: '入座',
+      deal: '发牌',
+      reveal: '开牌',
+      result: '结果',
+    },
     tx: {
       opening: '开设牌桌',
       opened: '你的牌桌已开设',

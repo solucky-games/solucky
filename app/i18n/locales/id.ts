@@ -1207,6 +1207,12 @@ const id: Dict = {
       title: 'Tangan yang dimainkan',
       empty: 'Belum ada tangan.',
     },
+    phase: {
+      seats: 'Kursi',
+      deal: 'Bagi kartu',
+      reveal: 'Buka kartu',
+      result: 'Hasil',
+    },
     tx: {
       opening: 'Membuka meja',
       opened: 'Mejamu sudah terbuka',

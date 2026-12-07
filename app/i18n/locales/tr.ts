@@ -1206,6 +1206,12 @@ const tr: Dict = {
       title: 'Oynanan eller',
       empty: 'Henüz el yok.',
     },
+    phase: {
+      seats: 'Koltuklar',
+      deal: 'Dağıtım',
+      reveal: 'Açılış',
+      result: 'Sonuç',
+    },
     tx: {
       opening: 'Masa açılıyor',
       opened: 'Masanız açık',

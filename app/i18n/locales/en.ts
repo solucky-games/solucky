@@ -1246,6 +1246,13 @@ const en = {
       title: 'Hands played',
       empty: 'No hand yet.',
     },
+    /** Where a table's hand is, under its felt. */
+    phase: {
+      seats: 'Seats',
+      deal: 'Deal',
+      reveal: 'Reveal',
+      result: 'Result',
+    },
     tx: {
       opening: 'Opening a table',
       opened: 'Your table is open',

@@ -1203,6 +1203,12 @@ const ar: Dict = {
       title: 'الأيدي الملعوبة',
       empty: 'لا أيدي بعد.',
     },
+    phase: {
+      seats: 'المقاعد',
+      deal: 'التوزيع',
+      reveal: 'الكشف',
+      result: 'النتيجة',
+    },
     tx: {
       opening: 'فتح طاولة',
       opened: 'طاولتك مفتوحة',

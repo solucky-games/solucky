@@ -1207,6 +1207,12 @@ const ko: Dict = {
       title: '지난 핸드',
       empty: '아직 핸드가 없어요.',
     },
+    phase: {
+      seats: '좌석',
+      deal: '딜',
+      reveal: '공개',
+      result: '결과',
+    },
     tx: {
       opening: '테이블 개설',
       opened: '테이블이 열렸어요',

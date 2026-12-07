@@ -1202,6 +1202,12 @@ const vi: Dict = {
       title: 'Các ván đã chơi',
       empty: 'Chưa có ván nào.',
     },
+    phase: {
+      seats: 'Ghế',
+      deal: 'Chia bài',
+      reveal: 'Lật bài',
+      result: 'Kết quả',
+    },
     tx: {
       opening: 'Mở bàn',
       opened: 'Bàn của bạn đã mở',

@@ -1210,6 +1210,12 @@ const nl: Dict = {
       title: 'Gespeelde handen',
       empty: 'Nog geen hand.',
     },
+    phase: {
+      seats: 'Plaatsen',
+      deal: 'Delen',
+      reveal: 'Omdraaien',
+      result: 'Uitslag',
+    },
     tx: {
       opening: 'Openen van een tafel',
       opened: 'Je tafel is open',
