@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository. Humans: see [README.md
 
 ## Project
 
-S☉Lucky, lottery games on Solana by Nexow, Inc. (nexow.studio): a roulette (the headline game, a round every minute), a daily lottery, an hourly lottery and Guess the number. Two sites from one build: solucky.me on Mainnet (real SOL, the default) and devnet.solucky.me on Devnet (test SOL from the faucet), the top level and `env.devnet` of `app/wrangler.jsonc`; the program is `JCupk8…` (`declare_id!`) on Mainnet and a copy at `FitKPRS…` on Devnet (`NUXT_PUBLIC_PROGRAM_ID`, `SOLUCKY_PROGRAM_ID`), built with its own `declare_id!` (README, Deploying). Monorepo with bun workspaces:
+S☉Lucky, lottery games on Solana by Nexow, Inc. (nexow.studio): a roulette (the headline game, a round every minute), a daily lottery, an hourly lottery and Guess the number. Two sites from one build: solucky.me on Mainnet (real SOL, the default) and devnet.solucky.me on Devnet (test SOL from the faucet), the top level and `env.devnet` of `app/wrangler.jsonc`; the program is `JCupk8…` (`declare_id!`) on Mainnet and a copy at `6yv7B7…` on Devnet (`NUXT_PUBLIC_PROGRAM_ID`, `SOLUCKY_PROGRAM_ID`), built with its own `declare_id!` (README, Deploying). Monorepo with bun workspaces:
 
 - `programs/solucky`: Anchor 1.2.1 program (Rust). Host toolchain pinned in `rust-toolchain.toml`; SBF builds use Anchor's platform-tools and SBPF v3.
 - `idl/solucky.json`: committed IDL, source of the generated client.

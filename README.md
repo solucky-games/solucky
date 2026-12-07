@@ -133,7 +133,7 @@ The program address in the code, `JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF`,
 
 ## Deploying
 
-S☉Lucky runs as two sites from the same code: **[solucky.me](https://solucky.me)** on Mainnet, the default, and **[devnet.solucky.me](https://devnet.solucky.me)** on Devnet, where tickets cost free test SOL from the faucet. On Mainnet the program is `JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF`, with upgrade authority `AULjrh6f58mKv2eHt7817NtgnPNdJXNVFzS6T8ZBJ33k`. The Devnet site plays on its own copy of the same code at `FitKPRS1TQ6LSHJXGDByQBhGMcuTHz4aTVuuHPBgNXak` (`NUXT_PUBLIC_PROGRAM_ID` in the Devnet env of `app/wrangler.jsonc`, `SOLUCKY_PROGRAM_ID` for the scripts), with upgrade authority `EevaEhbanb6h3DxYWmRBpVrXbGwaiqTQ3PBvKgMb3z63`, built with `declare_id!` set to that address, since Anchor refuses calls to a program at any other. `JCupk8…` on Devnet (authority `2BkswEk2Nt8x8GCy37RRCwFNyEQSRYkQ5mhXEQprcYuJ`) keeps the earlier Devnet rounds. The steps below are the same for both; replace `-u devnet` with `-u mainnet-beta` for Mainnet.
+S☉Lucky runs as two sites from the same code: **[solucky.me](https://solucky.me)** on Mainnet, the default, and **[devnet.solucky.me](https://devnet.solucky.me)** on Devnet, where tickets cost free test SOL from the faucet. On Mainnet the program is `JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF`, with upgrade authority `AULjrh6f58mKv2eHt7817NtgnPNdJXNVFzS6T8ZBJ33k`. The Devnet site plays on its own copy of the same code at `6yv7B7w4qEtTJXDtto2U3mYaCgZ1QxEsBZsBn9wFYnqW` (`NUXT_PUBLIC_PROGRAM_ID` in the Devnet env of `app/wrangler.jsonc`, `SOLUCKY_PROGRAM_ID` for the scripts), with upgrade authority `EevaEhbanb6h3DxYWmRBpVrXbGwaiqTQ3PBvKgMb3z63`, built with `declare_id!` set to that address, since Anchor refuses calls to a program at any other. `JCupk8…` on Devnet (authority `2BkswEk2Nt8x8GCy37RRCwFNyEQSRYkQ5mhXEQprcYuJ`) keeps the earlier Devnet rounds, and `FitKPRS1TQ6LSHJXGDByQBhGMcuTHz4aTVuuHPBgNXak` the ones from before chips. The steps below are the same for both; replace `-u devnet` with `-u mainnet-beta` for Mainnet.
 
 1. **Program.** Make a [verifiable build](#verifiable-builds), then deploy it with the wallet that should be the upgrade authority. On Mainnet, add a priority fee so the deploy's transactions land (`--with-compute-unit-price 100000`); the program's rent is about ◎2:
    ```bash
@@ -147,11 +147,11 @@ S☉Lucky runs as two sites from the same code: **[solucky.me](https://solucky.m
    ```
    The **Devnet copy** needs that build and a Solana CLI as new as the cluster (`solana cluster-version -u devnet`): Devnet no longer accepts new SBPF v0 programs, and Solana CLI 3.1 refuses the SBPF v3 build, which Agave 4.5's CLI deploys. Its upload holds about ◎2.3 until the upgrade returns it.
    ```bash
-   sed -i 's/JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF/FitKPRS1TQ6LSHJXGDByQBhGMcuTHz4aTVuuHPBgNXak/' programs/solucky/src/lib.rs
+   sed -i 's/JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF/6yv7B7w4qEtTJXDtto2U3mYaCgZ1QxEsBZsBn9wFYnqW/' programs/solucky/src/lib.rs
    anchor build --no-idl && cp target/deploy/solucky.so target/solucky-devnet.so
-   sed -i 's/FitKPRS1TQ6LSHJXGDByQBhGMcuTHz4aTVuuHPBgNXak/JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF/' programs/solucky/src/lib.rs
+   sed -i 's/6yv7B7w4qEtTJXDtto2U3mYaCgZ1QxEsBZsBn9wFYnqW/JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF/' programs/solucky/src/lib.rs
    anchor build --no-idl
-   solana program deploy -u devnet --program-id FitKPRS1TQ6LSHJXGDByQBhGMcuTHz4aTVuuHPBgNXak target/solucky-devnet.so
+   solana program deploy -u devnet --program-id 6yv7B7w4qEtTJXDtto2U3mYaCgZ1QxEsBZsBn9wFYnqW target/solucky-devnet.so
    ```
 2. **Config and games.** Copy [`.env.example`](.env.example) to `.env` and set `SOLUCKY_MAX_NUMBER` (21 000 000 by default). As the upgrade authority, create the config, open the cashier and open the games at one price in chips and fee (tickets cost at least 10 chips, the fee is at most 2000 bps), then give the cashier SOL to front the games' rent:
    ```bash
