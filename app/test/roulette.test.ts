@@ -1,6 +1,9 @@
+import { emptyBoard } from '@solucky/client';
 import { describe, expect, it } from 'vitest';
 
 import {
+  bestSpots,
+  chancesWith,
   chipLabel,
   chipRack,
   chipTone,
@@ -8,8 +11,10 @@ import {
   landingRun,
   normalizeAngle,
   outsideBets,
+  pocketOwners,
   pocketColor,
   slipOf,
+  wheelTerritory,
 } from '../app/utils/roulette';
 
 describe('roulette', () => {
@@ -84,6 +89,50 @@ describe('roulette', () => {
     expect(easeOut(1)).toBe(1);
     expect(easeOut(2)).toBe(1);
     expect(easeOut(0.5)).toBeCloseTo(0.875);
+  });
+
+  it('gives each pocket to the closest staked number, around the wheel', () => {
+    const top = emptyBoard().top;
+    expect(wheelTerritory(top).every((n) => n === null)).toBe(true);
+    top[10] = 5n;
+    expect(wheelTerritory(top).every((n) => n === 10)).toBe(true);
+    // 10 and 90 split the wheel. A pocket as far from both goes to the number before it: 50 to 10, 0 to 90.
+    top[90] = 5n;
+    const owners = wheelTerritory(top);
+    expect(owners[1]).toBe(10);
+    expect(owners[50]).toBe(10);
+    expect(owners[51]).toBe(90);
+    expect(owners[0]).toBe(90);
+    // Past 99 the wheel goes on at 0: 99 is nine away from 90 and eleven from 10.
+    expect(owners[99]).toBe(90);
+    expect(owners.filter((n) => n === 10)).toHaveLength(50);
+    // Leading 90 makes its half yours.
+    const mine = emptyBoard().top;
+    mine[90] = 5n;
+    expect(pocketOwners(top, mine).filter((o) => o === 'mine')).toHaveLength(50);
+    expect(pocketOwners(top, mine)[1]).toBe('other');
+  });
+
+  it('reads your chance on each number with the chip in hand added', () => {
+    const board = emptyBoard();
+    const none = emptyBoard().top;
+    // Alone on the board, any number wins the whole wheel.
+    expect(chancesWith(board, none, none, 1n).every((c) => c === 1)).toBe(true);
+    // Someone has 5 on 50: a chip anywhere else splits the wheel with it, half each, wherever it goes.
+    board.top[50] = 5n;
+    board.ties[50] = 1;
+    const chances = chancesWith(board, none, none, 1n);
+    expect(chances[0]).toBe(0.5);
+    expect(chances[51]).toBe(0.5);
+    // A chip under the top stake leads nothing; outbidding it takes its whole territory.
+    expect(chances[50]).toBe(0);
+    expect(chancesWith(board, none, none, 6n)[50]).toBe(1);
+    // Every free number gives half: the best are the middle of the gap, opposite 50.
+    expect(bestSpots(chances, board.top)).toEqual([0, 1, 99]);
+    // Outbidding 50 beats them all.
+    expect(bestSpots(chancesWith(board, none, none, 6n), board.top)[0]).toBe(50);
+    // Alone on the board, no number is better than another.
+    expect(bestSpots(chancesWith(emptyBoard(), none, none, 1n), none)).toEqual([]);
   });
 
   it('gives each wallet the same chip color every time', () => {
