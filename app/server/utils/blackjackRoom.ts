@@ -23,7 +23,8 @@ import {
   fetchMaybeBlackjackTable,
   getSettleBlackjackTableInstructionAsync,
   potSplit,
-  withWallets,
+  withPurses,
+  findPursePda,
 } from '@solucky/client';
 
 import type { BlackjackChat, BlackjackMove, BlackjackView } from '../../app/utils/blackjack';
@@ -250,12 +251,14 @@ async function settle(table: Room, now: number) {
     const client = await dealerClient();
     if (!data || !client) throw new Error(data ? 'no dealer key (NUXT_DEALER_KEYPAIR)' : 'the chain did not answer');
     const side = table.winner!;
+    const { programAddress } = chain();
+    const [creatorPurse] = await findPursePda({ owner: data.creator }, { programAddress });
     const instruction = await getSettleBlackjackTableInstructionAsync(
-      { signer: client.payer, blackjackTable: toAddress(table.id), creator: data.creator, side },
-      { programAddress: chain().programAddress },
+      { signer: client.payer, blackjackTable: toAddress(table.id), creatorPurse, side },
+      { programAddress },
     );
     const winners = data.seats.filter((_, i) => i < table.seats.length && sideOfSeat(i, table.terms.sides) === side);
-    await client.sendTransaction([withWallets(instruction, winners)]);
+    await client.sendTransaction([await withPurses(instruction, winners, { programAddress })]);
     table.paid = true;
     const pot = BigInt(table.terms.entry) * BigInt(table.seats.length);
     const prize = String(potSplit(pot, table.terms.feeBps, winners.length).payout);

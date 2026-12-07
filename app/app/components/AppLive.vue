@@ -16,6 +16,7 @@ const JOIN_BATCH_MS = 4_000;
 const BET_TOAST_MS = 2_500;
 
 const { t } = useI18n();
+const chipsText = useChipsText();
 const live = useLive();
 const toast = useToast();
 const sound = useSound();
@@ -89,7 +90,7 @@ const stop = live.onEvent((event) => {
           event.n.length === 1
             ? t('live.locked', { who: name(event.who), number: formatNumber(number!) })
             : t('live.lockedMany', { who: name(event.who), n: event.n.length }),
-        description: `${game(event.g)} · ${t(event.g === GameKind.Roulette ? 'live.potBets' : 'live.potNow', { pot: formatSol(BigInt(event.pot), 3), n: event.count }, event.count)}`,
+        description: `${game(event.g)} · ${t(event.g === GameKind.Roulette ? 'live.potBets' : 'live.potNow', { pot: chipsText(BigInt(event.pot)), n: event.count }, event.count)}`,
         avatar: avatar(event.who),
         color: 'primary',
         duration: 5_000,
@@ -111,7 +112,7 @@ const stop = live.onEvent((event) => {
       break;
     case 'win':
       toast.add({
-        title: t('live.won', { who: name(event.who), amount: formatSol(BigInt(event.payout), 3) }),
+        title: t('live.won', { who: name(event.who), amount: chipsText(BigInt(event.payout)) }),
         description: t('live.wonWith', { game: game(event.g), number: formatNumber(event.number) }),
         avatar: avatar(event.who),
         color: 'success',

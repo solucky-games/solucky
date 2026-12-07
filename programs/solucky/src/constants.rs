@@ -12,8 +12,51 @@ pub const ROUND_SEED: &[u8] = b"round";
 #[constant]
 pub const TICKET_SEED: &[u8] = b"ticket";
 
+/// The house's cashier (`Cashier`): sells and buys back chips, and fronts
+/// the games' rent.
 #[constant]
-pub const SESSION_SEED: &[u8] = b"session";
+pub const CASHIER_SEED: &[u8] = b"cashier";
+
+/// A player's chips (`Purse`): this seed and the owner's address.
+#[constant]
+pub const PURSE_SEED: &[u8] = b"purse";
+
+/// What a chip is worth: 100 chips to the US dollar.
+#[constant]
+pub const CHIPS_PER_USD: u64 = 100;
+
+/// The chests the cashier sells: each gives `CHEST_CHIPS[i]` chips for the
+/// dollar price of `CHEST_CASH[i]` chips. That many are chips; the rest, the
+/// discount, are bonus chips, which play the house games and are never sold.
+pub const CHEST_CHIPS: [u64; 7] = [10, 100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000];
+pub const CHEST_CASH: [u64; 7] = [10, 100, 900, 8_000, 70_000, 600_000, 5_000_000];
+
+/// The chests on sale when the cashier opens: every one but the last, which
+/// the authority puts on sale now and then.
+#[constant]
+pub const DEFAULT_CHESTS: u8 = 0b0011_1111;
+
+/// What the cashier keeps when it buys chips back: 10%.
+#[constant]
+pub const SELL_FEE_BPS: u16 = 1_000;
+
+/// Pyth's SOL/USD price: its `PriceUpdateV2` account, the same address on
+/// Mainnet and Devnet (the sponsored feed, shard 0), the program that writes
+/// it and the feed's id.
+pub const SOL_USD_PRICE: Pubkey = pubkey!("7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE");
+pub const PYTH_RECEIVER: Pubkey = pubkey!("rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ");
+pub const SOL_USD_FEED_ID: [u8; 32] = [
+    0xef, 0x0d, 0x8b, 0x6f, 0xda, 0x2c, 0xeb, 0xa4, 0x1d, 0xa1, 0x5d, 0x40, 0x95, 0xd1, 0xda, 0x39,
+    0x2a, 0x0d, 0x2f, 0x8e, 0xd0, 0xc6, 0xc7, 0xbc, 0x0f, 0x4c, 0xfa, 0xc8, 0xc2, 0x80, 0xb5, 0x6d,
+];
+
+/// The oldest price the cashier trades at, in seconds.
+#[constant]
+pub const PRICE_MAX_AGE_SECONDS: i64 = 120;
+
+/// The widest price the cashier trades at: its confidence at most 2% of it.
+#[constant]
+pub const PRICE_MAX_CONF_BPS: u16 = 200;
 
 /// A username's account: this seed and the name, lowercase on-chain, so a
 /// name is claimed once whatever case the player shows it in.
@@ -81,7 +124,8 @@ pub const MAX_BET_ENTRIES: u8 = 16;
 pub const BET_SEED: &[u8] = b"bet";
 
 /// A settled roulette round stays on-chain this long after it ends; then
-/// `prune_round` can close it and return its rent to the weekly pot.
+/// `prune_round` can close it and return its rent to the cashier. Tables
+/// and matches close this long after they end, too.
 #[constant]
 pub const PRUNE_DELAY_SECONDS: i64 = 3_600;
 
@@ -90,11 +134,9 @@ pub const PRUNE_DELAY_SECONDS: i64 = 3_600;
 #[constant]
 pub const WINNER_SHARE_BPS: u16 = 8_000;
 
-/// Lowest ticket price: 0.002 SOL. The winner's 80% of the smallest pot is
-/// then above the rent-exempt minimum of an empty wallet, so it can always be
-/// paid.
+/// Lowest price of a ticket, a bet or an entry: 10 chips, the smallest chip.
 #[constant]
-pub const MIN_TICKET_PRICE: u64 = 2_000_000;
+pub const MIN_TICKET_PRICE: u64 = 10;
 
 /// Highest house fee the authority can ever set: 20%, the part of the pot
 /// that does not go to the winner.
@@ -118,8 +160,8 @@ pub const DRAW_DELAY_SLOTS: u64 = 8;
 #[constant]
 pub const DRAW_WINDOW_SLOTS: u64 = 500;
 
-/// Longest a quick-buy session can last: 30 days. Its owner can end it at
-/// any time before.
+/// Longest a purse's delegate can play: 30 days. Its owner can end it at any
+/// time before.
 #[constant]
 pub const MAX_SESSION_SECONDS: i64 = 30 * DAY_SECONDS;
 
@@ -161,7 +203,7 @@ pub const QUEENS: u8 = 5;
 pub const MATCH_SEED: &[u8] = b"match";
 
 /// A match's stake, by tier, as a multiple of the game's entry: with an entry
-/// of 0.1 SOL, 0.1, 0.5 and 2 SOL.
+/// of 100 chips, 100, 500 and 2,000 chips.
 pub const QUEENS_STAKES: [u64; 3] = [1, 5, 20];
 
 /// Each seat's time for the whole match, by tier, in slots of 400 ms: one,
@@ -191,8 +233,8 @@ pub const QUEENS_MAX_PLIES: u16 = 600;
 /// Poker, a tournament table of Texas Hold'em: a game only so `set_game` can
 /// set its lowest buy-in (the game's `ticket_price`) and its fee. Its tables
 /// are `PokerTable` accounts, never rounds. The cards are dealt off-chain,
-/// since nothing here can keep one hidden: the table holds the buy-ins and
-/// pays the places the dealer's key reports.
+/// since nothing here can keep one hidden: the table counts the buy-ins and
+/// pays the places the dealer's key reports. A table chip is a chip.
 #[constant]
 pub const POKER: u8 = 6;
 
@@ -201,10 +243,6 @@ pub const POKER_SEED: &[u8] = b"poker";
 
 #[constant]
 pub const DEALER_SEED: &[u8] = b"dealer";
-
-/// Lamports in one chip: buy-ins and blinds are whole chips.
-#[constant]
-pub const POKER_CHIP: u64 = 100_000;
 
 #[constant]
 pub const POKER_MAX_SEATS: u8 = 9;
@@ -222,11 +260,6 @@ pub const POKER_MAX_LATE_SECONDS: u32 = 21_600;
 #[constant]
 pub const POKER_LIFE_SECONDS: i64 = DAY_SECONDS;
 
-/// The smallest prize a table may pay: above the rent-exempt minimum of an
-/// empty wallet, so paying a place can never fail.
-#[constant]
-pub const POKER_MIN_PRIZE: u64 = 1_000_000;
-
 /// A place nobody takes, in `settle_poker_table`.
 #[constant]
 pub const NO_SEAT: u8 = 255;
@@ -234,7 +267,7 @@ pub const NO_SEAT: u8 = 255;
 /// Blackjack between two sides of 1 to 3 players, with no dealer's hand: a
 /// game only so `set_game` can set its lowest entry (the game's
 /// `ticket_price`) and the house's fee. Its tables are `BlackjackTable`
-/// accounts. The cards are dealt off-chain, as poker's are: the table holds
+/// accounts. The cards are dealt off-chain, as poker's are: the table counts
 /// the entries and pays the side the dealer's key reports.
 #[constant]
 pub const BLACKJACK: u8 = 7;

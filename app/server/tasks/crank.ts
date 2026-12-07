@@ -2,6 +2,7 @@ import { address, createClient, createKeyPairSignerFromBytes, type MicroLamports
 import { solanaRpc } from '@solana/kit-plugin-rpc';
 import { payer } from '@solana/kit-plugin-signer';
 import {
+  closeTickets,
   GameKind,
   type GameResult,
   msUntilClose,
@@ -84,6 +85,8 @@ export default defineTask({
     const onResult = (result: GameResult) => results.push(result);
     const sendResults = () => recordResults(results.splice(0)).catch(failed('leaderboard'));
     await pruneRounds(client, { programAddress, log }).catch(failed('pruning'));
+    // Settled rounds' tickets: their rent goes back to the cashier, which paid it.
+    await closeTickets(client, { programAddress, log }).catch(failed('closing tickets'));
     // Baccarat, once a run: a backup for the players' pages, which deal their own tables.
     await settleTables(client, { programAddress, log, onResult }).catch(failed('baccarat'));
     // Queens too: its players' pages deal, claim and pay their own matches.

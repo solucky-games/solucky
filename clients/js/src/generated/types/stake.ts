@@ -20,7 +20,7 @@ import {
 } from '@solana/kit';
 
 /**
- * Roulette: `stake` lamports on each number whose bit is set in `mask`
+ * Roulette: `stake` chips on each number whose bit is set in `mask`
  * (bit `n` is number `n`). A number, a section and a colour are all one of
  * these.
  */

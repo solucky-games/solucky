@@ -9,6 +9,7 @@ import { armyOf, inCheck, kindOf, kingSquare, MatchResult, MatchStatus, Piece, s
  * played, then the result, what it paid, and a rematch.
  */
 const { t } = useI18n();
+const chipsText = useChipsText();
 const { named } = useWho();
 const route = useRoute();
 const localePath = useLocalePath();
@@ -109,12 +110,12 @@ const headline = computed(() => {
   if (seat.value === null)
     return t('queens.wonBy', {
       player: named(data.players[data.result === MatchResult.Seat0 ? 0 : 1]!),
-      amount: formatSol(data.payout),
+      amount: chipsText(data.payout),
     });
   const won = data.result === (seat.value === 0 ? MatchResult.Seat0 : MatchResult.Seat1);
   return won
-    ? t('queens.youWon', { amount: formatSol(data.payout) })
-    : t('queens.youLost', { amount: formatSol(data.stake) });
+    ? t('queens.youWon', { amount: chipsText(data.payout) })
+    : t('queens.youLost', { amount: chipsText(data.stake) });
 });
 const offered = computed(() => match.value?.drawOffer ?? 0);
 const theirOffer = computed(() => seat.value !== null && offered.value === 2 - seat.value);
@@ -243,7 +244,7 @@ async function join() {
 
     <template v-if="match">
       <p class="text-center text-sm text-muted">
-        {{ t('queens.stakes', { amount: formatSol(match.stake), pot: formatSol(match.stake * 2n) }) }}
+        {{ t('queens.stakes', { amount: chipsText(match.stake), pot: chipsText(match.stake * 2n) }) }}
       </p>
       <QueensSeat v-if="seats[0]" v-bind="seats[0]" :dark="seats[0].seat === 1" />
 
@@ -294,7 +295,7 @@ async function join() {
           <template v-if="status === MatchStatus.Waiting">
             <UButton
               v-if="elsewhere"
-              :label="`${t('queens.someoneWaits')} · ${t('queens.join', { amount: formatSol(match.stake) })}`"
+              :label="`${t('queens.someoneWaits')} · ${t('queens.join', { amount: chipsText(match.stake) })}`"
               :loading="lobby.busy.value"
               @click="swap"
             />
@@ -308,7 +309,7 @@ async function join() {
             />
             <UButton
               v-else-if="canJoin"
-              :label="t('queens.join', { amount: formatSol(match.stake) })"
+              :label="t('queens.join', { amount: chipsText(match.stake) })"
               :loading="lobby.busy.value"
               @click="join"
             />

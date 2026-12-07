@@ -7,8 +7,8 @@ use crate::{
     events::RoundDrawn,
     state::{Game, Round, RoundStatus},
     utils::{
-        closest, fee_for, find_slot_hash, guess_outcome, payout_for, roulette_payout_for,
-        weekend_minutes_left, weekly_for, Board,
+        bonus_part, carry_split, closest, fee_for, find_slot_hash, guess_outcome, payout_for,
+        roulette_payout_for, weekend_minutes_left, weekly_for, Board,
     },
 };
 
@@ -64,8 +64,8 @@ pub fn handle_draw_round(ctx: Context<DrawRound>) -> Result<()> {
     round.randomness = randomness;
 
     let game = &mut ctx.accounts.game;
-    // The carry that joins the pot, what the winners take of it, and what
-    // the fee is a share of; `None` when a Guess batch missed.
+    // The carry that joins the pot, the winners, and what the fee is a share
+    // of; `None` when a Guess batch missed.
     let split = if round.kind == ROULETTE {
         round.drawn_number = (x % (u64::from(round.max_number) + 1)) as u32;
         let mut data = round_info.try_borrow_mut_data()?;
@@ -89,7 +89,7 @@ pub fn handle_draw_round(ctx: Context<DrawRound>) -> Result<()> {
         round.payout = each + weekly;
         let winners = u64::from(winners);
         // The fee is on the round's bets alone.
-        Some((weekly * winners, (each + weekly) * winners, round.pot))
+        Some((weekly * winners, winners, round.pot))
     } else if round.is_lottery() {
         // The closest number to a random one wins.
         round.drawn_number = (x % (u64::from(round.max_number) + 1)) as u32;
@@ -117,27 +117,36 @@ pub fn handle_draw_round(ctx: Context<DrawRound>) -> Result<()> {
     };
 
     let won = split.is_some();
-    let (carry_in, carry_out) = if let Some((carry_in, paid, fee_base)) = split {
-        // The carry is the game's lamports above its rent and the pot the
-        // round's, so their sum fits.
-        let pot = round.pot + carry_in;
+    let (carry_in, carry_out) = if let Some((carry_in, winners, fee_base)) = split {
+        // The carry brings its bonus chips with it.
+        let carry_in_bonus = bonus_part(carry_in, game.carry, game.carry_bonus);
+        let pot = round
+            .pot
+            .checked_add(carry_in)
+            .ok_or(SoluckyError::Overflow)?;
+        let bonus = round.bonus + carry_in_bonus;
         let fee = fee_for(fee_base, round.fee_bps);
-        // The fee is at most 20%, so the winners' share and the fee fit in
+        // Each winner is paid in the pot's own mix of chips and bonus.
+        round.payout_bonus = bonus_part(round.payout, pot, bonus);
+        // The winners' share is at most 80% and the fee 20%, so both fit in
         // the pot.
-        let carry_out = pot - paid - fee;
+        let (carry_out, carry_out_bonus) = carry_split(
+            pot,
+            bonus,
+            round.payout * winners,
+            round.payout_bonus * winners,
+            fee,
+        );
         round.pot = pot;
+        round.bonus = bonus;
         round.fee = fee;
         round.status = RoundStatus::Drawn;
         game.carry = game.carry - carry_in + carry_out;
+        game.carry_bonus = game.carry_bonus - carry_in_bonus + carry_out_bonus;
         (carry_in, carry_out)
     } else {
         (0, 0)
     };
-
-    game.sub_lamports(carry_in)?;
-    round.add_lamports(carry_in)?;
-    round.sub_lamports(carry_out)?;
-    game.add_lamports(carry_out)?;
 
     emit!(RoundDrawn {
         kind: round.kind,
@@ -158,9 +167,9 @@ pub fn handle_draw_round(ctx: Context<DrawRound>) -> Result<()> {
 }
 
 /// The lotteries and Guess: the game's whole carry joins the pot, and the
-/// winner takes 80% of it.
+/// one winner takes 80% of it.
 fn lottery_split(round: &mut Round, carry: u64) -> Result<Option<(u64, u64, u64)>> {
     let pot = round.pot.checked_add(carry).ok_or(SoluckyError::Overflow)?;
     round.payout = payout_for(pot);
-    Ok(Some((carry, round.payout, pot)))
+    Ok(Some((carry, 1, pot)))
 }

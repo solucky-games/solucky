@@ -48,7 +48,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from '@solana/kit/program-client-core';
-import { findConfigPda, findGamePda, findRoundPda } from '../pdas';
+import { findCashierPda, findConfigPda, findGamePda, findRoundPda } from '../pdas';
 import { SOLUCKY_PROGRAM_ADDRESS } from '../programs';
 
 export const BUY_TICKETS_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([48, 16, 122, 137, 24, 214, 198, 58]);
@@ -60,7 +60,8 @@ export function getBuyTicketsDiscriminatorBytes(): ReadonlyUint8Array {
 export type BuyTicketsInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
   TAccountBuyer extends string | AccountMeta<string> = string,
-  TAccountSession extends string | AccountMeta<string> = string,
+  TAccountPurse extends string | AccountMeta<string> = string,
+  TAccountCashier extends string | AccountMeta<string> = string,
   TAccountConfig extends string | AccountMeta<string> = string,
   TAccountGame extends string | AccountMeta<string> = string,
   TAccountRound extends string | AccountMeta<string> = string,
@@ -73,7 +74,8 @@ export type BuyTicketsInstruction<
       TAccountBuyer extends string
         ? WritableSignerAccount<TAccountBuyer> & AccountSignerMeta<TAccountBuyer>
         : TAccountBuyer,
-      TAccountSession extends string ? WritableAccount<TAccountSession> : TAccountSession,
+      TAccountPurse extends string ? WritableAccount<TAccountPurse> : TAccountPurse,
+      TAccountCashier extends string ? WritableAccount<TAccountCashier> : TAccountCashier,
       TAccountConfig extends string ? ReadonlyAccount<TAccountConfig> : TAccountConfig,
       TAccountGame extends string ? ReadonlyAccount<TAccountGame> : TAccountGame,
       TAccountRound extends string ? WritableAccount<TAccountRound> : TAccountRound,
@@ -130,25 +132,29 @@ export function getBuyTicketsInstructionDataCodec(): Codec<BuyTicketsInstruction
 
 export type BuyTicketsAsyncInput<
   TAccountBuyer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSession extends InstructionAccountInput = InstructionAccountInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountGame extends InstructionAccountInput = InstructionAccountInput,
   TAccountRound extends InstructionAccountInput = InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
   /**
-   * Pays the network fee and opens the round if needed. Without a session
-   * it pays for the tickets and owns them.
+   * The purse's owner or its browser key. It fronts the rent of a round
+   * it opens, which the cashier pays back, so it only spends network fees.
    */
   buyer: TAccountBuyer;
-  /**
-   * A quick-buy session whose key is `buyer`: the tickets are paid from it
-   * and belong to its owner.
-   */
-  session?: TAccountSession;
+  /** Pays for the tickets, bonus chips first; the tickets are its owner's. */
+  purse: TAccountPurse;
+  /** Pays the rent of the tickets and of the round's new bytes. */
+  cashier?: TAccountCashier;
   config?: TAccountConfig;
   game?: TAccountGame;
-  /** See `BuyTicket::round`. */
+  /**
+   * Opened by the round's first buyer. A lottery round grows by 4 bytes a
+   * ticket, and `init_if_needed` wants an existing account's size to match
+   * `space`, hence the `max`.
+   */
   round?: TAccountRound;
   systemProgram?: TAccountSystemProgram;
   kind: BuyTicketsInstructionDataArgs['kind'];
@@ -160,7 +166,8 @@ export type BuyTicketsAsyncInput<
 
 export async function getBuyTicketsInstructionAsync<
   TAccountBuyer extends InstructionSignerInput,
-  TAccountSession extends InstructionAccountInput,
+  TAccountPurse extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountGame extends InstructionAccountInput,
   TAccountRound extends InstructionAccountInput,
@@ -169,7 +176,8 @@ export async function getBuyTicketsInstructionAsync<
 >(
   input: BuyTicketsAsyncInput<
     TAccountBuyer,
-    TAccountSession,
+    TAccountPurse,
+    TAccountCashier,
     TAccountConfig,
     TAccountGame,
     TAccountRound,
@@ -180,7 +188,8 @@ export async function getBuyTicketsInstructionAsync<
   BuyTicketsInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountBuyer, InstructionAccountInputAddress<TAccountBuyer>>,
-    ResolvedInstructionAccountMeta<TAccountSession, InstructionAccountInputAddress<TAccountSession>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
@@ -197,7 +206,8 @@ export async function getBuyTicketsInstructionAsync<
   // Original accounts.
   const originalAccounts = {
     buyer: { value: input.buyer ?? null, isSigner: true, isWritable: true },
-    session: { value: input.session ?? null, isSigner: false, isWritable: true },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
     game: { value: input.game ?? null, isSigner: false, isWritable: false },
     round: { value: input.round ?? null, isSigner: false, isWritable: true },
@@ -209,6 +219,9 @@ export async function getBuyTicketsInstructionAsync<
   const args = { ...input };
 
   // Resolve default values.
+  if (!accounts.cashier.value) {
+    accounts.cashier.value = await findCashierPda({ programAddress });
+  }
   if (!accounts.config.value) {
     accounts.config.value = await findConfigPda({ programAddress });
   }
@@ -234,7 +247,8 @@ export async function getBuyTicketsInstructionAsync<
   return Object.freeze({
     accounts: [
       getAccountMeta('buyer', accounts.buyer),
-      getAccountMeta('session', accounts.session),
+      getAccountMeta('purse', accounts.purse),
+      getAccountMeta('cashier', accounts.cashier),
       getAccountMeta('config', accounts.config),
       getAccountMeta('game', accounts.game),
       getAccountMeta('round', accounts.round),
@@ -245,7 +259,8 @@ export async function getBuyTicketsInstructionAsync<
   } as BuyTicketsInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountBuyer, InstructionAccountInputAddress<TAccountBuyer>>,
-    ResolvedInstructionAccountMeta<TAccountSession, InstructionAccountInputAddress<TAccountSession>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
@@ -255,25 +270,29 @@ export async function getBuyTicketsInstructionAsync<
 
 export type BuyTicketsInput<
   TAccountBuyer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSession extends InstructionAccountInput = InstructionAccountInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountGame extends InstructionAccountInput = InstructionAccountInput,
   TAccountRound extends InstructionAccountInput = InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
   /**
-   * Pays the network fee and opens the round if needed. Without a session
-   * it pays for the tickets and owns them.
+   * The purse's owner or its browser key. It fronts the rent of a round
+   * it opens, which the cashier pays back, so it only spends network fees.
    */
   buyer: TAccountBuyer;
-  /**
-   * A quick-buy session whose key is `buyer`: the tickets are paid from it
-   * and belong to its owner.
-   */
-  session?: TAccountSession;
+  /** Pays for the tickets, bonus chips first; the tickets are its owner's. */
+  purse: TAccountPurse;
+  /** Pays the rent of the tickets and of the round's new bytes. */
+  cashier: TAccountCashier;
   config: TAccountConfig;
   game: TAccountGame;
-  /** See `BuyTicket::round`. */
+  /**
+   * Opened by the round's first buyer. A lottery round grows by 4 bytes a
+   * ticket, and `init_if_needed` wants an existing account's size to match
+   * `space`, hence the `max`.
+   */
   round: TAccountRound;
   systemProgram?: TAccountSystemProgram;
   kind: BuyTicketsInstructionDataArgs['kind'];
@@ -285,7 +304,8 @@ export type BuyTicketsInput<
 
 export function getBuyTicketsInstruction<
   TAccountBuyer extends InstructionSignerInput,
-  TAccountSession extends InstructionAccountInput,
+  TAccountPurse extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountGame extends InstructionAccountInput,
   TAccountRound extends InstructionAccountInput,
@@ -294,7 +314,8 @@ export function getBuyTicketsInstruction<
 >(
   input: BuyTicketsInput<
     TAccountBuyer,
-    TAccountSession,
+    TAccountPurse,
+    TAccountCashier,
     TAccountConfig,
     TAccountGame,
     TAccountRound,
@@ -304,7 +325,8 @@ export function getBuyTicketsInstruction<
 ): BuyTicketsInstruction<
   TProgramAddress,
   ResolvedInstructionAccountMeta<TAccountBuyer, InstructionAccountInputAddress<TAccountBuyer>>,
-  ResolvedInstructionAccountMeta<TAccountSession, InstructionAccountInputAddress<TAccountSession>>,
+  ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
+  ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
   ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
   ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
   ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
@@ -320,7 +342,8 @@ export function getBuyTicketsInstruction<
   // Original accounts.
   const originalAccounts = {
     buyer: { value: input.buyer ?? null, isSigner: true, isWritable: true },
-    session: { value: input.session ?? null, isSigner: false, isWritable: true },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
     game: { value: input.game ?? null, isSigner: false, isWritable: false },
     round: { value: input.round ?? null, isSigner: false, isWritable: true },
@@ -339,7 +362,8 @@ export function getBuyTicketsInstruction<
   return Object.freeze({
     accounts: [
       getAccountMeta('buyer', accounts.buyer),
-      getAccountMeta('session', accounts.session),
+      getAccountMeta('purse', accounts.purse),
+      getAccountMeta('cashier', accounts.cashier),
       getAccountMeta('config', accounts.config),
       getAccountMeta('game', accounts.game),
       getAccountMeta('round', accounts.round),
@@ -350,7 +374,8 @@ export function getBuyTicketsInstruction<
   } as BuyTicketsInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountBuyer, InstructionAccountInputAddress<TAccountBuyer>>,
-    ResolvedInstructionAccountMeta<TAccountSession, InstructionAccountInputAddress<TAccountSession>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
@@ -365,20 +390,23 @@ export type ParsedBuyTicketsInstruction<
   programAddress: Address<TProgram>;
   accounts: {
     /**
-     * Pays the network fee and opens the round if needed. Without a session
-     * it pays for the tickets and owns them.
+     * The purse's owner or its browser key. It fronts the rent of a round
+     * it opens, which the cashier pays back, so it only spends network fees.
      */
     buyer: TAccountMetas[0];
+    /** Pays for the tickets, bonus chips first; the tickets are its owner's. */
+    purse: TAccountMetas[1];
+    /** Pays the rent of the tickets and of the round's new bytes. */
+    cashier: TAccountMetas[2];
+    config: TAccountMetas[3];
+    game: TAccountMetas[4];
     /**
-     * A quick-buy session whose key is `buyer`: the tickets are paid from it
-     * and belong to its owner.
+     * Opened by the round's first buyer. A lottery round grows by 4 bytes a
+     * ticket, and `init_if_needed` wants an existing account's size to match
+     * `space`, hence the `max`.
      */
-    session?: TAccountMetas[1] | undefined;
-    config: TAccountMetas[2];
-    game: TAccountMetas[3];
-    /** See `BuyTicket::round`. */
-    round: TAccountMetas[4];
-    systemProgram: TAccountMetas[5];
+    round: TAccountMetas[5];
+    systemProgram: TAccountMetas[6];
   };
   data: BuyTicketsInstructionData;
 };
@@ -386,10 +414,10 @@ export type ParsedBuyTicketsInstruction<
 export function parseBuyTicketsInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
   instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedBuyTicketsInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 6) {
+  if (instruction.accounts.length < 7) {
     throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, {
       actualAccountMetas: instruction.accounts.length,
-      expectedAccountMetas: 6,
+      expectedAccountMetas: 7,
     });
   }
   let accountIndex = 0;
@@ -398,15 +426,12 @@ export function parseBuyTicketsInstruction<TProgram extends string, TAccountMeta
     accountIndex += 1;
     return accountMeta;
   };
-  const getNextOptionalAccount = () => {
-    const accountMeta = getNextAccount();
-    return accountMeta.address === SOLUCKY_PROGRAM_ADDRESS ? undefined : accountMeta;
-  };
   return {
     programAddress: instruction.programAddress,
     accounts: {
       buyer: getNextAccount(),
-      session: getNextOptionalAccount(),
+      purse: getNextAccount(),
+      cashier: getNextAccount(),
       config: getNextAccount(),
       game: getNextAccount(),
       round: getNextAccount(),

@@ -2,10 +2,13 @@ use anchor_lang::{prelude::*, solana_program::program_memory::sol_memmove};
 
 use crate::{
     constants::{
-        BPS_DENOMINATOR, DAILY, DAY_SECONDS, HOURLY, HOUR_SECONDS, MINUTE_SECONDS, NO_COUNTRY,
-        POCKETS, ROULETTE, ROULETTE_WINNER_SHARE_BPS, WEEKLY_SHARE_BPS, WINNER_SHARE_BPS,
+        BPS_DENOMINATOR, CHIPS_PER_USD, DAILY, DAY_SECONDS, HOURLY, HOUR_SECONDS, MINUTE_SECONDS,
+        NO_COUNTRY, POCKETS, PRICE_MAX_AGE_SECONDS, PRICE_MAX_CONF_BPS, PYTH_RECEIVER, ROULETTE,
+        ROULETTE_WINNER_SHARE_BPS, SELL_FEE_BPS, SOL_USD_FEED_ID, WEEKLY_SHARE_BPS,
+        WINNER_SHARE_BPS,
     },
     error::SoluckyError,
+    state::Purse,
 };
 
 /// Length of a round's period in seconds, or `None` for Guess.
@@ -62,6 +65,149 @@ pub fn roulette_payout_for(pot: u64) -> u64 {
 /// The 90% of the weekly pot a weekend draw pays when it hits, rounded down.
 pub fn weekly_for(carry: u64) -> u64 {
     share(carry, WEEKLY_SHARE_BPS)
+}
+
+/// The bonus chips in `amount` taken from a pot of `total` chips, `bonus` of
+/// them bonus: in proportion, rounded up, so a pot never pays out chips
+/// faster than they came in.
+pub fn bonus_part(amount: u64, total: u64, bonus: u64) -> u64 {
+    if total == 0 {
+        return 0;
+    }
+    // amount <= total in every caller, so this is at most `bonus`.
+    (u128::from(amount) * u128::from(bonus))
+        .div_ceil(u128::from(total))
+        .min(u128::from(bonus)) as u64
+}
+
+/// What a drawn pot leaves to its game's carry, as (chips, of which bonus):
+/// `paid` went to the winners, `paid_bonus` of it bonus, and the fee burns
+/// chips before bonus, so the carry keeps the bonus the winners did not take.
+pub fn carry_split(pot: u64, bonus: u64, paid: u64, paid_bonus: u64, fee: u64) -> (u64, u64) {
+    let carry = pot - paid - fee;
+    let chips = (pot - bonus)
+        .saturating_sub(paid - paid_bonus)
+        .saturating_sub(fee)
+        .min(carry);
+    (carry, carry - chips)
+}
+
+/// Credits a purse given by hand (a remaining account, or one an instruction
+/// may list twice), after checking it is `owner`'s.
+pub fn credit_purse(info: &AccountInfo, owner: &Pubkey, chips: u64, bonus: u64) -> Result<()> {
+    require_keys_eq!(*info.owner, crate::ID, SoluckyError::WrongPurse);
+    let mut data = info.try_borrow_mut_data()?;
+    let mut purse = Purse::try_deserialize(&mut &data[..])?;
+    require_keys_eq!(purse.owner, *owner, SoluckyError::WrongPurse);
+    purse.chips = purse
+        .chips
+        .checked_add(chips)
+        .ok_or(SoluckyError::Overflow)?;
+    purse.bonus = purse
+        .bonus
+        .checked_add(bonus)
+        .ok_or(SoluckyError::Overflow)?;
+    purse.try_serialize(&mut &mut data[..])
+}
+
+/// Moves `lamports` from the cashier to `to`, keeping the cashier
+/// rent-exempt: the rent of an account a game opens. Only after the
+/// instruction's last system call: lamports moved by hand before one would
+/// unbalance it.
+pub fn pay_from_cashier(cashier: &AccountInfo, to: &AccountInfo, lamports: u64) -> Result<()> {
+    if lamports == 0 {
+        return Ok(());
+    }
+    let floor = Rent::get()?.minimum_balance(cashier.data_len());
+    require!(
+        cashier.lamports() >= floor.saturating_add(lamports),
+        SoluckyError::CashierLow
+    );
+    cashier.sub_lamports(lamports)?;
+    to.add_lamports(lamports)?;
+    Ok(())
+}
+
+/// Pyth's SOL/USD price as the cashier trades at it: the price and its
+/// confidence, in units of `10^exponent` dollars a SOL.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SolPrice {
+    pub price: u64,
+    pub conf: u64,
+    pub exponent: i32,
+}
+
+/// Bytes of a `PriceUpdateV2` up to the publish time: the discriminator, the
+/// write authority, the verification level (Full, one byte), then the feed's
+/// id, price, confidence, exponent and publish time.
+const PRICE_LEN: usize = 8 + 32 + 1 + 32 + 8 + 8 + 4 + 8;
+
+/// Reads Pyth's `PriceUpdateV2` from an account `owner` holds, at the cluster
+/// time `now`. Only a fully verified update of the SOL/USD feed, at most
+/// `PRICE_MAX_AGE_SECONDS` old and no wider than `PRICE_MAX_CONF_BPS`.
+pub fn read_sol_price(owner: &Pubkey, data: &[u8], now: i64) -> Result<SolPrice> {
+    require_keys_eq!(*owner, PYTH_RECEIVER, SoluckyError::BadPrice);
+    // A Partial update would carry one more byte, its signature count.
+    require!(
+        data.len() >= PRICE_LEN && data[40] == 1,
+        SoluckyError::BadPrice
+    );
+    let message = &data[41..];
+    require!(message[..32] == SOL_USD_FEED_ID, SoluckyError::BadPrice);
+    let word = |at: usize| i64::from_le_bytes(message[at..at + 8].try_into().unwrap());
+    let (price, conf, publish_time) = (word(32), word(40) as u64, word(52));
+    let exponent = i32::from_le_bytes(message[48..52].try_into().unwrap());
+    require!(
+        price > 0 && (-12..=0).contains(&exponent),
+        SoluckyError::BadPrice
+    );
+    require!(
+        now.saturating_sub(publish_time) <= PRICE_MAX_AGE_SECONDS,
+        SoluckyError::PriceStale
+    );
+    let price = price as u64;
+    require!(
+        u128::from(conf) * BPS_DENOMINATOR <= u128::from(price) * u128::from(PRICE_MAX_CONF_BPS),
+        SoluckyError::PriceUncertain
+    );
+    Ok(SolPrice {
+        price,
+        conf,
+        exponent,
+    })
+}
+
+impl SolPrice {
+    /// Lamports for `bps` basis points of `chips` chips' dollars at `price`
+    /// (in units of `10^exponent` dollars a SOL), rounded up or down.
+    fn lamports(&self, chips: u64, bps: u16, price: u64, up: bool) -> Result<u64> {
+        // chips / 100 dollars, at price * 10^exponent dollars a SOL of 10^9 lamports.
+        let numerator = u128::from(chips)
+            .checked_mul(u128::from(bps))
+            .and_then(|n| n.checked_mul(10u128.pow((9 - self.exponent) as u32)))
+            .ok_or(SoluckyError::Overflow)?;
+        let denominator = u128::from(price) * u128::from(CHIPS_PER_USD) * BPS_DENOMINATOR;
+        let lamports = if up {
+            numerator.div_ceil(denominator)
+        } else {
+            numerator / denominator
+        };
+        u64::try_from(lamports).map_err(|_| error!(SoluckyError::Overflow))
+    }
+
+    /// What `cash` chips cost: their dollars at the price less its confidence
+    /// (the bid, so the house never values the SOL it gets too high), rounded
+    /// up.
+    pub fn buy_lamports(&self, cash: u64) -> Result<u64> {
+        // The confidence is at most 2% of the price.
+        self.lamports(cash, 10_000, self.price - self.conf, true)
+    }
+
+    /// What the cashier pays for `chips`: their dollars less its fee, at the
+    /// price plus its confidence (the ask), rounded down.
+    pub fn sell_lamports(&self, chips: u64) -> Result<u64> {
+        self.lamports(chips, 10_000 - SELL_FEE_BPS, self.price + self.conf, false)
+    }
 }
 
 const DAY_MINUTES: u32 = 1_440;
@@ -412,6 +558,71 @@ mod tests {
         assert_eq!(weekly_for(1_000), 900);
         assert_eq!(weekly_for(9), 8);
         assert_eq!(weekly_for(0), 0);
+    }
+
+    #[test]
+    fn pots_pay_in_their_own_mix() {
+        // A third of the pot is bonus: so is a third of what it pays, rounded up.
+        assert_eq!(bonus_part(300, 900, 300), 100);
+        assert_eq!(bonus_part(301, 900, 300), 101);
+        assert_eq!(bonus_part(900, 900, 300), 300);
+        assert_eq!(bonus_part(5, 900, 0), 0);
+        assert_eq!(bonus_part(5, 0, 0), 0);
+        assert_eq!(bonus_part(1, 1_000, 1), 1);
+        // 900 in, 300 of it bonus; 600 paid (200 bonus), a fee of 50: the
+        // carry keeps the 100 bonus left and the chips the fee did not burn.
+        assert_eq!(carry_split(900, 300, 600, 200, 50), (250, 100));
+        // Winners paid in bonus beyond the pot's: the carry is all chips left.
+        assert_eq!(carry_split(1_000, 1, 500, 2, 0), (500, 0));
+        // A fee bigger than the chips left burns bonus too.
+        assert_eq!(carry_split(100, 90, 50, 45, 20), (30, 30));
+        assert_eq!(carry_split(100, 0, 80, 0, 5), (15, 0));
+    }
+
+    fn price_update(price: i64, conf: u64, exponent: i32, publish_time: i64) -> Vec<u8> {
+        let mut data = vec![0u8; 8 + 32];
+        data.push(1);
+        data.extend_from_slice(&SOL_USD_FEED_ID);
+        data.extend_from_slice(&price.to_le_bytes());
+        data.extend_from_slice(&conf.to_le_bytes());
+        data.extend_from_slice(&exponent.to_le_bytes());
+        data.extend_from_slice(&publish_time.to_le_bytes());
+        data.resize(134, 0);
+        data
+    }
+
+    #[test]
+    fn reads_pyths_sol_price() {
+        // $60.00 with a confidence of $0.30, eight decimals.
+        let data = price_update(6_000_000_000, 30_000_000, -8, 1_000);
+        let price = read_sol_price(&PYTH_RECEIVER, &data, 1_100).unwrap();
+        assert_eq!(
+            (price.price, price.conf, price.exponent),
+            (6_000_000_000, 30_000_000, -8)
+        );
+        // Ten chips, ten cents, at the bid of $59.70: 1,675,042 lamports, rounded up.
+        assert_eq!(price.buy_lamports(10).unwrap(), 1_675_042);
+        // A $5,000,000-cent chest: 50,000 dollars at $59.70.
+        assert_eq!(price.buy_lamports(5_000_000).unwrap(), 837_520_938_024);
+        // A hundred chips sold, 90 cents at the ask of $60.30: 14,925,373 lamports, rounded down.
+        assert_eq!(price.sell_lamports(100).unwrap(), 14_925_373);
+
+        assert!(read_sol_price(&Pubkey::default(), &data, 1_100).is_err());
+        assert!(read_sol_price(&PYTH_RECEIVER, &data, 1_121).is_err());
+        assert!(read_sol_price(&PYTH_RECEIVER, &data[..100], 1_100).is_err());
+        let mut partial = data.clone();
+        partial[40] = 0;
+        assert!(read_sol_price(&PYTH_RECEIVER, &partial, 1_100).is_err());
+        let mut other_feed = data.clone();
+        other_feed[41] ^= 1;
+        assert!(read_sol_price(&PYTH_RECEIVER, &other_feed, 1_100).is_err());
+        // 2% of the price is the widest it trades at.
+        let wide = price_update(6_000_000_000, 120_000_001, -8, 1_000);
+        assert!(read_sol_price(&PYTH_RECEIVER, &wide, 1_000).is_err());
+        let edge = price_update(6_000_000_000, 120_000_000, -8, 1_000);
+        assert!(read_sol_price(&PYTH_RECEIVER, &edge, 1_000).is_ok());
+        assert!(read_sol_price(&PYTH_RECEIVER, &price_update(0, 0, -8, 1_000), 1_000).is_err());
+        assert!(read_sol_price(&PYTH_RECEIVER, &price_update(1, 0, -13, 1_000), 1_000).is_err());
     }
 
     #[test]

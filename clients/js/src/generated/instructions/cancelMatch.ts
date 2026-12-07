@@ -38,6 +38,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from '@solana/kit/program-client-core';
+import { findCashierPda } from '../pdas';
 import { SOLUCKY_PROGRAM_ADDRESS } from '../programs';
 
 export const CANCEL_MATCH_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([142, 136, 247, 45, 92, 112, 180, 83]);
@@ -50,7 +51,8 @@ export type CancelMatchInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
   TAccountSigner extends string | AccountMeta<string> = string,
   TAccountQueensMatch extends string | AccountMeta<string> = string,
-  TAccountOpener extends string | AccountMeta<string> = string,
+  TAccountOpenerPurse extends string | AccountMeta<string> = string,
+  TAccountCashier extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
@@ -60,7 +62,8 @@ export type CancelMatchInstruction<
         ? ReadonlySignerAccount<TAccountSigner> & AccountSignerMeta<TAccountSigner>
         : TAccountSigner,
       TAccountQueensMatch extends string ? WritableAccount<TAccountQueensMatch> : TAccountQueensMatch,
-      TAccountOpener extends string ? WritableAccount<TAccountOpener> : TAccountOpener,
+      TAccountOpenerPurse extends string ? WritableAccount<TAccountOpenerPurse> : TAccountOpenerPurse,
+      TAccountCashier extends string ? WritableAccount<TAccountCashier> : TAccountCashier,
       ...TRemainingAccounts,
     ]
   >;
@@ -87,29 +90,35 @@ export function getCancelMatchInstructionDataCodec(): FixedSizeCodec<
   return combineCodec(getCancelMatchInstructionDataEncoder(), getCancelMatchInstructionDataDecoder());
 }
 
-export type CancelMatchInput<
+export type CancelMatchAsyncInput<
   TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
   TAccountQueensMatch extends InstructionAccountInput = InstructionAccountInput,
-  TAccountOpener extends InstructionAccountInput = InstructionAccountInput,
+  TAccountOpenerPurse extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
 > = {
   signer: TAccountSigner;
   queensMatch: TAccountQueensMatch;
-  opener: TAccountOpener;
+  openerPurse: TAccountOpenerPurse;
+  cashier?: TAccountCashier;
 };
 
-export function getCancelMatchInstruction<
+export async function getCancelMatchInstructionAsync<
   TAccountSigner extends InstructionSignerInput,
   TAccountQueensMatch extends InstructionAccountInput,
-  TAccountOpener extends InstructionAccountInput,
+  TAccountOpenerPurse extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: CancelMatchInput<TAccountSigner, TAccountQueensMatch, TAccountOpener>,
+  input: CancelMatchAsyncInput<TAccountSigner, TAccountQueensMatch, TAccountOpenerPurse, TAccountCashier>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
-): CancelMatchInstruction<
-  TProgramAddress,
-  ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
-  ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>,
-  ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>
+): Promise<
+  CancelMatchInstruction<
+    TProgramAddress,
+    ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+    ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>,
+    ResolvedInstructionAccountMeta<TAccountOpenerPurse, InstructionAccountInputAddress<TAccountOpenerPurse>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
+  >
 > {
   // Program address.
   const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
@@ -122,15 +131,22 @@ export function getCancelMatchInstruction<
   const originalAccounts = {
     signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
     queensMatch: { value: input.queensMatch ?? null, isSigner: false, isWritable: true },
-    opener: { value: input.opener ?? null, isSigner: false, isWritable: true },
+    openerPurse: { value: input.openerPurse ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
+
+  // Resolve default values.
+  if (!accounts.cashier.value) {
+    accounts.cashier.value = await findCashierPda({ programAddress });
+  }
 
   return Object.freeze({
     accounts: [
       getAccountMeta('signer', accounts.signer),
       getAccountMeta('queensMatch', accounts.queensMatch),
-      getAccountMeta('opener', accounts.opener),
+      getAccountMeta('openerPurse', accounts.openerPurse),
+      getAccountMeta('cashier', accounts.cashier),
     ],
     data: getCancelMatchInstructionDataEncoder().encode({}),
     programAddress,
@@ -138,7 +154,70 @@ export function getCancelMatchInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
     ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>,
-    ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>
+    ResolvedInstructionAccountMeta<TAccountOpenerPurse, InstructionAccountInputAddress<TAccountOpenerPurse>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
+  >);
+}
+
+export type CancelMatchInput<
+  TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
+  TAccountQueensMatch extends InstructionAccountInput = InstructionAccountInput,
+  TAccountOpenerPurse extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
+> = {
+  signer: TAccountSigner;
+  queensMatch: TAccountQueensMatch;
+  openerPurse: TAccountOpenerPurse;
+  cashier: TAccountCashier;
+};
+
+export function getCancelMatchInstruction<
+  TAccountSigner extends InstructionSignerInput,
+  TAccountQueensMatch extends InstructionAccountInput,
+  TAccountOpenerPurse extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
+  TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
+>(
+  input: CancelMatchInput<TAccountSigner, TAccountQueensMatch, TAccountOpenerPurse, TAccountCashier>,
+  config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
+): CancelMatchInstruction<
+  TProgramAddress,
+  ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+  ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>,
+  ResolvedInstructionAccountMeta<TAccountOpenerPurse, InstructionAccountInputAddress<TAccountOpenerPurse>>,
+  ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
+> {
+  // Program address.
+  const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
+  const programAddress = typeof programAddressInput === 'string' ? programAddressInput : programAddressInput.address;
+
+  // Account meta helper.
+  const getAccountMeta = getAccountMetaFactory(programAddress, 'programId');
+
+  // Original accounts.
+  const originalAccounts = {
+    signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
+    queensMatch: { value: input.queensMatch ?? null, isSigner: false, isWritable: true },
+    openerPurse: { value: input.openerPurse ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
+  };
+  const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
+
+  return Object.freeze({
+    accounts: [
+      getAccountMeta('signer', accounts.signer),
+      getAccountMeta('queensMatch', accounts.queensMatch),
+      getAccountMeta('openerPurse', accounts.openerPurse),
+      getAccountMeta('cashier', accounts.cashier),
+    ],
+    data: getCancelMatchInstructionDataEncoder().encode({}),
+    programAddress,
+  } as CancelMatchInstruction<
+    TProgramAddress,
+    ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+    ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>,
+    ResolvedInstructionAccountMeta<TAccountOpenerPurse, InstructionAccountInputAddress<TAccountOpenerPurse>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
   >);
 }
 
@@ -150,7 +229,8 @@ export type ParsedCancelMatchInstruction<
   accounts: {
     signer: TAccountMetas[0];
     queensMatch: TAccountMetas[1];
-    opener: TAccountMetas[2];
+    openerPurse: TAccountMetas[2];
+    cashier: TAccountMetas[3];
   };
   data: CancelMatchInstructionData;
 };
@@ -158,10 +238,10 @@ export type ParsedCancelMatchInstruction<
 export function parseCancelMatchInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
   instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedCancelMatchInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 3) {
+  if (instruction.accounts.length < 4) {
     throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, {
       actualAccountMetas: instruction.accounts.length,
-      expectedAccountMetas: 3,
+      expectedAccountMetas: 4,
     });
   }
   let accountIndex = 0;
@@ -172,7 +252,12 @@ export function parseCancelMatchInstruction<TProgram extends string, TAccountMet
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: { signer: getNextAccount(), queensMatch: getNextAccount(), opener: getNextAccount() },
+    accounts: {
+      signer: getNextAccount(),
+      queensMatch: getNextAccount(),
+      openerPurse: getNextAccount(),
+      cashier: getNextAccount(),
+    },
     data: getCancelMatchInstructionDataDecoder().decode(instruction.data),
   };
 }

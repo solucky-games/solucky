@@ -1,36 +1,27 @@
 use anchor_lang::prelude::*;
 
 use crate::{
-    constants::{CONFIG_SEED, PRUNE_DELAY_SECONDS, TABLE_SEED},
+    constants::{CASHIER_SEED, PRUNE_DELAY_SECONDS, TABLE_SEED},
     error::SoluckyError,
     events::TableClosed,
-    state::{Config, Table, TableStatus},
+    state::{Cashier, Table, TableStatus},
 };
 
 /// Anyone closes a table an hour after its last deal, whether it played all
-/// its hands or nobody came back for the next: the house's take goes to the
-/// treasury in the config, the rent and any royalty still owed to the
-/// creator. The players were paid by the deal, so a treasury that cannot be
-/// paid only holds up the rent.
-// ponytail: a creator who makes their own address uncreditable blocks only this close (one fee).
+/// its hands or nobody came back for the next: its rent goes back to the
+/// cashier. Every hand was paid by its deal.
 #[derive(Accounts)]
 pub struct CloseTable<'info> {
-    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
-    pub config: Account<'info, Config>,
     #[account(
         mut,
-        close = creator,
+        close = cashier,
         seeds = [TABLE_SEED, table.creator.as_ref(), &table.nonce.to_le_bytes()],
         bump = table.bump,
         constraint = table.status == TableStatus::Dealt @ SoluckyError::TableNotDealt
     )]
     pub table: Account<'info, Table>,
-    /// CHECK: the table's creator, who paid its rent.
-    #[account(mut, address = table.creator)]
-    pub creator: UncheckedAccount<'info>,
-    /// CHECK: must be the treasury in the config.
-    #[account(mut, address = config.treasury)]
-    pub treasury: UncheckedAccount<'info>,
+    #[account(mut, seeds = [CASHIER_SEED], bump = cashier.bump)]
+    pub cashier: Account<'info, Cashier>,
 }
 
 pub fn handle_close_table(ctx: Context<CloseTable>) -> Result<()> {
@@ -39,15 +30,9 @@ pub fn handle_close_table(ctx: Context<CloseTable>) -> Result<()> {
         Clock::get()?.unix_timestamp >= table.dealt_at.saturating_add(PRUNE_DELAY_SECONDS),
         SoluckyError::TableCloseTooEarly
     );
-    let fee = table.fee;
-    if fee > 0 {
-        ctx.accounts.table.sub_lamports(fee)?;
-        ctx.accounts.treasury.add_lamports(fee)?;
-    }
     emit!(TableClosed {
-        table: ctx.accounts.table.key(),
-        treasury: ctx.accounts.treasury.key(),
-        fee,
+        table: table.key(),
+        fee: table.fee,
     });
     Ok(())
 }

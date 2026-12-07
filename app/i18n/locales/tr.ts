@@ -56,12 +56,12 @@ const tr: Dict = {
     disabled: 'Bildirimler kapalı',
     blocked: 'Bu site için bildirimler engellenmiş. Tarayıcınızın ayarlarından izin verin, sonra yeniden deneyin.',
     failed: 'Bildirimler değiştirilemedi. Yeniden deneyin.',
-    lottery: 'Tur {round}: {drawn} çekildi. En yakın bilet, {winning}, ◎{prize} kazanıyor.',
-    guess: 'Tur {round}: Sayı {winning} idi. Onu bulan tahmin ◎{prize} kazanıyor.',
+    lottery: 'Tur {round}: {drawn} çekildi. En yakın bilet, {winning}, {prize} jeton kazanıyor.',
+    guess: 'Tur {round}: Sayı {winning} idi. Onu bulan tahmin {prize} jeton kazanıyor.',
     tablesSignIn: 'Hangi masaların sizin olduğunu bilmemiz için önce cüzdanınızla giriş yapın.',
     turn: 'Sıra sizde.',
     start: 'Masanız başlıyor: İlk el dağıtılıyor.',
-    won: 'Masa bitti: ◎{prize} cüzdanınızda.',
+    won: 'Masa bitti: {prize} jeton kazandınız.',
     tablesOn: 'Masalarım ve maçlarım için bildir',
     tablesOff: 'Masalarım ve maçlarım için bildirimleri kapat',
     tablesEnabledHint:
@@ -80,8 +80,8 @@ const tr: Dict = {
     label: 'Ağ',
     test: 'Testnet',
     main: 'Mainnet',
-    testHere: 'Solana {cluster}: biletler gerçek değeri olmayan test SOL ile alınır',
-    mainHere: 'Solana Mainnet: biletler gerçek SOL ile alınır',
+    testHere: 'Solana {cluster}: jetonlar gerçek değeri olmayan test SOL ile alınır',
+    mainHere: 'Solana Mainnet: jetonlar gerçek SOL ile alınır',
     goTest: 'Ücretsiz test SOL ile oynayın',
     goMain: 'Solana Mainnet’te gerçek SOL ile oynayın',
     soon: 'Yakında',
@@ -108,7 +108,7 @@ const tr: Dict = {
   },
 
   home: {
-    lead: 'Her dakika dönen bir rulet, her gün bir çekiliş, her saat bir çekiliş ve bulunmayı bekleyen gizli bir sayı. Piyangoları kazananlar havuzun %80’ini alır, kalanı bir sonraki tura aktarılır; rulet ise her turun bahislerinin yarısını öder ve haftalık bir havuzu doldurur. Her bilet, her lamport ve her çekiliş Solana’da yer alır; orada herkes kontrol edebilir.',
+    lead: 'Her dakika dönen bir rulet, her gün bir çekiliş, her saat bir çekiliş ve bulunmayı bekleyen gizli bir sayı. Piyangoları kazananlar havuzun %80’ini alır, kalanı bir sonraki tura aktarılır; rulet ise her turun bahislerinin yarısını öder ve haftalık bir havuzu doldurur. Her jeton, her bilet ve her çekiliş Solana’da yer alır; orada herkes kontrol edebilir.',
     playNow: 'Hemen oynayın',
     howItWorks: 'Nasıl çalışır',
 
@@ -124,7 +124,7 @@ const tr: Dict = {
         locked: {
           title: 'Havuz programda kilitli',
           description:
-            'Bilet ve bahis paraları doğrudan turun hesabına gider. Program bu paradan yalnızca kazananlara paylarını (piyangolarda %80, rulette %50), kasa payını hazineye, kalanını da oyunun bir sonraki turuna ya da rulette haftalık havuza öder. Operatör onu çekemez.',
+            'Yatırılan jetonlar turun havuzuna girer ve turun kendi hesabında sayılır. Program bu havuzdan yalnızca kazananlara paylarını (piyangolarda %80, rulette %50) öder, kasa payını alır ve kalanını oyunun bir sonraki turuna ya da rulette haftalık havuza koyar. Kimse bir havuzdan jeton çekemez.',
         },
         draw: {
           title: 'Kimsenin tahmin edemeyeceği bir çekiliş',
@@ -175,7 +175,7 @@ const tr: Dict = {
         },
         roulette: {
           q: 'Rulet nasıl işler?',
-          a: 'Her dakika (UTC) yeni bir tur açılır; çarkta 0 ile 99 arasındaki sayılar sırayla dizilidir ve 99, 0’ın yanındadır. Her sayıya ne kadar bahis koyacağınızı siz seçersiniz; bir bölüme ya da renge yapılan bahis, kapsadığı her sayıya aynı tutarı koyar ve birkaç oyuncu aynı sayıya bahis yapabilir. Dakika bittikten birkaç saniye sonra rastgele bir sayı çekilir ve çark üzerinde ona en yakın, üzerinde bahis bulunan sayı kazanır; eşitlik durumunda çekilen sayıdan önceki sayı kazanır. Kazanan sayıda en yüksek bahis, turun bahislerinin %50’sini alır; eşit en yüksek bahisler bunu paylaşır. Kasa payı diğer yarıdan düşülür, geriye kalan da haftalık havuza gider. Cumartesi ve pazar günleri (UTC) her çekilişin haftalık havuzu vurma şansı, hafta sonundan kalan dakika sayısında birdir; bu yüzden pazar gününün son turu onu her zaman vurur: o turun kazananları ayrıca haftalık havuzun %90’ını alır, %10’u da sonraki haftaya kalır. Haftalık havuz, yeterli bakiyesi olduğunda turun hesabının kirasını turu açan oyuncu adına öder; tur bittikten bir saat sonra bu hesap kapatılır ve kirası haftalık havuza geri döner.',
+          a: 'Her dakika (UTC) yeni bir tur açılır; çarkta 0 ile 99 arasındaki sayılar sırayla dizilidir ve 99, 0’ın yanındadır. Her sayıya ne kadar bahis koyacağınızı siz seçersiniz; bir bölüme ya da renge yapılan bahis, kapsadığı her sayıya aynı tutarı koyar ve birkaç oyuncu aynı sayıya bahis yapabilir. Dakika bittikten birkaç saniye sonra rastgele bir sayı çekilir ve çark üzerinde ona en yakın, üzerinde bahis bulunan sayı kazanır; eşitlik durumunda çekilen sayıdan önceki sayı kazanır. Kazanan sayıda en yüksek bahis, turun bahislerinin %50’sini alır; eşit en yüksek bahisler bunu paylaşır. Kasa payı diğer yarıdan düşülür, geriye kalan da haftalık havuza gider. Cumartesi ve pazar günleri (UTC) her çekilişin haftalık havuzu vurma şansı, hafta sonundan kalan dakika sayısında birdir; bu yüzden pazar gününün son turu onu her zaman vurur: o turun kazananları ayrıca haftalık havuzun %90’ını alır, %10’u da sonraki haftaya kalır. Tur bittikten bir saat sonra turun hesabı kapatılır.',
         },
         guess: {
           q: 'Sayıyı Tahmin Et nasıl işler?',
@@ -183,12 +183,12 @@ const tr: Dict = {
         },
         real: {
           q: 'Bu gerçek para mı?',
-          a: 'Evet. Bu site Solana Mainnet üzerinde çalışır: biletler gerçek SOL ile ödenir ve ödüller gerçek SOL olarak ödenir. Oyunları önce ücretsiz test SOL ile denemek için ayarlar menüsünden test ağını seçin. Yalnızca kaybetmeyi göze alabileceğiniz parayla ve yalnızca çevrim içi piyangoların sizin için yasal olduğu yerlerde oynayın.',
+          a: 'Evet. Bu site Solana Mainnet üzerinde çalışır: jetonlar gerçek SOL ile satın alınır ve gerçek SOL karşılığında geri satılır. Oyunları önce ücretsiz test SOL ile denemek için ayarlar menüsünden test ağını seçin. Yalnızca kaybetmeyi göze alabileceğiniz parayla ve yalnızca çevrim içi piyangoların sizin için yasal olduğu yerlerde oynayın.',
           test: 'Hayır. Bu site Solana {cluster} üzerinde çalışır; burada SOL, faucet’ten ücretsiz alınan ve hiçbir değeri olmayan test parasıdır, böylece hiçbir şey harcamadan oyunları öğrenebilirsiniz. Aynı oyunlar Solana Mainnet üzerinde gerçek SOL ile çalışır: ayarlar menüsünden onu seçin.',
         },
         price: {
           q: 'Bir bilet ne kadar?',
-          a: 'Her oyunun fiyatı zincir üstünde belirlenir ve o oyunun Oyna sayfasında gösterilir; rulette bu fiyat minimum bahistir ve bahislerinizi bunun üzerinde siz seçersiniz. Bilet hesabı, fiyatın yanı sıra küçük bir kira depozitosu da tutar; tur ödendikten sonra bileti kapatarak bunu geri alırsınız. Bir rulet bahsinin depozitosu ise turu çekildikten sonra size iade edilir. Bir turun ilk bileti ayrıca turun hesabının kirasını da öder; bu hesap, turun herkese açık kaydı olarak zincir üstünde kalır. Rulette haftalık havuz, yeterli bakiyesi olduğunda bu kirayı öder ve hesap, tur bittikten bir saat sonra kapatılır. Piyangolarda her bilet, sayısının orada kapladığı 4 baytın bedelini de öder.',
+          a: 'Her oyunun fiyatı zincir üstünde jeton olarak belirlenir ve o oyunun Oyna sayfasında gösterilir; rulette bu fiyat minimum bahistir ve bahislerinizi bunun üzerinde siz seçersiniz. Jetonları veznede SOL ile satın alırsınız: 100 jeton, Pyth’in SOL/USD fiyatıyla bir ABD doları değerindedir ve daha büyük sandıklar bonus jeton ekler; bonus jetonlar rulette ve piyangolarda oynanır ama satılamaz. Jetonları geri satmanın bedeli %10’dur. Oyunların açtığı hesapların kirasını vezne öder; ilk satın alımınız, jetonlarınızı tutan hesabın kirasını öder.',
         },
         odds: {
           q: 'Kazanma şansım nasıl hesaplanır?',
@@ -217,7 +217,7 @@ const tr: Dict = {
     split: {
       title: 'her havuzdan kazanana gider',
       rouletteTitle: 'her turun bahislerinden kazananlara gider',
-      lead: 'Program bunu, tur sonuçlandığında kazanan biletin sahibine öder. Kasa payı kalan {rest} içinden düşülür, geriye kalan da oyunun bir sonraki turuna aktarılır.',
+      lead: 'Program bunu, tur sonuçlandığında kazanan biletin sahibine jeton olarak yatırır. Kasa payı kalan {rest} içinden düşülür, geriye kalan da oyunun bir sonraki turuna aktarılır.',
       rouletteLead:
         'Program bunu, tur sonuçlandığında kazanan sayıdaki en yüksek bahse öder; eşit en yüksek bahisler bunu paylaşır. Kasa payı kalan {rest} içinden düşülür, geriye kalan da haftalık havuza gider.',
       winner: 'Kazanan',
@@ -395,7 +395,7 @@ const tr: Dict = {
         pot: {
           title: 'Haftalık havuz büyür',
           description:
-            'Her bahis turun havuzuna girer. Yarısı kazananlarındır; diğer yarısı, kasa payı düşüldükten sonra haftalık havuza gider. Bu havuz, yeterli bakiyesi olduğunda turun hesabının kirasını da turu açan kişi adına öder.',
+            'Her bahis turun havuzuna girer. Yarısı kazananlarındır; diğer yarısı, kasa payı düşüldükten sonra haftalık havuza gider.',
           when: 'Dakika boyunca',
         },
         win: {
@@ -455,7 +455,7 @@ const tr: Dict = {
   play: {
     description:
       'Günlük ya da saatlik piyangoda bir sayı seçin veya gizli sayının peşine düşün ve havuzun Solana’da canlı olarak büyümesini izleyin.',
-    testMoney: 'Solana {cluster} üzerinde oynuyorsunuz: biletlerin bedeli, gerçek değeri olmayan test SOL ile ödenir.',
+    testMoney: 'Solana {cluster} üzerinde oynuyorsunuz: jetonların bedeli, gerçek değeri olmayan test SOL ile ödenir.',
     localFunds: 'Cüzdanınızı {url} adresine yönlendirin, ardından şu komutla bakiye yükleyin: {command}',
     phantomFunds:
       'Phantom’da: Settings → Developer Settings → Testnet Mode seçeneğini etkinleştirin → {cluster} ağını seçin. Ardından faucet’ten ücretsiz test SOL alın.',
@@ -479,17 +479,15 @@ const tr: Dict = {
     searchCountry: 'Ülke arayın',
     notSetUp: 'Bu oyun bu ağda henüz kurulmadı.',
     paused: 'Bilet satışları duraklatıldı.',
-    buy: '◎{price} karşılığında {number} sayısını alın',
+    buy: '{price} karşılığında {number} sayısını alın',
     takenToday: '{number} sayısı alınmış',
     outOfRange: 'Sayı aralık dışında',
-    notEnough: 'Yeterli SOL yok',
     loading: 'Tur yükleniyor…',
     unavailable: 'Tur kullanılamıyor',
     closing: 'Bu tur kapanıyor',
     over: 'Bu tur bitti',
     full: 'Bu tur doldu',
     keys: '0–9 tuşları yazar, ⌫ siler, Enter satın alır.',
-    rent: 'Bir bilet ayrıca ◎{rent} hesap kirası tutar; bunu çekilişten sonra geri alırsınız.',
     best: 'En iyi yer',
     bestHint: 'Şu anda çekilişin en büyük payına sahip boş sayıyı seçer',
     share: '{number} ile kazanma şansı',
@@ -518,60 +516,17 @@ const tr: Dict = {
     shareHint: 'Şu anda çizgideki payları. Yakına sonradan alınan biletler bunu küçültür.',
     chance: 'Bunlardan birinin aranan sayı olma şansı',
     none: 'Alınacak boş sayı yok',
-    buy: '◎{price} karşılığında {n} bilet alın | ◎{price} karşılığında {n} bilet alın',
-    viaQuick: 'Ödemeyi hızlı alım yapar: cüzdan onayı yok.',
+    buy: '{price} karşılığında {n} bilet alın | {price} karşılığında {n} bilet alın',
     viaWallet: '{n} işlem, cüzdanınızda tek seferde onaylanır. | {n} işlem, cüzdanınızda tek seferde onaylanır.',
-    total: 'Kira ve ücretlerle birlikte toplam yaklaşık ◎{sol}.',
     buying: '{n} bilet alınıyor | {n} bilet alınıyor',
     bought: '{n} bilet alındı | {n} bilet alındı',
     boughtSome: '{count} biletten {n} tanesi alındı: diğer sayıları sizden önce başkası aldı',
-    oneApproval: 'Cüzdanınızda {n} işlemi tek seferde onaylayın. | Cüzdanınızda {n} işlemi tek seferde onaylayın.',
-  },
-
-  quick: {
-    title: 'Hızlı alım',
-    statusOff: 'her seferinde cüzdan onayı olmadan bilet alın',
-    statusOn: 'açık · ◎{sol} kaldı · {when} bitiyor',
-    statusLow: 'açık · ◎{sol} kaldı · ağ ücretlerini yenilemek için bakiye ekleyin',
-    statusEnded: 'sona erdi · geri alınacak ◎{sol} var',
-    statusElsewhere: 'başka bir tarayıcıda açık · ◎{sol} kaldı',
-    setUp: 'Ayarlayın',
-    manage: 'Yönetin',
-    explain:
-      'Bir kez onaylayın ve bir bütçe belirleyin. Bu tarayıcı daha sonra o bütçeden cüzdanınız için bilet alan bir anahtar saklar; cüzdan onayı gerekmez. Biletler ve olası ödüller sizindir.',
-    safety:
-      'Program, anahtarın bütçeyi yalnızca cüzdanınız için bilet almaya harcamasına izin verir. Bu tarayıcıyı kullanan herkes bütçeyi bu şekilde harcayabilir; bu yüzden bütçeyi küçük tutun. Hızlı alımı kapattığınızda kalan tutar cüzdanınıza geri gönderilir.',
-    budget: 'Bütçe (SOL)',
-    tickets: 'En fazla {n} bilet | En fazla {n} bilet',
-    lasts: 'Geçerlilik süresi',
-    days: '{n} gün | {n} gün',
-    float:
-      'Anahtar ayrıca ağ ücretleri için ◎{sol} alır ve oturum biraz kira tutar. İkisi de hızlı alımı kapattığınızda geri gelir.',
-    turnOn: '◎{sol} ile açın',
-    useHere: 'Bu tarayıcıda kullanın',
-    elsewhereHint:
-      'Hızlı alım, başka bir tarayıcıdaki bir anahtar için açık. Tek bir cüzdan onayıyla buraya taşıyın ya da bütçesini geri almak için kapatın.',
-    add: 'Bütçeye eklenecek tutar (SOL)',
-    addButton: '◎{sol} ekleyin',
-    renew: 'Yenileyin',
-    turnOff: 'Kapatın',
-    turnOffReturn: 'Kapatıp ◎{sol} geri alın',
-    returnFloat: 'Bu tarayıcıdaki ◎{sol} ücret bakiyesini geri alın',
-    unsupported: 'Bu tarayıcı hızlı alım anahtarı saklayamaz.',
-    opening: 'Hızlı alım açılıyor',
-    funding: 'Hızlı alıma ◎{sol} ekleniyor',
-    on: 'Hızlı alım açık',
-    closing: 'Hızlı alım kapatılıyor',
-    off: 'Hızlı alım kapalı. Her şey cüzdanınıza geri döndü.',
-    returning: 'Ücretler iade ediliyor',
-    returned: 'Ücretler cüzdanınıza geri döndü',
-    noPrompt: 'Hızlı alım imzalar: cüzdan onayı yok.',
   },
 
   /** The left panel of the play page: today's pot and tickets. */
   pot: {
     title: 'SOLPOT',
-    carried: 'Önceki turdan aktarılan ◎{carry} dahil',
+    carried: 'Önceki turdan aktarılan {carry} dahil',
     split: 'Kazanana %80 · {fee} kasa payı · kalanı bir sonraki tura',
     splitRoulette: 'Kazananlara %50 · {fee} kasa payı · kalanı haftalık havuza',
     inPlay: 'Oyundaki sayılar',
@@ -596,19 +551,19 @@ const tr: Dict = {
       name: 'Poker',
       short: 'Poker',
       description:
-        'Solana’da Texas Hold’em turnuva masaları: Kendi giriş ücretiniz, blind’larınız ve ödüllerinizle bir masa açın ya da bir masaya oturun. Kazananların ödülleri cüzdanlarına ödenir.',
+        'Solana’da Texas Hold’em turnuva masaları: Kendi giriş ücretiniz, blind’larınız ve ödüllerinizle bir masa açın ya da bir masaya oturun. Kazananlara jeton olarak ödeme yapılır.',
     },
     blackjack: {
       name: 'Blackjack',
       short: 'Blackjack',
       description:
-        'Canlı blackjack, 1 ila 3 oyunculu iki taraf arasında: bir masa açın ya da SOL cinsinden giriş ücretini ödeyip bir koltuğa oturun; ellerini kazanan taraf potu alır. Herkes izleyebilir.',
+        'Canlı blackjack, 1 ila 3 oyunculu iki taraf arasında: bir masa açın ya da jeton cinsinden giriş ücretini ödeyip bir koltuğa oturun; ellerini kazanan taraf potu alır. Herkes izleyebilir.',
     },
     baccarat: {
       name: 'Bakara',
       short: 'Bakara',
       description:
-        'Her tarafında 1 ila 4 koltuk bulunan canlı masalarda bakara: masanın SOL cinsinden giriş ücretini ödeyip Oyuncu’nun ya da Bankacı’nın yanına oturun; kartları kimsenin önceden bilemeyeceği bir slot dağıtır ve kazanan taraf potu paylaşır. Herkes izleyebilir.',
+        'Her tarafında 1 ila 4 koltuk bulunan canlı masalarda bakara: masanın jeton cinsinden giriş ücretini ödeyip Oyuncu’nun ya da Bankacı’nın yanına oturun; kartları kimsenin önceden bilemeyeceği bir slot dağıtır ve kazanan taraf potu paylaşır. Herkes izleyebilir.',
     },
     queens: {
       name: 'Queens',
@@ -665,28 +620,28 @@ const tr: Dict = {
     last: 'Son dönüş',
     landed: 'Top {number} sayısında durdu',
     closestWins:
-      'En yakın bahis: {number}. En yüksek bahis ◎{prize} alıyor | En yakın bahis: {number}. En yüksek {n} bahsin her biri ◎{prize} alıyor',
-    weeklyWon: 'Haftalık havuzdan gelen ◎{amount} dahil',
-    paid: 'Cüzdanınıza ödendi.',
-    paying: 'Tur sonuçlandırıldığında cüzdanınıza ödenir.',
+      'En yakın bahis: {number}. En yüksek bahis {prize} alıyor | En yakın bahis: {number}. En yüksek {n} bahsin her biri {prize} alıyor',
+    weeklyWon: 'Haftalık havuzdan gelen {amount} dahil',
+    paid: 'Jetonlarınıza eklendi.',
+    paying: 'Tur sonuçlandırıldığında jetonlarınıza eklenir.',
     table: 'Rulet masası, 0 ile {max} arası sayılar',
     free: '{number}, bahis yok',
-    taken: '{number}, en yüksek bahis ◎{stake}, {who}',
-    mine: '{number}, ◎{stake} tutarındaki bahsiniz önde',
-    tied: '{number}, ◎{stake} tutarındaki bahsiniz liderliği paylaşıyor',
-    outbid: '{number}, ◎{mine} tutarındaki bahsiniz ◎{stake} tutarının gerisinde',
-    selected: '{number}, jetonlarınızda ◎{stake}',
+    taken: '{number}, en yüksek bahis {stake}, {who}',
+    mine: '{number}, {stake} ile öndesiniz',
+    tied: '{number}, {stake} ile liderliği paylaşıyorsunuz',
+    outbid: '{number}, {stake} karşısında {mine} ile geridesiniz',
+    selected: '{number}, koyulacak tutar: {stake}',
     tapHint: 'Bir fiş seçin, sonra masaya dokunun.',
     hint: 'Bir jeton seçin, ardından sayılara, bir bölüme ya da bir renge dokunun: her dokunuş, jetonu kapsanan her sayıya ekler. Çarkın çevresinde topa en yakın, üzerinde bahis bulunan sayı kazanır. O sayıda en yüksek bahis ödülü alır; eşit en yüksek bahisler ödülü paylaşır.',
-    place: '◎{price} koyun',
-    minimum: 'Minimum bahis: ◎{price}',
+    place: '{price} koyun',
+    minimum: 'Minimum bahis: {price}',
     tooMany: 'Çok fazla farklı bahis tutarı var: daha az jeton değeri kullanın',
-    placing: 'Rulete ◎{amount} konuyor',
-    placed: '◎{amount} tutarındaki bahsiniz masada.',
+    placing: 'Rulete {amount} konuyor',
+    placed: 'Bahis koyuldu: {amount}.',
     clear: 'Temizle',
     undo: 'Geri al',
     lost: 'En yakın bahis: {number}, sizin değil. Şansınız {chance} idi.',
-    takes: 'En yakın bahis: {number}. {who} ◎{prize} alıyor',
+    takes: 'En yakın bahis: {number}. {who} {prize} alıyor',
     repeat: 'Son bahsi tekrarla',
     double: 'İkiye katla',
     best: 'En iyi yer',
@@ -695,9 +650,8 @@ const tr: Dict = {
     territory: 'Her sayı, top orada durursa kazanan bahsin rengini alır: sizinse altın, başka bir oyuncununsa fildişi.',
     watch: 'Dönüşü izle',
     chips: 'Jeton',
-    chip: '◎{amount} jeton',
-    custom: 'Başka tutar (SOL)',
-    deposit: 'Bahsiniz için, çekilişten sonra iade edilen ◎{rent} tutarında bir depozito içerir.',
+    chip: '{amount} jeton',
+    custom: 'Başka tutar (jeton)',
     leading: 'Önde',
     sharing: 'Liderliği paylaşıyor',
     behind: 'Geride',
@@ -729,8 +683,8 @@ const tr: Dict = {
       grows:
         'Her turun yarısı, kasa payı düşüldükten sonra buraya girer. Cumartesi ya da pazar günü (UTC) yapılan bir çekiliş bunun %90’ını öder.',
       opens: 'Hafta sonunun başlamasına kalan süre',
-      live: 'Bu tur: fazladan ◎{prize} ödeme şansı 1/{n}',
-      sure: 'Hafta sonunun son turu: kazananları fazladan ◎{prize} alır',
+      live: 'Bu tur: fazladan {prize} ödeme şansı 1/{n}',
+      sure: 'Hafta sonunun son turu: kazananları fazladan {prize} alır',
       split: '%90 o turun kazananlarına · %10 sonraki haftaya kalır',
     },
   },
@@ -762,7 +716,7 @@ const tr: Dict = {
     table: 'Poker masası, Texas Hold’em',
     tag: 'Texas Hold’em · turnuva masaları',
     intro:
-      'Kendi koşullarınızla bir masa açın ya da bir masaya oturun. Jetonlar SOL ile satın alınır; satılan jetonlar ödüldür ve masa bittiğinde kazananların cüzdanlarına ödenir.',
+      'Kendi koşullarınızla bir masa açın ya da bir masaya oturun. Giriş ücretleri ödüldür ve masa bittiğinde kazananlara jeton olarak ödenir.',
     you: 'Siz',
     dealer: 'Krupiye',
     board: 'Ortak kartlar',
@@ -810,7 +764,7 @@ const tr: Dict = {
     },
     over: 'Masa bitti',
     place: '{n}. {name}',
-    paying: 'Ödüller kazananların cüzdanlarına doğru yolda…',
+    paying: 'Ödüller kazananlara doğru yolda…',
     back: 'Tüm masalar',
     gone: 'Bu masa kapalı ya da hiç açılmadı.',
     loading: 'Masa okunuyor…',
@@ -830,9 +784,9 @@ const tr: Dict = {
       empty: 'Henüz masa yok. İlkini siz açın.',
       open: 'Masa aç',
       players: '{n}/{seats} oyuncu',
-      buyIn: '◎{min} – ◎{max}',
-      buyInOne: '◎{min}',
-      prize: 'Satılan jetonlar: ◎{pot}',
+      buyIn: '{min} ile {max} arası',
+      buyInOne: '{min}',
+      prize: 'Ödül: {pot}',
       by: 'Açan: {name}',
       statusOpen: 'Açık',
       statusLate: 'Geç katılım',
@@ -841,11 +795,11 @@ const tr: Dict = {
     },
     terms: {
       title: 'Masa aç',
-      hint: 'Masa açıldıktan sonra koşullarınız değişmez. Masanın hesabının kirasını siz ödersiniz; masa kapandığında geri alırsınız.',
+      hint: 'Masa açıldıktan sonra koşullarınız değişmez.',
       seats: 'Koltuk',
-      minBuy: 'En düşük giriş ücreti (SOL)',
-      maxBuy: 'En yüksek giriş ücreti (SOL)',
-      buyHint: 'En az ◎{min}. Bir jeton ◎0.0001 eder.',
+      minBuy: 'En düşük giriş ücreti (jeton)',
+      maxBuy: 'En yüksek giriş ücreti (jeton)',
+      buyHint: 'En az {min}.',
       smallBlind: 'Küçük blind (jeton)',
       smallBlindHint: 'Büyük blind bunun iki katıdır: {bb} jeton.',
       level: 'Blind’ların ikiye katlanma aralığı (dakika)',
@@ -854,24 +808,21 @@ const tr: Dict = {
       lateHint:
         'İlk elden sonra oyuncular bu süre boyunca hâlâ oturabilir veya daha fazla jeton alabilir. Sonrasında jetonu biten oyuncu elenir.',
       royalty: 'Sizin payınız',
-      royaltyHint: 'Masa ödendiğinde satılan jetonların %{percent} kadarı cüzdanınıza gider. En fazla %30.',
+      royaltyHint: 'Masa ödendiğinde satılan jetonların %{percent} kadarı size gider. En fazla %30.',
       winners: 'Ödül alan sıralar',
       share: '{n}. sıra (%)',
       sum: 'Payların toplamı %100 olmalı ve en yüksek pay birinciye ait olmalıdır.',
-      tooSmall:
-        'En düşük giriş ücretiyle iki oyuncu olduğunda son ödül, ödenemeyecek kadar küçük kalır. Giriş ücretini yükseltin ya da daha az sıraya ödül verin.',
       blindTooBig: 'Büyük blind, en düşük giriş ücretinden fazla olamaz.',
       split: 'Satılan jetonlardan: %{fee} kasa, %{royalty} siz, %{prize} ödüller.',
       submit: 'Masayı aç',
     },
     buy: {
       title: 'Jeton al',
-      amount: 'Giriş ücreti (SOL)',
-      range: '◎{min} ile ◎{max} arasında.',
-      gets: '{chips} jeton alırsınız.',
+      amount: 'Giriş ücreti (jeton)',
+      range: '{min} ile {max} arasında.',
       split: 'Satılan jetonlar ödüldür: {places}. Kasa %{fee}, masayı açan %{royalty} alır.',
       placeShare: '{n}. sıra %{percent}',
-      submit: '◎{amount} ile masaya gir',
+      submit: '{amount} ile masaya gir',
       closed: 'Bu masa artık jeton satmıyor.',
     },
     chat: {
@@ -901,8 +852,8 @@ const tr: Dict = {
       bust: '{name} elendi',
       blinds: 'Blind’lar artık {sb}/{bb}',
       over: 'Masa bitti',
-      paid: '{name} ◎{amount} kazanıyor',
-      youPaid: '◎{amount} kazandınız: Cüzdanınızda',
+      paid: '{name} {amount} kazanıyor',
+      youPaid: '{amount} kazandınız',
       yourTurn: 'Poker masasında sıra sizde',
     },
     tx: {
@@ -913,7 +864,7 @@ const tr: Dict = {
       leaving: 'Masadan ayrılınıyor',
       left: 'Ayrıldınız, giriş ücretiniz iade edildi',
       cancelling: 'Masa kapatılıyor',
-      cancelled: 'Masa kapatıldı, kirası iade edildi',
+      cancelled: 'Masa kapatıldı',
     },
   },
 
@@ -932,13 +883,13 @@ const tr: Dict = {
     versus: '{a} - {b}',
     hand: '{n}. el',
     firstTo: '{n} el alan kazanır',
-    pot: 'Pot ◎{sol}',
-    entry: 'Giriş ◎{sol}',
+    pot: 'Pot {sol}',
+    entry: 'Giriş {sol}',
     stood: 'Durdu',
     bust: 'Battı',
     empty: 'Boş koltuk',
     sit: 'Otur',
-    sitAt: '◎{sol} karşılığında {n}. koltuğa otur',
+    sitAt: '{sol} karşılığında {n}. koltuğa otur',
     waiting: 'Oyuncular bekleniyor: {n}/{seats}',
     starting: 'Tüm koltuklar doldu: kartlar dağıtılıyor…',
     yourTurn: 'Sıra sizde',
@@ -947,7 +898,7 @@ const tr: Dict = {
     push: 'Berabere: el yeniden oynanıyor',
     over: 'Masayı {side} kazandı',
     paying: 'Kazananlara ödeme yapılıyor…',
-    paid: 'Her kazanana ◎{sol}',
+    paid: 'Her kazanana {sol}',
     hit: 'Kart çek',
     stand: 'Dur',
     rematch: 'Rövanş',
@@ -989,23 +940,23 @@ const tr: Dict = {
       title: 'Masa aç',
       challenge: '{name} oyuncusuna meydan oku',
       hint: 'İlk koltuğa siz oturur ve giriş ücretini ödersiniz. İlk ele kadar ücretinizi alıp ayrılabilirsiniz.',
-      entry: 'Giriş ücreti (SOL)',
-      entryHint: 'En az ◎{min}. Her koltuk bu ücreti öder.',
+      entry: 'Giriş ücreti (jeton)',
+      entryHint: 'En az {min}. Her koltuk bu ücreti öder.',
       format: 'Oyuncular',
       target: 'Kazanmak için el sayısı',
       split:
-        'Tüm koltuklar dolduğunda pot ◎{pot} olur: sizin tarafınızdaki her kazanana ◎{each}, diğer taraftakine ◎{other}, masa için size ◎{creator} ve kasaya ◎{house}.',
-      submit: '◎{sol} ile aç ve otur',
+        'Tüm koltuklar dolduğunda pot {pot} olur: sizin tarafınızdaki her kazanana {each}, diğer taraftakine {other}, masa için size {creator} ve kasaya {house}.',
+      submit: '{sol} ile aç ve otur',
     },
     invite: {
-      toast: '{name} sizi bir masaya davet ediyor: {format}, giriş ücreti ◎{sol}',
+      toast: '{name} sizi bir masaya davet ediyor: {format}, giriş ücreti {sol}',
       join: 'Masayı gör',
       sent: '{name} oyuncusuna davet gönderildi',
     },
     news: {
       sat: '{name} masaya oturdu',
       left: '{name} masadan ayrıldı',
-      youWon: '◎{sol} kazandınız',
+      youWon: '{sol} kazandınız',
       yourTurn: 'Blackjack masasında sıra sizde',
     },
     tx: {
@@ -1016,7 +967,7 @@ const tr: Dict = {
       leaving: 'Masadan ayrılınıyor',
       left: 'Ayrıldınız, giriş ücretiniz iade edildi',
       cancelling: 'Masa kapatılıyor',
-      cancelled: 'Masa kapatıldı, kirası iade edildi',
+      cancelled: 'Masa kapatıldı',
     },
   },
 
@@ -1046,7 +997,7 @@ const tr: Dict = {
     connect: 'Oynamak için bir cüzdan bağlayın. Herkes izleyebilir.',
     yours: 'Maçlarınız',
     modes: 'Bir giriş ücreti ve bir süre seçin',
-    mode: '◎{amount} · {minutes} dk',
+    mode: '{amount} · {minutes} dk',
     minutes: 'Kişi başı {n} dk',
     someoneWaits: 'Bir oyuncu bekliyor',
     openOne: 'Maç aç',
@@ -1074,7 +1025,7 @@ const tr: Dict = {
     dealing: 'Dağıtılıyor…',
     inPlay: 'Hamle {n}',
     drawn: 'Beraberlik',
-    wonBy: '{player} ◎{amount} kazandı',
+    wonBy: '{player} {amount} kazandı',
     reasons: {
       pending: 'Bitmedi',
       checkmate: 'Şah mat',
@@ -1089,7 +1040,7 @@ const tr: Dict = {
     view3d: '3B tahta',
     viewFlat: 'Düz tahta',
     gone: 'Burada maç yok. Bir maç bittikten bir saat sonra kapanır, iptal edilen ise hemen silinir.',
-    stakes: 'Kişi başı ◎{amount} · maçta ◎{pot}',
+    stakes: 'Kişi başı {amount} · maçta {pot}',
     startsIn: 'Saat {n} sn sonra başlıyor',
     yourMove: 'Sıra sizde',
     theirMove: 'Sıra rakipte',
@@ -1105,10 +1056,10 @@ const tr: Dict = {
       wood: 'Ahşap',
       felt: 'Çuha',
     },
-    youWon: '◎{amount} kazandınız',
-    youLost: '◎{amount} kaybettiniz',
+    youWon: '{amount} kazandınız',
+    youLost: '{amount} kaybettiniz',
     cancel: 'İptal et ve giriş ücretini geri al',
-    join: '◎{amount} ile katıl',
+    join: '{amount} ile katıl',
     offerDraw: 'Beraberlik teklif et',
     acceptDraw: 'Beraberliği kabul et',
     drawOffered: 'Beraberlik teklif edildi',
@@ -1142,8 +1093,8 @@ const tr: Dict = {
     natural: 'Doğal',
     you: 'Siz',
     /** What a seat costs each hand. */
-    entry: 'Koltuk başı ◎{amount}',
-    pot: 'Pot ◎{amount}',
+    entry: 'Koltuk başı {amount}',
+    pot: 'Pot {amount}',
     /** Which hand a table is at: of the hands it plays, or with no limit. */
     round: '{n}. el / {of}',
     roundOpen: '{n}. el',
@@ -1153,16 +1104,16 @@ const tr: Dict = {
     playerWins: 'Oyuncu kazandı',
     bankerWins: 'Bankacı kazandı',
     tie: 'Beraberlik',
-    youWon: '◎{amount} kazandınız',
-    youLost: '◎{amount} kaybettiniz',
-    push: 'Beraberlik: ◎{amount} size geri döndü',
+    youWon: '{amount} kazandınız',
+    youLost: '{amount} kaybettiniz',
+    push: 'Beraberlik: {amount} size geri döndü',
     waiting: 'Oyuncular bekleniyor',
     dealing: 'Koltukların ücreti ödendi. Kartlar birkaç saniye içinde gelecek.',
     deal: 'Kartları dağıt',
     /** A player’s own card, face down, waiting to be turned. */
     tapToTurn: 'Çevirmek için kartınıza dokunun',
     /** A free seat’s button: the side and the entry. */
-    joinSide: '◎{amount} karşılığında {side} tarafına otur',
+    joinSide: '{amount} karşılığında {side} tarafına otur',
     freeSeat: 'Boş koltuk',
     /** The creator’s button to deal before every seat is taken, and why it is not there yet. */
     start: 'Şimdi dağıt',
@@ -1196,8 +1147,8 @@ const tr: Dict = {
     /** The form of a new table. */
     terms: {
       title: 'Masa aç',
-      entry: 'Koltuk giriş ücreti (SOL)',
-      minEntry: 'En az ◎{amount}',
+      entry: 'Koltuk giriş ücreti (jeton)',
+      minEntry: 'En az {amount}',
       format: 'Koltuklar: Oyuncu - Bankacı',
       playerSeats: 'Oyuncu koltukları',
       bankerSeats: 'Bankacı koltukları',
@@ -1208,7 +1159,7 @@ const tr: Dict = {
       seat: 'Koltuğunuz',
       hostOnly: 'Yalnızca ev sahibi',
       submit: 'Masayı aç',
-      submitFor: '◎{amount} ile aç ve otur',
+      submitFor: '{amount} ile aç ve otur',
     },
     /** The signed-in players in the room. */
     people: {
@@ -1221,7 +1172,7 @@ const tr: Dict = {
     /** An invitation to a table, as a toast. */
     invite: {
       title: '{name} sizi bir masaya davet ediyor',
-      terms: '{player} - {banker}, koltuk başı ◎{amount}',
+      terms: '{player} - {banker}, koltuk başı {amount}',
       go: 'Masayı gör',
     },
     /** The hands a table played, a bead each. */
@@ -1291,7 +1242,7 @@ const tr: Dict = {
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: '{round} turu',
-    winnerTakes: 'Kazanan ◎{prize} alır',
+    winnerTakes: 'Kazanan {prize} alır',
     lastDraw: 'Son çekiliş',
     closesIn: 'Kapanışa kalan',
   },
@@ -1308,8 +1259,8 @@ const tr: Dict = {
   reveal: {
     title: '{round} turunun çekilişi yapıldı',
     number: 'Kazanan sayı',
-    youWon: '◎{amount} kazandınız!',
-    winner: 'Kazanan ◎{amount} alır',
+    youWon: '{amount} kazandınız!',
+    winner: 'Kazanan {amount} alır',
     see: 'Çekilişi görün',
     close: 'Kapat',
   },
@@ -1325,10 +1276,6 @@ const tr: Dict = {
     settleDay: '{day} turunu sonuçlandırın',
     anyone:
       'Biten bir turu herkes kapatabilir, çekilişini yapabilir ve ödemesini gerçekleştirebilir. Bunun maliyeti yalnızca ağ ücretleridir; ödül her zaman kazanana gider.',
-    rent: '{n} eski bilette ◎{sol} kira duruyor | {n} eski bilette ◎{sol} kira duruyor',
-    rentBets: '{n} eski bahiste ◎{sol} kira duruyor | {n} eski bahiste ◎{sol} kira duruyor',
-    rentHint: 'O SOL’u geri almak için biletleri kapatın. Tur, sonuçlarını korur.',
-    getBack: 'Geri alın',
     winners: 'Kazananlar',
     noWinners: 'Henüz kazanan yok',
     firstDraw: 'İlk kazanan burada görünecek.',
@@ -1366,12 +1313,12 @@ const tr: Dict = {
     hereNow: 'Şu an burada {n} kişi',
     locked: '{who}: {number} sayısı kilitlendi',
     lockedMany: '{who}: {n} sayı kilitlendi',
-    potNow: 'Havuz {n} biletle ◎{pot} oldu | Havuz {n} biletle ◎{pot} oldu',
-    potBets: 'Havuz {n} bahisle ◎{pot} oldu | Havuz {n} bahisle ◎{pot} oldu',
+    potNow: 'Havuz {n} biletle {pot} oldu | Havuz {n} biletle {pot} oldu',
+    potBets: 'Havuz {n} bahisle {pot} oldu | Havuz {n} bahisle {pot} oldu',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} giriş yaptı',
     signup: '{who} az önce S☉Lucky’ye katıldı',
-    won: '{who} ◎{amount} kazandı',
+    won: '{who} {amount} kazandı',
     wonWith: '{game}, {number} sayısıyla',
   },
 
@@ -1391,9 +1338,8 @@ const tr: Dict = {
     closing: '{day} turu kapatılıyor',
     drawing: '{day} turunun çekilişi yapılıyor',
     paying: '{day} turunun kazananına ödeme yapılıyor',
-    paid: '{day} turunun kazananına ◎{amount} ödendi',
+    paid: '{day} turunun kazananına {amount} ödendi',
     settleFailed: '{day} turu sonuçlandırılamadı',
-    reclaiming: 'Bilet kirası iade ediliyor',
     slowSlot: 'Ağ, çekiliş slotuna ulaşmakta yavaş. Bir dakika sonra tekrar deneyin.',
     noWinner: 'Kazanan bilet bulunamadı.',
   },
@@ -1462,7 +1408,7 @@ const tr: Dict = {
       'Bu, bu oyunun bir turu değil. Günlük turlar YYYY-MM-DD, saatlik turlar YYYY-MM-DDTHH, rulet turları YYYY-MM-DDTHH:MM biçiminde, Sayıyı Tahmin Et turları ise numaralarıyla adlandırılır.',
     pruned: 'Bu tur artık zincir üstünde değil',
     prunedHint:
-      'Bir rulet turunun hesabı, tur bittikten bir saat sonra kapatılır ve kirası haftalık havuza gider; kimsenin oynamadığı bir turun ise hiç hesabı olmadı. Turun çekilişi, programın işlem geçmişinde kalır.',
+      'Bir rulet turunun hesabı, tur bittikten bir saat sonra kapatılır ve kirası vezneye geri döner; kimsenin oynamadığı bir turun ise hiç hesabı olmadı. Turun çekilişi, programın işlem geçmişinde kalır.',
     kicker: 'Tur',
     nobody: 'Bu turda kimse oynamadı',
     beFirst: 'Bu turda bilet alan ilk kişi siz olun.',
@@ -1470,7 +1416,7 @@ const tr: Dict = {
     pot: 'Havuz',
     usd: 'bugünkü fiyatla {usd}',
     winner: 'Kazanan',
-    won: 'Kazanç ◎{payout} · kasa payı ◎{fee}',
+    won: 'Kazanç {payout} · kasa payı {fee}',
     unpaid: 'Henüz ödenmedi',
     anyone: 'Bu turu herkes tamamlayabilir. Bunun maliyeti yalnızca ağ ücretleridir.',
     settle: 'Bu turu sonuçlandırın',
@@ -1544,7 +1490,7 @@ const tr: Dict = {
     /** The program's own errors, in the order of programs/solucky/src/error.rs (codes 6000 and up). */
     program: {
       unauthorized: 'Bunu yalnızca yetkili yapabilir.',
-      invalidTicketPrice: 'Bilet fiyatı en az 0,002 SOL olmalıdır.',
+      invalidTicketPrice: 'Bilet fiyatı en az 10 jeton olmalıdır.',
       feeTooHigh: 'Kasa payı %20 sınırının üzerinde.',
       invalidMaxNumber: 'En yüksek sayı sıfırdan büyük olmalıdır.',
       paused: 'Bilet satışları duraklatıldı.',
@@ -1564,7 +1510,6 @@ const tr: Dict = {
       roundNotSettled: 'Tur sonuçlandırılmadı.',
       overflow: 'Aritmetik taşma.',
       priceChanged: 'Bilet fiyatı, kabul ettiğiniz fiyattan yüksek.',
-      feeAlreadyCollected: 'Bu turun kasa payı zaten tahsil edildi.',
       roundFull: 'Bu tur, alabileceği tüm biletleri sattı.',
       nothingToCheck: 'Kontrol edilecek yeni tahmin yok.',
       batchSealed: 'Son tahminler kontrol ediliyor; birkaç saniye sonra tekrar deneyin.',
@@ -1572,13 +1517,11 @@ const tr: Dict = {
       ticketsMismatch: 'Her sayı için bir bilet hesabı verin ve en az bir sayı belirtin.',
       wrongTicketAccount: 'Bir bilet hesabı, sayısıyla eşleşmiyor.',
       allTaken: 'Tüm sayılar zaten alınmıştı. Başka sayılar seçin.',
-      notSessionKey: 'Bu anahtar bu hızlı alım oturumundan harcama yapamaz.',
-      sessionExpired: 'Hızlı alım sona erdi. Yenileyin ya da kapatın.',
-      sessionBudgetLow:
-        'Hızlı alımda bu biletler için yeterli bakiye kalmadı. Bakiye ekleyin ya da cüzdanınızla satın alın.',
-      invalidSessionExpiry: 'Hızlı alımın bitişi gelecekte ve en fazla 30 gün sonra olmalıdır.',
+      notSessionKey: 'Bu tarayıcının anahtarı bu jetonlarla oynayamaz: cüzdanınızla yeniden onaylayın.',
+      sessionExpired:
+        'Bu tarayıcının jetonlarınızla oynama izni sona erdi: cüzdanınız bir sonraki oyununuzda bu izni yeniler.',
+      invalidSessionExpiry: 'Bir tarayıcı jetonlarınızla en fazla 30 gün oynayabilir.',
       notPrunable: 'Yalnızca rulet turları temizlenebilir.',
-      feeNotCollected: 'Bu turun kasa payı henüz tahsil edilmedi.',
       pruneTooEarly: 'Bir tur, bittikten sonra bir saat boyunca zincir üstünde kalır.',
       invalidBet: 'Bir bahis için 0 ile 99 arasında sayılar ve her birine bir tutar gerekir.',
       betTooLow: 'Bahis, masanın alt sınırının altında.',
@@ -1612,6 +1555,14 @@ const tr: Dict = {
       matchNotOver: 'Bu maç bitmedi.',
       matchNotSettled: 'Bu maçın ödemesi henüz yapılmadı.',
       matchCloseTooEarly: 'Bir maç, bittikten sonra bir saat boyunca zincir üstünde kalır.',
+
+      notEnoughChips: 'Yeterli jeton yok: veznede daha fazla jeton alın.',
+      wrongPurse: 'Bu jetonlar başka bir oyuncuya ait.',
+      cashierLow: 'Vezne şu anda bunu ödeyemiyor. Daha küçük bir tutar deneyin ya da daha sonra yeniden deneyin.',
+      chestNotOnSale: 'Bu sandık şu anda satışta değil.',
+      badPrice: 'Bu, Pyth’in SOL/USD fiyatı değil.',
+      priceStale: 'SOL fiyatı çok eski: birkaç saniye sonra yeniden deneyin.',
+      priceUncertain: 'SOL fiyatı şu anda çok belirsiz: biraz sonra yeniden deneyin.',
     },
   },
 
@@ -1661,7 +1612,7 @@ const tr: Dict = {
         program:
           '{name}: biletleri satan, her günün havuzunu tutan ve kazanana ödeme yapan bir Solana programı. Bu site, Solana {cluster} üzerinde {address} adresindeki programı kullanır. Herkes onu bu site olmadan, doğrudan kullanabilir.',
         programName: 'Program',
-        site: '{name}: programın herkese açık verilerini gösterir ve kendi cüzdanınızdan işlem göndermenize yardımcı olur. Anahtarlarınızı ya da SOL’unuzu asla tutmaz.',
+        site: '{name}: programın herkese açık verilerini gösterir ve kendi cüzdanınızdan ya da cüzdanınızın jetonlarınızla oynamak için tarayıcınızda tutmasına izin verdiği anahtardan işlem göndermenize yardımcı olur. Sunucularımız anahtarlarınızı ya da SOL’unuzu asla tutmaz.',
         siteName: 'Bu site',
       },
       documents: {
@@ -1694,8 +1645,8 @@ const tr: Dict = {
       },
       money: {
         title: 'Test SOL ve gerçek SOL',
-        test: 'Bu site {cluster} üzerinde çalışır. Biletlerin bedeli test SOL ile ödenir; test SOL bir faucet’ten ücretsiz alınır ve hiçbir değeri yoktur: gerçek parayla takas edilemez, onunla kazandığınız hiçbir şey de takas edilemez.',
-        real: 'Bu site {cluster} üzerinde çalışır. Biletlerin bedeli gerçek SOL ile ödenir ve havuzlar gerçek SOL olarak ödenir.',
+        test: 'Bu site {cluster} üzerinde çalışır. Jetonların bedeli test SOL ile ödenir; test SOL bir faucet’ten ücretsiz alınır ve hiçbir değeri yoktur: gerçek parayla takas edilemez; jetonlar ve onlarla kazandığınız hiçbir şey de takas edilemez.',
+        real: 'Bu site {cluster} üzerinde çalışır. Jetonlar gerçek SOL ile alınır ve gerçek SOL karşılığında geri satılır.',
       },
       rounds: {
         title: 'Bir tur nasıl işler',
@@ -1705,16 +1656,16 @@ const tr: Dict = {
           'Bir bilet, 0 ile programın yapılandırmasında belirlenen en yüksek sayı arasındaki, rulette ise 0 ile 99 arasındaki tek bir sayıdır. Her sayı, tur başına yalnızca bir bilete ait olabilir.',
         price:
           'Her oyunun kendi bilet fiyatı ve kasa payı vardır. Bunlar, bir tur açıldığında en yüksek sayıyla birlikte kopyalanır ve o tur boyunca sabit kalır. Kasa payı hiçbir zaman havuzun %20’sinden fazla olamaz. Satın alırken, size gösterilen fiyattan asla fazlasını ödemezsiniz.',
-        pot: 'Her biletin fiyatı, turun Solana’daki kendi hesabında tutulan tur havuzuna girer. Piyangolarda 0 ile en yüksek sayı arasında rastgele bir sayı çekilir ve ona en yakın bilet kazanır; eşitlik durumunda küçük sayı kazanır. Rulette oyuncular 0 ile 99 arasındaki sayılara kendi seçtikleri tutarlarda bahis koyar ve birkaç oyuncu aynı sayıya bahis yapabilir; 0 ile 99 arasında rastgele bir sayı çekilir ve 99’un 0’ın yanında olduğu çark üzerinde ona en yakın, üzerinde bahis bulunan sayı kazanır; eşitlik durumunda çekilen sayıdan önceki sayı kazanır. Kazanan sayıda en yüksek bahis kazanır ve eşit en yüksek bahisler ödülü eşit olarak paylaşır. Sayıyı Tahmin Et oyununda yeni tahminler gruplar hâlinde kontrol edilir: bir grubun sayıyı içerme olasılığı, tahminlerinin henüz denenmemiş sayılara oranıdır; bu, tur açılırken gizlenmiş bir sayı için geçerli olasılığın aynısıdır.',
-        draw: 'Bir piyango turu sona erdiğinde ya da yeni tahminler kontrol beklemeye başlar başlamaz, herkes turu kapatabilir, çekilişini yapabilir ve ödemesini gerçekleştirebilir. Kazanan biletin sahibi havuzun %80’ini alır, kasa payı hazineye gider ve kalanı, oyunun çekilecek bir sonraki turu için programda kalır. Rulette kazananlar turun bahislerinin %50’sini alır, kasa payı hazineye gider ve kalanı, program tarafından tutulan ruletin haftalık havuzuna gider. Cumartesi ve pazar günleri (UTC) her rulet çekilişi, o turun dakikası dahil hafta sonundan kalan dakika sayısında bir şansla haftalık havuzu vurur; onu vuran bir turun kazananları ayrıca haftalık havuzun %90’ını alır ve %10’u havuzda kalır.',
-        rent: 'Bir bilet hesabı ayrıca küçük bir kira depozitosu tutar; bileti, turu ödendikten sonra kapatarak bunu geri alırsınız. Bir turun ilk bileti, turun hesabının kirasını da öder; bu hesap, turun herkese açık kaydı olarak Solana’da kalır. Rulette bir oyuncunun bahis hesabı, tur çekildikten sonra oyuncuya iade edilen bir kira depozitosu tutar; haftalık havuz, yeterli bakiyesi olduğunda turun hesabının kirasını öder (aksi hâlde turun ilk oyuncusu öder ve bu kira iade edilmez); tur ödendikten sonra da turun hesabı, tur bittikten bir saat sonra kapatılabilir ve kirası haftalık havuza gider. Piyangolarda her bilet, sayısının bu hesapta kapladığı 4 baytın kirasını da öder; bu kira alıcıya iade edilmez.',
+        pot: 'Her biletin fiyatı turun havuzuna girer ve turun Solana’daki kendi hesabında jeton olarak sayılır. Piyangolarda 0 ile en yüksek sayı arasında rastgele bir sayı çekilir ve ona en yakın bilet kazanır; eşitlik durumunda küçük sayı kazanır. Rulette oyuncular 0 ile 99 arasındaki sayılara kendi seçtikleri tutarlarda bahis koyar ve birkaç oyuncu aynı sayıya bahis yapabilir; 0 ile 99 arasında rastgele bir sayı çekilir ve 99’un 0’ın yanında olduğu çark üzerinde ona en yakın, üzerinde bahis bulunan sayı kazanır; eşitlik durumunda çekilen sayıdan önceki sayı kazanır. Kazanan sayıda en yüksek bahis kazanır ve eşit en yüksek bahisler ödülü eşit olarak paylaşır. Sayıyı Tahmin Et oyununda yeni tahminler gruplar hâlinde kontrol edilir: bir grubun sayıyı içerme olasılığı, tahminlerinin henüz denenmemiş sayılara oranıdır; bu, tur açılırken gizlenmiş bir sayı için geçerli olasılığın aynısıdır.',
+        draw: 'Bir piyango turu sona erdiğinde ya da yeni tahminler kontrol beklemeye başlar başlamaz, herkes turu kapatabilir, çekilişini yapabilir ve ödemesini gerçekleştirebilir. Kazanan biletin sahibi havuzun %80’ini alır, kasa kendi payını alır ve kalanı, oyunun çekilecek bir sonraki turu için programda kalır. Rulette kazananlar turun bahislerinin %50’sini alır, kasa kendi payını alır ve kalanı, program tarafından tutulan ruletin haftalık havuzuna gider. Cumartesi ve pazar günleri (UTC) her rulet çekilişi, o turun dakikası dahil hafta sonundan kalan dakika sayısında bir şansla haftalık havuzu vurur; onu vuran bir turun kazananları ayrıca haftalık havuzun %90’ını alır ve %10’u havuzda kalır.',
+        rent: 'Oyunların hesapları kapandığında kiraları vezneye geri döner: biletler ve bahisler turları ödendiğinde, bir rulet turu ise bittikten bir saat sonra. Bir piyango turunun hesabı, turun herkese açık kaydı olarak Solana’da kalıcı olarak kalır.',
         queens:
-          'Queens turlar hâlinde değil, iki oyuncu arasında oynanır. İkisi de aynı giriş ücretini yatırır; bu ücret Solana’da maçın kendi hesabında tutulur. Program, ikinci oyuncu katıldığında kimsenin bilmediği bir blok hash’inden her oyuncuya bir şah, bir ila üç vezir ve bir joker dağıtır, her hamleyi ve iki saati denetler ve ödemeyi yapar: kazanan, kasa payı düşülerek iki giriş ücretini de alır; beraberlikte herkesin giriş ücreti kesintisiz geri verilir. Saati biten oyuncu kaybeder; ancak diğer oyuncunun veziri, kalesi ya da piyonu kalmamışsa sonuç beraberliktir. Kimsenin katılmadığı bir maç, giriş ücretini maçı açan oyuncuya geri verir.',
+          'Queens turlar hâlinde değil, iki oyuncu arasında oynanır. İkisi de jeton cinsinden aynı giriş ücretini yatırır; bu ücret Solana’da maçın kendi hesabında tutulur. Program, ikinci oyuncu katıldığında kimsenin bilmediği bir blok hash’inden her oyuncuya bir şah, bir ila üç vezir ve bir joker dağıtır, her hamleyi ve iki saati denetler ve ödemeyi yapar: kazanan, kasa payı düşülerek iki giriş ücretini de alır; beraberlikte herkesin giriş ücreti kesintisiz geri verilir. Saati biten oyuncu kaybeder; ancak diğer oyuncunun veziri, kalesi ya da piyonu kalmamışsa sonuç beraberliktir. Kimsenin katılmadığı bir maç, giriş ücretini maçı açan oyuncuya geri verir.',
       },
       wallet: {
         title: 'Cüzdanınız ve işlemleriniz',
-        own: 'Kendi cüzdanınızla oynarsınız. Anahtarlarınızı, SOL’unuzu ya da biletlerinizi asla tutmayız ve bunları hareket ettiremeyiz.',
-        sign: 'Her işlemi kendiniz imzalarsınız ve Solana’nın ağ ücretlerini siz ödersiniz. Onaylanmış işlemler kesindir: bunları iptal edemez, geri çeviremez ya da iade edemeyiz.',
+        own: 'Kendi cüzdanınızla oynarsınız. Anahtarlarınızı asla tutmayız. Jetonlarınız program tarafından cüzdanınız adına tutulur: onları yalnızca cüzdanınız satın alabilir ya da satabilir ve biz onları hareket ettiremeyiz.',
+        sign: 'Her işlemi kendiniz ya da cüzdanınızın tarayıcınızda tutulmasına izin verdiği anahtarla imzalarsınız ve Solana’nın ağ ücretlerini siz ödersiniz. Onaylanmış işlemler kesindir: bunları iptal edemez, geri çeviremez ya da iade edemeyiz.',
         public:
           'Bir biletin sayısı, sahibinin adresi ve bilet için seçtiğiniz ülke bayrağı Solana’da kalıcı olarak herkese açıktır. Bunun ne anlama geldiğini {privacy} açıklar.',
         keys: 'Cüzdanınızın anahtarlarını güvende tutun. Biz dahil hiç kimse onları sizin için kurtaramaz.',
@@ -1723,19 +1674,22 @@ const tr: Dict = {
         title: 'Operatörün yapabildikleri ve yapamadıkları',
         intro: 'Programın yapılandırmasında bir yetkili tanımlıdır; yetkili şunları yapabilir:',
         price:
-          'her oyunun bilet fiyatını (en az ◎0,002) ve kasa payını (en fazla %20) değiştirmek; değişiklik, o oyunun açılacak bir sonraki turundan itibaren geçerli olur;',
+          'her oyunun bilet fiyatını (en az 10 jeton) ve kasa payını (en fazla %20) değiştirmek; değişiklik, o oyunun açılacak bir sonraki turundan itibaren geçerli olur;',
         pause:
-          'yeni turları duraklatmak ve yeniden başlatmak. Duraklatma yalnızca yeni turların açılmasını engeller: satışta olan bir tur bitene kadar satmaya devam eder ve her turun çekilişi ve ödemesi yine yapılabilir;',
+          'yeni turları ve sandık satışlarını duraklatmak ve yeniden başlatmak. Duraklatma, yeni turların açılmasını ve sandıkların satılmasını engeller: satışta olan bir tur bitene kadar satmaya devam eder, her turun çekilişi ve ödemesi yine yapılabilir ve jetonlar yine geri satılabilir;',
         other: 'hazineyi, en yüksek sayıyı ve yetkilinin kendisini değiştirmek.',
         cannot:
-          'Programın kodu, yetkilinin ya da başka birinin bir turun havuzunu almasına veya onu kazanan biletin sahibi, hazinenin kasa payı ve oyunun bir sonraki turu dışında bir yere göndermesine, kasa payından fazlasını almasına ya da bir alıcıdan kendisine gösterilen fiyattan fazlasını tahsil etmesine izin vermez.',
+          'Programın kodu, yetkilinin ya da başka birinin bir turun havuzundan jeton almasına veya onları kazananları, kasa payı ve oyunun bir sonraki turu ya da haftalık havuzu dışında bir yere aktarmasına, kasa payından fazlasını almasına, bir oyuncunun jetonlarını hareket ettirmesine ya da bir alıcıdan kendisine gösterilen fiyattan fazlasını tahsil etmesine izin vermez.',
         upgrade:
           'Program yükseltilebilir: yükseltme yetkisini elinde tutan kişi farklı bir kod dağıtabilir; bu nedenle program değiştirilemez hâle getirilene ya da bir multisig’e devredilene kadar o kişiye güvenmiş olursunuz. Her sürümün kaynak kodu herkese açıktır ve dağıtılmış bir program, README’nin “Verifiable builds” bölümünde açıklandığı şekilde bu kaynakla karşılaştırılarak kontrol edilebilir.',
+
+        cashier:
+          'satıştaki sandıkları seçmek ve vezneden hazineye SOL aktarmak. Zincir üstünde hiçbir şey bunu oyundaki jetonların ihtiyaç duymadığı SOL ile sınırlamaz; bu yüzden jetonların geri satılabilmesi, operatörün vezneyi yeterli bakiyede tutmasına bağlıdır;',
       },
       risks: {
         title: 'Riskler',
         intro: 'Oynayarak şunları kabul etmiş olursunuz:',
-        bugs: 'program, uygulama ve cüzdanınız dahil yazılımlarda hata olabilir ve bir hata biletlerinizi ya da SOL’unuzu kaybetmenize yol açabilir;',
+        bugs: 'program, uygulama ve cüzdanınız dahil yazılımlarda hata olabilir ve bir hata jetonlarınızı ya da SOL’unuzu kaybetmenize yol açabilir;',
         network:
           'Solana ya da sitenin kullandığı RPC uç noktası yavaş, yoğun ya da kapalı olabilir ve bir işlem başarısız olabilir ya da tur kapandıktan sonra ulaşabilir;',
         draw: 'çekiliş, bir tur kapandığında ya da bir tahmin grubu mühürlendiğinde kimsenin bilmediği bir Solana slotunun hash’ini kullanır. Oyuncular bunu tahmin edemez, ancak o slotu üreten doğrulayıcı sonucu etkileyebilir ve bir turu kapatan kişi, elverişsiz bir çekilişi o slot artık okunamayana kadar bekletebilir. Bu, doğrulanabilir bir rastgelelik oracle’ı değildir;',
@@ -1762,6 +1716,17 @@ const tr: Dict = {
         title: 'İletişim',
         body: 'Bu koşullarla ilgili sorular için: {email}.',
       },
+
+      chips: {
+        title: 'Jetonlar',
+        value:
+          'Her oyun, programın cüzdanınız için tuttuğu bir hesapta sayılan jetonlarla oynanır. 100 jeton bir ABD doları değerindedir: bir sandığın fiyatı dolar cinsindendir ve Pyth’in SOL/USD fiyatıyla, güven aralığının alt ucu alınarak SOL olarak ödenir. Program, iki dakikadan eski ya da %2’den daha belirsiz bir fiyatı reddeder.',
+        bonus:
+          'Daha büyük sandıklar bonus jetonla gelir: 1.000’lik sandıkta %10, 10.000’likte %20, 100.000’likte %30, 1.000.000’lukta %40 ve yalnızca operatör satışa açtığında satışta olan 10.000.000’lukta %50. Bonus jetonlar rulette ve piyangolarda diğer jetonlarınızdan önce harcanır, masalarda ya da Queens’te yatırılamaz ve satılamaz. Bonus jeton içeren bir havuz, kazananlarına aynı oranda, yukarı yuvarlanmış bonus öder.',
+        sell: 'Jetonlarınızı, oyunlar duraklatılmışken bile, istediğiniz zaman geri satabilirsiniz; karşılığında Pyth fiyatıyla, güven aralığının üst ucu alınarak ve veznenin %10 ücreti düşülerek SOL alırsınız; yeter ki veznede ödeme için yeterli SOL bulunsun.',
+        key: 'Cüzdanınız, tarayıcınızda tutulan bir anahtarın jetonlarınızla 30 güne kadar oynamasına izin verebilir; böylece oyunlar cüzdan onayı gerektirmez. Cüzdanınız bu anahtara ağ ücretleri için biraz SOL da verir. Anahtar jetonlarınızı yalnızca oyunlarda yatırabilir: jeton almak ve satmak her zaman cüzdanınızı gerektirir.',
+        rent: 'İlk satın alımınız, jetonlarınızı tutan hesabın kirasını öder. Oyunların açtığı diğer tüm hesapların kirasını vezne öder.',
+      },
     },
 
     privacy: {
@@ -1782,7 +1747,7 @@ const tr: Dict = {
         number: 'seçtiğiniz sayı, tur ve satın alma zamanı;',
         flag: 'bilet için seçtiğiniz ülke bayrağı ya da 🏴‍☠️ korsan bayrağında kalıyorsanız hiçbiri.',
         ledger:
-          'Bir turun çekilişi yapıldığında, turun hesabı ayrıca kazananın adresini, kazanan sayıyı ve bayrağını ve ödeme tutarını kaydeder. Solana herkese açık bir defterdir: bu verileri herkes okuyabilir, birçok kişi kopyalarını saklar ve veriler orada kalıcı olarak kalır. Bir bileti kapatmak hesabını siler ve kirasını iade eder, ancak onu oluşturan ve kapatan işlemler defterde kalır. Ne biz ne de bir başkası bunları değiştirebilir veya silebilir.',
+          'Bir turun çekilişi yapıldığında, turun hesabı ayrıca kazananın adresini, kazanan sayıyı ve bayrağını ve ödeme tutarını kaydeder. Jetonlarınız, adresi cüzdanınızın adresinden türetilen bir hesapta sayılır; bu yüzden kaç jetonunuz olduğunu herkes görebilir. Solana herkese açık bir defterdir: bu verileri herkes okuyabilir, birçok kişi kopyalarını saklar ve veriler orada kalıcı olarak kalır. Bir bileti kapatmak hesabını siler, ancak onu oluşturan ve kapatan işlemler defterde kalır. Ne biz ne de bir başkası bunları değiştirebilir veya silebilir.',
         link: 'Bir cüzdan adresi adınız değildir, ancak örneğin kullandığınız bir borsa aracılığıyla sizinle ilişkilendirilebilir. Oyununuzu diğer etkinliklerinizden ayrı tutmak istiyorsanız ayrı bir cüzdan kullanın.',
       },
       servers: {
@@ -1807,7 +1772,7 @@ const tr: Dict = {
           'Bir sohbet satırını bildirirseniz sunucumuz cüzdan adresinizi satırla, yazarının adresiyle ve saatiyle birlikte, işletmecinin okuması için son 200 bildirim arasında saklar.',
         price: 'SOL fiyatı',
         priceBody:
-          'Havuzları dolar cinsinden göstermek için sunucumuz SOL fiyatını Coinbase’den, Coinbase yanıt vermezse CoinGecko’dan alır ve bir dakika boyunca önbellekte tutar. Bu istekler sunucumuzdan gelir ve sizinle ilgili hiçbir bilgi taşımaz.',
+          'Cüzdanınızdaki SOL’u dolar cinsinden göstermek için sunucumuz SOL fiyatını Coinbase’den, Coinbase yanıt vermezse CoinGecko’dan alır ve bir dakika boyunca önbellekte tutar. Bu istekler sunucumuzdan gelir ve sizinle ilgili hiçbir bilgi taşımaz. Veznenin fiyatları Pyth’in Solana’daki fiyat hesabından gelir; uygulama bu hesabı oyunlar gibi okur.',
         push: 'Çekiliş bildirimleri',
         pushBody:
           'Bir oyun için bildirimleri açarsanız, tarayıcınız sunucumuza bir anlık bildirim aboneliği verir: tarayıcınızın anlık bildirim hizmetindeki bir adres (tarayıcıya göre Google, Mozilla, Apple veya Microsoft tarafından işletilir) ve ona gönderilecek mesajları şifrelemek için anahtarlar. Bunu dilinizle ve seçtiğiniz oyunlarla birlikte saklarız, başka hiçbir şeyi değil: cüzdan adresi yok, IP adresi yok. Bu oyunlardan birinin bir turu kazanıldığında sunucumuz sonucu şifreli olarak bu hizmet üzerinden gönderir; hizmet de onu kendi politikası kapsamında tarayıcınıza iletir. Bildirimleri kapatmak aboneliği siler; anlık bildirim hizmeti aboneliğin artık var olmadığını bildirdiğinde de onu sileriz.',
@@ -1830,7 +1795,7 @@ const tr: Dict = {
       },
       browser: {
         title: 'Tarayıcınızda neler kalır',
-        body: 'Uygulama, tarayıcınızın yerel depolamasında birkaç ayar saklar: temanız, son cüzdanınız, oturumunuz, ülke tercihiniz, ses ayarı, diliniz, Queens tahtasının görünümü ve sessize aldığınız oyuncular. {cookies} sayfası bunları listeler.',
+        body: 'Uygulama, tarayıcınızın yerel depolamasında birkaç ayar saklar: temanız, son cüzdanınız, oturumunuz, ülke tercihiniz, ses ayarı, diliniz, Queens tahtasının görünümü ve sessize aldığınız oyuncular. {cookies} sayfası bunları listeler. Jeton satın alırsanız uygulama ayrıca tarayıcınızın IndexedDB’sinde, cüzdanınızın jetonlarınızla oynamasına izin verdiği bir anahtar saklar: sayfa bu anahtarla imza atabilir ama onu asla okuyamaz.',
         cache:
           'Uygulama, bağlantı olmadan da açılabilmek için ziyaret ettiğiniz sayfaların ve kendi dosyalarının kopyalarını tarayıcınızın önbellek deposunda da saklar. Sitenin her yeni sürümü bunların yerini alır.',
       },
@@ -1873,7 +1838,7 @@ const tr: Dict = {
         saved: 'Kayıt zamanı',
         wallet: 'Cüzdan eklentiniz kendi verilerini, üreticisinin politikası kapsamında kendisi saklar.',
         cache:
-          'Uygulama, bağlantı olmadan da açılabilmek için ziyaret ettiğiniz sayfaların ve kendi dosyalarının kopyalarını tarayıcınızın önbellek deposunda da saklar; sitenin her yeni sürümü bunların yerini alır. Çekiliş bildirimlerini açarsanız tarayıcınız, siz kapatana kadar anlık bildirim aboneliğini de saklar. Bu sitenin verilerini temizlemek hepsini kaldırır.',
+          'Uygulama, bağlantı olmadan da açılabilmek için ziyaret ettiğiniz sayfaların ve kendi dosyalarının kopyalarını tarayıcınızın önbellek deposunda da saklar; sitenin her yeni sürümü bunların yerini alır. Çekiliş bildirimlerini açarsanız tarayıcınız, siz kapatana kadar anlık bildirim aboneliğini de saklar. Jeton satın alırsanız tarayıcınız, cüzdanınızın jetonlarınızla oynamasına izin verdiği anahtarı da IndexedDB’de saklar. Bu sitenin verilerini temizlemek hepsini kaldırır.',
       },
       keys: {
         theme: {
@@ -1928,8 +1893,8 @@ const tr: Dict = {
       basics: {
         title: 'Oynamadan önce',
         age: 'S☉Lucky, piyangoların yasal olduğu yerlerde 18 yaş ve üzeri kişiler içindir.',
-        test: 'Bu site Solana {cluster} üzerinde çalışır: biletlerin bedeli, ücretsiz ve değersiz olan test SOL ile ödenir. Hiç para harcamadan oyunun nasıl işlediğini görmenin iyi bir yoludur.',
-        real: 'Bu site Solana Mainnet üzerinde çalışır: biletlerin bedeli gerçek SOL ile ödenir.',
+        test: 'Bu site Solana {cluster} üzerinde çalışır: jetonların bedeli, ücretsiz ve değersiz olan test SOL ile ödenir. Hiç para harcamadan oyunun nasıl işlediğini görmenin iyi bir yoludur.',
+        real: 'Bu site Solana Mainnet üzerinde çalışır: jetonların bedeli gerçek SOL ile ödenir.',
         fun: 'Eğlence için oynayın; asla para kazanmak ya da kaybettiğiniz parayı geri kazanmak için oynamayın.',
       },
       odds: {
@@ -1942,7 +1907,7 @@ const tr: Dict = {
       },
       final: {
         title: 'Biletler kesindir',
-        body: 'Bir bilet satın alındıktan sonra iptal edilemez ve bedeli iade edilemez. Geri alabileceğiniz tek şey, turu ödendikten sonra bileti kapatarak alacağınız küçük kira depozitosudur.',
+        body: 'Bir bilet ya da bahis yapıldıktan sonra iptal edilemez ve bedeli iade edilemez. Jetonlar geri satılabilir, ancak vezne %10’unu alır ve bonus jetonlar satılamaz.',
       },
       habits: {
         title: 'Eğlenceli tutun',
@@ -1969,6 +1934,55 @@ const tr: Dict = {
         uk: 'Birleşik Krallık.',
         emergency: 'Siz ya da bir başkası acil tehlike altındaysanız yerel acil durum numarasını arayın.',
       },
+    },
+  },
+
+  chips: {
+    n: '{n} jeton | {n} jeton',
+    noPrompt: 'Jetonlarınızdan ödendi: cüzdan onayı yok.',
+    buyMore: 'Jeton al',
+    get: 'Jeton edinin',
+    open: 'Jetonlarınız: {chips}. Vezneyi açın',
+  },
+  cashier: {
+    kicker: 'S☉Lucky jetonları',
+    title: 'Vezne',
+    description: 'SOL ile jeton alın ya da jetonlarınızı geri satın.',
+    close: 'Vezneyi kapat',
+    yours: 'Jetonlarınız',
+    chips: 'Jeton',
+    bonus: 'Bonus',
+    bonusHint: 'Kasa oyunlarında oynanır',
+    live: 'Bu tarayıcı {date} tarihine kadar jetonlarınızla cüzdan onayı olmadan oynar.',
+    notLive:
+      'Bir sonraki satın alımınız ya da oyununuz, bu tarayıcının jetonlarınızla 30 gün boyunca cüzdan onayı olmadan oynamasına izin verir.',
+    connect: 'Jeton almak için bir cüzdan bağlayın.',
+    sell: 'Jeton sat',
+    sellAmount: 'Satılacak jeton',
+    sellable: 'Satabileceğiniz: {n}',
+    all: 'Tümü',
+    sellNote:
+      'Pyth fiyat aralığının üst ucundan, veznenin %10’u düşülerek SOL olarak ödenir. Bonus jetonlar satılamaz.',
+    sellFor: '{chips} sat',
+    chests: 'Sandıklar',
+    price: '1 SOL = {usd} (Pyth)',
+    priceIssue: 'Pyth’in SOL fiyatı şu anda işlem için çok eski ya da çok belirsiz: birazdan yeniden deneyin.',
+    closed: 'Vezne henüz açık değil.',
+    off: '-%{percent}',
+    rare: 'Nadir',
+    mix: '{chips} jeton + {bonus} bonus',
+    buy: 'Satın al',
+    buyChest: '{chips} içeren bir sandık satın al',
+    buying: '{chips} satın alınıyor',
+    bought: '{chips} satın alındı.',
+    selling: '{chips} satılıyor',
+    sold: '{chips} satıldı: SOL cüzdanınızda.',
+    notes: {
+      value:
+        '100 jeton {usd} değerindedir. Sandıkların fiyatı dolar cinsindendir ve Pyth’in SOL/USD fiyatıyla, aralığının alt ucu alınarak SOL olarak ödenir.',
+      bonus:
+        'Bir sandığın indirimi bonus jeton olarak gelir. Bonus rulette ve piyangolarda oynanır, masalarda asla oynanmaz ve satılamaz. Bonus içeren bir havuz, kazananlarına aynı oranda bonus öder.',
+      first: 'İlk satın alımınız ayrıca jetonlarınızı tutan hesap için ◎{rent} kira öder.',
     },
   },
 };

@@ -6,8 +6,8 @@
  * @see https://github.com/codama-idl/codama
  */
 
+export * from './buyChips';
 export * from './buyPokerChips';
-export * from './buyTicket';
 export * from './buyTickets';
 export * from './cancelBlackjackTable';
 export * from './cancelMatch';
@@ -22,10 +22,8 @@ export * from './closeBlackjackTable';
 export * from './closeMatch';
 export * from './closePokerTable';
 export * from './closeRound';
-export * from './closeSession';
 export * from './closeTable';
 export * from './closeTicket';
-export * from './collectFee';
 export * from './dealMatch';
 export * from './dealTable';
 export * from './drawRound';
@@ -42,7 +40,6 @@ export * from './offerDraw';
 export * from './openBlackjackTable';
 export * from './openMatch';
 export * from './openPokerTable';
-export * from './openSession';
 export * from './openTable';
 export * from './placeBets';
 export * from './playMove';
@@ -51,7 +48,10 @@ export * from './refundBlackjackTable';
 export * from './refundPokerTable';
 export * from './releaseUsername';
 export * from './resignMatch';
+export * from './sellChips';
+export * from './setCashier';
 export * from './setDealer';
+export * from './setDelegate';
 export * from './setGame';
 export * from './settleBlackjackTable';
 export * from './settleMatch';
@@ -60,3 +60,4 @@ export * from './startBlackjackTable';
 export * from './startPokerTable';
 export * from './startTable';
 export * from './updateConfig';
+export * from './withdrawCashier';

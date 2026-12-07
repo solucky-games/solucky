@@ -8,6 +8,7 @@ import { DAY_MS, GameKind, periodOf } from '@solucky/client';
  * to pay 90% of it to that round's winners, and the last round always does.
  */
 const { t } = useI18n();
+const chipsText = useChipsText();
 const { weekly } = useLottery();
 const now = useNow();
 
@@ -29,12 +30,14 @@ const live = computed(() => weekly.value.left !== null);
         {{ t('roulette.weekly.title') }}
       </p>
     </UTooltip>
-    <p class="readout mt-1 text-2xl leading-none sm:text-3xl" dir="ltr">◎{{ formatSol(Math.round(potShown), 3) }}</p>
+    <p class="readout mt-1 text-2xl leading-none sm:text-3xl" dir="ltr">
+      <ChipsGlyph class="me-0.5" />{{ formatNumber(Math.round(potShown)) }}
+    </p>
     <p v-if="weekly.left !== null" class="mt-2 max-w-64 text-xs text-pretty text-highlighted">
       {{
         weekly.left === 1
-          ? t('roulette.weekly.sure', { prize: formatSol(weekly.prize, 3) })
-          : t('roulette.weekly.live', { n: formatNumber(weekly.left), prize: formatSol(weekly.prize, 3) })
+          ? t('roulette.weekly.sure', { prize: chipsText(weekly.prize) })
+          : t('roulette.weekly.live', { n: formatNumber(weekly.left), prize: chipsText(weekly.prize) })
       }}
     </p>
     <div v-else class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 [&_.countdown]:text-sm">

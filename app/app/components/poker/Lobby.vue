@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { lamportsOfChips } from '@solucky/client';
-
 import type { PokerSummary } from '~/utils/poker';
 
 /**
@@ -22,7 +20,8 @@ const selling = (table: PokerSummary) => table.status === 'open' || (table.statu
 const rank = (table: PokerSummary) => (table.status === 'over' ? 2 : selling(table) ? 0 : 1);
 const sorted = computed(() => [...(props.tables ?? [])].sort((a, b) => rank(a) - rank(b) || b.players - a.players));
 
-const sol = (chips: number) => formatSol(lamportsOfChips(chips));
+const chipsText = useChipsText();
+const sol = (chips: number) => chipsText(chips);
 const status = (table: PokerSummary) =>
   table.status === 'over'
     ? { label: t('poker.lobby.statusOver'), color: 'neutral' as const }

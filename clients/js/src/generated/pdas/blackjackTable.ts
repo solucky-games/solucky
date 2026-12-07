@@ -8,9 +8,9 @@
 
 import {
   getAddressEncoder,
-  getBytesEncoder,
   getProgramDerivedAddress,
   getU64Encoder,
+  getUtf8Encoder,
   type Address,
   type HasAddress,
   type ProgramDerivedAddress,
@@ -33,7 +33,7 @@ export async function findBlackjackTablePda(
   return await getProgramDerivedAddress({
     programAddress,
     seeds: [
-      getBytesEncoder().encode(new Uint8Array([98, 108, 97, 99, 107, 106, 97, 99, 107])),
+      getUtf8Encoder().encode('blackjack'),
       getAddressEncoder().encode(seeds.creator),
       getU64Encoder().encode(seeds.nonce),
     ],

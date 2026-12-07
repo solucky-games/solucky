@@ -56,12 +56,12 @@ const id: Dict = {
     disabled: 'Notifikasi nonaktif',
     blocked: 'Notifikasi diblokir untuk situs ini. Izinkan di pengaturan browser-mu, lalu coba lagi.',
     failed: 'Notifikasi tidak bisa diubah. Coba lagi.',
-    lottery: 'Ronde {round}: angka {drawn} terundi. Tiket terdekat, {winning}, memenangkan ◎{prize}.',
-    guess: 'Ronde {round}: angkanya {winning}. Tebakan yang menemukannya memenangkan ◎{prize}.',
+    lottery: 'Ronde {round}: angka {drawn} terundi. Tiket terdekat, {winning}, memenangkan {prize} chip.',
+    guess: 'Ronde {round}: angkanya {winning}. Tebakan yang menemukannya memenangkan {prize} chip.',
     tablesSignIn: 'Masuk dulu dengan dompetmu, supaya kami tahu meja mana yang milikmu.',
     turn: 'Giliranmu.',
     start: 'Mejamu dimulai: tangan pertama sedang dibagikan.',
-    won: 'Meja sudah selesai: ◎{prize} sudah ada di dompetmu.',
+    won: 'Meja sudah selesai: kamu memenangkan {prize} chip.',
     tablesOn: 'Beri tahu aku soal meja dan pertandinganku',
     tablesOff: 'Matikan notifikasi meja dan pertandinganku',
     tablesEnabledHint:
@@ -80,8 +80,8 @@ const id: Dict = {
     label: 'Jaringan',
     test: 'Testnet',
     main: 'Mainnet',
-    testHere: 'Solana {cluster}: tiket dibayar dengan SOL uji coba yang tidak punya nilai sungguhan',
-    mainHere: 'Solana Mainnet: tiket dibayar dengan SOL sungguhan',
+    testHere: 'Solana {cluster}: chip dibayar dengan SOL uji coba yang tidak punya nilai sungguhan',
+    mainHere: 'Solana Mainnet: chip dibayar dengan SOL sungguhan',
     goTest: 'Main dengan SOL uji coba gratis',
     goMain: 'Main dengan SOL sungguhan di Solana Mainnet',
     soon: 'Segera hadir',
@@ -108,7 +108,7 @@ const id: Dict = {
   },
 
   home: {
-    lead: 'Rolet yang berputar setiap menit, undian setiap hari, undian setiap jam, dan angka tersembunyi untuk diburu. Pemenang lotre mendapat 80% pot, dan sisanya dibawa ke ronde berikutnya; rolet membayarkan separuh taruhan setiap ronde dan mengisi pot mingguan. Setiap tiket, setiap lamport, dan setiap undian ada di Solana, tempat siapa pun bisa memeriksanya.',
+    lead: 'Rolet yang berputar setiap menit, undian setiap hari, undian setiap jam, dan angka tersembunyi untuk diburu. Pemenang lotre mendapat 80% pot, dan sisanya dibawa ke ronde berikutnya; rolet membayarkan separuh taruhan setiap ronde dan mengisi pot mingguan. Setiap chip, setiap tiket, dan setiap undian ada di Solana, tempat siapa pun bisa memeriksanya.',
     playNow: 'Main sekarang',
     howItWorks: 'Cara kerja',
 
@@ -125,7 +125,7 @@ const id: Dict = {
         locked: {
           title: 'Pot terkunci di dalam program',
           description:
-            'Uang tiket dan taruhan langsung masuk ke akun ronde. Program hanya membayarkan bagian para pemenang kepada mereka (80% di lotre, 50% di rolet), biayanya ke treasury, dan sisanya ke ronde berikutnya dari permainan itu atau, di rolet, ke pot mingguannya. Operator tidak bisa menariknya.',
+            'Chip yang dipasang masuk ke pot ronde, yang dicatat di akun milik ronde itu sendiri. Program hanya membayarkan bagian para pemenang kepada mereka (80% di lotre, 50% di rolet), mengambil biaya pengelola, dan menaruh sisanya di ronde berikutnya dari permainan itu atau, di rolet, di pot mingguannya. Tidak ada yang bisa mengambil chip dari sebuah pot.',
         },
         draw: {
           title: 'Undian yang tak bisa ditebak siapa pun',
@@ -176,7 +176,7 @@ const id: Dict = {
         },
         roulette: {
           q: 'Bagaimana cara kerja rolet?',
-          a: 'Ronde baru dibuka setiap menit (UTC), pada roda berisi angka 0 sampai 99 secara berurutan, tempat 99 bersebelahan dengan 0. Kamu memilih berapa yang dipasang di setiap angka; taruhan pada satu bagian roda atau satu warna memasang nilai yang sama di setiap angka yang dicakupnya, dan beberapa pemain bisa bertaruh di angka yang sama. Beberapa detik setelah menit berakhir, sebuah angka diundi secara acak, dan angka yang dipasangi taruhan dan paling dekat dengannya di sepanjang roda menang; jika seri, angka sebelum angka yang diundi yang menang. Di angka pemenang, taruhan tertinggi mendapat 50% taruhan ronde itu, dan taruhan tertinggi yang sama besar membaginya. Biaya pengelola diambil dari separuh lainnya, dan yang tersisa masuk ke pot mingguan. Pada hari Sabtu dan Minggu (UTC), setiap undian punya satu peluang dari jumlah menit yang tersisa di akhir pekan untuk mengenai pot mingguan, jadi ronde terakhir hari Minggu pasti mengenainya: para pemenang ronde itu juga mendapat 90% pot mingguan, dan 10% tetap disimpan untuk pekan berikutnya. Jika saldo pot mingguan cukup, pot itu membayar sewa akun ronde untuk pemain yang membuka ronde; satu jam setelah ronde berakhir, akun itu ditutup dan sewanya kembali ke pot mingguan.',
+          a: 'Ronde baru dibuka setiap menit (UTC), pada roda berisi angka 0 sampai 99 secara berurutan, tempat 99 bersebelahan dengan 0. Kamu memilih berapa yang dipasang di setiap angka; taruhan pada satu bagian roda atau satu warna memasang nilai yang sama di setiap angka yang dicakupnya, dan beberapa pemain bisa bertaruh di angka yang sama. Beberapa detik setelah menit berakhir, sebuah angka diundi secara acak, dan angka yang dipasangi taruhan dan paling dekat dengannya di sepanjang roda menang; jika seri, angka sebelum angka yang diundi yang menang. Di angka pemenang, taruhan tertinggi mendapat 50% taruhan ronde itu, dan taruhan tertinggi yang sama besar membaginya. Biaya pengelola diambil dari separuh lainnya, dan yang tersisa masuk ke pot mingguan. Pada hari Sabtu dan Minggu (UTC), setiap undian punya satu peluang dari jumlah menit yang tersisa di akhir pekan untuk mengenai pot mingguan, jadi ronde terakhir hari Minggu pasti mengenainya: para pemenang ronde itu juga mendapat 90% pot mingguan, dan 10% tetap disimpan untuk pekan berikutnya. Satu jam setelah ronde berakhir, akunnya ditutup.',
         },
         guess: {
           q: 'Bagaimana cara kerja Tebak Angka?',
@@ -184,12 +184,12 @@ const id: Dict = {
         },
         real: {
           q: 'Apakah ini uang sungguhan?',
-          a: 'Ya. Situs ini berjalan di Solana Mainnet: tiket dibayar dengan SOL sungguhan, dan hadiah dibayar dengan SOL sungguhan. Untuk mencoba permainannya dulu dengan SOL uji coba gratis, pilih jaringan uji coba di menu pengaturan. Bermainlah hanya dengan uang yang sanggup kamu relakan, dan hanya di tempat lotere online legal bagimu.',
+          a: 'Ya. Situs ini berjalan di Solana Mainnet: chip dibeli dengan SOL sungguhan dan dijual kembali untuk SOL sungguhan. Untuk mencoba permainannya dulu dengan SOL uji coba gratis, pilih jaringan uji coba di menu pengaturan. Bermainlah hanya dengan uang yang sanggup kamu relakan, dan hanya di tempat lotere online legal bagimu.',
           test: 'Bukan. Situs ini berjalan di Solana {cluster}, tempat SOL adalah uang uji coba gratis dari faucet dan tidak bernilai, jadi kamu bisa mempelajari permainannya tanpa mengeluarkan apa pun. Permainan yang sama berjalan dengan SOL sungguhan di Solana Mainnet: pilih jaringan itu di menu pengaturan.',
         },
         price: {
           q: 'Berapa harga satu tiket?',
-          a: 'Harga setiap permainan ditetapkan on-chain dan ditampilkan di halaman Main-nya; di rolet, harga itu adalah taruhan minimum, dan kamu memilih nilai taruhanmu di atasnya. Selain harga, akun tiket menyimpan deposit sewa kecil yang kamu dapatkan kembali dengan menutup tiket setelah ronde dibayar; deposit sebuah taruhan rolet dikembalikan kepadamu setelah rondenya diundi. Tiket pertama sebuah ronde juga membayar sewa akun ronde, yang tetap on-chain sebagai catatan publiknya; di rolet, pot mingguan membayar sewa itu jika saldonya cukup, dan akunnya ditutup satu jam setelah ronde berakhir. Di lotre, setiap tiket juga membayar 4 byte yang dipakai angkanya di sana.',
+          a: 'Harga setiap permainan ditetapkan on-chain dalam chip dan ditampilkan di halaman Main-nya; di rolet, harga itu adalah taruhan minimum, dan kamu memilih nilai taruhanmu di atasnya. Kamu membeli chip dengan SOL di kasir: 100 chip senilai satu dolar AS menurut harga SOL/USD dari Pyth, dan peti yang lebih besar menambahkan chip bonus, yang bisa dimainkan di rolet dan di lotre tetapi tidak bisa dijual. Menjual kembali chip dikenai biaya 10%. Kasir membayar sewa akun yang dibuka oleh permainan; pembelian pertamamu membayar sewa akun yang menyimpan chip-mu.',
         },
         odds: {
           q: 'Bagaimana peluangku dihitung?',
@@ -218,7 +218,7 @@ const id: Dict = {
     split: {
       title: 'dari setiap pot untuk pemenang',
       rouletteTitle: 'dari taruhan setiap ronde untuk para pemenang',
-      lead: 'Program membayarnya ke pemilik tiket pemenang saat ronde diselesaikan. Biaya pengelola diambil dari {rest} sisanya, dan yang tersisa dibawa ke ronde berikutnya dari permainan itu.',
+      lead: 'Program mengkreditkannya dalam chip ke pemilik tiket pemenang saat ronde diselesaikan. Biaya pengelola diambil dari {rest} sisanya, dan yang tersisa dibawa ke ronde berikutnya dari permainan itu.',
       rouletteLead:
         'Program membayarnya ke taruhan tertinggi di angka pemenang, dibagi di antara taruhan tertinggi yang sama besar, saat ronde diselesaikan. Biaya pengelola diambil dari {rest} sisanya, dan yang tersisa masuk ke pot mingguan.',
       winner: 'Pemenang',
@@ -397,7 +397,7 @@ const id: Dict = {
         pot: {
           title: 'Pot mingguan bertambah',
           description:
-            'Setiap taruhan masuk ke pot ronde. Separuhnya untuk para pemenang; separuh lainnya, setelah dikurangi biaya pengelola, masuk ke pot mingguan. Jika saldo pot mingguan cukup, pot itu juga membayar sewa akun ronde untuk siapa pun yang membuka ronde.',
+            'Setiap taruhan masuk ke pot ronde. Separuhnya untuk para pemenang; separuh lainnya, setelah dikurangi biaya pengelola, masuk ke pot mingguan.',
           when: 'Sepanjang menit',
         },
         win: {
@@ -457,7 +457,7 @@ const id: Dict = {
   play: {
     description:
       'Pilih angka di lotre harian atau lotre per jam, atau buru angka yang tersembunyi, dan saksikan pot bertambah secara langsung di Solana.',
-    testMoney: 'Kamu bermain di Solana {cluster}: tiket dibayar dengan SOL uji coba yang tidak punya nilai sungguhan.',
+    testMoney: 'Kamu bermain di Solana {cluster}: chip dibayar dengan SOL uji coba yang tidak punya nilai sungguhan.',
     localFunds: 'Arahkan dompetmu ke {url}, lalu isi saldonya dengan: {command}',
     phantomFunds:
       'Di Phantom: Settings → Developer Settings → aktifkan Testnet Mode → pilih {cluster}. Lalu dapatkan SOL uji coba gratis dari faucet.',
@@ -481,17 +481,15 @@ const id: Dict = {
     searchCountry: 'Cari negara',
     notSetUp: 'Permainan ini belum disiapkan di jaringan ini.',
     paused: 'Penjualan tiket sedang dijeda.',
-    buy: 'Beli {number} seharga ◎{price}',
+    buy: 'Beli {number} seharga {price}',
     takenToday: '{number} sudah diambil',
     outOfRange: 'Angka di luar rentang',
-    notEnough: 'SOL tidak cukup',
     loading: 'Memuat ronde…',
     unavailable: 'Ronde tidak tersedia',
     closing: 'Ronde ini segera ditutup',
     over: 'Ronde ini sudah selesai',
     full: 'Ronde ini sudah penuh',
     keys: 'Tombol 0–9 untuk mengetik, ⌫ untuk menghapus, Enter untuk membeli.',
-    rent: 'Satu tiket juga menyimpan ◎{rent} sewa akun, yang kamu dapatkan kembali setelah undian.',
     best: 'Posisi terbaik',
     bestHint: 'Memilih angka kosong dengan bagian undian terbesar saat ini',
     share: 'Peluang menang dengan {number}',
@@ -520,60 +518,17 @@ const id: Dict = {
     shareHint: 'Bagian angka-angka ini di garis saat ini. Tiket yang dibeli di dekatnya nanti akan memperkecilnya.',
     chance: 'Peluang salah satu angka ini adalah angka yang tersembunyi',
     none: 'Tidak ada angka kosong untuk dibeli',
-    buy: 'Beli {n} tiket seharga ◎{price}',
-    viaQuick: 'Dibayar lewat beli cepat: tanpa konfirmasi di dompet.',
+    buy: 'Beli {n} tiket seharga {price}',
     viaWallet: '{n} transaksi, disetujui sekali di dompetmu.',
-    total: 'Total sekitar ◎{sol}, termasuk sewa dan biaya.',
     buying: 'Membeli {n} tiket',
     bought: '{n} tiket dibeli',
     boughtSome: '{n} dari {count} tiket dibeli: orang lain mengambil angka lainnya lebih dulu',
-    oneApproval: 'Setujui {n} transaksi di dompetmu, sekaligus.',
-  },
-
-  quick: {
-    title: 'Beli cepat',
-    statusOff: 'beli tiket tanpa konfirmasi di dompet setiap kali',
-    statusOn: 'aktif · sisa ◎{sol} · berakhir {when}',
-    statusLow: 'aktif · sisa ◎{sol} · tambah dana untuk mengisi ulang biaya jaringannya',
-    statusEnded: 'berakhir · sisa ◎{sol} untuk diambil kembali',
-    statusElsewhere: 'aktif di browser lain · sisa ◎{sol}',
-    setUp: 'Atur',
-    manage: 'Kelola',
-    explain:
-      'Setujui sekali dan tetapkan anggaran. Setelah itu browser ini menyimpan kunci yang membeli tiket untuk dompetmu dari anggaran itu, tanpa konfirmasi di dompet. Tiket dan hadiah apa pun adalah milikmu.',
-    safety:
-      'Program hanya mengizinkan kunci memakai anggaran untuk tiket bagi dompetmu. Siapa pun yang memakai browser ini bisa memakainya dengan cara itu, jadi buat anggarannya kecil saja. Mematikan beli cepat mengirim sisanya kembali ke dompetmu.',
-    budget: 'Anggaran (SOL)',
-    tickets: 'Hingga {n} tiket',
-    lasts: 'Berakhir setelah',
-    days: '{n} hari',
-    float:
-      'Kunci juga mendapat ◎{sol} untuk biaya jaringan, dan sesinya menyimpan sedikit sewa. Keduanya kembali saat kamu mematikan beli cepat.',
-    turnOn: 'Aktifkan dengan ◎{sol}',
-    useHere: 'Pakai di browser ini',
-    elsewhereHint:
-      'Beli cepat aktif untuk kunci di browser lain. Pindahkan ke sini dengan satu persetujuan di dompet, atau matikan untuk mendapatkan kembali anggarannya.',
-    add: 'Tambah ke anggaran (SOL)',
-    addButton: 'Tambah ◎{sol}',
-    renew: 'Perpanjang',
-    turnOff: 'Matikan',
-    turnOffReturn: 'Matikan dan ambil kembali ◎{sol}',
-    returnFloat: 'Kembalikan ◎{sol} biaya dari browser ini',
-    unsupported: 'Browser ini tidak bisa menyimpan kunci beli cepat.',
-    opening: 'Mengaktifkan beli cepat',
-    funding: 'Menambahkan ◎{sol} ke beli cepat',
-    on: 'Beli cepat aktif',
-    closing: 'Mematikan beli cepat',
-    off: 'Beli cepat nonaktif. Semuanya sudah kembali ke dompetmu.',
-    returning: 'Mengembalikan biaya',
-    returned: 'Biaya sudah kembali ke dompetmu',
-    noPrompt: 'Ditandatangani oleh beli cepat: tanpa konfirmasi di dompet.',
   },
 
   /** The left panel of the play page: today's pot and tickets. */
   pot: {
     title: 'SOLPOT',
-    carried: 'Termasuk ◎{carry} yang dibawa dari ronde sebelumnya',
+    carried: 'Termasuk {carry} yang dibawa dari ronde sebelumnya',
     split: '80% untuk pemenang · {fee} biaya pengelola · sisanya ke ronde berikutnya',
     splitRoulette: '50% untuk para pemenang · {fee} biaya pengelola · sisanya ke pot mingguan',
     inPlay: 'Angka yang dimainkan',
@@ -598,19 +553,19 @@ const id: Dict = {
       name: 'Poker',
       short: 'Poker',
       description:
-        'Meja turnamen Texas Hold’em di Solana: buka meja dengan buy-in, blind, dan hadiahmu sendiri, atau ambil kursi di sebuah meja. Para pemenang dibayar ke dompet mereka.',
+        'Meja turnamen Texas Hold’em di Solana: buka meja dengan buy-in, blind, dan hadiahmu sendiri, atau ambil kursi di sebuah meja. Para pemenang dibayar dalam chip.',
     },
     blackjack: {
       name: 'Blackjack',
       short: 'Blackjack',
       description:
-        'Blackjack antara dua kubu berisi 1 sampai 3 pemain, langsung: buka meja atau ambil kursi dengan biaya masuknya dalam SOL, dan kubu yang memenangkan tangan-tangannya mengambil pot. Siapa saja bisa menonton.',
+        'Blackjack antara dua kubu berisi 1 sampai 3 pemain, langsung: buka meja atau ambil kursi dengan biaya masuknya dalam chip, dan kubu yang memenangkan tangan-tangannya mengambil pot. Siapa saja bisa menonton.',
     },
     baccarat: {
       name: 'Baccarat',
       short: 'Baccarat',
       description:
-        'Baccarat di meja langsung dengan 1 sampai 4 kursi per kubu: bayar biaya masuk meja dalam SOL untuk duduk bersama Pemain atau Bankir, sebuah slot yang tak bisa diketahui siapa pun membagikan kartunya, dan kubu yang menang berbagi pot. Siapa saja bisa menonton.',
+        'Baccarat di meja langsung dengan 1 sampai 4 kursi per kubu: bayar biaya masuk meja dalam chip untuk duduk bersama Pemain atau Bankir, sebuah slot yang tak bisa diketahui siapa pun membagikan kartunya, dan kubu yang menang berbagi pot. Siapa saja bisa menonton.',
     },
     queens: {
       name: 'Queens',
@@ -668,28 +623,28 @@ const id: Dict = {
     spinning: 'Berputar…',
     last: 'Putaran terakhir',
     landed: 'Bola berhenti di {number}',
-    closestWins: 'Taruhan terdekat: {number}. Tiap taruhan tertinggi ({n}) mendapat ◎{prize}',
-    weeklyWon: 'Termasuk ◎{amount} dari pot mingguan',
-    paid: 'Dibayarkan ke dompet Anda.',
-    paying: 'Dibayarkan ke dompet Anda saat ronde diselesaikan.',
+    closestWins: 'Taruhan terdekat: {number}. Tiap taruhan tertinggi ({n}) mendapat {prize}',
+    weeklyWon: 'Termasuk {amount} dari pot mingguan',
+    paid: 'Ditambahkan ke chip-mu.',
+    paying: 'Ditambahkan ke chip-mu saat ronde diselesaikan.',
     table: 'Meja rolet, angka 0 sampai {max}',
     free: '{number}, belum ada taruhan',
-    taken: '{number}, taruhan tertinggi ◎{stake} oleh {who}',
-    mine: '{number}, ◎{stake} milikmu memimpin',
-    tied: '{number}, ◎{stake} milikmu ikut memimpin',
-    outbid: '{number}, ◎{mine} milikmu tertinggal dari ◎{stake}',
-    selected: '{number}, ◎{stake} di chip-mu',
+    taken: '{number}, taruhan tertinggi {stake} oleh {who}',
+    mine: '{number}, kamu memimpin dengan {stake}',
+    tied: '{number}, kamu ikut memimpin dengan {stake}',
+    outbid: '{number}, kamu tertinggal dengan {mine} melawan {stake}',
+    selected: '{number}, {stake} siap dipasang',
     tapHint: 'Pilih chip, lalu ketuk meja.',
     hint: 'Pilih chip, lalu ketuk angka, satu bagian, atau satu warna: setiap ketukan menambahkan chip itu ke setiap angka yang dicakupnya. Angka yang dipasangi taruhan dan paling dekat dengan bola, mengelilingi roda, yang menang. Di angka itu, taruhan tertinggi mendapat hadiahnya, dan taruhan tertinggi yang sama besar membaginya.',
-    place: 'Pasang ◎{price}',
-    minimum: 'Taruhan minimum: ◎{price}',
+    place: 'Pasang {price}',
+    minimum: 'Taruhan minimum: {price}',
     tooMany: 'Terlalu banyak nilai taruhan yang berbeda: pakai lebih sedikit ukuran chip',
-    placing: 'Memasang ◎{amount} di rolet',
-    placed: '◎{amount} milikmu sudah di meja.',
+    placing: 'Memasang {amount} di rolet',
+    placed: 'Taruhan dipasang: {amount}.',
     clear: 'Hapus',
     undo: 'Urungkan',
     lost: 'Taruhan terdekat: {number}, bukan milik Anda. Peluang Anda {chance}.',
-    takes: 'Taruhan terdekat: {number}. {who} mendapat ◎{prize}',
+    takes: 'Taruhan terdekat: {number}. {who} mendapat {prize}',
     repeat: 'Ulangi taruhan terakhir',
     double: 'Gandakan',
     best: 'Tempat terbaik',
@@ -700,9 +655,8 @@ const id: Dict = {
       'Setiap angka diwarnai menurut taruhan yang menang jika bola berhenti di sana: emas jika milik Anda, gading jika milik pemain lain.',
     watch: 'Tonton putarannya',
     chips: 'Chip',
-    chip: 'Chip ◎{amount}',
-    custom: 'Jumlah lain (SOL)',
-    deposit: 'Termasuk deposit ◎{rent} untuk taruhanmu, dikembalikan setelah undian.',
+    chip: 'Chip {amount}',
+    custom: 'Jumlah lain (chip)',
     leading: 'Memimpin',
     sharing: 'Ikut memimpin',
     behind: 'Tertinggal',
@@ -734,8 +688,8 @@ const id: Dict = {
       grows:
         'Separuh dari setiap ronde, setelah dikurangi biaya pengelola, masuk ke sini. Sebuah undian pada hari Sabtu atau Minggu (UTC) membayarkan 90% darinya.',
       opens: 'Akhir pekan dimulai dalam',
-      live: 'Ronde ini: 1 peluang dari {n} untuk membayar tambahan ◎{prize}',
-      sure: 'Ronde terakhir akhir pekan: para pemenangnya mendapat tambahan ◎{prize}',
+      live: 'Ronde ini: 1 peluang dari {n} untuk membayar tambahan {prize}',
+      sure: 'Ronde terakhir akhir pekan: para pemenangnya mendapat tambahan {prize}',
       split: '90% untuk para pemenang ronde itu · 10% disimpan untuk pekan berikutnya',
     },
   },
@@ -765,7 +719,7 @@ const id: Dict = {
     table: 'Meja poker, Texas Hold’em',
     tag: 'Texas Hold’em · meja turnamen',
     intro:
-      'Buka meja dengan ketentuanmu sendiri, atau ambil kursi di sebuah meja. Chip dibeli dengan SOL; chip yang terjual menjadi hadiahnya, dibayarkan ke dompet para pemenang saat meja selesai.',
+      'Buka meja dengan ketentuanmu sendiri, atau ambil kursi di sebuah meja. Buy-in menjadi hadiahnya, dibayarkan dalam chip kepada para pemenang saat meja selesai.',
     you: 'Kamu',
     dealer: 'Dealer',
     board: 'Kartu bersama',
@@ -813,7 +767,7 @@ const id: Dict = {
     },
     over: 'Meja sudah selesai',
     place: '{n}. {name}',
-    paying: 'Hadiah sedang dikirim ke dompet para pemenang…',
+    paying: 'Hadiah sedang dikirim ke para pemenang…',
     back: 'Semua meja',
     gone: 'Meja ini sudah ditutup, atau tidak pernah dibuka.',
     loading: 'Membaca meja…',
@@ -833,9 +787,9 @@ const id: Dict = {
       empty: 'Belum ada meja. Buka yang pertama.',
       open: 'Buka meja',
       players: '{n}/{seats} pemain',
-      buyIn: '◎{min} – ◎{max}',
-      buyInOne: '◎{min}',
-      prize: '◎{pot} dalam chip terjual',
+      buyIn: '{min} sampai {max}',
+      buyInOne: '{min}',
+      prize: 'Hadiah {pot}',
       by: 'oleh {name}',
       statusOpen: 'Terbuka',
       statusLate: 'Masuk susulan',
@@ -844,11 +798,11 @@ const id: Dict = {
     },
     terms: {
       title: 'Buka meja',
-      hint: 'Ketentuanmu tidak bisa diubah setelah meja dibuka. Kamu membayar sewa akunnya, yang kembali saat meja ditutup.',
+      hint: 'Ketentuanmu tidak bisa diubah setelah meja dibuka.',
       seats: 'Kursi',
-      minBuy: 'Buy-in terendah (SOL)',
-      maxBuy: 'Buy-in tertinggi (SOL)',
-      buyHint: 'Minimal ◎{min}. Satu chip senilai ◎0.0001.',
+      minBuy: 'Buy-in terendah (chip)',
+      maxBuy: 'Buy-in tertinggi (chip)',
+      buyHint: 'Minimal {min}.',
       smallBlind: 'Small blind (chip)',
       smallBlindHint: 'Big blind dua kali lipatnya: {bb} chip.',
       level: 'Blind naik dua kali lipat setiap (menit)',
@@ -857,24 +811,21 @@ const id: Dict = {
       lateHint:
         'Setelah tangan pertama, pemain masih bisa duduk atau membeli chip lagi selama waktu ini. Setelah itu, pemain yang kehabisan chip tersingkir.',
       royalty: 'Royaltimu',
-      royaltyHint: '{percent}% dari chip yang terjual masuk ke dompetmu saat meja dibayar. Paling banyak 30%.',
+      royaltyHint: '{percent}% dari chip yang terjual menjadi milikmu saat meja dibayar. Paling banyak 30%.',
       winners: 'Peringkat berhadiah',
       share: 'Peringkat {n} (%)',
       sum: 'Jumlah semua bagian harus 100%, dengan peringkat pertama yang terbesar.',
-      tooSmall:
-        'Dengan dua pemain di buy-in terendah, hadiah terakhir akan terlalu kecil untuk dibayarkan. Naikkan buy-in atau kurangi peringkat berhadiah.',
       blindTooBig: 'Big blind tidak boleh lebih dari buy-in terendah.',
       split: 'Dari chip yang terjual: {fee}% pengelola, {royalty}% kamu, {prize}% hadiah.',
       submit: 'Buka meja',
     },
     buy: {
       title: 'Beli chip',
-      amount: 'Buy-in (SOL)',
-      range: 'Antara ◎{min} dan ◎{max}.',
-      gets: 'Kamu mendapat {chips} chip.',
+      amount: 'Buy-in (chip)',
+      range: 'Antara {min} dan {max}.',
       split: 'Chip yang terjual menjadi hadiahnya: {places}. Pengelola mengambil {fee}%, pembuat meja {royalty}%.',
       placeShare: 'peringkat {n} {percent}%',
-      submit: 'Buy-in ◎{amount}',
+      submit: 'Buy-in {amount}',
       closed: 'Meja ini tidak lagi menjual chip.',
     },
     chat: {
@@ -904,8 +855,8 @@ const id: Dict = {
       bust: '{name} tersingkir',
       blinds: 'Blind sekarang {sb}/{bb}',
       over: 'Meja sudah selesai',
-      paid: '{name} memenangkan ◎{amount}',
-      youPaid: 'Kamu memenangkan ◎{amount}: sudah ada di dompetmu',
+      paid: '{name} memenangkan {amount}',
+      youPaid: 'Kamu memenangkan {amount}',
       yourTurn: 'Giliranmu di meja poker',
     },
     tx: {
@@ -916,7 +867,7 @@ const id: Dict = {
       leaving: 'Meninggalkan meja',
       left: 'Kamu keluar, buy-in-mu sudah kembali',
       cancelling: 'Menutup meja',
-      cancelled: 'Meja ditutup, sewanya sudah kembali',
+      cancelled: 'Meja ditutup',
     },
   },
 
@@ -935,13 +886,13 @@ const id: Dict = {
     versus: '{a} lawan {b}',
     hand: 'Tangan {n}',
     firstTo: 'Pertama meraih {n}',
-    pot: 'Pot ◎{sol}',
-    entry: 'Biaya masuk ◎{sol}',
+    pot: 'Pot {sol}',
+    entry: 'Biaya masuk {sol}',
     stood: 'Berhenti',
     bust: 'Lewat 21',
     empty: 'Kursi kosong',
     sit: 'Duduk',
-    sitAt: 'Duduk di kursi {n} seharga ◎{sol}',
+    sitAt: 'Duduk di kursi {n} seharga {sol}',
     waiting: 'Menunggu pemain: {n} dari {seats}',
     starting: 'Semua kursi terisi: membagikan kartu…',
     yourTurn: 'Giliranmu',
@@ -950,7 +901,7 @@ const id: Dict = {
     push: 'Seri: tangan dimainkan ulang',
     over: '{side} memenangkan meja',
     paying: 'Membayar para pemenang…',
-    paid: '◎{sol} untuk tiap pemenang',
+    paid: '{sol} untuk tiap pemenang',
     hit: 'Ambil',
     stand: 'Berhenti',
     rematch: 'Tanding ulang',
@@ -992,23 +943,23 @@ const id: Dict = {
       title: 'Buka meja',
       challenge: 'Tantang {name}',
       hint: 'Kamu menempati kursi pertama dan membayar biaya masuknya. Sebelum tangan pertama, kamu bisa keluar dan membawanya kembali.',
-      entry: 'Biaya masuk (SOL)',
-      entryHint: 'Minimal ◎{min}. Setiap kursi membayarnya.',
+      entry: 'Biaya masuk (chip)',
+      entryHint: 'Minimal {min}. Setiap kursi membayarnya.',
       format: 'Pemain',
       target: 'Tangan untuk menang',
       split:
-        'Saat semua kursi terisi, pot-nya ◎{pot}: ◎{each} untuk tiap pemenang di kubumu, ◎{other} di kubu lawan, ◎{creator} untukmu atas mejanya, dan ◎{house} untuk pengelola.',
-      submit: 'Buka dan duduk seharga ◎{sol}',
+        'Saat semua kursi terisi, pot-nya {pot}: {each} untuk tiap pemenang di kubumu, {other} di kubu lawan, {creator} untukmu atas mejanya, dan {house} untuk pengelola.',
+      submit: 'Buka dan duduk seharga {sol}',
     },
     invite: {
-      toast: '{name} mengundangmu ke sebuah meja: {format}, biaya masuk ◎{sol}',
+      toast: '{name} mengundangmu ke sebuah meja: {format}, biaya masuk {sol}',
       join: 'Lihat mejanya',
       sent: 'Undangan terkirim ke {name}',
     },
     news: {
       sat: '{name} duduk',
       left: '{name} meninggalkan meja',
-      youWon: 'Kamu menang ◎{sol}',
+      youWon: 'Kamu menang {sol}',
       yourTurn: 'Giliranmu di meja blackjack',
     },
     tx: {
@@ -1019,7 +970,7 @@ const id: Dict = {
       leaving: 'Meninggalkan meja',
       left: 'Kamu keluar, biaya masukmu kembali',
       cancelling: 'Menutup meja',
-      cancelled: 'Meja ditutup, sewanya sudah kembali',
+      cancelled: 'Meja ditutup',
     },
   },
 
@@ -1049,7 +1000,7 @@ const id: Dict = {
     connect: 'Hubungkan dompet untuk bermain. Siapa pun boleh menonton.',
     yours: 'Pertandinganmu',
     modes: 'Pilih biaya masuk dan jam',
-    mode: '◎{amount} · {minutes} mnt',
+    mode: '{amount} · {minutes} mnt',
     minutes: '{n} mnt masing-masing',
     someoneWaits: 'Seorang pemain sedang menunggu',
     openOne: 'Buka pertandingan',
@@ -1078,7 +1029,7 @@ const id: Dict = {
     dealing: 'Membagikan…',
     inPlay: 'Langkah {n}',
     drawn: 'Remis',
-    wonBy: '{player} menang ◎{amount}',
+    wonBy: '{player} menang {amount}',
     reasons: {
       pending: 'Belum selesai',
       checkmate: 'Skakmat',
@@ -1093,7 +1044,7 @@ const id: Dict = {
     view3d: 'Papan 3D',
     viewFlat: 'Papan datar',
     gone: 'Tidak ada pertandingan di sini. Pertandingan ditutup satu jam setelah selesai, dan yang dibatalkan langsung hilang.',
-    stakes: '◎{amount} masing-masing · ◎{pot} di pertandingan',
+    stakes: '{amount} masing-masing · {pot} di pertandingan',
     startsIn: 'Jam mulai dalam {n} dtk',
     yourMove: 'Giliranmu',
     theirMove: 'Giliran lawan',
@@ -1109,10 +1060,10 @@ const id: Dict = {
       wood: 'Kayu',
       felt: 'Laken',
     },
-    youWon: 'Kamu menang ◎{amount}',
-    youLost: 'Kamu kalah ◎{amount}',
+    youWon: 'Kamu menang {amount}',
+    youLost: 'Kamu kalah {amount}',
     cancel: 'Batalkan dan ambil kembali biaya masuk',
-    join: 'Gabung dengan ◎{amount}',
+    join: 'Gabung dengan {amount}',
     offerDraw: 'Tawarkan remis',
     acceptDraw: 'Terima remis',
     drawOffered: 'Remis ditawarkan',
@@ -1145,8 +1096,8 @@ const id: Dict = {
     natural: 'Natural',
     you: 'Kamu',
     /** What a seat costs each hand. */
-    entry: '◎{amount} per kursi',
-    pot: 'Pot ◎{amount}',
+    entry: '{amount} per kursi',
+    pot: 'Pot {amount}',
     /** Which hand a table is at: of the hands it plays, or with no limit. */
     round: 'Tangan {n} dari {of}',
     roundOpen: 'Tangan {n}',
@@ -1156,16 +1107,16 @@ const id: Dict = {
     playerWins: 'Pemain menang',
     bankerWins: 'Bankir menang',
     tie: 'Seri',
-    youWon: 'Kamu menang ◎{amount}',
-    youLost: 'Kamu kalah ◎{amount}',
-    push: 'Seri: ◎{amount} milikmu kembali',
+    youWon: 'Kamu menang {amount}',
+    youLost: 'Kamu kalah {amount}',
+    push: 'Seri: {amount} kembali kepadamu',
     waiting: 'Menunggu pemain',
     dealing: 'Semua kursi sudah dibayar. Kartu datang dalam beberapa detik.',
     deal: 'Bagikan kartu',
     /** A player’s own card, face down, waiting to be turned. */
     tapToTurn: 'Ketuk kartumu untuk membaliknya',
     /** A free seat’s button: the side and the entry. */
-    joinSide: 'Duduk bersama {side} dengan ◎{amount}',
+    joinSide: 'Duduk bersama {side} dengan {amount}',
     freeSeat: 'Kursi kosong',
     /** The creator’s button to deal before every seat is taken, and why it is not there yet. */
     start: 'Bagikan sekarang',
@@ -1199,8 +1150,8 @@ const id: Dict = {
     /** The form of a new table. */
     terms: {
       title: 'Buka meja',
-      entry: 'Biaya masuk per kursi (SOL)',
-      minEntry: 'Minimal ◎{amount}',
+      entry: 'Biaya masuk per kursi (chip)',
+      minEntry: 'Minimal {amount}',
       format: 'Kursi: Pemain lawan Bankir',
       playerSeats: 'Kursi Pemain',
       bankerSeats: 'Kursi Bankir',
@@ -1211,7 +1162,7 @@ const id: Dict = {
       seat: 'Kursimu',
       hostOnly: 'Hanya tuan rumah',
       submit: 'Buka meja',
-      submitFor: 'Buka dan duduk dengan ◎{amount}',
+      submitFor: 'Buka dan duduk dengan {amount}',
     },
     /** The signed-in players in the room. */
     people: {
@@ -1224,7 +1175,7 @@ const id: Dict = {
     /** An invitation to a table, as a toast. */
     invite: {
       title: '{name} mengundangmu ke sebuah meja',
-      terms: '{player} lawan {banker}, ◎{amount} per kursi',
+      terms: '{player} lawan {banker}, {amount} per kursi',
       go: 'Lihat meja',
     },
     /** The hands a table played, a bead each. */
@@ -1294,7 +1245,7 @@ const id: Dict = {
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Ronde {round}',
-    winnerTakes: 'Pemenang mendapat ◎{prize}',
+    winnerTakes: 'Pemenang mendapat {prize}',
     lastDraw: 'Undian terakhir',
     closesIn: 'Tutup dalam',
   },
@@ -1311,8 +1262,8 @@ const id: Dict = {
   reveal: {
     title: 'Ronde {round} sudah diundi',
     number: 'Angka pemenang',
-    youWon: 'Anda menang ◎{amount}!',
-    winner: 'Pemenang mendapat ◎{amount}',
+    youWon: 'Anda menang {amount}!',
+    winner: 'Pemenang mendapat {amount}',
     see: 'Lihat undian',
     close: 'Tutup',
   },
@@ -1328,10 +1279,6 @@ const id: Dict = {
     settleDay: 'Selesaikan {day}',
     anyone:
       'Siapa pun bisa menutup, mengundi, dan membayar ronde yang sudah selesai. Biayanya hanya biaya jaringan; hadiahnya selalu masuk ke pemenang.',
-    rent: '{n} tiket lama menyimpan ◎{sol} sewa',
-    rentBets: '{n} taruhan lama menyimpan ◎{sol} sewa',
-    rentHint: 'Tutup tiket-tiket itu untuk mendapatkan kembali SOL tersebut. Ronde tetap menyimpan hasilnya.',
-    getBack: 'Ambil kembali',
     winners: 'Pemenang',
     noWinners: 'Belum ada pemenang',
     firstDraw: 'Pemenang pertama akan muncul di sini.',
@@ -1368,12 +1315,12 @@ const id: Dict = {
     hereNow: '{n} di sini sekarang',
     locked: '{who} mengunci {number}',
     lockedMany: '{who} mengunci {n} angka',
-    potNow: 'Pot kini ◎{pot} dengan {n} tiket',
-    potBets: 'Pot kini ◎{pot} dengan {n} taruhan',
+    potNow: 'Pot kini {pot} dengan {n} tiket',
+    potBets: 'Pot kini {pot} dengan {n} taruhan',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} masuk',
     signup: '{who} baru bergabung di S☉Lucky',
-    won: '{who} menang ◎{amount}',
+    won: '{who} menang {amount}',
     wonWith: '{game}, dengan angka {number}',
   },
 
@@ -1393,9 +1340,8 @@ const id: Dict = {
     closing: 'Menutup {day}',
     drawing: 'Mengundi {day}',
     paying: 'Membayar pemenang {day}',
-    paid: '◎{amount} dibayarkan ke pemenang {day}',
+    paid: '{amount} dibayarkan ke pemenang {day}',
     settleFailed: 'Tidak dapat menyelesaikan {day}',
-    reclaiming: 'Mengembalikan sewa tiket',
     slowSlot: 'Jaringan lambat mencapai slot undian. Coba lagi dalam semenit.',
     noWinner: 'Tiket pemenang tidak dapat ditemukan.',
   },
@@ -1464,7 +1410,7 @@ const id: Dict = {
       'Ini bukan ronde dari permainan ini. Ronde harian diberi nama YYYY-MM-DD, ronde per jam YYYY-MM-DDTHH, ronde rolet YYYY-MM-DDTHH:MM, dan ronde Tebak Angka dengan nomornya.',
     pruned: 'Ronde ini sudah tidak ada on-chain',
     prunedHint:
-      'Akun ronde rolet ditutup satu jam setelah ronde berakhir, dan sewanya masuk ke pot mingguan; ronde yang tidak dimainkan siapa pun memang tidak pernah punya akun. Undiannya tetap tercatat di riwayat transaksi program.',
+      'Akun ronde rolet ditutup satu jam setelah ronde berakhir, dan sewanya kembali ke kasir; ronde yang tidak dimainkan siapa pun memang tidak pernah punya akun. Undiannya tetap tercatat di riwayat transaksi program.',
     kicker: 'Ronde',
     nobody: 'Tidak ada yang bermain di ronde ini',
     beFirst: 'Jadilah yang pertama membeli tiket di ronde ini.',
@@ -1472,7 +1418,7 @@ const id: Dict = {
     pot: 'Pot',
     usd: '{usd} dengan harga hari ini',
     winner: 'Pemenang',
-    won: 'Menang ◎{payout} · biaya ◎{fee}',
+    won: 'Menang {payout} · biaya {fee}',
     unpaid: 'Belum dibayar',
     anyone: 'Siapa pun bisa menuntaskan ronde ini. Biayanya hanya biaya jaringan.',
     settle: 'Selesaikan ronde ini',
@@ -1547,7 +1493,7 @@ const id: Dict = {
     /** The program's own errors, in the order of programs/solucky/src/error.rs (codes 6000 and up). */
     program: {
       unauthorized: 'Hanya otoritas yang dapat melakukan ini.',
-      invalidTicketPrice: 'Harga tiket minimal 0,002 SOL.',
+      invalidTicketPrice: 'Harga tiket minimal 10 chip.',
       feeTooHigh: 'Biaya melebihi batas 20%.',
       invalidMaxNumber: 'Angka tertinggi harus lebih besar dari nol.',
       paused: 'Penjualan tiket sedang dijeda.',
@@ -1567,7 +1513,6 @@ const id: Dict = {
       roundNotSettled: 'Ronde belum diselesaikan.',
       overflow: 'Overflow aritmetika.',
       priceChanged: 'Harga tiket lebih tinggi daripada harga yang kamu setujui.',
-      feeAlreadyCollected: 'Biaya ronde ini sudah ditarik.',
       roundFull: 'Ronde ini sudah menjual semua tiket yang bisa ditampungnya.',
       nothingToCheck: 'Tidak ada tebakan baru untuk diperiksa.',
       batchSealed: 'Tebakan terbaru sedang diperiksa; coba lagi dalam beberapa detik.',
@@ -1575,12 +1520,11 @@ const id: Dict = {
       ticketsMismatch: 'Berikan satu akun tiket untuk setiap angka, dan minimal satu angka.',
       wrongTicketAccount: 'Ada akun tiket yang tidak cocok dengan angkanya.',
       allTaken: 'Semua angka sudah diambil. Pilih angka lain.',
-      notSessionKey: 'Kunci ini tidak dapat memakai dana dari sesi beli cepat ini.',
-      sessionExpired: 'Beli cepat sudah berakhir. Perpanjang atau matikan.',
-      sessionBudgetLow: 'Sisa beli cepat tidak cukup untuk tiket-tiket ini. Tambah dana, atau beli dengan dompetmu.',
-      invalidSessionExpiry: 'Beli cepat harus berakhir di masa depan, paling lama 30 hari lagi.',
+      notSessionKey: 'Kunci browser ini tidak bisa memainkan chip ini: setujui lagi dengan dompetmu.',
+      sessionExpired:
+        'Izin browser ini untuk memainkan chip-mu sudah berakhir: dompetmu akan memperbaruinya saat kamu bermain lagi.',
+      invalidSessionExpiry: 'Sebuah browser bisa memainkan chip-mu paling lama 30 hari.',
       notPrunable: 'Hanya ronde rolet yang bisa dibersihkan.',
-      feeNotCollected: 'Biaya ronde ini belum ditarik.',
       pruneTooEarly: 'Sebuah ronde tetap on-chain selama satu jam setelah berakhir.',
       invalidBet: 'Taruhan memerlukan angka dari 0 sampai 99 dan nilai taruhan di setiap angka.',
       betTooLow: 'Taruhan ini di bawah taruhan minimum meja.',
@@ -1615,6 +1559,14 @@ const id: Dict = {
       matchNotOver: 'Pertandingan ini belum selesai.',
       matchNotSettled: 'Pertandingan ini belum dibayar.',
       matchCloseTooEarly: 'Pertandingan tetap on-chain selama satu jam setelah selesai.',
+
+      notEnoughChips: 'Chip tidak cukup: beli lagi di kasir.',
+      wrongPurse: 'Chip ini milik pemain lain.',
+      cashierLow: 'Kasir tidak bisa membayar ini sekarang. Coba jumlah yang lebih kecil, atau coba lagi nanti.',
+      chestNotOnSale: 'Peti itu sedang tidak dijual.',
+      badPrice: 'Itu bukan harga SOL/USD dari Pyth.',
+      priceStale: 'Harga SOL sudah terlalu lama: coba lagi dalam beberapa detik.',
+      priceUncertain: 'Harga SOL saat ini terlalu tidak pasti: coba lagi sebentar lagi.',
     },
   },
 
@@ -1666,7 +1618,7 @@ const id: Dict = {
         program:
           '{name}, program Solana yang menjual tiket, menyimpan pot setiap hari, dan membayar pemenang. Situs ini menggunakan program di {address} pada Solana {cluster}. Siapa pun bisa menggunakannya secara langsung, tanpa situs ini.',
         programName: 'Program',
-        site: '{name}, yang menampilkan data publik program dan membantumu mengirim transaksi dari dompetmu sendiri. Situs ini tidak pernah memegang kunci atau SOL milikmu.',
+        site: '{name}, yang menampilkan data publik program dan membantumu mengirim transaksi dari dompetmu sendiri, atau dari kunci yang diizinkan dompetmu untuk disimpan di browser-mu guna memainkan chip-mu. Server kami tidak pernah memegang kunci atau SOL milikmu.',
         siteName: 'Situs ini',
       },
       documents: {
@@ -1699,8 +1651,8 @@ const id: Dict = {
       },
       money: {
         title: 'SOL uji coba dan SOL sungguhan',
-        test: 'Situs ini berjalan di {cluster}. Tiket dibayar dengan SOL uji coba, yang gratis dari faucet dan tidak bernilai: SOL uji coba tidak bisa ditukar dengan uang sungguhan, begitu pula apa pun yang kamu menangkan dengannya.',
-        real: 'Situs ini berjalan di {cluster}. Tiket dibayar dengan SOL sungguhan, dan pot dibayarkan dalam SOL sungguhan.',
+        test: 'Situs ini berjalan di {cluster}. Chip dibayar dengan SOL uji coba, yang gratis dari faucet dan tidak bernilai: SOL uji coba tidak bisa ditukar dengan uang sungguhan, begitu pula chip atau apa pun yang kamu menangkan dengannya.',
+        real: 'Situs ini berjalan di {cluster}. Chip dibeli dengan SOL sungguhan dan dijual kembali untuk SOL sungguhan.',
       },
       rounds: {
         title: 'Cara kerja ronde',
@@ -1710,16 +1662,16 @@ const id: Dict = {
           'Satu tiket adalah satu angka, dari 0 hingga angka tertinggi yang ditetapkan dalam konfigurasi program, atau dari 0 hingga 99 di rolet. Setiap angka hanya bisa dipegang satu tiket per ronde.',
         price:
           'Setiap permainan punya harga tiket dan biaya pengelolanya sendiri. Keduanya disalin, bersama angka tertinggi, saat ronde dibuka, dan tetap sama selama ronde itu. Biaya tidak pernah bisa lebih dari 20% pot. Saat membeli, kamu tidak pernah membayar lebih dari harga yang ditampilkan kepadamu.',
-        pot: 'Harga setiap tiket masuk ke pot ronde, yang disimpan di akun milik ronde itu sendiri di Solana. Di lotre, sebuah angka acak dari 0 sampai angka tertinggi diundi dan tiket yang paling dekat dengannya menang; jika seri, angka yang lebih kecil yang menang. Di rolet, pemain memasang nilai taruhan yang mereka pilih pada angka 0 sampai 99, dan beberapa pemain bisa bertaruh di angka yang sama; sebuah angka acak dari 0 sampai 99 diundi dan angka yang dipasangi taruhan dan paling dekat dengannya di sepanjang roda menang, tempat 99 bersebelahan dengan 0; jika seri, angka sebelum angka yang diundi yang menang. Di angka pemenang, taruhan tertinggi yang menang, dan taruhan tertinggi yang sama besar membagi hadiahnya sama rata. Di Tebak Angka, tebakan baru diperiksa per kelompok: sebuah kelompok memuat angkanya dengan peluang sebesar jumlah tebakannya dibagi angka yang belum dicoba, peluang yang sama seperti untuk angka yang disembunyikan saat ronde dibuka.',
-        draw: 'Setelah sebuah ronde lotre berakhir, atau begitu ada tebakan baru yang menunggu pemeriksaan, siapa pun bisa menutup ronde, mengundinya, dan membayarnya. Pemilik tiket pemenang menerima 80% pot, biaya pengelola masuk ke treasury, dan sisanya tetap di program untuk ronde berikutnya dari permainan itu yang akan diundi. Di rolet, para pemenang menerima 50% taruhan ronde itu, biaya pengelola masuk ke treasury, dan sisanya masuk ke pot mingguan rolet, yang disimpan oleh program. Pada hari Sabtu dan Minggu (UTC), setiap undian rolet mengenai pot mingguan dengan satu peluang dari jumlah menit yang tersisa di akhir pekan, termasuk menit ronde itu; para pemenang ronde yang mengenainya juga menerima 90% pot mingguan, dan 10% tetap di dalamnya.',
-        rent: 'Akun tiket juga menyimpan deposit sewa kecil, yang kamu dapatkan kembali dengan menutup tiket setelah rondenya dibayar. Tiket pertama dalam sebuah ronde juga membayar sewa akun ronde, yang tetap ada di Solana sebagai catatan publik ronde itu. Di rolet, akun taruhan seorang pemain menyimpan deposit sewa yang dikembalikan kepada pemain itu setelah ronde diundi; pot mingguan membayar sewa akun ronde jika saldonya cukup (jika tidak, pemain pertama ronde itu yang membayarnya, dan sewa itu tidak dikembalikan), dan setelah ronde dibayar, akunnya bisa ditutup satu jam setelah ronde berakhir, dengan sewanya masuk ke pot mingguan. Di lotre, setiap tiket juga membayar sewa untuk 4 byte yang dipakai angkanya di akun itu, dan sewa ini tidak dikembalikan kepada pembeli.',
+        pot: 'Harga setiap tiket masuk ke pot ronde, yang dicatat dalam chip di akun milik ronde itu sendiri di Solana. Di lotre, sebuah angka acak dari 0 sampai angka tertinggi diundi dan tiket yang paling dekat dengannya menang; jika seri, angka yang lebih kecil yang menang. Di rolet, pemain memasang nilai taruhan yang mereka pilih pada angka 0 sampai 99, dan beberapa pemain bisa bertaruh di angka yang sama; sebuah angka acak dari 0 sampai 99 diundi dan angka yang dipasangi taruhan dan paling dekat dengannya di sepanjang roda menang, tempat 99 bersebelahan dengan 0; jika seri, angka sebelum angka yang diundi yang menang. Di angka pemenang, taruhan tertinggi yang menang, dan taruhan tertinggi yang sama besar membagi hadiahnya sama rata. Di Tebak Angka, tebakan baru diperiksa per kelompok: sebuah kelompok memuat angkanya dengan peluang sebesar jumlah tebakannya dibagi angka yang belum dicoba, peluang yang sama seperti untuk angka yang disembunyikan saat ronde dibuka.',
+        draw: 'Setelah sebuah ronde lotre berakhir, atau begitu ada tebakan baru yang menunggu pemeriksaan, siapa pun bisa menutup ronde, mengundinya, dan membayarnya. Pemilik tiket pemenang menerima 80% pot, pengelola menyimpan biayanya, dan sisanya tetap di program untuk ronde berikutnya dari permainan itu yang akan diundi. Di rolet, para pemenang menerima 50% taruhan ronde itu, pengelola menyimpan biayanya, dan sisanya masuk ke pot mingguan rolet, yang disimpan oleh program. Pada hari Sabtu dan Minggu (UTC), setiap undian rolet mengenai pot mingguan dengan satu peluang dari jumlah menit yang tersisa di akhir pekan, termasuk menit ronde itu; para pemenang ronde yang mengenainya juga menerima 90% pot mingguan, dan 10% tetap di dalamnya.',
+        rent: 'Kasir mendapatkan kembali sewa akun-akun permainan saat akun itu ditutup: tiket dan taruhan setelah rondenya dibayar, ronde rolet satu jam setelah berakhir. Akun ronde lotre tetap ada di Solana selamanya, sebagai catatan publik ronde itu.',
         queens:
-          'Queens dimainkan antara dua pemain, bukan dalam ronde. Keduanya memasang biaya masuk yang sama, yang disimpan oleh akun pertandingan itu sendiri di Solana. Program membagikan kepada tiap pemain satu raja, satu sampai tiga menteri dan satu joker dari hash blok yang tidak diketahui siapa pun saat pemain kedua bergabung, memeriksa setiap langkah dan kedua jam, lalu membayar: pemenang menerima kedua biaya masuk dikurangi biaya pengelola, dan hasil remis mengembalikan tiap biaya masuk tanpa biaya. Pemain yang jamnya habis kalah, kecuali pemain lain tidak lagi punya menteri, benteng atau bidak, yang berarti remis. Pertandingan yang tidak diikuti siapa pun mengembalikan biaya masuknya kepada pemain yang membukanya.',
+          'Queens dimainkan antara dua pemain, bukan dalam ronde. Keduanya memasang biaya masuk yang sama dalam chip, yang disimpan oleh akun pertandingan itu sendiri di Solana. Program membagikan kepada tiap pemain satu raja, satu sampai tiga menteri dan satu joker dari hash blok yang tidak diketahui siapa pun saat pemain kedua bergabung, memeriksa setiap langkah dan kedua jam, lalu membayar: pemenang menerima kedua biaya masuk dikurangi biaya pengelola, dan hasil remis mengembalikan tiap biaya masuk tanpa biaya. Pemain yang jamnya habis kalah, kecuali pemain lain tidak lagi punya menteri, benteng atau bidak, yang berarti remis. Pertandingan yang tidak diikuti siapa pun mengembalikan biaya masuknya kepada pemain yang membukanya.',
       },
       wallet: {
         title: 'Dompet dan transaksimu',
-        own: 'Kamu bermain dengan dompetmu sendiri. Kami tidak pernah memegang kunci, SOL, atau tiketmu, dan kami tidak bisa memindahkannya.',
-        sign: 'Kamu menandatangani sendiri setiap transaksi, dan kamu membayar biaya jaringan Solana. Transaksi yang sudah dikonfirmasi bersifat final: kami tidak bisa membatalkan, membalikkan, atau mengembalikan dananya.',
+        own: 'Kamu bermain dengan dompetmu sendiri. Kami tidak pernah memegang kuncimu. Chip-mu disimpan oleh program untuk dompetmu: hanya dompetmu yang bisa membeli atau menjualnya, dan kami tidak bisa memindahkannya.',
+        sign: 'Kamu menandatangani sendiri setiap transaksi, atau dengan kunci yang diizinkan dompetmu untuk disimpan browser-mu, dan kamu membayar biaya jaringan Solana. Transaksi yang sudah dikonfirmasi bersifat final: kami tidak bisa membatalkan, membalikkan, atau mengembalikan dananya.',
         public:
           'Angka sebuah tiket, alamat pemiliknya, dan bendera negara yang kamu pilih untuknya bersifat publik di Solana untuk selamanya. {privacy} menjelaskan apa artinya.',
         keys: 'Jaga kunci dompetmu tetap aman. Tidak ada siapa pun, termasuk kami, yang bisa memulihkannya untukmu.',
@@ -1728,19 +1680,22 @@ const id: Dict = {
         title: 'Apa yang bisa dan tidak bisa dilakukan operator',
         intro: 'Konfigurasi program memiliki otoritas, yang dapat:',
         price:
-          'mengubah harga tiket (minimal ◎0,002) dan biaya pengelola (maksimal 20%) setiap permainan, berlaku mulai ronde berikutnya dari permainan itu yang dibuka;',
+          'mengubah harga tiket (minimal 10 chip) dan biaya pengelola (maksimal 20%) setiap permainan, berlaku mulai ronde berikutnya dari permainan itu yang dibuka;',
         pause:
-          'menjeda dan melanjutkan ronde baru. Jeda hanya mencegah ronde baru dibuka: ronde yang sudah dijual tetap berjalan sampai selesai, dan setiap ronde tetap bisa diundi dan dibayar;',
+          'menjeda dan melanjutkan ronde baru dan penjualan peti. Jeda mencegah ronde baru dibuka dan peti dijual: ronde yang sudah dijual tetap berjalan sampai selesai, setiap ronde tetap bisa diundi dan dibayar, dan chip tetap bisa dijual kembali;',
         other: 'mengubah treasury, angka tertinggi, dan otoritas itu sendiri.',
         cannot:
-          'Kode program tidak mengizinkan otoritas, atau siapa pun, mengambil pot sebuah ronde atau mengirimkannya ke mana pun selain kepada pemilik tiket pemenang, biaya ke treasury, dan ronde berikutnya dari permainan itu, mengambil lebih dari biaya, atau menagih pembeli lebih dari harga yang ditampilkan kepadanya.',
+          'Kode program tidak mengizinkan otoritas, atau siapa pun, mengambil chip dari pot sebuah ronde atau mengkreditkannya ke mana pun selain kepada para pemenangnya, biaya pengelola, dan ronde berikutnya atau pot mingguan permainan itu, mengambil lebih dari biaya, memindahkan chip seorang pemain, atau menagih pembeli lebih dari harga yang ditampilkan kepadanya.',
         upgrade:
           'Program ini dapat di-upgrade: siapa pun yang memegang otoritas upgrade-nya bisa men-deploy kode yang berbeda, jadi kamu memercayai mereka sampai program dibuat tidak dapat diubah atau diserahkan ke multisig. Kode sumber setiap versi bersifat publik, dan program yang sudah di-deploy dapat dicocokkan dengannya seperti dijelaskan di bagian “Verifiable builds” pada README.',
+
+        cashier:
+          'memilih peti yang dijual, dan memindahkan SOL dari kasir ke treasury. Tidak ada apa pun on-chain yang membatasi ini pada SOL yang tidak dibutuhkan oleh chip yang beredar, jadi penjualan kembali chip bergantung pada operator yang menjaga dana kasir tetap cukup;',
       },
       risks: {
         title: 'Risiko',
         intro: 'Dengan bermain, kamu menerima bahwa:',
-        bugs: 'perangkat lunak bisa memiliki bug, termasuk program, aplikasi, dan dompetmu, dan sebuah bug bisa membuatmu kehilangan tiket atau SOL;',
+        bugs: 'perangkat lunak bisa memiliki bug, termasuk program, aplikasi, dan dompetmu, dan sebuah bug bisa membuatmu kehilangan chip atau SOL;',
         network:
           'Solana atau endpoint RPC yang digunakan situs bisa lambat, padat, atau mati, dan sebuah transaksi bisa gagal atau baru tiba setelah ronde ditutup;',
         draw: 'undian menggunakan hash dari sebuah slot Solana yang tidak diketahui siapa pun saat sebuah ronde ditutup atau sekelompok tebakan dikunci. Pemain tidak bisa menebaknya, tetapi validator yang menghasilkan slot itu bisa memengaruhinya, dan siapa pun yang menutup ronde bisa menahan hasil undian yang tidak menguntungkan sampai slot itu tidak bisa dibaca lagi. Ini bukan oracle keacakan yang dapat diverifikasi;',
@@ -1767,6 +1722,17 @@ const id: Dict = {
         title: 'Kontak',
         body: 'Pertanyaan tentang ketentuan ini: {email}.',
       },
+
+      chips: {
+        title: 'Chip',
+        value:
+          'Setiap permainan dimainkan dengan chip, yang dicatat di akun yang disimpan program untuk dompetmu. 100 chip senilai satu dolar AS: peti diberi harga dalam dolar dan dibayar dalam SOL menurut harga SOL/USD dari Pyth, diambil di batas bawah rentang keyakinannya. Program menolak harga yang lebih lama dari dua menit atau yang ketidakpastiannya lebih dari 2%.',
+        bonus:
+          'Peti yang lebih besar disertai chip bonus: 10% untuk peti 1.000, 20% untuk peti 10.000, 30% untuk peti 100.000, 40% untuk peti 1.000.000, dan 50% untuk peti 10.000.000, yang hanya dijual saat operator membukanya. Chip bonus dipakai lebih dulu daripada chip-mu yang lain di rolet dan di lotre, tidak bisa dipasang di meja atau di Queens, dan tidak bisa dijual. Pot yang berisi chip bonus membayar para pemenangnya bonus dalam proporsi yang sama, dibulatkan ke atas.',
+        sell: 'Kamu bisa menjual kembali chip kapan saja, bahkan saat permainan dijeda, untuk SOL menurut harga Pyth yang diambil di batas atas rentang keyakinannya, dikurangi biaya kasir 10%, selama kasir memiliki cukup SOL untuk membayar.',
+        key: 'Dompetmu bisa mengizinkan kunci yang disimpan di browser-mu memainkan chip-mu hingga 30 hari, sehingga permainan tidak memerlukan konfirmasi dompet, dan memberi kunci itu sedikit SOL untuk biaya jaringan. Kunci itu hanya bisa memasang chip-mu di permainan: membeli dan menjual chip selalu memerlukan dompetmu.',
+        rent: 'Pembelian pertamamu membayar sewa akun yang menyimpan chip-mu. Kasir membayar sewa setiap akun lain yang dibuka oleh permainan.',
+      },
     },
 
     privacy: {
@@ -1788,7 +1754,7 @@ const id: Dict = {
         number: 'angka yang kamu pilih, rondenya, dan waktu pembelian;',
         flag: 'bendera negara yang kamu pilih untuk tiket itu, atau tidak ada jika kamu tetap memakai bendera 🏴‍☠️ Bajak Laut.',
         ledger:
-          'Saat sebuah ronde diundi, akunnya juga mencatat alamat pemenang, angka pemenang beserta benderanya, dan jumlah pembayarannya. Solana adalah buku besar publik: siapa pun bisa membaca data ini, banyak orang menyimpan salinannya, dan data itu tetap ada di sana selamanya. Menutup tiket akan menghapus akunnya dan mengembalikan sewanya, tetapi transaksi yang membuat dan menutupnya tetap ada di buku besar. Baik kami maupun siapa pun tidak bisa mengubah atau menghapusnya.',
+          'Saat sebuah ronde diundi, akunnya juga mencatat alamat pemenang, angka pemenang beserta benderanya, dan jumlah pembayarannya. Chip-mu dicatat di akun yang alamatnya berasal dari alamat dompetmu, jadi siapa pun bisa melihat berapa banyak chip yang kamu punya. Solana adalah buku besar publik: siapa pun bisa membaca data ini, banyak orang menyimpan salinannya, dan data itu tetap ada di sana selamanya. Menutup tiket akan menghapus akunnya, tetapi transaksi yang membuat dan menutupnya tetap ada di buku besar. Baik kami maupun siapa pun tidak bisa mengubah atau menghapusnya.',
         link: 'Alamat dompet bukanlah namamu, tetapi bisa dikaitkan denganmu, misalnya melalui exchange yang pernah kamu gunakan. Gunakan dompet terpisah jika kamu ingin memisahkan aktivitas bermainmu dari aktivitasmu yang lain.',
       },
       servers: {
@@ -1813,7 +1779,7 @@ const id: Dict = {
           'Jika kamu melaporkan baris obrolan, server kami menyimpan alamat dompetmu beserta baris itu, alamat penulisnya, dan waktunya, di antara 200 laporan terakhir, untuk dibaca operator.',
         price: 'Harga SOL',
         priceBody:
-          'Untuk menampilkan pot dalam dolar, server kami mengambil harga SOL dari Coinbase, atau dari CoinGecko jika Coinbase tidak menjawab, lalu menyimpannya di cache selama satu menit. Permintaan ini berasal dari server kami dan tidak membawa apa pun tentang dirimu.',
+          'Untuk menampilkan SOL di dompetmu dalam dolar, server kami mengambil harga SOL dari Coinbase, atau dari CoinGecko jika Coinbase tidak menjawab, lalu menyimpannya di cache selama satu menit. Permintaan ini berasal dari server kami dan tidak membawa apa pun tentang dirimu. Harga kasir berasal dari akun harga Pyth di Solana, yang dibaca aplikasi seperti halnya permainan.',
         push: 'Notifikasi undian',
         pushBody:
           'Jika kamu mengaktifkan notifikasi untuk sebuah permainan, browser-mu memberi server kami sebuah langganan push: alamat di layanan push browser-mu (dijalankan oleh Google, Mozilla, Apple, atau Microsoft, tergantung browser-nya) dan kunci untuk mengenkripsi pesan ke sana. Kami menyimpannya bersama bahasamu dan permainan yang kamu pilih, dan tidak ada yang lain: tanpa alamat dompet, tanpa alamat IP. Saat ronde salah satu permainan itu dimenangkan, server kami mengirim hasilnya, terenkripsi, lewat layanan push itu, yang mengantarkannya ke browser-mu sesuai kebijakannya sendiri. Mematikan notifikasi menghapus langganan itu, dan kami juga menghapusnya saat layanan push memberi tahu bahwa langganan itu sudah tidak ada.',
@@ -1836,7 +1802,7 @@ const id: Dict = {
       },
       browser: {
         title: 'Apa yang tetap ada di browser-mu',
-        body: 'Aplikasi menyimpan beberapa pengaturan di penyimpanan lokal browser-mu: tema, dompet terakhir, sesi masukmu, pilihan negara, pengaturan suara, bahasamu, tampilan papan Queens, dan pemain yang kamu bisukan. Halaman {cookies} mencantumkannya.',
+        body: 'Aplikasi menyimpan beberapa pengaturan di penyimpanan lokal browser-mu: tema, dompet terakhir, sesi masukmu, pilihan negara, pengaturan suara, bahasamu, tampilan papan Queens, dan pemain yang kamu bisukan. Halaman {cookies} mencantumkannya. Jika kamu membeli chip, aplikasi juga menyimpan sebuah kunci di IndexedDB browser-mu yang diizinkan dompetmu untuk memainkan chip-mu: halaman bisa menandatangani dengannya, tetapi tidak pernah bisa membacanya.',
         cache:
           'Agar bisa dibuka tanpa koneksi, aplikasi juga menyimpan salinan halaman yang kamu kunjungi dan file-filenya sendiri di penyimpanan cache browser-mu. Setiap versi baru situs menggantikannya.',
       },
@@ -1879,7 +1845,7 @@ const id: Dict = {
         saved: 'Disimpan',
         wallet: 'Ekstensi dompetmu menyimpan datanya sendiri, sesuai kebijakan pembuatnya.',
         cache:
-          'Agar bisa dibuka tanpa koneksi, aplikasi juga menyimpan salinan halaman yang kamu kunjungi dan file-filenya sendiri di penyimpanan cache browser-mu; setiap versi baru situs menggantikannya. Jika kamu mengaktifkan notifikasi undian, browser-mu juga menyimpan langganan push sampai kamu mematikannya. Menghapus data situs ini menghapus semuanya.',
+          'Agar bisa dibuka tanpa koneksi, aplikasi juga menyimpan salinan halaman yang kamu kunjungi dan file-filenya sendiri di penyimpanan cache browser-mu; setiap versi baru situs menggantikannya. Jika kamu mengaktifkan notifikasi undian, browser-mu juga menyimpan langganan push sampai kamu mematikannya. Jika kamu membeli chip, browser-mu juga menyimpan di IndexedDB kunci yang diizinkan dompetmu untuk memainkannya. Menghapus data situs ini menghapus semuanya.',
       },
       keys: {
         theme: {
@@ -1935,8 +1901,8 @@ const id: Dict = {
       basics: {
         title: 'Sebelum bermain',
         age: 'S☉Lucky ditujukan untuk orang berusia 18 tahun ke atas, di tempat lotre legal.',
-        test: 'Situs ini berjalan di Solana {cluster}: tiket dibayar dengan SOL uji coba, yang gratis dan tidak bernilai. Ini cara yang baik untuk melihat cara kerja permainan tanpa mengeluarkan apa pun.',
-        real: 'Situs ini berjalan di Solana Mainnet: tiket dibayar dengan SOL sungguhan.',
+        test: 'Situs ini berjalan di Solana {cluster}: chip dibayar dengan SOL uji coba, yang gratis dan tidak bernilai. Ini cara yang baik untuk melihat cara kerja permainan tanpa mengeluarkan apa pun.',
+        real: 'Situs ini berjalan di Solana Mainnet: chip dibayar dengan SOL sungguhan.',
         fun: 'Bermainlah untuk bersenang-senang, jangan pernah untuk mencari uang atau memenangkan kembali uang yang hilang.',
       },
       odds: {
@@ -1949,7 +1915,7 @@ const id: Dict = {
       },
       final: {
         title: 'Tiket bersifat final',
-        body: 'Tiket tidak bisa dibatalkan atau dikembalikan dananya setelah dibeli. Satu-satunya yang kamu dapatkan kembali adalah deposit sewanya yang kecil, dengan menutup tiket setelah rondenya dibayar.',
+        body: 'Tiket atau taruhan tidak bisa dibatalkan atau dikembalikan dananya setelah dipasang. Chip bisa dijual kembali, tetapi kasir menahan 10%, dan chip bonus tidak bisa dijual.',
       },
       habits: {
         title: 'Tetap menyenangkan',
@@ -1977,6 +1943,56 @@ const id: Dict = {
         uk: 'Britania Raya.',
         emergency: 'Jika kamu atau orang lain berada dalam bahaya langsung, hubungi nomor darurat setempat.',
       },
+    },
+  },
+
+  chips: {
+    n: '{n} chip',
+    noPrompt: 'Dibayar dari chip-mu: tanpa konfirmasi dompet.',
+    buyMore: 'Beli chip',
+    get: 'Dapatkan chip',
+    open: 'Chip-mu: {chips}. Buka kasir',
+  },
+  cashier: {
+    kicker: 'Chip S☉Lucky',
+    title: 'Kasir',
+    description: 'Beli chip dengan SOL, atau jual kembali.',
+    close: 'Tutup kasir',
+    yours: 'Chip-mu',
+    chips: 'Chip',
+    bonus: 'Bonus',
+    bonusHint: 'Untuk permainan pengelola',
+    live: 'Browser ini memainkan chip-mu tanpa konfirmasi dompet sampai {date}.',
+    notLive:
+      'Pembelian atau permainanmu berikutnya mengizinkan browser ini memainkan chip-mu tanpa konfirmasi dompet, selama 30 hari.',
+    connect: 'Hubungkan dompet untuk membeli chip.',
+    sell: 'Jual chip',
+    sellAmount: 'Chip yang dijual',
+    sellable: 'Kamu bisa menjual {n}',
+    all: 'Semua',
+    sellNote:
+      'Dibayar dalam SOL di batas atas rentang harga Pyth, dikurangi 10% untuk kasir. Chip bonus tidak bisa dijual.',
+    sellFor: 'Jual {chips}',
+    chests: 'Peti',
+    price: '1 SOL = {usd} (Pyth)',
+    priceIssue:
+      'Harga SOL dari Pyth terlalu lama atau terlalu tidak pasti untuk bertransaksi saat ini: coba lagi sebentar lagi.',
+    closed: 'Kasir belum dibuka.',
+    off: 'Hemat {percent}%',
+    rare: 'Langka',
+    mix: '{chips} chip + {bonus} bonus',
+    buy: 'Beli',
+    buyChest: 'Beli peti {chips}',
+    buying: 'Membeli {chips}',
+    bought: '{chips} dibeli.',
+    selling: 'Menjual {chips}',
+    sold: '{chips} terjual: SOL-nya sudah di dompetmu.',
+    notes: {
+      value:
+        '100 chip senilai {usd}. Peti diberi harga dalam dolar dan dibayar dalam SOL menurut harga SOL/USD dari Pyth, diambil di batas bawah rentangnya.',
+      bonus:
+        'Diskon sebuah peti diberikan sebagai chip bonus. Bonus bisa dimainkan di rolet dan di lotre, tidak pernah di meja, dan tidak bisa dijual. Pot yang berisi bonus membayar para pemenangnya bonus dalam proporsi yang sama.',
+      first: 'Pembelian pertamamu juga membayar sewa ◎{rent} untuk akun yang menyimpan chip-mu.',
     },
   },
 };

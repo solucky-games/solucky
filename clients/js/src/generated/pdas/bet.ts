@@ -8,8 +8,8 @@
 
 import {
   getAddressEncoder,
-  getBytesEncoder,
   getProgramDerivedAddress,
+  getUtf8Encoder,
   type Address,
   type HasAddress,
   type ProgramDerivedAddress,
@@ -32,7 +32,7 @@ export async function findBetPda(
   return await getProgramDerivedAddress({
     programAddress,
     seeds: [
-      getBytesEncoder().encode(new Uint8Array([98, 101, 116])),
+      getUtf8Encoder().encode('bet'),
       getAddressEncoder().encode(seeds.round),
       getAddressEncoder().encode(seeds.owner),
     ],

@@ -23,6 +23,8 @@ import {
   getI64Encoder,
   getStructDecoder,
   getStructEncoder,
+  getU64Decoder,
+  getU64Encoder,
   getU8Decoder,
   getU8Encoder,
   transformEncoder,
@@ -43,119 +45,125 @@ import {
   type ReadonlyUint8Array,
 } from '@solana/kit';
 
-export const SESSION_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([243, 81, 72, 115, 214, 188, 72, 144]);
+export const PURSE_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([227, 125, 157, 224, 2, 72, 116, 91]);
 
-export function getSessionDiscriminatorBytes(): ReadonlyUint8Array {
-  return fixEncoderSize(getBytesEncoder(), 8).encode(SESSION_DISCRIMINATOR);
+export function getPurseDiscriminatorBytes(): ReadonlyUint8Array {
+  return fixEncoderSize(getBytesEncoder(), 8).encode(PURSE_DISCRIMINATOR);
 }
 
-export type Session = {
+export type Purse = {
   discriminator: ReadonlyUint8Array;
   owner: Address;
-  /** The key that signs purchases paid from this session. */
   delegate: Address;
-  /** Purchases stop at this time (cluster clock, Unix seconds). */
+  /** The delegate stops at this time (cluster clock, Unix seconds). */
   expiresAt: bigint;
+  chips: bigint;
+  bonus: bigint;
   bump: number;
 };
 
-export type SessionArgs = {
+export type PurseArgs = {
   owner: Address | HasAddress;
-  /** The key that signs purchases paid from this session. */
   delegate: Address | HasAddress;
-  /** Purchases stop at this time (cluster clock, Unix seconds). */
+  /** The delegate stops at this time (cluster clock, Unix seconds). */
   expiresAt: number | bigint;
+  chips: number | bigint;
+  bonus: number | bigint;
   bump: number;
 };
 
-/** Gets the encoder for {@link SessionArgs} account data. */
-export function getSessionEncoder(): FixedSizeEncoder<SessionArgs> {
+/** Gets the encoder for {@link PurseArgs} account data. */
+export function getPurseEncoder(): FixedSizeEncoder<PurseArgs> {
   return transformEncoder(
     getStructEncoder([
       ['discriminator', fixEncoderSize(getBytesEncoder(), 8)],
       ['owner', getAddressEncoder()],
       ['delegate', getAddressEncoder()],
       ['expiresAt', getI64Encoder()],
+      ['chips', getU64Encoder()],
+      ['bonus', getU64Encoder()],
       ['bump', getU8Encoder()],
     ]),
-    (value) => ({ ...value, discriminator: SESSION_DISCRIMINATOR }),
+    (value) => ({ ...value, discriminator: PURSE_DISCRIMINATOR }),
   );
 }
 
-/** Gets the decoder for {@link Session} account data. */
-export function getSessionDecoder(): FixedSizeDecoder<Session> {
+/** Gets the decoder for {@link Purse} account data. */
+export function getPurseDecoder(): FixedSizeDecoder<Purse> {
   return getStructDecoder([
     ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
     ['owner', getAddressDecoder()],
     ['delegate', getAddressDecoder()],
     ['expiresAt', getI64Decoder()],
+    ['chips', getU64Decoder()],
+    ['bonus', getU64Decoder()],
     ['bump', getU8Decoder()],
   ]);
 }
 
-/** Gets the codec for {@link Session} account data. */
-export function getSessionCodec(): FixedSizeCodec<SessionArgs, Session> {
-  return combineCodec(getSessionEncoder(), getSessionDecoder());
+/** Gets the codec for {@link Purse} account data. */
+export function getPurseCodec(): FixedSizeCodec<PurseArgs, Purse> {
+  return combineCodec(getPurseEncoder(), getPurseDecoder());
 }
 
-export function decodeSession<TAddress extends string = string>(
+export function decodePurse<TAddress extends string = string>(
   encodedAccount: EncodedAccount<TAddress>,
-): Account<Session, TAddress>;
-export function decodeSession<TAddress extends string = string>(
+): Account<Purse, TAddress>;
+export function decodePurse<TAddress extends string = string>(
   encodedAccount: MaybeEncodedAccount<TAddress>,
-): MaybeAccount<Session, TAddress>;
-export function decodeSession<TAddress extends string = string>(
+): MaybeAccount<Purse, TAddress>;
+export function decodePurse<TAddress extends string = string>(
   encodedAccount: EncodedAccount<TAddress> | MaybeEncodedAccount<TAddress>,
-): Account<Session, TAddress> | MaybeAccount<Session, TAddress> {
-  return decodeAccount(encodedAccount as MaybeEncodedAccount<TAddress>, getSessionDecoder());
+): Account<Purse, TAddress> | MaybeAccount<Purse, TAddress> {
+  return decodeAccount(encodedAccount as MaybeEncodedAccount<TAddress>, getPurseDecoder());
 }
 
-export async function fetchSession<TAddress extends string = string>(
+export async function fetchPurse<TAddress extends string = string>(
   rpc: Parameters<typeof fetchEncodedAccount>[0] | ClientWithRpc<GetAccountInfoApi>,
   address: Address<TAddress> | HasAddress<TAddress>,
   config?: FetchAccountConfig,
-): Promise<Account<Session, TAddress>> {
-  const maybeAccount = await fetchMaybeSession(rpc, address, config);
+): Promise<Account<Purse, TAddress>> {
+  const maybeAccount = await fetchMaybePurse(rpc, address, config);
   assertAccountExists(maybeAccount);
   return maybeAccount;
 }
 
-export async function fetchMaybeSession<TAddress extends string = string>(
+export async function fetchMaybePurse<TAddress extends string = string>(
   rpc: Parameters<typeof fetchEncodedAccount>[0] | ClientWithRpc<GetAccountInfoApi>,
   address: Address<TAddress> | HasAddress<TAddress>,
   config?: FetchAccountConfig,
-): Promise<MaybeAccount<Session, TAddress>> {
+): Promise<MaybeAccount<Purse, TAddress>> {
   const maybeAccount = await fetchEncodedAccount(
     'rpc' in rpc ? rpc.rpc : rpc,
     typeof address === 'string' ? address : address.address,
     config,
   );
-  return decodeSession(maybeAccount);
+  return decodePurse(maybeAccount);
 }
 
-export async function fetchAllSession(
+export async function fetchAllPurse(
   rpc: Parameters<typeof fetchEncodedAccounts>[0] | ClientWithRpc<GetMultipleAccountsApi>,
   addresses: Array<Address | HasAddress>,
   config?: FetchAccountsConfig,
-): Promise<Account<Session>[]> {
-  const maybeAccounts = await fetchAllMaybeSession(rpc, addresses, config);
+): Promise<Account<Purse>[]> {
+  const maybeAccounts = await fetchAllMaybePurse(rpc, addresses, config);
   assertAccountsExist(maybeAccounts);
   return maybeAccounts;
 }
 
-export async function fetchAllMaybeSession(
+export async function fetchAllMaybePurse(
   rpc: Parameters<typeof fetchEncodedAccounts>[0] | ClientWithRpc<GetMultipleAccountsApi>,
   addresses: Array<Address | HasAddress>,
   config?: FetchAccountsConfig,
-): Promise<MaybeAccount<Session>[]> {
+): Promise<MaybeAccount<Purse>[]> {
   const maybeAccounts = await fetchEncodedAccounts(
     'rpc' in rpc ? rpc.rpc : rpc,
     addresses.map((a) => (typeof a === 'string' ? a : a.address)),
     config,
   );
-  return maybeAccounts.map((maybeAccount) => decodeSession(maybeAccount));
+  return maybeAccounts.map((maybeAccount) => decodePurse(maybeAccount));
 }
 
-export function getSessionSize(): number {
-  return 81;
+export function getPurseSize(): number {
+  return 97;
 }

@@ -10,9 +10,11 @@ import {
   toasts,
   type TestWallet,
   watchForPageErrors,
+  giveChips,
+  chipsOf,
 } from './support';
 
-const balance = async (wallet: TestWallet) => (await rpc<{ value: number }>('getBalance', [wallet.address])).value;
+const balance = async (wallet: TestWallet) => (await chipsOf(wallet.address)).chips;
 
 /** Baccarat's minimum entry and fee on the local chain. */
 async function game() {
@@ -34,7 +36,8 @@ test('two players play a hand of baccarat while a third watches', async ({ brows
   await airdrop(TEST_DEALER.address, 1_000_000_000);
   const { ticketPrice: entry, feeBps } = await game();
   const [alice, bob] = [createTestWallet(), createTestWallet()];
-  await Promise.all([alice, bob].map((wallet) => airdrop(wallet.address, Number(entry) + 1_000_000_000)));
+  await Promise.all([alice, bob].map((wallet) => airdrop(wallet.address, 1_000_000_000)));
+  await Promise.all([alice, bob].map((wallet) => giveChips(wallet.address, 100_000n)));
   const [a, b, watcher] = (await Promise.all([1, 2, 3].map(async () => (await browser.newContext()).newPage()))) as [
     Page,
     Page,
@@ -51,7 +54,7 @@ test('two players play a hand of baccarat while a third watches', async ({ brows
   await a.getByTestId('baccarat-open').click();
   await a
     .getByTestId('baccarat-terms')
-    .getByRole('button', { name: /^Open and sit for ◎/ })
+    .getByRole('button', { name: /^Open and sit for \d/ })
     .click();
   await expect(a).toHaveURL(/\/baccarat\/[1-9A-HJ-NP-Za-km-z]{32,44}$/);
   const path = new URL(a.url()).pathname;
@@ -101,21 +104,17 @@ test('two players play a hand of baccarat while a third watches', async ({ brows
 
   // The program paid: the winner's share, a tenth to Alice for her table, or the entry back on a tie.
   const { prize, royalty } = tableSplit(2n * entry, feeBps);
-  const got = [(await balance(alice)) - before[0]!, (await balance(bob)) - before[1]!].map(BigInt);
-  // Bob paid his entry and a network fee after `before`.
-  const bobNet = got[1]! + entry;
+  const got = [(await balance(alice)) - before[0]!, (await balance(bob)) - before[1]!];
+  // Bob paid his entry after `before`.
   if (outcome === 'Tie') {
-    expect(got[0]).toBe(entry);
-    expect(bobNet > entry - 100_000n).toBe(true);
+    expect(got).toEqual([entry, 0n]);
   } else if (outcome === 'Player wins') {
-    expect(got[0]).toBe(prize + royalty);
-    expect(bobNet <= 0n).toBe(true);
+    expect(got).toEqual([prize + royalty, -entry]);
   } else {
-    expect(got[0]).toBe(royalty);
-    expect(bobNet > prize - 100_000n).toBe(true);
+    expect(got).toEqual([royalty, prize - entry]);
   }
   await expect(a.getByTestId('baccarat-result')).toHaveText(
-    outcome === 'Tie' ? /^A tie: your ◎/ : outcome === 'Player wins' ? /^You won ◎/ : /^You lost ◎/,
+    outcome === 'Tie' ? /^A tie: \d+ chips back to you/ : outcome === 'Player wins' ? /^You won \d/ : /^You lost \d/,
   );
   expect(errors).toEqual([[], [], []]);
 });

@@ -34,7 +34,7 @@ export interface GameResult {
   g: number;
   /** The account the game was played in (and the hand, at baccarat): the same game always has the same one. */
   ref: string;
-  /** Each player, and what a winner was paid, in lamports. */
+  /** Each player, and what a winner was paid, in chips. */
   players: { a: Address; o: ResultOf; won: number }[];
 }
 

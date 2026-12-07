@@ -57,12 +57,12 @@ const es: Dict = {
     blocked:
       'Las notificaciones están bloqueadas para este sitio. Permítelas en los ajustes de tu navegador y vuelve a intentarlo.',
     failed: 'No se pudieron cambiar las notificaciones. Vuelve a intentarlo.',
-    lottery: 'Ronda {round}: salió el {drawn}. El boleto más cercano, el {winning}, gana ◎{prize}.',
-    guess: 'Ronda {round}: el número era el {winning}. El intento que lo encontró gana ◎{prize}.',
+    lottery: 'Ronda {round}: salió el {drawn}. El boleto más cercano, el {winning}, gana {prize} fichas.',
+    guess: 'Ronda {round}: el número era el {winning}. El intento que lo encontró gana {prize} fichas.',
     tablesSignIn: 'Primero inicia sesión con tu billetera, para que sepamos qué mesas son tuyas.',
     turn: 'Te toca.',
     start: 'Tu mesa empieza: se está repartiendo la primera mano.',
-    won: 'La mesa ha terminado: tienes ◎{prize} en tu billetera.',
+    won: 'La mesa ha terminado: has ganado {prize} fichas.',
     tablesOn: 'Avísame de mis mesas y partidas',
     tablesOff: 'Desactivar los avisos de mis mesas y partidas',
     tablesEnabledHint:
@@ -81,8 +81,8 @@ const es: Dict = {
     label: 'Red',
     test: 'Testnet',
     main: 'Mainnet',
-    testHere: 'Solana {cluster}: los boletos cuestan SOL de prueba sin valor real',
-    mainHere: 'Solana Mainnet: los boletos cuestan SOL real',
+    testHere: 'Solana {cluster}: las fichas cuestan SOL de prueba sin valor real',
+    mainHere: 'Solana Mainnet: las fichas cuestan SOL real',
     goTest: 'Juega con SOL de prueba gratis',
     goMain: 'Juega con SOL real en Solana Mainnet',
     soon: 'Próximamente',
@@ -109,7 +109,7 @@ const es: Dict = {
   },
 
   home: {
-    lead: 'Una ruleta que gira cada minuto, un sorteo cada día, un sorteo cada hora y un número oculto por descubrir. En las loterías, el ganador se lleva el 80 % del pozo, y el resto pasa a la siguiente ronda; la ruleta paga la mitad de las apuestas de cada ronda y llena un pozo semanal. Cada boleto, cada lamport y cada sorteo vive en Solana, donde cualquiera puede comprobarlo.',
+    lead: 'Una ruleta que gira cada minuto, un sorteo cada día, un sorteo cada hora y un número oculto por descubrir. En las loterías, el ganador se lleva el 80 % del pozo, y el resto pasa a la siguiente ronda; la ruleta paga la mitad de las apuestas de cada ronda y llena un pozo semanal. Cada ficha, cada boleto y cada sorteo vive en Solana, donde cualquiera puede comprobarlo.',
     playNow: 'Jugar ahora',
     howItWorks: 'Cómo funciona',
 
@@ -126,7 +126,7 @@ const es: Dict = {
         locked: {
           title: 'El pozo está bloqueado en el programa',
           description:
-            'El dinero de los boletos y de las apuestas va directo a la cuenta de la ronda. El programa solo paga a los ganadores su parte (el 80 % en las loterías, el 50 % en la ruleta), la comisión a la tesorería y el resto a la siguiente ronda del juego o, en la ruleta, a su pozo semanal. El operador no puede retirarlo.',
+            'Las fichas apostadas van al pozo de la ronda, contadas en la propia cuenta de la ronda. El programa solo paga a los ganadores su parte (el 80 % en las loterías, el 50 % en la ruleta), cobra la comisión de la casa y pone el resto en la siguiente ronda del juego o, en la ruleta, en su pozo semanal. Nadie puede sacar fichas de un pozo.',
         },
         draw: {
           title: 'Un sorteo que nadie puede predecir',
@@ -177,7 +177,7 @@ const es: Dict = {
         },
         roulette: {
           q: '¿Cómo funciona la ruleta?',
-          a: 'Cada minuto (UTC) abre una nueva ronda, en una rueda con los números del 0 al 99 en orden, donde el 99 está junto al 0. Tú eliges cuánto apostar a cada número; una apuesta a una sección o a un color pone el mismo importe en cada número que cubre, y varios jugadores pueden apostar al mismo número. Segundos después de que termine el minuto se sortea un número al azar, y gana el número con apuestas más cercano a él en la rueda; en caso de empate, gana el número anterior al sorteado. En el número ganador, la apuesta más alta se lleva el 50 % de las apuestas de la ronda, y las apuestas más altas iguales se lo reparten. La comisión de la casa sale de la otra mitad, y lo que queda va al pozo semanal. El sábado y el domingo (UTC), cada sorteo tiene una probabilidad entre los minutos que le quedan al fin de semana de dar con el pozo semanal, así que la última ronda del domingo siempre lo hace: los ganadores de esa ronda se llevan además el 90 % de él, y el 10 % queda para la semana siguiente. Cuando el pozo semanal tiene suficiente, paga la renta de la cuenta de la ronda por el jugador que abre la ronda; una hora después de que termine la ronda, esa cuenta se cierra y su renta vuelve al pozo semanal.',
+          a: 'Cada minuto (UTC) abre una nueva ronda, en una rueda con los números del 0 al 99 en orden, donde el 99 está junto al 0. Tú eliges cuánto apostar a cada número; una apuesta a una sección o a un color pone el mismo importe en cada número que cubre, y varios jugadores pueden apostar al mismo número. Segundos después de que termine el minuto se sortea un número al azar, y gana el número con apuestas más cercano a él en la rueda; en caso de empate, gana el número anterior al sorteado. En el número ganador, la apuesta más alta se lleva el 50 % de las apuestas de la ronda, y las apuestas más altas iguales se lo reparten. La comisión de la casa sale de la otra mitad, y lo que queda va al pozo semanal. El sábado y el domingo (UTC), cada sorteo tiene una probabilidad entre los minutos que le quedan al fin de semana de dar con el pozo semanal, así que la última ronda del domingo siempre lo hace: los ganadores de esa ronda se llevan además el 90 % de él, y el 10 % queda para la semana siguiente. Una hora después de que termine la ronda, su cuenta se cierra.',
         },
         guess: {
           q: '¿Cómo funciona Adivina el número?',
@@ -185,12 +185,12 @@ const es: Dict = {
         },
         real: {
           q: '¿Es dinero real?',
-          a: 'Sí. Este sitio funciona en Solana Mainnet: los boletos cuestan SOL real y los premios se pagan en SOL real. Para probar antes los juegos con SOL de prueba gratis, elige la red de prueba en el menú de ajustes. Juega solo con dinero que puedas permitirte perder, y solo donde las loterías en línea sean legales para ti.',
+          a: 'Sí. Este sitio funciona en Solana Mainnet: las fichas se compran con SOL real y se venden por SOL real. Para probar antes los juegos con SOL de prueba gratis, elige la red de prueba en el menú de ajustes. Juega solo con dinero que puedas permitirte perder, y solo donde las loterías en línea sean legales para ti.',
           test: 'No. Este sitio funciona en Solana {cluster}, donde el SOL es dinero de prueba gratuito del faucet y no tiene valor, así que puedes aprender los juegos sin gastar nada. Los mismos juegos funcionan con SOL real en Solana Mainnet: elígela en el menú de ajustes.',
         },
         price: {
           q: '¿Cuánto cuesta un boleto?',
-          a: 'El precio de cada juego se fija on-chain y se muestra en su página Jugar; en la ruleta es la apuesta mínima, y tú eliges tus apuestas por encima de ella. Además del precio, la cuenta de un boleto guarda un pequeño depósito de renta que recuperas al cerrar el boleto una vez pagada la ronda; el depósito de una apuesta de la ruleta se te devuelve una vez sorteada su ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda on-chain como su registro público; en la ruleta, el pozo semanal paga esa renta cuando tiene suficiente, y la cuenta se cierra una hora después de que termine la ronda. En las loterías, cada boleto paga además los 4 bytes que su número ocupa allí.',
+          a: 'El precio de cada juego se fija on-chain en fichas y se muestra en su página Jugar; en la ruleta es la apuesta mínima, y tú eliges tus apuestas por encima de ella. Las fichas se compran con SOL en la caja: 100 fichas valen un dólar estadounidense al precio SOL/USD de Pyth, y los cofres más grandes añaden fichas de bono, que se juegan en la ruleta y en las loterías pero no se pueden vender. Vender fichas cuesta un 10 %. La caja paga la renta de las cuentas que abren los juegos; tu primera compra paga la renta de la cuenta que guarda tus fichas.',
         },
         odds: {
           q: '¿Cómo se calculan mis probabilidades?',
@@ -219,7 +219,7 @@ const es: Dict = {
     split: {
       title: 'de cada pozo es para el ganador',
       rouletteTitle: 'de las apuestas de cada ronda es para los ganadores',
-      lead: 'El programa lo paga al dueño del boleto ganador cuando se liquida la ronda. La comisión de la casa sale del {rest} restante, y lo que queda pasa a la siguiente ronda del juego.',
+      lead: 'El programa lo abona en fichas al dueño del boleto ganador cuando se liquida la ronda. La comisión de la casa sale del {rest} restante, y lo que queda pasa a la siguiente ronda del juego.',
       rouletteLead:
         'El programa lo paga a la apuesta más alta al número ganador, repartido entre las apuestas más altas iguales, cuando se liquida la ronda. La comisión de la casa sale del {rest} restante, y lo que queda va al pozo semanal.',
       winner: 'Ganador',
@@ -399,7 +399,7 @@ const es: Dict = {
         pot: {
           title: 'El pozo semanal crece',
           description:
-            'Cada apuesta va al pozo de la ronda. La mitad es para los ganadores; la otra mitad, menos la comisión de la casa, va al pozo semanal. Cuando ese pozo tiene suficiente, también paga la renta de la cuenta de la ronda por quien abre la ronda.',
+            'Cada apuesta va al pozo de la ronda. La mitad es para los ganadores; la otra mitad, menos la comisión de la casa, va al pozo semanal.',
           when: 'Todo el minuto',
         },
         win: {
@@ -459,7 +459,7 @@ const es: Dict = {
   play: {
     description:
       'Elige un número en la lotería diaria o en la horaria, o da con el número oculto, y mira cómo crece el pozo en tiempo real en Solana.',
-    testMoney: 'Estás jugando en Solana {cluster}: los boletos cuestan SOL de prueba sin valor real.',
+    testMoney: 'Estás jugando en Solana {cluster}: las fichas cuestan SOL de prueba sin valor real.',
     localFunds: 'Apunta tu billetera a {url} y luego cárgala con: {command}',
     phantomFunds:
       'En Phantom: Settings → Developer Settings → activa Testnet Mode → selecciona {cluster}. Luego consigue SOL de prueba gratis en el faucet.',
@@ -483,17 +483,15 @@ const es: Dict = {
     searchCountry: 'Buscar un país',
     notSetUp: 'Este juego aún no está configurado en esta red.',
     paused: 'La venta de boletos está en pausa.',
-    buy: 'Comprar el {number} por ◎{price}',
+    buy: 'Comprar el {number} por {price}',
     takenToday: 'El {number} ya está ocupado',
     outOfRange: 'Número fuera de rango',
-    notEnough: 'SOL insuficiente',
     loading: 'Cargando la ronda…',
     unavailable: 'Ronda no disponible',
     closing: 'Esta ronda está cerrando',
     over: 'Esta ronda terminó',
     full: 'Esta ronda está llena',
     keys: 'Teclas 0–9 para escribir, ⌫ para borrar, Enter para comprar.',
-    rent: 'Un boleto también guarda ◎{rent} de renta de la cuenta, que recuperas después del sorteo.',
     best: 'Mejor hueco',
     bestHint: 'Elige el número libre con la mayor parte del sorteo ahora mismo',
     share: 'Probabilidad con el {number}',
@@ -522,62 +520,18 @@ const es: Dict = {
     shareHint: 'Su parte de la línea ahora mismo. Los boletos comprados cerca más tarde la reducen.',
     chance: 'Probabilidad de que uno de estos sea el número',
     none: 'No hay ningún número libre para comprar',
-    buy: 'Comprar {n} boleto por ◎{price} | Comprar {n} boletos por ◎{price}',
-    viaQuick: 'Paga la compra rápida: sin confirmar en la billetera.',
+    buy: 'Comprar {n} boleto por {price} | Comprar {n} boletos por {price}',
     viaWallet:
       '{n} transacción, con una sola aprobación en tu billetera. | {n} transacciones, con una sola aprobación en tu billetera.',
-    total: 'Unos ◎{sol} en total, con renta y comisiones.',
     buying: 'Comprando {n} boleto | Comprando {n} boletos',
     bought: '{n} boleto comprado | {n} boletos comprados',
     boughtSome: 'Compraste {n} de {count} boletos: alguien se quedó antes con los demás números',
-    oneApproval:
-      'Aprueba {n} transacción en tu billetera, todo de una vez. | Aprueba {n} transacciones en tu billetera, todas de una vez.',
-  },
-
-  quick: {
-    title: 'Compra rápida',
-    statusOff: 'compra boletos sin confirmar en la billetera cada vez',
-    statusOn: 'activada · quedan ◎{sol} · termina {when}',
-    statusLow: 'activada · quedan ◎{sol} · añade fondos para reponer sus comisiones de red',
-    statusEnded: 'terminada · quedan ◎{sol} por recuperar',
-    statusElsewhere: 'activada en otro navegador · quedan ◎{sol}',
-    setUp: 'Configurar',
-    manage: 'Gestionar',
-    explain:
-      'Aprueba una vez y fija un presupuesto. Después, este navegador guarda una clave que compra boletos para tu billetera con ese presupuesto, sin confirmar en la billetera. Los boletos y cualquier premio son tuyos.',
-    safety:
-      'El programa solo deja que la clave gaste el presupuesto en boletos para tu billetera. Cualquiera que use este navegador puede gastarlo de esa forma, así que mantén un presupuesto pequeño. Al desactivar la compra rápida, lo que quede vuelve a tu billetera.',
-    budget: 'Presupuesto (SOL)',
-    tickets: 'Hasta {n} boleto | Hasta {n} boletos',
-    lasts: 'Termina tras',
-    days: '{n} día | {n} días',
-    float:
-      'La clave también recibe ◎{sol} para comisiones de red, y la sesión guarda un poco de renta. Ambos importes vuelven cuando la desactivas.',
-    turnOn: 'Activar con ◎{sol}',
-    useHere: 'Usarla en este navegador',
-    elsewhereHint:
-      'La compra rápida está activada para una clave de otro navegador. Tráela aquí con una sola aprobación en la billetera, o desactívala para recuperar su presupuesto.',
-    add: 'Añadir al presupuesto (SOL)',
-    addButton: 'Añadir ◎{sol}',
-    renew: 'Renovar',
-    turnOff: 'Desactivar',
-    turnOffReturn: 'Desactivar y recuperar ◎{sol}',
-    returnFloat: 'Devolver ◎{sol} de comisiones desde este navegador',
-    unsupported: 'Este navegador no puede guardar una clave de compra rápida.',
-    opening: 'Activando la compra rápida',
-    funding: 'Añadiendo ◎{sol} a la compra rápida',
-    on: 'La compra rápida está activada',
-    closing: 'Desactivando la compra rápida',
-    off: 'La compra rápida está desactivada. Todo volvió a tu billetera.',
-    returning: 'Devolviendo las comisiones',
-    returned: 'Las comisiones volvieron a tu billetera',
-    noPrompt: 'La compra rápida firma por ti: sin confirmar en la billetera.',
   },
 
   /** The left panel of the play page: today's pot and tickets. */
   pot: {
     title: 'SOLPOT',
-    carried: 'Incluye ◎{carry} que pasaron de la ronda anterior',
+    carried: 'Incluye {carry} que pasaron de la ronda anterior',
     split: '80 % al ganador · {fee} de comisión de la casa · el resto a la siguiente ronda',
     splitRoulette: '50 % a los ganadores · {fee} de comisión de la casa · el resto al pozo semanal',
     inPlay: 'Números en juego',
@@ -602,19 +556,19 @@ const es: Dict = {
       name: 'Póker',
       short: 'Póker',
       description:
-        'Mesas de torneo de Texas Hold’em en Solana: abre una con tu propio buy-in, tus ciegas y tus premios, o siéntate en una. Los ganadores cobran en sus billeteras.',
+        'Mesas de torneo de Texas Hold’em en Solana: abre una con tu propio buy-in, tus ciegas y tus premios, o siéntate en una. Los ganadores cobran en fichas.',
     },
     blackjack: {
       name: 'Blackjack',
       short: 'Blackjack',
       description:
-        'Blackjack en directo entre dos bandos de 1 a 3 jugadores: abre una mesa u ocupa un asiento pagando su entrada en SOL, y el bando que gana sus manos se lleva el bote. Cualquiera puede mirar.',
+        'Blackjack en directo entre dos bandos de 1 a 3 jugadores: abre una mesa u ocupa un asiento pagando su entrada en fichas, y el bando que gana sus manos se lleva el bote. Cualquiera puede mirar.',
     },
     baccarat: {
       name: 'Bacará',
       short: 'Bacará',
       description:
-        'Bacará en mesas en directo de 1 a 4 asientos por lado: paga la entrada de una mesa en SOL para sentarte con el Jugador o con la Banca, un slot que nadie puede conocer reparte las cartas y el lado ganador se reparte el bote. Cualquiera puede mirar.',
+        'Bacará en mesas en directo de 1 a 4 asientos por lado: paga la entrada de una mesa en fichas para sentarte con el Jugador o con la Banca, un slot que nadie puede conocer reparte las cartas y el lado ganador se reparte el bote. Cualquiera puede mirar.',
     },
     queens: {
       name: 'Queens',
@@ -671,28 +625,28 @@ const es: Dict = {
     last: 'Último giro',
     landed: 'La bola se detuvo en el {number}',
     closestWins:
-      'Apuesta más cercana: el {number}. Su apuesta más alta se lleva ◎{prize} | Apuesta más cercana: el {number}. Sus {n} apuestas más altas se llevan ◎{prize} cada una',
-    weeklyWon: 'Incluye ◎{amount} del pozo semanal',
-    paid: 'Pagado a tu billetera.',
-    paying: 'Se paga a tu billetera cuando se liquida la ronda.',
+      'Apuesta más cercana: el {number}. Su apuesta más alta se lleva {prize} | Apuesta más cercana: el {number}. Sus {n} apuestas más altas se llevan {prize} cada una',
+    weeklyWon: 'Incluye {amount} del pozo semanal',
+    paid: 'Añadido a tus fichas.',
+    paying: 'Se añade a tus fichas cuando se liquida la ronda.',
     table: 'Mesa de ruleta, números del 0 al {max}',
     free: '{number}, sin apuestas',
-    taken: '{number}, apuesta más alta de ◎{stake}, de {who}',
-    mine: '{number}, tus ◎{stake} van en cabeza',
-    tied: '{number}, tus ◎{stake} comparten la cabeza',
-    outbid: '{number}, tus ◎{mine} van por detrás de ◎{stake}',
-    selected: '{number}, ◎{stake} en tus fichas',
+    taken: '{number}, apuesta más alta de {stake}, de {who}',
+    mine: '{number}, vas en cabeza con {stake}',
+    tied: '{number}, compartes la cabeza con {stake}',
+    outbid: '{number}, vas por detrás con {mine} frente a {stake}',
+    selected: '{number}, {stake} por apostar',
     tapHint: 'Elige una ficha y toca el tapete.',
     hint: 'Elige una ficha y luego toca números, una sección o un color: cada toque añade la ficha a cada número que cubre. Gana el número con apuestas más cercano a la bola, alrededor de la rueda. En él, la apuesta más alta se lleva el premio, y las apuestas más altas iguales se lo reparten.',
-    place: 'Apostar ◎{price}',
-    minimum: 'Apuesta mínima: ◎{price}',
+    place: 'Apostar {price}',
+    minimum: 'Apuesta mínima: {price}',
     tooMany: 'Demasiados importes distintos: usa menos tamaños de ficha',
-    placing: 'Apostando ◎{amount} en la ruleta',
-    placed: 'Tus ◎{amount} están en la mesa.',
+    placing: 'Apostando {amount} en la ruleta',
+    placed: 'Apuesta hecha: {amount}.',
     clear: 'Borrar',
     undo: 'Deshacer',
     lost: 'Apuesta más cercana: el {number}, no es tuya. Tu probabilidad era del {chance}.',
-    takes: 'Apuesta más cercana: el {number}. {who} se lleva ◎{prize}',
+    takes: 'Apuesta más cercana: el {number}. {who} se lleva {prize}',
     repeat: 'Repetir la última apuesta',
     double: 'Doblar',
     best: 'Mejor sitio',
@@ -703,9 +657,8 @@ const es: Dict = {
       'Cada número se tiñe según la apuesta que gana si la bola se para ahí: dorado si es tuya, marfil si es de otro jugador.',
     watch: 'Ver la tirada',
     chips: 'Ficha',
-    chip: 'Ficha de ◎{amount}',
-    custom: 'Otro importe (SOL)',
-    deposit: 'Incluye un depósito de ◎{rent} por tu apuesta, que se devuelve tras el sorteo.',
+    chip: 'Ficha de {amount}',
+    custom: 'Otro importe (fichas)',
     leading: 'En cabeza',
     sharing: 'Cabeza compartida',
     behind: 'Por detrás',
@@ -737,8 +690,8 @@ const es: Dict = {
       grows:
         'La mitad de cada ronda, menos la comisión de la casa, entra aquí. Un sorteo del sábado o del domingo (UTC) paga el 90 % de él.',
       opens: 'El fin de semana empieza en',
-      live: 'Esta ronda: 1 probabilidad entre {n} de pagar ◎{prize} más',
-      sure: 'La última ronda del fin de semana: sus ganadores se llevan ◎{prize} más',
+      live: 'Esta ronda: 1 probabilidad entre {n} de pagar {prize} más',
+      sure: 'La última ronda del fin de semana: sus ganadores se llevan {prize} más',
       split: '90 % para los ganadores de esa ronda · el 10 % queda para la semana siguiente',
     },
   },
@@ -768,7 +721,7 @@ const es: Dict = {
     table: 'Mesa de póker, Texas Hold’em',
     tag: 'Texas Hold’em · mesas de torneo',
     intro:
-      'Abre una mesa con tus propias condiciones, o siéntate en una. Las fichas se compran con SOL; las fichas vendidas son el premio, que se paga a las billeteras de los ganadores cuando la mesa termina.',
+      'Abre una mesa con tus propias condiciones, o siéntate en una. Los buy-ins son el premio, que se paga en fichas a los ganadores cuando la mesa termina.',
     you: 'Tú',
     dealer: 'Repartidor',
     board: 'Cartas comunitarias',
@@ -816,7 +769,7 @@ const es: Dict = {
     },
     over: 'La mesa ha terminado',
     place: '{n}. {name}',
-    paying: 'Los premios van de camino a las billeteras de los ganadores…',
+    paying: 'Los premios van de camino a los ganadores…',
     back: 'Todas las mesas',
     gone: 'Esta mesa está cerrada, o nunca se abrió.',
     loading: 'Leyendo la mesa…',
@@ -836,9 +789,9 @@ const es: Dict = {
       empty: 'Aún no hay mesas. Abre la primera.',
       open: 'Abrir una mesa',
       players: '{n}/{seats} jugadores',
-      buyIn: '◎{min} – ◎{max}',
-      buyInOne: '◎{min}',
-      prize: '◎{pot} en fichas vendidas',
+      buyIn: 'De {min} a {max}',
+      buyInOne: '{min}',
+      prize: 'Premio: {pot}',
       by: 'de {name}',
       statusOpen: 'Abierta',
       statusLate: 'Entrada tardía',
@@ -847,11 +800,11 @@ const es: Dict = {
     },
     terms: {
       title: 'Abrir una mesa',
-      hint: 'Tus condiciones quedan fijadas cuando la mesa se abre. Pagas la renta de su cuenta, que recuperas cuando se cierra.',
+      hint: 'Tus condiciones quedan fijadas cuando la mesa se abre.',
       seats: 'Asientos',
-      minBuy: 'Buy-in mínimo (SOL)',
-      maxBuy: 'Buy-in máximo (SOL)',
-      buyHint: 'Al menos ◎{min}. Una ficha vale ◎0.0001.',
+      minBuy: 'Buy-in mínimo (fichas)',
+      maxBuy: 'Buy-in máximo (fichas)',
+      buyHint: 'Al menos {min}.',
       smallBlind: 'Ciega pequeña (fichas)',
       smallBlindHint: 'La ciega grande es el doble: {bb} fichas.',
       level: 'Las ciegas se doblan cada (minutos)',
@@ -860,26 +813,22 @@ const es: Dict = {
       lateHint:
         'Después de la primera mano, los jugadores aún pueden sentarse o comprar más fichas durante este tiempo. Después, un jugador sin fichas queda eliminado.',
       royalty: 'Tu regalía',
-      royaltyHint:
-        'El {percent} % de las fichas vendidas va a tu billetera cuando se paga la mesa. Como máximo, el 30 %.',
+      royaltyHint: 'El {percent} % de las fichas vendidas es para ti cuando se paga la mesa. Como máximo, el 30 %.',
       winners: 'Puestos premiados',
       share: 'Puesto {n} (%)',
       sum: 'Los porcentajes deben sumar 100 %, y el del primer puesto ser el más alto.',
-      tooSmall:
-        'Con dos jugadores al buy-in mínimo, el último premio sería demasiado pequeño para pagarlo. Sube el buy-in o paga menos puestos.',
       blindTooBig: 'La ciega grande no puede ser mayor que el buy-in mínimo.',
       split: 'De las fichas vendidas: {fee} % la casa, {royalty} % tú, {prize} % premios.',
       submit: 'Abrir la mesa',
     },
     buy: {
       title: 'Comprar fichas',
-      amount: 'Buy-in (SOL)',
-      range: 'Entre ◎{min} y ◎{max}.',
-      gets: 'Recibes {chips} fichas.',
+      amount: 'Buy-in (fichas)',
+      range: 'Entre {min} y {max}.',
       split:
         'Las fichas vendidas son el premio: {places}. La casa se queda con el {fee} %, el creador de la mesa el {royalty} %.',
       placeShare: 'puesto {n} {percent} %',
-      submit: 'Entrar por ◎{amount}',
+      submit: 'Entrar por {amount}',
       closed: 'Esta mesa ya no vende fichas.',
     },
     chat: {
@@ -909,8 +858,8 @@ const es: Dict = {
       bust: '{name} queda fuera',
       blinds: 'Las ciegas son ahora {sb}/{bb}',
       over: 'La mesa ha terminado',
-      paid: '{name} gana ◎{amount}',
-      youPaid: 'Has ganado ◎{amount}: está en tu billetera',
+      paid: '{name} gana {amount}',
+      youPaid: 'Has ganado {amount}',
       yourTurn: 'Te toca en la mesa de póker',
     },
     tx: {
@@ -921,7 +870,7 @@ const es: Dict = {
       leaving: 'Saliendo de la mesa',
       left: 'Has salido, recuperas tu buy-in',
       cancelling: 'Cerrando la mesa',
-      cancelled: 'Mesa cerrada, recuperas su renta',
+      cancelled: 'Mesa cerrada',
     },
   },
 
@@ -940,13 +889,13 @@ const es: Dict = {
     versus: '{a} contra {b}',
     hand: 'Mano {n}',
     firstTo: 'Gana quien llegue a {n}',
-    pot: 'Bote ◎{sol}',
-    entry: 'Entrada ◎{sol}',
+    pot: 'Bote {sol}',
+    entry: 'Entrada {sol}',
     stood: 'Se planta',
     bust: 'Pasado',
     empty: 'Asiento libre',
     sit: 'Sentarse',
-    sitAt: 'Sentarse en el asiento {n} por ◎{sol}',
+    sitAt: 'Sentarse en el asiento {n} por {sol}',
     waiting: 'Esperando jugadores: {n} de {seats}',
     starting: 'Todos los asientos ocupados: repartiendo…',
     yourTurn: 'Te toca',
@@ -955,7 +904,7 @@ const es: Dict = {
     push: 'Empate: la mano se vuelve a jugar',
     over: '{side} gana la mesa',
     paying: 'Pagando a los ganadores…',
-    paid: '◎{sol} para cada ganador',
+    paid: '{sol} para cada ganador',
     hit: 'Pedir carta',
     stand: 'Plantarse',
     rematch: 'Revancha',
@@ -997,23 +946,23 @@ const es: Dict = {
       title: 'Abrir una mesa',
       challenge: 'Retar a {name}',
       hint: 'Ocupas el primer asiento y pagas la entrada con él. Hasta la primera mano puedes salir con ella.',
-      entry: 'Entrada (SOL)',
-      entryHint: 'Como mínimo ◎{min}. Cada asiento la paga.',
+      entry: 'Entrada (fichas)',
+      entryHint: 'Como mínimo {min}. Cada asiento la paga.',
       format: 'Jugadores',
       target: 'Manos para ganar',
       split:
-        'Con todos los asientos ocupados el bote es de ◎{pot}: ◎{each} para cada ganador de tu bando, ◎{other} en el otro, ◎{creator} para ti por la mesa y ◎{house} para la casa.',
-      submit: 'Abrir y sentarse por ◎{sol}',
+        'Con todos los asientos ocupados el bote es de {pot}: {each} para cada ganador de tu bando, {other} en el otro, {creator} para ti por la mesa y {house} para la casa.',
+      submit: 'Abrir y sentarse por {sol}',
     },
     invite: {
-      toast: '{name} te invita a una mesa: {format}, entrada ◎{sol}',
+      toast: '{name} te invita a una mesa: {format}, entrada {sol}',
       join: 'Ver la mesa',
       sent: 'Invitación enviada a {name}',
     },
     news: {
       sat: '{name} se ha sentado',
       left: '{name} ha dejado la mesa',
-      youWon: 'Has ganado ◎{sol}',
+      youWon: 'Has ganado {sol}',
       yourTurn: 'Te toca en la mesa de blackjack',
     },
     tx: {
@@ -1024,7 +973,7 @@ const es: Dict = {
       leaving: 'Saliendo de la mesa',
       left: 'Has salido, recuperas tu entrada',
       cancelling: 'Cerrando la mesa',
-      cancelled: 'Mesa cerrada, recuperas su renta',
+      cancelled: 'Mesa cerrada',
     },
   },
 
@@ -1054,7 +1003,7 @@ const es: Dict = {
     connect: 'Conecta una billetera para jugar. Cualquiera puede mirar.',
     yours: 'Tus partidas',
     modes: 'Elige una apuesta y un reloj',
-    mode: '◎{amount} · {minutes} min',
+    mode: '{amount} · {minutes} min',
     minutes: '{n} min cada uno',
     someoneWaits: 'Hay un jugador esperando',
     openOne: 'Abrir una partida',
@@ -1082,7 +1031,7 @@ const es: Dict = {
     dealing: 'Repartiendo…',
     inPlay: 'Movimiento {n}',
     drawn: 'Tablas',
-    wonBy: '{player} ha ganado ◎{amount}',
+    wonBy: '{player} ha ganado {amount}',
     reasons: {
       pending: 'Sin terminar',
       checkmate: 'Jaque mate',
@@ -1097,7 +1046,7 @@ const es: Dict = {
     view3d: 'Tablero 3D',
     viewFlat: 'Tablero plano',
     gone: 'Aquí no hay ninguna partida. Una partida se cierra una hora después de terminar, y una cancelada desaparece al momento.',
-    stakes: '◎{amount} cada uno · ◎{pot} en la partida',
+    stakes: '{amount} cada uno · {pot} en la partida',
     startsIn: 'El reloj arranca en {n} s',
     yourMove: 'Te toca mover',
     theirMove: 'Le toca al otro',
@@ -1113,10 +1062,10 @@ const es: Dict = {
       wood: 'Madera',
       felt: 'Tapete',
     },
-    youWon: 'Has ganado ◎{amount}',
-    youLost: 'Has perdido ◎{amount}',
+    youWon: 'Has ganado {amount}',
+    youLost: 'Has perdido {amount}',
     cancel: 'Cancelar y recuperar la apuesta',
-    join: 'Unirse por ◎{amount}',
+    join: 'Unirse por {amount}',
     offerDraw: 'Ofrecer tablas',
     acceptDraw: 'Aceptar las tablas',
     drawOffered: 'Tablas ofrecidas',
@@ -1149,8 +1098,8 @@ const es: Dict = {
     natural: 'Natural',
     you: 'Tú',
     /** What a seat costs each hand. */
-    entry: '◎{amount} por asiento',
-    pot: 'Bote ◎{amount}',
+    entry: '{amount} por asiento',
+    pot: 'Bote {amount}',
     /** Which hand a table is at: of the hands it plays, or with no limit. */
     round: 'Mano {n} de {of}',
     roundOpen: 'Mano {n}',
@@ -1160,16 +1109,16 @@ const es: Dict = {
     playerWins: 'Gana el Jugador',
     bankerWins: 'Gana la Banca',
     tie: 'Empate',
-    youWon: 'Has ganado ◎{amount}',
-    youLost: 'Has perdido ◎{amount}',
-    push: 'Empate: recuperas tus ◎{amount}',
+    youWon: 'Has ganado {amount}',
+    youLost: 'Has perdido {amount}',
+    push: 'Empate: recuperas {amount}',
     waiting: 'Esperando jugadores',
     dealing: 'Los asientos están pagados. Las cartas llegan en unos segundos.',
     deal: 'Repartir las cartas',
     /** A player’s own card, face down, waiting to be turned. */
     tapToTurn: 'Toca tu carta para darle la vuelta',
     /** A free seat’s button: the side and the entry. */
-    joinSide: 'Siéntate con {side} por ◎{amount}',
+    joinSide: 'Siéntate con {side} por {amount}',
     freeSeat: 'Asiento libre',
     /** The creator’s button to deal before every seat is taken, and why it is not there yet. */
     start: 'Repartir ya',
@@ -1203,8 +1152,8 @@ const es: Dict = {
     /** The form of a new table. */
     terms: {
       title: 'Abrir una mesa',
-      entry: 'Entrada por asiento (SOL)',
-      minEntry: 'Al menos ◎{amount}',
+      entry: 'Entrada por asiento (fichas)',
+      minEntry: 'Al menos {amount}',
       format: 'Asientos: Jugador contra Banca',
       playerSeats: 'Asientos del Jugador',
       bankerSeats: 'Asientos de la Banca',
@@ -1215,7 +1164,7 @@ const es: Dict = {
       seat: 'Tu asiento',
       hostOnly: 'Solo anfitrión',
       submit: 'Abrir la mesa',
-      submitFor: 'Abrir y sentarte por ◎{amount}',
+      submitFor: 'Abrir y sentarte por {amount}',
     },
     /** The signed-in players in the room. */
     people: {
@@ -1228,7 +1177,7 @@ const es: Dict = {
     /** An invitation to a table, as a toast. */
     invite: {
       title: '{name} te invita a una mesa',
-      terms: '{player} contra {banker}, ◎{amount} por asiento',
+      terms: '{player} contra {banker}, {amount} por asiento',
       go: 'Ver la mesa',
     },
     /** The hands a table played, a bead each. */
@@ -1298,7 +1247,7 @@ const es: Dict = {
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Ronda {round}',
-    winnerTakes: 'El ganador se lleva ◎{prize}',
+    winnerTakes: 'El ganador se lleva {prize}',
     lastDraw: 'Último sorteo',
     closesIn: 'Cierra en',
   },
@@ -1315,8 +1264,8 @@ const es: Dict = {
   reveal: {
     title: 'Ronda {round} sorteada',
     number: 'Número ganador',
-    youWon: '¡Has ganado ◎{amount}!',
-    winner: 'El ganador se lleva ◎{amount}',
+    youWon: '¡Has ganado {amount}!',
+    winner: 'El ganador se lleva {amount}',
     see: 'Ver el sorteo',
     close: 'Cerrar',
   },
@@ -1332,10 +1281,6 @@ const es: Dict = {
     settleDay: 'Liquidar {day}',
     anyone:
       'Cualquiera puede cerrar, sortear y pagar una ronda terminada. Solo cuesta comisiones de red; el premio siempre va al ganador.',
-    rent: '{n} boleto antiguo guarda ◎{sol} de renta | {n} boletos antiguos guardan ◎{sol} de renta',
-    rentBets: '{n} apuesta antigua guarda ◎{sol} de renta | {n} apuestas antiguas guardan ◎{sol} de renta',
-    rentHint: 'Ciérralos para recuperar ese SOL. La ronda conserva sus resultados.',
-    getBack: 'Recuperarlo',
     winners: 'Ganadores',
     noWinners: 'Aún no hay ganadores',
     firstDraw: 'El primer ganador aparecerá aquí.',
@@ -1373,12 +1318,12 @@ const es: Dict = {
     hereNow: '{n} aquí ahora',
     locked: '{who} se quedó con el {number}',
     lockedMany: '{who} se quedó con {n} números',
-    potNow: 'El pozo ya es de ◎{pot} con {n} boleto | El pozo ya es de ◎{pot} con {n} boletos',
-    potBets: 'El pozo ya es de ◎{pot} con {n} apuesta | El pozo ya es de ◎{pot} con {n} apuestas',
+    potNow: 'El pozo ya es de {pot} con {n} boleto | El pozo ya es de {pot} con {n} boletos',
+    potBets: 'El pozo ya es de {pot} con {n} apuesta | El pozo ya es de {pot} con {n} apuestas',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} inició sesión',
     signup: '{who} acaba de unirse a S☉Lucky',
-    won: '{who} ganó ◎{amount}',
+    won: '{who} ganó {amount}',
     wonWith: '{game}, con el número {number}',
   },
 
@@ -1398,9 +1343,8 @@ const es: Dict = {
     closing: 'Cerrando {day}',
     drawing: 'Sorteando {day}',
     paying: 'Pagando al ganador del {day}',
-    paid: 'Pagados ◎{amount} al ganador del {day}',
+    paid: 'Pagados {amount} al ganador del {day}',
     settleFailed: 'No se pudo liquidar {day}',
-    reclaiming: 'Devolviendo la renta de los boletos',
     slowSlot: 'El clúster tarda en llegar al slot del sorteo. Inténtalo de nuevo en un minuto.',
     noWinner: 'No se encontró el boleto ganador.',
   },
@@ -1470,7 +1414,7 @@ const es: Dict = {
       'Esto no es una ronda de este juego. Las rondas diarias se nombran YYYY-MM-DD, las horarias YYYY-MM-DDTHH, las de la ruleta YYYY-MM-DDTHH:MM y las de Adivina el número por su número.',
     pruned: 'Esta ronda ya no está on-chain',
     prunedHint:
-      'La cuenta de una ronda de la ruleta se cierra una hora después de que termine la ronda, y su renta va al pozo semanal; una ronda en la que nadie jugó nunca tuvo cuenta. Su sorteo queda en el historial de transacciones del programa.',
+      'La cuenta de una ronda de la ruleta se cierra una hora después de que termine la ronda, y su renta vuelve a la caja; una ronda en la que nadie jugó nunca tuvo cuenta. Su sorteo queda en el historial de transacciones del programa.',
     kicker: 'Ronda',
     nobody: 'Nadie jugó en esta ronda',
     beFirst: 'Compra el primer boleto de esta ronda.',
@@ -1478,7 +1422,7 @@ const es: Dict = {
     pot: 'Pozo',
     usd: '{usd} al precio de hoy',
     winner: 'Ganador',
-    won: 'Ganó ◎{payout} · comisión ◎{fee}',
+    won: 'Ganó {payout} · comisión {fee}',
     unpaid: 'Aún sin pagar',
     anyone: 'Cualquiera puede terminar esta ronda. Solo cuesta comisiones de red.',
     settle: 'Liquidar esta ronda',
@@ -1554,7 +1498,7 @@ const es: Dict = {
     /** The program's own errors, in the order of programs/solucky/src/error.rs (codes 6000 and up). */
     program: {
       unauthorized: 'Solo la autoridad puede hacer esto.',
-      invalidTicketPrice: 'El precio del boleto debe ser de al menos 0,002 SOL.',
+      invalidTicketPrice: 'El precio del boleto debe ser de al menos 10 fichas.',
       feeTooHigh: 'La comisión supera el límite del 20 %.',
       invalidMaxNumber: 'El número más alto debe ser mayor que cero.',
       paused: 'La venta de boletos está en pausa.',
@@ -1574,7 +1518,6 @@ const es: Dict = {
       roundNotSettled: 'La ronda no se ha liquidado.',
       overflow: 'Desbordamiento aritmético.',
       priceChanged: 'El precio del boleto es mayor que el precio que aceptaste.',
-      feeAlreadyCollected: 'La comisión de esta ronda ya se cobró.',
       roundFull: 'Esta ronda ya vendió todos los boletos que puede contener.',
       nothingToCheck: 'No hay nuevos intentos que comprobar.',
       batchSealed: 'Se están comprobando los últimos intentos; inténtalo de nuevo en unos segundos.',
@@ -1582,13 +1525,11 @@ const es: Dict = {
       ticketsMismatch: 'Indica una cuenta de boleto por cada número, y al menos un número.',
       wrongTicketAccount: 'Una cuenta de boleto no corresponde a su número.',
       allTaken: 'Todos los números ya estaban ocupados. Elige otros.',
-      notSessionKey: 'Esta clave no puede gastar de esta sesión de compra rápida.',
-      sessionExpired: 'La compra rápida ha terminado. Renuévala o desactívala.',
-      sessionBudgetLow:
-        'A la compra rápida le queda muy poco para estos boletos. Añade fondos o compra con tu billetera.',
-      invalidSessionExpiry: 'La compra rápida debe terminar en el futuro, dentro de 30 días como máximo.',
+      notSessionKey: 'La clave de este navegador no puede jugar estas fichas: vuelve a aprobarla con tu billetera.',
+      sessionExpired:
+        'El permiso de este navegador para jugar tus fichas ha terminado: tu billetera lo renueva con tu próxima jugada.',
+      invalidSessionExpiry: 'Un navegador puede jugar tus fichas durante 30 días como máximo.',
       notPrunable: 'Solo se pueden eliminar las rondas de la ruleta.',
-      feeNotCollected: 'La comisión de esta ronda aún no se cobró.',
       pruneTooEarly: 'Una ronda se queda on-chain durante una hora después de terminar.',
       invalidBet: 'Una apuesta necesita números del 0 al 99 y un importe en cada uno.',
       betTooLow: 'La apuesta está por debajo del mínimo de la mesa.',
@@ -1622,6 +1563,15 @@ const es: Dict = {
       matchNotOver: 'Esta partida no ha terminado.',
       matchNotSettled: 'Esta partida aún no se ha pagado.',
       matchCloseTooEarly: 'Una partida se queda on-chain durante una hora después de terminar.',
+
+      notEnoughChips: 'No tienes suficientes fichas: compra más en la caja.',
+      wrongPurse: 'Estas fichas pertenecen a otro jugador.',
+      cashierLow:
+        'La caja no puede pagar esto ahora mismo. Prueba con un importe menor, o vuelve a intentarlo más tarde.',
+      chestNotOnSale: 'Ese cofre no está a la venta ahora mismo.',
+      badPrice: 'Ese no es el precio SOL/USD de Pyth.',
+      priceStale: 'El precio del SOL es demasiado antiguo: vuelve a intentarlo en unos segundos.',
+      priceUncertain: 'El precio del SOL es demasiado incierto ahora mismo: vuelve a intentarlo en breve.',
     },
   },
 
@@ -1669,7 +1619,7 @@ const es: Dict = {
         program:
           '{name}, un programa de Solana que vende los boletos, guarda el pozo de cada día y paga al ganador. Este sitio usa el programa en {address} en Solana {cluster}. Cualquiera puede usarlo directamente, sin este sitio.',
         programName: 'El programa',
-        site: '{name}, que muestra los datos públicos del programa y te ayuda a enviar transacciones desde tu propia billetera. Nunca guarda tus claves ni tu SOL.',
+        site: '{name}, que muestra los datos públicos del programa y te ayuda a enviar transacciones desde tu propia billetera, o desde la clave que tu billetera le deja guardar en tu navegador para jugar tus fichas. Nuestros servidores nunca guardan tus claves ni tu SOL.',
         siteName: 'Este sitio',
       },
       documents: {
@@ -1702,8 +1652,8 @@ const es: Dict = {
       },
       money: {
         title: 'SOL de prueba y SOL real',
-        test: 'Este sitio funciona en {cluster}. Los boletos cuestan SOL de prueba, que se obtiene gratis en un faucet y no tiene valor: no se puede cambiar por dinero real, y nada de lo que ganes con él tampoco.',
-        real: 'Este sitio funciona en {cluster}. Los boletos cuestan SOL real, y los pozos se pagan en SOL real.',
+        test: 'Este sitio funciona en {cluster}. Las fichas cuestan SOL de prueba, que se obtiene gratis en un faucet y no tiene valor: no se puede cambiar por dinero real, y tampoco las fichas ni nada de lo que ganes con ellas.',
+        real: 'Este sitio funciona en {cluster}. Las fichas cuestan SOL real y se venden por SOL real.',
       },
       rounds: {
         title: 'Cómo funciona una ronda',
@@ -1713,16 +1663,16 @@ const es: Dict = {
           'Un boleto es un número, del 0 al número más alto fijado en la configuración del programa, o del 0 al 99 en la ruleta. Cada número solo puede tenerlo un boleto por ronda.',
         price:
           'Cada juego tiene su propio precio de boleto y su propia comisión de la casa. Se copian, junto con el número más alto, cuando abre una ronda, y se mantienen fijos durante esa ronda. La comisión nunca puede superar el 20 % del pozo. Al comprar, nunca pagas más que el precio que se te mostró.',
-        pot: 'El precio de cada boleto va al pozo de la ronda, que guarda la propia cuenta de la ronda en Solana. En las loterías se sortea un número al azar del 0 al número más alto y gana el boleto más cercano a él; en caso de empate, gana el número más bajo. En la ruleta, los jugadores apuestan los importes que eligen a los números del 0 al 99, y varios jugadores pueden apostar al mismo número; se sortea un número al azar del 0 al 99 y gana el número con apuestas más cercano a él en la rueda, donde el 99 está junto al 0; en caso de empate gana el número anterior al sorteado. En el número ganador gana la apuesta más alta, y las apuestas más altas iguales se reparten el premio a partes iguales. En Adivina el número, los nuevos intentos se comprueban por lotes: un lote contiene el número con una probabilidad igual a sus intentos divididos entre los números aún no probados, la misma que tendría un número oculto al abrir la ronda.',
-        draw: 'Cuando una ronda de lotería ha terminado, o en cuanto hay nuevos intentos esperando una comprobación, cualquiera puede cerrar la ronda, sortearla y pagarla. El dueño del boleto ganador recibe el 80 % del pozo, la comisión de la casa va a la tesorería y el resto queda en el programa para sortearse en la siguiente ronda del juego. En la ruleta, los ganadores reciben el 50 % de las apuestas de la ronda, la comisión de la casa va a la tesorería y el resto va al pozo semanal de la ruleta, que guarda el programa. Los sábados y domingos (UTC), cada sorteo de la ruleta da con el pozo semanal con una probabilidad entre el número de minutos que le quedan al fin de semana, incluido el minuto de esa ronda; los ganadores de una ronda que da con él reciben además el 90 % del pozo semanal, y el 10 % queda en él.',
-        rent: 'La cuenta de un boleto también guarda un pequeño depósito de renta, que recuperas al cerrar el boleto una vez pagada su ronda. El primer boleto de una ronda también paga la renta de la cuenta de la ronda, que queda en Solana como registro público de la ronda. En la ruleta, la cuenta de la apuesta de un jugador guarda un depósito de renta que se le devuelve al jugador una vez sorteada la ronda; el pozo semanal paga la renta de la cuenta de la ronda cuando tiene suficiente (si no, la paga el primer jugador de la ronda, y no se le devuelve), y una vez pagada la ronda, su cuenta puede cerrarse una hora después de que termine, y su renta va al pozo semanal. En las loterías, cada boleto paga además la renta de los 4 bytes que su número ocupa en esa cuenta, que no se le devuelve al comprador.',
+        pot: 'El precio de cada boleto va al pozo de la ronda, que se cuenta en fichas en la propia cuenta de la ronda en Solana. En las loterías se sortea un número al azar del 0 al número más alto y gana el boleto más cercano a él; en caso de empate, gana el número más bajo. En la ruleta, los jugadores apuestan los importes que eligen a los números del 0 al 99, y varios jugadores pueden apostar al mismo número; se sortea un número al azar del 0 al 99 y gana el número con apuestas más cercano a él en la rueda, donde el 99 está junto al 0; en caso de empate gana el número anterior al sorteado. En el número ganador gana la apuesta más alta, y las apuestas más altas iguales se reparten el premio a partes iguales. En Adivina el número, los nuevos intentos se comprueban por lotes: un lote contiene el número con una probabilidad igual a sus intentos divididos entre los números aún no probados, la misma que tendría un número oculto al abrir la ronda.',
+        draw: 'Cuando una ronda de lotería ha terminado, o en cuanto hay nuevos intentos esperando una comprobación, cualquiera puede cerrar la ronda, sortearla y pagarla. El dueño del boleto ganador recibe el 80 % del pozo, la casa se queda su comisión y el resto queda en el programa para sortearse en la siguiente ronda del juego. En la ruleta, los ganadores reciben el 50 % de las apuestas de la ronda, la casa se queda su comisión y el resto va al pozo semanal de la ruleta, que guarda el programa. Los sábados y domingos (UTC), cada sorteo de la ruleta da con el pozo semanal con una probabilidad entre el número de minutos que le quedan al fin de semana, incluido el minuto de esa ronda; los ganadores de una ronda que da con él reciben además el 90 % del pozo semanal, y el 10 % queda en él.',
+        rent: 'La caja recupera la renta de las cuentas de los juegos cuando se cierran: los boletos y las apuestas una vez pagada su ronda, una ronda de la ruleta una hora después de que termine. La cuenta de una ronda de lotería se queda en Solana para siempre, como registro público de la ronda.',
         queens:
-          'Queens se juega entre dos jugadores, no por rondas. Ambos ponen la misma apuesta, que guarda la cuenta propia de la partida en Solana. El programa reparte a cada jugador un rey, de una a tres damas y un comodín a partir de un hash de bloque que nadie conoce cuando se une el segundo jugador, comprueba cada movimiento y ambos relojes, y paga: quien gana recibe las dos apuestas menos la comisión de la casa, y unas tablas devuelven cada apuesta sin comisión. Un jugador al que se le agota el reloj pierde, salvo que al otro jugador no le quede dama, torre ni peón, en cuyo caso son tablas. Una partida a la que nadie se unió devuelve su apuesta al jugador que la abrió.',
+          'Queens se juega entre dos jugadores, no por rondas. Ambos ponen la misma apuesta en fichas, que guarda la cuenta propia de la partida en Solana. El programa reparte a cada jugador un rey, de una a tres damas y un comodín a partir de un hash de bloque que nadie conoce cuando se une el segundo jugador, comprueba cada movimiento y ambos relojes, y paga: quien gana recibe las dos apuestas menos la comisión de la casa, y unas tablas devuelven cada apuesta sin comisión. Un jugador al que se le agota el reloj pierde, salvo que al otro jugador no le quede dama, torre ni peón, en cuyo caso son tablas. Una partida a la que nadie se unió devuelve su apuesta al jugador que la abrió.',
       },
       wallet: {
         title: 'Tu billetera y tus transacciones',
-        own: 'Juegas con tu propia billetera. Nunca guardamos tus claves, tu SOL ni tus boletos, y no podemos moverlos.',
-        sign: 'Tú firmas cada transacción y pagas las comisiones de red de Solana. Las transacciones confirmadas son definitivas: no podemos cancelarlas, revertirlas ni reembolsarlas.',
+        own: 'Juegas con tu propia billetera. Nunca guardamos tus claves. El programa guarda tus fichas para tu billetera: solo tu billetera puede comprarlas o venderlas, y nosotros no podemos moverlas.',
+        sign: 'Firmas cada transacción tú mismo, o con la clave que tu billetera deja guardar a tu navegador, y pagas las comisiones de red de Solana. Las transacciones confirmadas son definitivas: no podemos cancelarlas, revertirlas ni reembolsarlas.',
         public:
           'El número de un boleto, la dirección de su dueño y la bandera de país que elijas para él son públicos en Solana para siempre. La {privacy} explica lo que eso significa.',
         keys: 'Guarda bien las claves de tu billetera. Nadie, ni siquiera nosotros, puede recuperarlas por ti.',
@@ -1731,19 +1681,22 @@ const es: Dict = {
         title: 'Lo que el operador puede y no puede hacer',
         intro: 'La configuración del programa tiene una autoridad, que puede:',
         price:
-          'cambiar el precio del boleto de cada juego (como mínimo ◎0,002) y su comisión de la casa (como máximo el 20 %), con efecto desde la próxima ronda de ese juego que se abra;',
+          'cambiar el precio del boleto de cada juego (como mínimo 10 fichas) y su comisión de la casa (como máximo el 20 %), con efecto desde la próxima ronda de ese juego que se abra;',
         pause:
-          'pausar y reanudar las rondas nuevas. Una pausa impide que se abran rondas nuevas: una ronda ya a la venta sigue vendiendo hasta que termina, y toda ronda se puede seguir sorteando y pagando;',
+          'pausar y reanudar las rondas nuevas y la venta de cofres. Una pausa impide que se abran rondas nuevas y que se vendan cofres: una ronda ya a la venta sigue vendiendo hasta que termina, toda ronda se puede seguir sorteando y pagando, y las fichas se pueden seguir vendiendo;',
         other: 'cambiar la tesorería, el número más alto y la propia autoridad.',
         cannot:
-          'El código del programa no permite a la autoridad, ni a nadie más, tomar el pozo de una ronda ni enviarlo a otro destino que no sea el dueño del boleto ganador, la comisión de la tesorería y la siguiente ronda del juego, quedarse con más que la comisión ni cobrar a un comprador más que el precio que se le mostró.',
+          'El código del programa no permite a la autoridad, ni a nadie más, sacar fichas del pozo de una ronda ni abonarlas a otro destino que no sean sus ganadores, la comisión de la casa y la siguiente ronda o el pozo semanal del juego, quedarse con más que la comisión, mover las fichas de un jugador ni cobrar a un comprador más que el precio que se le mostró.',
         upgrade:
           'El programa es actualizable: quien tenga su autoridad de actualización podría desplegar otro código, así que confías en quien la tenga hasta que el programa se haga inmutable o se entregue a una multisig. El código fuente de cada versión es público, y un programa desplegado se puede verificar con él, como explica la sección «Verifiable builds» del README.',
+
+        cashier:
+          'elegir los cofres a la venta y mover SOL de la caja a la tesorería. Nada on-chain limita esto al SOL que no necesitan las fichas en juego, así que la venta de fichas depende de que el operador mantenga la caja con fondos;',
       },
       risks: {
         title: 'Riesgos',
         intro: 'Al jugar, aceptas que:',
-        bugs: 'el software puede tener errores, incluidos el programa, la app y tu billetera, y un error podría costarte tus boletos o tu SOL;',
+        bugs: 'el software puede tener errores, incluidos el programa, la app y tu billetera, y un error podría costarte tus fichas o tu SOL;',
         network:
           'Solana o el endpoint RPC que usa el sitio pueden ser lentos, estar congestionados o caídos, y una transacción puede fallar o llegar después de que se cierre una ronda;',
         draw: 'el sorteo usa el hash de un slot de Solana que nadie conoce cuando se cierra una ronda o se sella un lote de intentos. Los jugadores no pueden predecirlo, pero el validador que produce ese slot podría sesgarlo, y quien cierra una ronda podría retener un sorteo desfavorable hasta que ese slot ya no se pueda leer. No es un oráculo de aleatoriedad verificable;',
@@ -1770,6 +1723,17 @@ const es: Dict = {
         title: 'Contacto',
         body: 'Preguntas sobre estos términos: {email}.',
       },
+
+      chips: {
+        title: 'Fichas',
+        value:
+          'Todos los juegos se juegan en fichas, contadas en una cuenta que el programa mantiene para tu billetera. 100 fichas valen un dólar estadounidense: un cofre tiene su precio en dólares y se paga en SOL al precio SOL/USD de Pyth, tomado en el extremo inferior de su intervalo de confianza. El programa rechaza un precio de más de dos minutos de antigüedad o con una incertidumbre superior al 2 %.',
+        bonus:
+          'Los cofres más grandes incluyen fichas de bono: el 10 % del cofre de 1.000, el 20 % del de 10.000, el 30 % del de 100.000, el 40 % del de 1.000.000 y el 50 % del de 10.000.000, que solo está a la venta cuando el operador lo abre. Las fichas de bono se gastan antes que tus demás fichas en la ruleta y en las loterías, no se pueden apostar en las mesas ni en Queens, y no se pueden vender. Un pozo que contiene fichas de bono paga a sus ganadores bono en la misma proporción, redondeado al alza.',
+        sell: 'Puedes vender fichas en cualquier momento, incluso mientras los juegos están en pausa, por SOL al precio de Pyth tomado en el extremo superior de su intervalo de confianza, menos la comisión del 10 % de la caja, siempre que la caja tenga suficiente SOL para pagar.',
+        key: 'Tu billetera puede permitir que una clave guardada en tu navegador juegue tus fichas durante un máximo de 30 días, para que las jugadas no pidan aprobación en la billetera, y le da a esa clave un poco de SOL para las comisiones de red. La clave solo puede apostar tus fichas en los juegos: comprar y vender fichas siempre requiere tu billetera.',
+        rent: 'Tu primera compra paga la renta de la cuenta que guarda tus fichas. La caja paga la renta de todas las demás cuentas que abren los juegos.',
+      },
     },
 
     privacy: {
@@ -1790,7 +1754,7 @@ const es: Dict = {
         number: 'el número que elegiste, la ronda y la hora de compra;',
         flag: 'la bandera de país que elegiste para el boleto, o ninguna si mantienes la bandera 🏴‍☠️ Pirata.',
         ledger:
-          'Cuando se sortea una ronda, su cuenta también registra la dirección del ganador, el número ganador y su bandera, y el premio pagado. Solana es un registro público: cualquiera puede leer estos datos, mucha gente guarda copias de ellos y permanecen ahí para siempre. Cerrar un boleto elimina su cuenta y devuelve su renta, pero las transacciones que lo crearon y lo cerraron siguen en el registro. Ni nosotros ni nadie puede cambiarlo ni borrarlo.',
+          'Cuando se sortea una ronda, su cuenta también registra la dirección del ganador, el número ganador y su bandera, y el premio pagado. Tus fichas se cuentan en una cuenta cuya dirección se deriva de la de tu billetera, así que cualquiera puede ver cuántas tienes. Solana es un registro público: cualquiera puede leer estos datos, mucha gente guarda copias de ellos y permanecen ahí para siempre. Cerrar un boleto elimina su cuenta, pero las transacciones que lo crearon y lo cerraron siguen en el registro. Ni nosotros ni nadie puede cambiarlo ni borrarlo.',
         link: 'Una dirección de billetera no es tu nombre, pero se puede vincular contigo, por ejemplo a través de un exchange que hayas usado. Usa una billetera aparte si quieres mantener tu juego separado del resto de tu actividad.',
       },
       servers: {
@@ -1815,7 +1779,7 @@ const es: Dict = {
           'Si reportas una línea del chat, nuestro servidor guarda tu dirección de billetera con la línea, la dirección de su autor y la hora, entre los últimos 200 reportes, para que la lea el operador.',
         price: 'El precio del SOL',
         priceBody:
-          'Para mostrar los pozos en dólares, nuestro servidor obtiene el precio del SOL de Coinbase, o de CoinGecko si Coinbase no responde, y lo guarda en caché durante un minuto. Estas solicitudes salen de nuestro servidor y no llevan nada sobre ti.',
+          'Para mostrar en dólares el SOL de tu billetera, nuestro servidor obtiene el precio del SOL de Coinbase, o de CoinGecko si Coinbase no responde, y lo guarda en caché durante un minuto. Estas solicitudes salen de nuestro servidor y no llevan nada sobre ti. Los precios de la caja vienen de la cuenta de precios de Pyth en Solana, que la app lee igual que los juegos.',
         push: 'Notificaciones de los sorteos',
         pushBody:
           'Si activas las notificaciones de un juego, tu navegador le da a nuestro servidor una suscripción push: una dirección en el servicio push de tu navegador (de Google, Mozilla, Apple o Microsoft, según el navegador) y las claves para cifrarle mensajes. La guardamos con tu idioma y los juegos que elegiste, y nada más: ni dirección de billetera ni dirección IP. Cuando se gana una ronda de uno de esos juegos, nuestro servidor envía el resultado, cifrado, a través de ese servicio push, que lo entrega a tu navegador según su propia política. Al desactivar las notificaciones se borra la suscripción, y también la borramos cuando el servicio push nos dice que ya no existe.',
@@ -1838,7 +1802,7 @@ const es: Dict = {
       },
       browser: {
         title: 'Qué se queda en tu navegador',
-        body: 'La app guarda algunos ajustes en el almacenamiento local de tu navegador: tu tema, tu última billetera, tu inicio de sesión, tu elección de país, el ajuste de sonido, tu idioma, el aspecto del tablero de Queens y los jugadores que silenciaste. La página {cookies} los enumera.',
+        body: 'La app guarda algunos ajustes en el almacenamiento local de tu navegador: tu tema, tu última billetera, tu inicio de sesión, tu elección de país, el ajuste de sonido, tu idioma, el aspecto del tablero de Queens y los jugadores que silenciaste. La página {cookies} los enumera. Si compras fichas, la app también guarda en el IndexedDB de tu navegador una clave a la que tu billetera deja jugar tus fichas: la página puede firmar con ella, pero nunca leerla.',
         cache:
           'Para abrirse sin conexión, la app también guarda copias de las páginas que visitas y de sus propios archivos en el almacenamiento de caché de tu navegador. Cada nueva versión del sitio las reemplaza.',
       },
@@ -1880,7 +1844,7 @@ const es: Dict = {
         saved: 'Se guarda',
         wallet: 'La extensión de tu billetera guarda sus propios datos, según la política de su fabricante.',
         cache:
-          'Para abrirse sin conexión, la app también guarda copias de las páginas que visitas y de sus propios archivos en el almacenamiento de caché de tu navegador; cada nueva versión del sitio las reemplaza. Si activas las notificaciones de los sorteos, tu navegador también guarda la suscripción push hasta que las desactives. Borrar los datos de este sitio elimina todo esto.',
+          'Para abrirse sin conexión, la app también guarda copias de las páginas que visitas y de sus propios archivos en el almacenamiento de caché de tu navegador; cada nueva versión del sitio las reemplaza. Si activas las notificaciones de los sorteos, tu navegador también guarda la suscripción push hasta que las desactives. Si compras fichas, también guarda en IndexedDB la clave a la que tu billetera deja jugarlas. Borrar los datos de este sitio elimina todo esto.',
       },
       keys: {
         theme: {
@@ -1936,8 +1900,8 @@ const es: Dict = {
       basics: {
         title: 'Antes de jugar',
         age: 'S☉Lucky es para personas de 18 años o más, allí donde las loterías son legales.',
-        test: 'Este sitio funciona en Solana {cluster}: los boletos cuestan SOL de prueba, que es gratis y no tiene valor. Es una buena forma de ver cómo funciona el juego sin gastar nada.',
-        real: 'Este sitio funciona en Solana Mainnet: los boletos cuestan SOL real.',
+        test: 'Este sitio funciona en Solana {cluster}: las fichas cuestan SOL de prueba, que es gratis y no tiene valor. Es una buena forma de ver cómo funciona el juego sin gastar nada.',
+        real: 'Este sitio funciona en Solana Mainnet: las fichas cuestan SOL real.',
         fun: 'Juega por diversión, nunca para ganar dinero ni para recuperar dinero que hayas perdido.',
       },
       odds: {
@@ -1950,7 +1914,7 @@ const es: Dict = {
       },
       final: {
         title: 'Los boletos son definitivos',
-        body: 'Un boleto no se puede cancelar ni reembolsar una vez comprado. Lo único que recuperas es su pequeño depósito de renta, al cerrar el boleto después de que se pague su ronda.',
+        body: 'Un boleto o una apuesta no se pueden cancelar ni reembolsar una vez hechos. Las fichas se pueden vender, pero la caja se queda un 10 %, y las fichas de bono no se pueden vender.',
       },
       habits: {
         title: 'Que siga siendo divertido',
@@ -1975,6 +1939,56 @@ const es: Dict = {
         uk: 'Reino Unido.',
         emergency: 'Si tú u otra persona están en peligro inmediato, llama al número de emergencias local.',
       },
+    },
+  },
+
+  chips: {
+    n: '{n} ficha | {n} fichas',
+    noPrompt: 'Pagado con tus fichas: sin aprobación en la billetera.',
+    buyMore: 'Comprar fichas',
+    get: 'Conseguir fichas',
+    open: 'Tus fichas: {chips}. Abrir la caja',
+  },
+  cashier: {
+    kicker: 'Fichas de S☉Lucky',
+    title: 'Caja',
+    description: 'Compra fichas con SOL, o véndelas.',
+    close: 'Cerrar la caja',
+    yours: 'Tus fichas',
+    chips: 'Fichas',
+    bonus: 'Bono',
+    bonusHint: 'Se juega en los juegos de la casa',
+    live: 'Este navegador juega tus fichas sin aprobación en la billetera hasta el {date}.',
+    notLive:
+      'Tu próxima compra o jugada permite a este navegador jugar tus fichas sin aprobación en la billetera durante 30 días.',
+    connect: 'Conecta una billetera para comprar fichas.',
+    sell: 'Vender fichas',
+    sellAmount: 'Fichas que vender',
+    sellable: 'Puedes vender {n}',
+    all: 'Todas',
+    sellNote:
+      'Se paga en SOL en el extremo superior del intervalo de precios de Pyth, menos el 10 % de la caja. Las fichas de bono no se pueden vender.',
+    sellFor: 'Vender {chips}',
+    chests: 'Cofres',
+    price: '1 SOL = {usd} (Pyth)',
+    priceIssue:
+      'El precio del SOL de Pyth es demasiado antiguo o incierto para operar ahora mismo: vuelve a intentarlo en un momento.',
+    closed: 'La caja aún no está abierta.',
+    off: '-{percent} %',
+    rare: 'Raro',
+    mix: '{chips} fichas + {bonus} de bono',
+    buy: 'Comprar',
+    buyChest: 'Comprar un cofre de {chips}',
+    buying: 'Comprando {chips}',
+    bought: 'Has comprado {chips}.',
+    selling: 'Vendiendo {chips}',
+    sold: 'Has vendido {chips}: el SOL está en tu billetera.',
+    notes: {
+      value:
+        '100 fichas valen {usd}. Los cofres tienen su precio en dólares y se pagan en SOL al precio SOL/USD de Pyth, tomado en el extremo inferior de su intervalo.',
+      bonus:
+        'El descuento de un cofre llega en fichas de bono. El bono se juega en la ruleta y en las loterías, nunca en las mesas, y no se puede vender. Un pozo que contiene bono paga a sus ganadores bono en la misma proporción.',
+      first: 'Tu primera compra también paga ◎{rent} de renta por la cuenta que guarda tus fichas.',
     },
   },
 };

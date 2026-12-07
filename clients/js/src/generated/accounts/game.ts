@@ -54,39 +54,41 @@ export function getGameDiscriminatorBytes(): ReadonlyUint8Array {
 export type Game = {
   discriminator: ReadonlyUint8Array;
   kind: number;
-  /** Price of one ticket, in lamports. */
+  /** Price of one ticket, in chips. */
   ticketPrice: bigint;
   /** House fee, in basis points of the pot. Capped at `MAX_FEE_BPS`. */
   feeBps: number;
   /**
-   * Lamports left over by the last draw, held by this account on top of
-   * its rent. They join the pot of the next round drawn. The roulette's is
-   * its weekly pot: every round leaves it what the winners and the fee
-   * don't take, a weekend draw can pay 90% of it, it pays the rent of the
-   * rounds it opens, and gets that rent back when they are pruned.
+   * Chips left over by the last draw. They join the pot of the next round
+   * drawn. The roulette's is its weekly pot: every round leaves it what
+   * the winners and the fee don't take, and a weekend draw can pay 90% of
+   * it.
    */
   carry: bigint;
   /** Guess only: the number of the round on sale. */
   currentRound: number;
+  /** The bonus chips in `carry`. */
+  carryBonus: bigint;
   bump: number;
 };
 
 export type GameArgs = {
   kind: number;
-  /** Price of one ticket, in lamports. */
+  /** Price of one ticket, in chips. */
   ticketPrice: number | bigint;
   /** House fee, in basis points of the pot. Capped at `MAX_FEE_BPS`. */
   feeBps: number;
   /**
-   * Lamports left over by the last draw, held by this account on top of
-   * its rent. They join the pot of the next round drawn. The roulette's is
-   * its weekly pot: every round leaves it what the winners and the fee
-   * don't take, a weekend draw can pay 90% of it, it pays the rent of the
-   * rounds it opens, and gets that rent back when they are pruned.
+   * Chips left over by the last draw. They join the pot of the next round
+   * drawn. The roulette's is its weekly pot: every round leaves it what
+   * the winners and the fee don't take, and a weekend draw can pay 90% of
+   * it.
    */
   carry: number | bigint;
   /** Guess only: the number of the round on sale. */
   currentRound: number;
+  /** The bonus chips in `carry`. */
+  carryBonus: number | bigint;
   bump: number;
 };
 
@@ -100,6 +102,7 @@ export function getGameEncoder(): FixedSizeEncoder<GameArgs> {
       ['feeBps', getU16Encoder()],
       ['carry', getU64Encoder()],
       ['currentRound', getU32Encoder()],
+      ['carryBonus', getU64Encoder()],
       ['bump', getU8Encoder()],
     ]),
     (value) => ({ ...value, discriminator: GAME_DISCRIMINATOR }),
@@ -115,6 +118,7 @@ export function getGameDecoder(): FixedSizeDecoder<Game> {
     ['feeBps', getU16Decoder()],
     ['carry', getU64Decoder()],
     ['currentRound', getU32Decoder()],
+    ['carryBonus', getU64Decoder()],
     ['bump', getU8Decoder()],
   ]);
 }
@@ -183,5 +187,5 @@ export async function fetchAllMaybeGame(
 }
 
 export function getGameSize(): number {
-  return 32;
+  return 40;
 }

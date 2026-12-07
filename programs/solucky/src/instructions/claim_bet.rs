@@ -1,16 +1,17 @@
 use anchor_lang::prelude::*;
 
 use crate::{
-    constants::{BET_SEED, ROUND_SEED},
+    constants::{BET_SEED, CASHIER_SEED, ROUND_SEED},
     error::SoluckyError,
     events::PrizeClaimed,
-    state::{Bet, Round, RoundStatus},
-    utils::Board,
+    state::{Bet, Cashier, Round, RoundStatus},
+    utils::{credit_purse, Board},
 };
 
 /// Pays a drawn roulette round's winner: a bet with the highest stake on the
-/// winning number. Anyone can send it; the prize and the bet's rent can only
-/// go to the bet's owner. The round is settled once every winner was paid.
+/// winning number. Anyone can send it; the prize, in the pot's mix of chips
+/// and bonus, can only go to the bet's owner's purse, and the bet's rent goes
+/// back to the cashier. The round is settled once every winner was paid.
 #[derive(Accounts)]
 pub struct ClaimBet<'info> {
     #[account(
@@ -21,16 +22,17 @@ pub struct ClaimBet<'info> {
     pub round: Account<'info, Round>,
     #[account(
         mut,
-        close = owner,
-        seeds = [BET_SEED, round.key().as_ref(), owner.key().as_ref()],
+        close = cashier,
+        seeds = [BET_SEED, round.key().as_ref(), bet.owner.as_ref()],
         bump = bet.bump,
-        has_one = round,
-        has_one = owner
+        has_one = round
     )]
     pub bet: Box<Account<'info, Bet>>,
-    /// CHECK: the bet's owner, enforced by `has_one` above.
+    /// CHECK: the bet's owner's purse, checked when it is paid.
     #[account(mut)]
-    pub owner: UncheckedAccount<'info>,
+    pub purse: UncheckedAccount<'info>,
+    #[account(mut, seeds = [CASHIER_SEED], bump = cashier.bump)]
+    pub cashier: Account<'info, Cashier>,
 }
 
 pub fn handle_claim_bet(ctx: Context<ClaimBet>) -> Result<()> {
@@ -54,15 +56,17 @@ pub fn handle_claim_bet(ctx: Context<ClaimBet>) -> Result<()> {
         board.set_claimed(claimed);
         if claimed == board.winners() {
             round.status = RoundStatus::Settled;
-            // Nothing to collect on a fee-free round.
-            round.fee_collected = round.fee == 0;
         }
     }
     let payout = round.payout;
     round.winner = bet.owner;
     round.winner_country = bet.country;
-    round.sub_lamports(payout)?;
-    ctx.accounts.owner.add_lamports(payout)?;
+    credit_purse(
+        &ctx.accounts.purse,
+        &bet.owner,
+        payout - round.payout_bonus,
+        round.payout_bonus,
+    )?;
 
     emit!(PrizeClaimed {
         kind: round.kind,

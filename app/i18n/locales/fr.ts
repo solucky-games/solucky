@@ -57,12 +57,12 @@ const fr: Dict = {
     blocked:
       'Les notifications sont bloquées pour ce site. Autorise-les dans les réglages de ton navigateur, puis réessaie.',
     failed: 'Impossible de modifier les notifications. Réessaie.',
-    lottery: 'Manche {round} : le {drawn} a été tiré. Le ticket le plus proche, le {winning}, gagne ◎{prize}.',
-    guess: 'Manche {round} : le numéro était le {winning}. La proposition qui l’a trouvé gagne ◎{prize}.',
+    lottery: 'Manche {round} : le {drawn} a été tiré. Le ticket le plus proche, le {winning}, gagne {prize} jetons.',
+    guess: 'Manche {round} : le numéro était le {winning}. La proposition qui l’a trouvé gagne {prize} jetons.',
     tablesSignIn: 'Connecte-toi d’abord avec ton portefeuille, pour que nous sachions quelles tables sont les tiennes.',
     turn: 'À toi de jouer.',
     start: 'Ta table commence : la première main est en cours de distribution.',
-    won: 'La table est terminée : tu as ◎{prize} dans ton portefeuille.',
+    won: 'La table est terminée : tu as gagné {prize} jetons.',
     tablesOn: 'Me prévenir pour mes tables et mes parties',
     tablesOff: 'Couper les notifications de mes tables et parties',
     tablesEnabledHint:
@@ -81,8 +81,8 @@ const fr: Dict = {
     label: 'Réseau',
     test: 'Testnet',
     main: 'Mainnet',
-    testHere: 'Solana {cluster} : les tickets coûtent du SOL de test sans valeur réelle',
-    mainHere: 'Solana Mainnet : les tickets coûtent du vrai SOL',
+    testHere: 'Solana {cluster} : les jetons coûtent du SOL de test sans valeur réelle',
+    mainHere: 'Solana Mainnet : les jetons coûtent du vrai SOL',
     goTest: 'Joue avec du SOL de test gratuit',
     goMain: 'Joue avec du vrai SOL sur Solana Mainnet',
     soon: 'Bientôt',
@@ -109,7 +109,7 @@ const fr: Dict = {
   },
 
   home: {
-    lead: 'Une roulette qui tourne chaque minute, un tirage chaque jour, un tirage chaque heure, et un numéro caché à débusquer. Aux loteries, le gagnant remporte 80 % de la cagnotte, et le reste est reporté sur la manche suivante ; la roulette verse la moitié des mises de chaque manche et alimente une cagnotte hebdomadaire. Chaque ticket, chaque lamport et chaque tirage vivent sur Solana, où n’importe qui peut les vérifier.',
+    lead: 'Une roulette qui tourne chaque minute, un tirage chaque jour, un tirage chaque heure, et un numéro caché à débusquer. Aux loteries, le gagnant remporte 80 % de la cagnotte, et le reste est reporté sur la manche suivante ; la roulette verse la moitié des mises de chaque manche et alimente une cagnotte hebdomadaire. Chaque jeton, chaque ticket et chaque tirage vivent sur Solana, où n’importe qui peut les vérifier.',
     playNow: 'Jouer maintenant',
     howItWorks: 'Comment ça marche',
 
@@ -126,7 +126,7 @@ const fr: Dict = {
         locked: {
           title: 'La cagnotte est verrouillée dans le programme',
           description:
-            'L’argent des tickets et des mises va directement sur le compte de la manche. Le programme ne verse jamais que leur part aux gagnants (80 % dans les loteries, 50 % à la roulette), la commission à la trésorerie, et le reste à la manche suivante du jeu ou, à la roulette, à sa cagnotte hebdomadaire. L’opérateur ne peut pas le retirer.',
+            'Les jetons misés vont dans la cagnotte de la manche, comptés dans le compte propre de la manche. Le programme ne verse jamais que leur part aux gagnants (80 % dans les loteries, 50 % à la roulette), prélève la commission de la maison, et met le reste dans la manche suivante du jeu ou, à la roulette, dans sa cagnotte hebdomadaire. Personne ne peut retirer de jetons d’une cagnotte.',
         },
         draw: {
           title: 'Un tirage que personne ne peut prédire',
@@ -178,7 +178,7 @@ const fr: Dict = {
         },
         roulette: {
           q: 'Comment fonctionne la roulette ?',
-          a: 'Une nouvelle manche s’ouvre chaque minute (UTC), sur une roue portant les numéros de 0 à 99 dans l’ordre, où le 99 est voisin du 0. Tu choisis combien miser sur chaque numéro ; une mise sur une section ou une couleur place le même montant sur chaque numéro qu’elle couvre, et plusieurs joueurs peuvent miser sur le même numéro. Quelques secondes après la fin de la minute, un numéro est tiré au hasard, et le numéro misé le plus proche sur la roue gagne ; en cas d’égalité, le numéro qui précède le numéro tiré l’emporte. Sur le numéro gagnant, la mise la plus élevée remporte 50 % des mises de la manche, et les mises les plus élevées à égalité se les partagent. La commission de la maison est prélevée sur l’autre moitié, et le solde va à la cagnotte hebdomadaire. Le samedi et le dimanche (UTC), chaque tirage a une chance sur le nombre de minutes qu’il reste au week-end de décrocher la cagnotte hebdomadaire, si bien que la dernière manche du dimanche la décroche toujours : les gagnants de cette manche en remportent aussi 90 %, et 10 % restent pour la semaine suivante. Quand la cagnotte hebdomadaire contient assez, elle paie le loyer du compte de la manche pour le joueur qui ouvre la manche ; une heure après la fin de la manche, ce compte est fermé et son loyer retourne à la cagnotte hebdomadaire.',
+          a: 'Une nouvelle manche s’ouvre chaque minute (UTC), sur une roue portant les numéros de 0 à 99 dans l’ordre, où le 99 est voisin du 0. Tu choisis combien miser sur chaque numéro ; une mise sur une section ou une couleur place le même montant sur chaque numéro qu’elle couvre, et plusieurs joueurs peuvent miser sur le même numéro. Quelques secondes après la fin de la minute, un numéro est tiré au hasard, et le numéro misé le plus proche sur la roue gagne ; en cas d’égalité, le numéro qui précède le numéro tiré l’emporte. Sur le numéro gagnant, la mise la plus élevée remporte 50 % des mises de la manche, et les mises les plus élevées à égalité se les partagent. La commission de la maison est prélevée sur l’autre moitié, et le solde va à la cagnotte hebdomadaire. Le samedi et le dimanche (UTC), chaque tirage a une chance sur le nombre de minutes qu’il reste au week-end de décrocher la cagnotte hebdomadaire, si bien que la dernière manche du dimanche la décroche toujours : les gagnants de cette manche en remportent aussi 90 %, et 10 % restent pour la semaine suivante. Une heure après la fin de la manche, son compte est fermé.',
         },
         guess: {
           q: 'Comment fonctionne Devine le numéro ?',
@@ -186,12 +186,12 @@ const fr: Dict = {
         },
         real: {
           q: 'Est-ce de l’argent réel ?',
-          a: 'Oui. Ce site tourne sur Solana Mainnet : les tickets coûtent du vrai SOL, et les gains sont payés en vrai SOL. Pour essayer d’abord les jeux avec du SOL de test gratuit, choisis le réseau de test dans le menu des réglages. Ne joue qu’avec de l’argent que tu peux te permettre de perdre, et seulement là où les loteries en ligne sont légales pour toi.',
+          a: 'Oui. Ce site tourne sur Solana Mainnet : les jetons s’achètent en vrai SOL et se revendent contre du vrai SOL. Pour essayer d’abord les jeux avec du SOL de test gratuit, choisis le réseau de test dans le menu des réglages. Ne joue qu’avec de l’argent que tu peux te permettre de perdre, et seulement là où les loteries en ligne sont légales pour toi.',
           test: 'Non. Ce site tourne sur Solana {cluster}, où le SOL est de l’argent de test gratuit, obtenu sur le faucet et sans valeur : tu peux donc découvrir les jeux sans rien dépenser. Les mêmes jeux tournent avec du vrai SOL sur Solana Mainnet : choisis-le dans le menu des réglages.',
         },
         price: {
           q: 'Combien coûte un ticket ?',
-          a: 'Le prix de chaque jeu est fixé on-chain et affiché sur sa page Jouer ; à la roulette, c’est la mise minimale, et tu choisis tes mises au-dessus. En plus du prix, un compte de ticket contient un petit dépôt de loyer, que tu récupères en fermant le ticket une fois la manche payée ; le dépôt d’une mise à la roulette t’est rendu une fois sa manche tirée. Le premier ticket d’une manche paie aussi le loyer du compte de la manche, qui reste on-chain comme son registre public ; à la roulette, la cagnotte hebdomadaire paie ce loyer quand elle contient assez, et le compte est fermé une heure après la fin de la manche. Dans les loteries, chaque ticket paie aussi les 4 octets que son numéro y occupe.',
+          a: 'Le prix de chaque jeu est fixé on-chain en jetons et affiché sur sa page Jouer ; à la roulette, c’est la mise minimale, et tu choisis tes mises au-dessus. Tu achètes des jetons en SOL à la caisse : 100 jetons valent un dollar américain au prix SOL/USD de Pyth, et les plus gros coffres ajoutent des jetons bonus, qui se jouent à la roulette et dans les loteries mais ne peuvent pas être vendus. Revendre des jetons coûte 10 %. La caisse paie le loyer des comptes qu’ouvrent les jeux ; ton premier achat paie le loyer du compte qui contient tes jetons.',
         },
         odds: {
           q: 'Comment mes chances sont-elles calculées ?',
@@ -220,7 +220,7 @@ const fr: Dict = {
     split: {
       title: 'de chaque cagnotte va au gagnant',
       rouletteTitle: 'des mises de chaque manche vont aux gagnants',
-      lead: 'Le programme les verse au propriétaire du ticket gagnant quand la manche est réglée. La commission de la maison est prélevée sur les {rest} restants, et le solde est reporté sur la manche suivante du jeu.',
+      lead: 'Le programme les crédite en jetons au propriétaire du ticket gagnant quand la manche est réglée. La commission de la maison est prélevée sur les {rest} restants, et le solde est reporté sur la manche suivante du jeu.',
       rouletteLead:
         'Le programme les verse à la mise la plus élevée sur le numéro gagnant, partagés entre les mises les plus élevées à égalité, quand la manche est réglée. La commission de la maison est prélevée sur les {rest} restants, et le solde va à la cagnotte hebdomadaire.',
       winner: 'Gagnant',
@@ -400,7 +400,7 @@ const fr: Dict = {
         pot: {
           title: 'La cagnotte hebdomadaire grossit',
           description:
-            'Chaque mise va dans la cagnotte de la manche. La moitié est pour les gagnants ; l’autre moitié, moins la commission de la maison, va à la cagnotte hebdomadaire. Quand cette cagnotte contient assez, elle paie aussi le loyer du compte de la manche pour la personne qui ouvre la manche.',
+            'Chaque mise va dans la cagnotte de la manche. La moitié est pour les gagnants ; l’autre moitié, moins la commission de la maison, va à la cagnotte hebdomadaire.',
           when: 'Toute la minute',
         },
         win: {
@@ -460,7 +460,7 @@ const fr: Dict = {
   play: {
     description:
       'Choisis un numéro à la loterie quotidienne ou horaire, ou traque le numéro caché, et regarde la cagnotte grossir en direct sur Solana.',
-    testMoney: 'Tu joues sur Solana {cluster} : les tickets coûtent du SOL de test sans valeur réelle.',
+    testMoney: 'Tu joues sur Solana {cluster} : les jetons coûtent du SOL de test sans valeur réelle.',
     localFunds: 'Fais pointer ton portefeuille vers {url}, puis approvisionne-le avec : {command}',
     phantomFunds:
       'Dans Phantom : Settings → Developer Settings → active Testnet Mode → sélectionne {cluster}. Obtiens ensuite du SOL de test gratuit sur le faucet.',
@@ -484,17 +484,15 @@ const fr: Dict = {
     searchCountry: 'Rechercher un pays',
     notSetUp: 'Ce jeu n’est pas encore configuré sur ce réseau.',
     paused: 'Les ventes de tickets sont en pause.',
-    buy: 'Acheter le {number} pour ◎{price}',
+    buy: 'Acheter le {number} pour {price}',
     takenToday: 'Le {number} est pris',
     outOfRange: 'Numéro hors limites',
-    notEnough: 'Pas assez de SOL',
     loading: 'Chargement de la manche…',
     unavailable: 'Manche indisponible',
     closing: 'Cette manche se termine',
     over: 'Cette manche est finie',
     full: 'Cette manche est complète',
     keys: 'Touches 0–9 pour saisir, ⌫ pour effacer, Entrée pour acheter.',
-    rent: 'Un ticket immobilise aussi ◎{rent} de loyer de compte, que tu récupères après le tirage.',
     best: 'Meilleure place',
     bestHint: 'Choisit le numéro libre qui couvre la plus grande part du tirage en ce moment',
     share: 'Chance de gain avec le {number}',
@@ -523,62 +521,18 @@ const fr: Dict = {
     shareHint: 'Leur part de la ligne en ce moment. Les tickets achetés plus tard tout près la réduisent.',
     chance: 'Chance que l’un d’eux soit le numéro',
     none: 'Aucun numéro libre à acheter',
-    buy: 'Acheter {n} ticket pour ◎{price} | Acheter {n} tickets pour ◎{price}',
-    viaQuick: 'L’achat rapide paie : sans confirmation dans ton portefeuille.',
+    buy: 'Acheter {n} ticket pour {price} | Acheter {n} tickets pour {price}',
     viaWallet:
       '{n} transaction, avec une seule approbation dans ton portefeuille. | {n} transactions, avec une seule approbation dans ton portefeuille.',
-    total: 'Environ ◎{sol} au total, loyer et frais compris.',
     buying: 'Achat de {n} ticket | Achat de {n} tickets',
     bought: '{n} ticket acheté | {n} tickets achetés',
     boughtSome: 'Tu as acheté {n} des {count} tickets : quelqu’un a pris les autres numéros avant toi',
-    oneApproval:
-      'Approuve {n} transaction dans ton portefeuille, en une seule fois. | Approuve {n} transactions dans ton portefeuille, toutes en une fois.',
-  },
-
-  quick: {
-    title: 'Achat rapide',
-    statusOff: 'achète des tickets sans confirmer dans ton portefeuille à chaque fois',
-    statusOn: 'activé · reste ◎{sol} · se termine {when}',
-    statusLow: 'activé · reste ◎{sol} · ajoute des fonds pour recharger ses frais de réseau',
-    statusEnded: 'terminé · ◎{sol} à récupérer',
-    statusElsewhere: 'activé dans un autre navigateur · reste ◎{sol}',
-    setUp: 'Configurer',
-    manage: 'Gérer',
-    explain:
-      'Approuve une fois et fixe un budget. Ce navigateur garde ensuite une clé qui achète des tickets pour ton portefeuille avec ce budget, sans demande de confirmation. Les tickets et tout gain sont à toi.',
-    safety:
-      'Le programme ne laisse la clé dépenser le budget qu’en tickets pour ton portefeuille. Toute personne qui utilise ce navigateur peut le dépenser de cette façon, alors garde un petit budget. Désactiver l’achat rapide renvoie ce qui reste vers ton portefeuille.',
-    budget: 'Budget (SOL)',
-    tickets: 'Jusqu’à {n} ticket | Jusqu’à {n} tickets',
-    lasts: 'Se termine après',
-    days: '{n} jour | {n} jours',
-    float:
-      'La clé reçoit aussi ◎{sol} pour les frais de réseau, et la session immobilise un peu de loyer. Les deux te reviennent quand tu désactives l’achat rapide.',
-    turnOn: 'Activer avec ◎{sol}',
-    useHere: 'L’utiliser dans ce navigateur',
-    elsewhereHint:
-      'L’achat rapide est activé pour une clé dans un autre navigateur. Déplace-le ici avec une seule approbation dans ton portefeuille, ou désactive-le pour récupérer son budget.',
-    add: 'Ajouter au budget (SOL)',
-    addButton: 'Ajouter ◎{sol}',
-    renew: 'Renouveler',
-    turnOff: 'Désactiver',
-    turnOffReturn: 'Désactiver et récupérer ◎{sol}',
-    returnFloat: 'Renvoyer ◎{sol} de frais depuis ce navigateur',
-    unsupported: 'Ce navigateur ne peut pas garder de clé d’achat rapide.',
-    opening: 'Activation de l’achat rapide',
-    funding: 'Ajout de ◎{sol} à l’achat rapide',
-    on: 'L’achat rapide est activé',
-    closing: 'Désactivation de l’achat rapide',
-    off: 'L’achat rapide est désactivé. Tout est revenu dans ton portefeuille.',
-    returning: 'Restitution des frais',
-    returned: 'Les frais sont revenus dans ton portefeuille',
-    noPrompt: 'L’achat rapide signe à ta place : sans confirmation dans ton portefeuille.',
   },
 
   /** The left panel of the play page: today's pot and tickets. */
   pot: {
     title: 'SOLPOT',
-    carried: 'Dont ◎{carry} reportés de la manche précédente',
+    carried: 'Dont {carry} reportés de la manche précédente',
     split: '80 % au gagnant · {fee} de commission de la maison · le reste à la manche suivante',
     splitRoulette: '50 % aux gagnants · {fee} de commission de la maison · le reste à la cagnotte hebdomadaire',
     inPlay: 'Numéros en jeu',
@@ -603,19 +557,19 @@ const fr: Dict = {
       name: 'Poker',
       short: 'Poker',
       description:
-        'Des tables de tournoi de Texas Hold’em sur Solana : ouvres-en une avec ton buy-in, tes blindes et tes prix, ou prends place à une table. Les gagnants sont payés sur leur portefeuille.',
+        'Des tables de tournoi de Texas Hold’em sur Solana : ouvres-en une avec ton buy-in, tes blindes et tes prix, ou prends place à une table. Les gagnants sont payés en jetons.',
     },
     blackjack: {
       name: 'Blackjack',
       short: 'Blackjack',
       description:
-        'Le blackjack en direct entre deux camps de 1 à 3 joueurs : ouvre une table ou prends un siège pour son entrée en SOL, et le camp qui gagne ses mains remporte le pot. Tout le monde peut regarder.',
+        'Le blackjack en direct entre deux camps de 1 à 3 joueurs : ouvre une table ou prends un siège pour son entrée en jetons, et le camp qui gagne ses mains remporte le pot. Tout le monde peut regarder.',
     },
     baccarat: {
       name: 'Baccara',
       short: 'Baccara',
       description:
-        'Le baccara à des tables en direct de 1 à 4 sièges par camp : paie l’entrée d’une table en SOL pour t’asseoir avec le Joueur ou la Banque, un slot que personne ne peut connaître distribue les cartes, et le camp gagnant se partage le pot. Tout le monde peut regarder.',
+        'Le baccara à des tables en direct de 1 à 4 sièges par camp : paie l’entrée d’une table en jetons pour t’asseoir avec le Joueur ou la Banque, un slot que personne ne peut connaître distribue les cartes, et le camp gagnant se partage le pot. Tout le monde peut regarder.',
     },
     queens: {
       name: 'Queens',
@@ -672,28 +626,28 @@ const fr: Dict = {
     last: 'Dernier tour',
     landed: 'La bille s’est arrêtée sur le {number}',
     closestWins:
-      'Mise la plus proche : le {number}. Sa mise la plus élevée remporte ◎{prize} | Mise la plus proche : le {number}. Ses {n} mises les plus élevées remportent ◎{prize} chacune',
-    weeklyWon: 'Dont ◎{amount} de la cagnotte hebdomadaire',
-    paid: 'Versé sur ton portefeuille.',
-    paying: 'Versé sur ton portefeuille quand la manche est réglée.',
+      'Mise la plus proche : le {number}. Sa mise la plus élevée remporte {prize} | Mise la plus proche : le {number}. Ses {n} mises les plus élevées remportent {prize} chacune',
+    weeklyWon: 'Dont {amount} de la cagnotte hebdomadaire',
+    paid: 'Ajouté à tes jetons.',
+    paying: 'Ajouté à tes jetons quand la manche est réglée.',
     table: 'Table de roulette, numéros de 0 à {max}',
     free: '{number}, aucune mise',
-    taken: '{number}, mise la plus élevée de ◎{stake}, par {who}',
-    mine: '{number}, tes ◎{stake} sont en tête',
-    tied: '{number}, tes ◎{stake} partagent la tête',
-    outbid: '{number}, tes ◎{mine} sont derrière ◎{stake}',
-    selected: '{number}, ◎{stake} dans tes jetons',
+    taken: '{number}, mise la plus élevée de {stake}, par {who}',
+    mine: '{number}, tu es en tête avec {stake}',
+    tied: '{number}, tu partages la tête avec {stake}',
+    outbid: '{number}, tu es derrière avec {mine} contre {stake}',
+    selected: '{number}, {stake} à miser',
     tapHint: 'Choisissez un jeton, puis touchez le tapis.',
     hint: 'Choisis un jeton, puis touche des numéros, une section ou une couleur : chaque touche ajoute le jeton à chaque numéro couvert. Le numéro misé le plus proche de la bille, autour de la roue, gagne. Sur ce numéro, la mise la plus élevée remporte le lot, et les mises les plus élevées à égalité se le partagent.',
-    place: 'Miser ◎{price}',
-    minimum: 'Mise minimale : ◎{price}',
+    place: 'Miser {price}',
+    minimum: 'Mise minimale : {price}',
     tooMany: 'Trop de montants différents : utilise moins de tailles de jeton',
-    placing: 'Mise de ◎{amount} à la roulette en cours',
-    placed: 'Tes ◎{amount} sont sur la table.',
+    placing: 'Mise de {amount} à la roulette en cours',
+    placed: 'Mise placée : {amount}.',
     clear: 'Effacer',
     undo: 'Annuler',
     lost: 'Mise la plus proche : le {number}, pas la tienne. Ta chance était de {chance}.',
-    takes: 'Mise la plus proche : le {number}. {who} remporte ◎{prize}',
+    takes: 'Mise la plus proche : le {number}. {who} remporte {prize}',
     repeat: 'Rejouer la dernière mise',
     double: 'Doubler',
     best: 'Meilleure place',
@@ -704,9 +658,8 @@ const fr: Dict = {
       'Chaque numéro prend la teinte de la mise qui gagne si la bille s’y arrête : or si c’est la tienne, ivoire si c’est celle d’un autre joueur.',
     watch: 'Voir le tour',
     chips: 'Jeton',
-    chip: 'Jeton de ◎{amount}',
-    custom: 'Autre montant (SOL)',
-    deposit: 'Comprend un dépôt de ◎{rent} pour ta mise, rendu après le tirage.',
+    chip: 'Jeton de {amount}',
+    custom: 'Autre montant (jetons)',
     leading: 'En tête',
     sharing: 'En tête à égalité',
     behind: 'Derrière',
@@ -738,8 +691,8 @@ const fr: Dict = {
       grows:
         'La moitié de chaque manche, moins la commission de la maison, y entre. Un tirage du samedi ou du dimanche (UTC) en verse 90 %.',
       opens: 'Le week-end commence dans',
-      live: 'Cette manche : 1 chance sur {n} de verser ◎{prize} en plus',
-      sure: 'La dernière manche du week-end : ses gagnants remportent ◎{prize} en plus',
+      live: 'Cette manche : 1 chance sur {n} de verser {prize} en plus',
+      sure: 'La dernière manche du week-end : ses gagnants remportent {prize} en plus',
       split: '90 % aux gagnants de cette manche · 10 % restent pour la semaine suivante',
     },
   },
@@ -769,7 +722,7 @@ const fr: Dict = {
     table: 'Table de poker, Texas Hold’em',
     tag: 'Texas Hold’em · tables de tournoi',
     intro:
-      'Ouvre une table à tes conditions, ou prends place à une table. Les jetons s’achètent en SOL ; les jetons vendus forment le prix, payé sur les portefeuilles des gagnants quand la table se termine.',
+      'Ouvre une table à tes conditions, ou prends place à une table. Les buy-ins forment le prix, payé en jetons aux gagnants quand la table se termine.',
     you: 'Toi',
     dealer: 'Donneur',
     board: 'Cartes communes',
@@ -817,7 +770,7 @@ const fr: Dict = {
     },
     over: 'La table est terminée',
     place: '{n}. {name}',
-    paying: 'Les prix sont en route vers les portefeuilles des gagnants…',
+    paying: 'Les prix sont en route vers les gagnants…',
     back: 'Toutes les tables',
     gone: 'Cette table est fermée, ou n’a jamais été ouverte.',
     loading: 'Lecture de la table…',
@@ -837,9 +790,9 @@ const fr: Dict = {
       empty: 'Pas encore de table. Ouvre la première.',
       open: 'Ouvrir une table',
       players: '{n}/{seats} joueurs',
-      buyIn: '◎{min} – ◎{max}',
-      buyInOne: '◎{min}',
-      prize: '◎{pot} de jetons vendus',
+      buyIn: 'De {min} à {max}',
+      buyInOne: '{min}',
+      prize: 'Prix : {pot}',
       by: 'par {name}',
       statusOpen: 'Ouverte',
       statusLate: 'Entrée tardive',
@@ -848,11 +801,11 @@ const fr: Dict = {
     },
     terms: {
       title: 'Ouvrir une table',
-      hint: 'Tes conditions sont fixées dès que la table ouvre. Tu paies le loyer de son compte, rendu à sa fermeture.',
+      hint: 'Tes conditions sont fixées dès que la table ouvre.',
       seats: 'Sièges',
-      minBuy: 'Buy-in minimum (SOL)',
-      maxBuy: 'Buy-in maximum (SOL)',
-      buyHint: 'Au moins ◎{min}. Un jeton vaut ◎0.0001.',
+      minBuy: 'Buy-in minimum (jetons)',
+      maxBuy: 'Buy-in maximum (jetons)',
+      buyHint: 'Au moins {min}.',
       smallBlind: 'Petite blinde (jetons)',
       smallBlindHint: 'La grosse blinde en vaut le double : {bb} jetons.',
       level: 'Les blindes doublent toutes les (minutes)',
@@ -861,25 +814,22 @@ const fr: Dict = {
       lateHint:
         'Après la première main, les joueurs peuvent encore s’asseoir ou acheter plus de jetons pendant ce temps. Ensuite, un joueur sans jetons est éliminé.',
       royalty: 'Ta redevance',
-      royaltyHint: '{percent} % des jetons vendus vont sur ton portefeuille quand la table est payée. 30 % au plus.',
+      royaltyHint: '{percent} % des jetons vendus te reviennent quand la table est payée. 30 % au plus.',
       winners: 'Places payées',
       share: 'Place {n} (%)',
       sum: 'Les parts doivent totaliser 100 %, la première place ayant la plus haute.',
-      tooSmall:
-        'Avec deux joueurs au buy-in minimum, le dernier prix serait trop petit pour être payé. Augmente le buy-in ou paie moins de places.',
       blindTooBig: 'La grosse blinde ne peut pas dépasser le buy-in minimum.',
       split: 'Des jetons vendus : {fee} % pour la maison, {royalty} % pour toi, {prize} % de prix.',
       submit: 'Ouvrir la table',
     },
     buy: {
       title: 'Acheter des jetons',
-      amount: 'Buy-in (SOL)',
-      range: 'Entre ◎{min} et ◎{max}.',
-      gets: 'Tu reçois {chips} jetons.',
+      amount: 'Buy-in (jetons)',
+      range: 'Entre {min} et {max}.',
       split:
         'Les jetons vendus forment le prix : {places}. La maison garde {fee} %, le créateur de la table {royalty} %.',
       placeShare: 'place {n} {percent} %',
-      submit: 'Entrer pour ◎{amount}',
+      submit: 'Entrer pour {amount}',
       closed: 'Cette table ne vend plus de jetons.',
     },
     chat: {
@@ -909,8 +859,8 @@ const fr: Dict = {
       bust: '{name} est éliminé',
       blinds: 'Les blindes sont maintenant à {sb}/{bb}',
       over: 'La table est terminée',
-      paid: '{name} gagne ◎{amount}',
-      youPaid: 'Tu as gagné ◎{amount} : c’est dans ton portefeuille',
+      paid: '{name} gagne {amount}',
+      youPaid: 'Tu as gagné {amount}',
       yourTurn: 'À toi de jouer à la table de poker',
     },
     tx: {
@@ -921,7 +871,7 @@ const fr: Dict = {
       leaving: 'Départ de la table',
       left: 'Tu as quitté la table, ton buy-in t’est rendu',
       cancelling: 'Fermeture de la table',
-      cancelled: 'Table fermée, son loyer est rendu',
+      cancelled: 'Table fermée',
     },
   },
 
@@ -940,13 +890,13 @@ const fr: Dict = {
     versus: '{a} contre {b}',
     hand: 'Main {n}',
     firstTo: 'En {n} mains gagnantes',
-    pot: 'Pot ◎{sol}',
-    entry: 'Entrée ◎{sol}',
+    pot: 'Pot {sol}',
+    entry: 'Entrée {sol}',
     stood: 'Reste',
     bust: 'Plus de 21',
     empty: 'Siège libre',
     sit: 'S’asseoir',
-    sitAt: 'S’asseoir au siège {n} pour ◎{sol}',
+    sitAt: 'S’asseoir au siège {n} pour {sol}',
     waiting: 'En attente de joueurs : {n} sur {seats}',
     starting: 'Tous les sièges sont pris : distribution…',
     yourTurn: 'À toi de jouer',
@@ -955,7 +905,7 @@ const fr: Dict = {
     push: 'Égalité : la main est rejouée',
     over: '{side} gagne la table',
     paying: 'Paiement des gagnants…',
-    paid: '◎{sol} pour chaque gagnant',
+    paid: '{sol} pour chaque gagnant',
     hit: 'Tirer',
     stand: 'Rester',
     rematch: 'Revanche',
@@ -997,23 +947,23 @@ const fr: Dict = {
       title: 'Ouvrir une table',
       challenge: 'Défier {name}',
       hint: 'Tu prends le premier siège et tu paies l’entrée avec. Jusqu’à la première main, tu peux repartir avec.',
-      entry: 'Entrée (SOL)',
-      entryHint: 'Au moins ◎{min}. Chaque siège la paie.',
+      entry: 'Entrée (jetons)',
+      entryHint: 'Au moins {min}. Chaque siège la paie.',
       format: 'Joueurs',
       target: 'Mains à gagner',
       split:
-        'Tous les sièges pris, le pot est de ◎{pot} : ◎{each} pour chaque gagnant de ton camp, ◎{other} dans l’autre, ◎{creator} pour toi pour la table et ◎{house} pour la maison.',
-      submit: 'Ouvrir et s’asseoir pour ◎{sol}',
+        'Tous les sièges pris, le pot est de {pot} : {each} pour chaque gagnant de ton camp, {other} dans l’autre, {creator} pour toi pour la table et {house} pour la maison.',
+      submit: 'Ouvrir et s’asseoir pour {sol}',
     },
     invite: {
-      toast: '{name} t’invite à une table : {format}, entrée ◎{sol}',
+      toast: '{name} t’invite à une table : {format}, entrée {sol}',
       join: 'Voir la table',
       sent: 'Invitation envoyée à {name}',
     },
     news: {
       sat: '{name} prend place',
       left: '{name} a quitté la table',
-      youWon: 'Tu as gagné ◎{sol}',
+      youWon: 'Tu as gagné {sol}',
       yourTurn: 'À toi de jouer à la table de blackjack',
     },
     tx: {
@@ -1024,7 +974,7 @@ const fr: Dict = {
       leaving: 'Départ de la table',
       left: 'Tu as quitté la table, ton entrée t’est rendue',
       cancelling: 'Fermeture de la table',
-      cancelled: 'Table fermée, son loyer est rendu',
+      cancelled: 'Table fermée',
     },
   },
 
@@ -1054,7 +1004,7 @@ const fr: Dict = {
     connect: 'Connecte un portefeuille pour jouer. Tout le monde peut regarder.',
     yours: 'Tes parties',
     modes: 'Choisis une mise et une pendule',
-    mode: '◎{amount} · {minutes} min',
+    mode: '{amount} · {minutes} min',
     minutes: '{n} min chacun',
     someoneWaits: 'Un joueur attend',
     openOne: 'Ouvrir une partie',
@@ -1082,7 +1032,7 @@ const fr: Dict = {
     dealing: 'Distribution…',
     inPlay: 'Coup {n}',
     drawn: 'Nulle',
-    wonBy: '{player} a gagné ◎{amount}',
+    wonBy: '{player} a gagné {amount}',
     reasons: {
       pending: 'Pas terminée',
       checkmate: 'Échec et mat',
@@ -1097,7 +1047,7 @@ const fr: Dict = {
     view3d: 'Échiquier 3D',
     viewFlat: 'Échiquier à plat',
     gone: 'Il n’y a pas de partie ici. Une partie se ferme une heure après sa fin, et une partie annulée disparaît aussitôt.',
-    stakes: '◎{amount} chacun · ◎{pot} dans la partie',
+    stakes: '{amount} chacun · {pot} dans la partie',
     startsIn: 'La pendule démarre dans {n} s',
     yourMove: 'À toi de jouer',
     theirMove: 'À l’autre de jouer',
@@ -1113,10 +1063,10 @@ const fr: Dict = {
       wood: 'Bois',
       felt: 'Feutre',
     },
-    youWon: 'Tu as gagné ◎{amount}',
-    youLost: 'Tu as perdu ◎{amount}',
+    youWon: 'Tu as gagné {amount}',
+    youLost: 'Tu as perdu {amount}',
     cancel: 'Annuler et reprendre la mise',
-    join: 'Rejoindre pour ◎{amount}',
+    join: 'Rejoindre pour {amount}',
     offerDraw: 'Proposer la nulle',
     acceptDraw: 'Accepter la nulle',
     drawOffered: 'Nulle proposée',
@@ -1149,8 +1099,8 @@ const fr: Dict = {
     natural: 'Naturel',
     you: 'Toi',
     /** What a seat costs each hand. */
-    entry: '◎{amount} le siège',
-    pot: 'Pot ◎{amount}',
+    entry: '{amount} le siège',
+    pot: 'Pot {amount}',
     /** Which hand a table is at: of the hands it plays, or with no limit. */
     round: 'Main {n} sur {of}',
     roundOpen: 'Main {n}',
@@ -1160,16 +1110,16 @@ const fr: Dict = {
     playerWins: 'Le Joueur gagne',
     bankerWins: 'La Banque gagne',
     tie: 'Égalité',
-    youWon: 'Tu as gagné ◎{amount}',
-    youLost: 'Tu as perdu ◎{amount}',
-    push: 'Égalité : tes ◎{amount} te sont rendus',
+    youWon: 'Tu as gagné {amount}',
+    youLost: 'Tu as perdu {amount}',
+    push: 'Égalité : on te rend {amount}',
     waiting: 'En attente de joueurs',
     dealing: 'Les sièges sont payés. Les cartes arrivent dans quelques secondes.',
     deal: 'Distribuer les cartes',
     /** A player’s own card, face down, waiting to be turned. */
     tapToTurn: 'Touche ta carte pour la retourner',
     /** A free seat’s button: the side and the entry. */
-    joinSide: 'S’asseoir avec {side} pour ◎{amount}',
+    joinSide: 'S’asseoir avec {side} pour {amount}',
     freeSeat: 'Siège libre',
     /** The creator’s button to deal before every seat is taken, and why it is not there yet. */
     start: 'Distribuer maintenant',
@@ -1203,8 +1153,8 @@ const fr: Dict = {
     /** The form of a new table. */
     terms: {
       title: 'Ouvrir une table',
-      entry: 'Entrée d’un siège (SOL)',
-      minEntry: 'Au moins ◎{amount}',
+      entry: 'Entrée d’un siège (jetons)',
+      minEntry: 'Au moins {amount}',
       format: 'Sièges : Joueur contre Banque',
       playerSeats: 'Sièges du Joueur',
       bankerSeats: 'Sièges de la Banque',
@@ -1215,7 +1165,7 @@ const fr: Dict = {
       seat: 'Ton siège',
       hostOnly: 'Seulement hôte',
       submit: 'Ouvrir la table',
-      submitFor: 'Ouvrir et s’asseoir pour ◎{amount}',
+      submitFor: 'Ouvrir et s’asseoir pour {amount}',
     },
     /** The signed-in players in the room. */
     people: {
@@ -1228,7 +1178,7 @@ const fr: Dict = {
     /** An invitation to a table, as a toast. */
     invite: {
       title: '{name} t’invite à une table',
-      terms: '{player} contre {banker}, ◎{amount} le siège',
+      terms: '{player} contre {banker}, {amount} le siège',
       go: 'Voir la table',
     },
     /** The hands a table played, a bead each. */
@@ -1298,7 +1248,7 @@ const fr: Dict = {
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Manche {round}',
-    winnerTakes: 'Le gagnant remporte ◎{prize}',
+    winnerTakes: 'Le gagnant remporte {prize}',
     lastDraw: 'Dernier tirage',
     closesIn: 'Fermeture dans',
   },
@@ -1315,8 +1265,8 @@ const fr: Dict = {
   reveal: {
     title: 'La manche {round} est tirée',
     number: 'Numéro gagnant',
-    youWon: 'Vous avez gagné ◎{amount} !',
-    winner: 'Le gagnant remporte ◎{amount}',
+    youWon: 'Vous avez gagné {amount} !',
+    winner: 'Le gagnant remporte {amount}',
     see: 'Voir le tirage',
     close: 'Fermer',
   },
@@ -1332,10 +1282,6 @@ const fr: Dict = {
     settleDay: 'Régler le {day}',
     anyone:
       'N’importe qui peut clôturer, tirer et payer une manche terminée. Cela ne coûte que les frais de réseau ; le gain revient toujours au gagnant.',
-    rent: '{n} ancien ticket retient ◎{sol} de loyer | {n} anciens tickets retiennent ◎{sol} de loyer',
-    rentBets: '{n} ancienne mise retient ◎{sol} de loyer | {n} anciennes mises retiennent ◎{sol} de loyer',
-    rentHint: 'Ferme-les pour récupérer ce SOL. La manche garde ses résultats.',
-    getBack: 'Le récupérer',
     winners: 'Gagnants',
     noWinners: 'Pas encore de gagnant',
     firstDraw: 'Le premier gagnant apparaîtra ici.',
@@ -1374,12 +1320,12 @@ const fr: Dict = {
     locked: '{who} a joué le {number}',
     lockedMany: '{who} a joué {n} numéros',
     potNow:
-      'La cagnotte est maintenant de ◎{pot} avec {n} ticket | La cagnotte est maintenant de ◎{pot} avec {n} tickets',
-    potBets: 'La cagnotte est maintenant de ◎{pot} avec {n} mise | La cagnotte est maintenant de ◎{pot} avec {n} mises',
+      'La cagnotte est maintenant de {pot} avec {n} ticket | La cagnotte est maintenant de {pot} avec {n} tickets',
+    potBets: 'La cagnotte est maintenant de {pot} avec {n} mise | La cagnotte est maintenant de {pot} avec {n} mises',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} vient de se connecter',
     signup: '{who} vient de rejoindre S☉Lucky',
-    won: '{who} a gagné ◎{amount}',
+    won: '{who} a gagné {amount}',
     wonWith: '{game}, avec le numéro {number}',
   },
 
@@ -1400,9 +1346,8 @@ const fr: Dict = {
     closing: 'Clôture du {day}',
     drawing: 'Tirage du {day}',
     paying: 'Paiement du gagnant du {day}',
-    paid: 'Gain de ◎{amount} versé au gagnant du {day}',
+    paid: 'Gain de {amount} versé au gagnant du {day}',
     settleFailed: 'Impossible de régler le {day}',
-    reclaiming: 'Restitution du loyer des tickets',
     slowSlot: 'Le cluster tarde à atteindre le slot de tirage. Réessaie dans une minute.',
     noWinner: 'Le ticket gagnant est introuvable.',
   },
@@ -1472,7 +1417,7 @@ const fr: Dict = {
       'Ce n’est pas une manche de ce jeu. Les manches quotidiennes sont nommées YYYY-MM-DD, les manches horaires YYYY-MM-DDTHH, celles de la roulette YYYY-MM-DDTHH:MM, et celles de Devine le numéro par leur numéro.',
     pruned: 'Cette manche n’est plus on-chain',
     prunedHint:
-      'Le compte d’une manche de la roulette est fermé une heure après la fin de la manche, et son loyer va à la cagnotte hebdomadaire ; une manche où personne n’a joué n’en a jamais eu. Son tirage reste dans l’historique des transactions du programme.',
+      'Le compte d’une manche de la roulette est fermé une heure après la fin de la manche, et son loyer retourne à la caisse ; une manche où personne n’a joué n’en a jamais eu. Son tirage reste dans l’historique des transactions du programme.',
     kicker: 'Manche',
     nobody: 'Personne n’a joué dans cette manche',
     beFirst: 'Sois la première personne à acheter un ticket dans cette manche.',
@@ -1480,7 +1425,7 @@ const fr: Dict = {
     pot: 'Cagnotte',
     usd: '{usd} au cours du jour',
     winner: 'Gagnant',
-    won: 'Gain ◎{payout} · commission ◎{fee}',
+    won: 'Gain {payout} · commission {fee}',
     unpaid: 'Pas encore payée',
     anyone: 'N’importe qui peut terminer cette manche. Cela ne coûte que les frais de réseau.',
     settle: 'Régler cette manche',
@@ -1557,7 +1502,7 @@ const fr: Dict = {
     /** The program's own errors, in the order of programs/solucky/src/error.rs (codes 6000 and up). */
     program: {
       unauthorized: 'Seule l’autorité peut faire cela.',
-      invalidTicketPrice: 'Le prix du ticket doit être d’au moins 0,002 SOL.',
+      invalidTicketPrice: 'Le prix du ticket doit être d’au moins 10 jetons.',
       feeTooHigh: 'La commission dépasse le plafond de 20 %.',
       invalidMaxNumber: 'Le numéro le plus élevé doit être supérieur à zéro.',
       paused: 'Les ventes de tickets sont en pause.',
@@ -1577,7 +1522,6 @@ const fr: Dict = {
       roundNotSettled: 'La manche n’a pas été réglée.',
       overflow: 'Dépassement arithmétique.',
       priceChanged: 'Le prix du ticket est plus élevé que le prix que tu as accepté.',
-      feeAlreadyCollected: 'La commission de cette manche a déjà été perçue.',
       roundFull: 'Cette manche a vendu tous les tickets qu’elle peut contenir.',
       nothingToCheck: 'Il n’y a aucune nouvelle proposition à vérifier.',
       batchSealed: 'Les dernières propositions sont en cours de vérification ; réessaie dans quelques secondes.',
@@ -1585,13 +1529,12 @@ const fr: Dict = {
       ticketsMismatch: 'Donne un compte de ticket pour chaque numéro, et au moins un numéro.',
       wrongTicketAccount: 'Un compte de ticket ne correspond pas à son numéro.',
       allTaken: 'Tous les numéros étaient déjà pris. Choisis-en d’autres.',
-      notSessionKey: 'Cette clé ne peut pas dépenser depuis cette session d’achat rapide.',
-      sessionExpired: 'L’achat rapide est terminé. Renouvelle-le ou désactive-le.',
-      sessionBudgetLow:
-        'Il reste trop peu dans l’achat rapide pour ces tickets. Ajoute des fonds, ou achète avec ton portefeuille.',
-      invalidSessionExpiry: 'L’achat rapide doit se terminer dans le futur, d’ici 30 jours au plus.',
+      notSessionKey:
+        'La clé de ce navigateur ne peut pas jouer ces jetons : approuve-la de nouveau avec ton portefeuille.',
+      sessionExpired:
+        'L’autorisation de ce navigateur à jouer tes jetons a pris fin : ton portefeuille la renouvelle à ta prochaine mise.',
+      invalidSessionExpiry: 'Un navigateur peut jouer tes jetons pendant 30 jours au plus.',
       notPrunable: 'Seules les manches de la roulette peuvent être supprimées.',
-      feeNotCollected: 'La commission de cette manche n’a pas encore été perçue.',
       pruneTooEarly: 'Une manche reste on-chain pendant une heure après sa fin.',
       invalidBet: 'Une mise demande des numéros de 0 à 99 et un montant sur chacun.',
       betTooLow: 'La mise est inférieure au minimum de la table.',
@@ -1625,6 +1568,15 @@ const fr: Dict = {
       matchNotOver: 'Cette partie n’est pas terminée.',
       matchNotSettled: 'Cette partie n’a pas encore été payée.',
       matchCloseTooEarly: 'Une partie reste on-chain pendant une heure après sa fin.',
+
+      notEnoughChips: 'Pas assez de jetons : achètes-en d’autres à la caisse.',
+      wrongPurse: 'Ces jetons appartiennent à un autre joueur.',
+      cashierLow:
+        'La caisse ne peut pas payer ce montant pour l’instant. Essaie un montant plus petit, ou réessaie plus tard.',
+      chestNotOnSale: 'Ce coffre n’est pas en vente pour l’instant.',
+      badPrice: 'Ce n’est pas le prix SOL/USD de Pyth.',
+      priceStale: 'Le prix du SOL est trop ancien : réessaie dans quelques secondes.',
+      priceUncertain: 'Le prix du SOL est trop incertain pour l’instant : réessaie bientôt.',
     },
   },
 
@@ -1673,7 +1625,7 @@ const fr: Dict = {
         program:
           '{name}, un programme Solana qui vend les tickets, détient la cagnotte de chaque jour et paie le gagnant. Ce site utilise le programme à l’adresse {address} sur Solana {cluster}. N’importe qui peut l’utiliser directement, sans passer par ce site.',
         programName: 'Le programme',
-        site: '{name}, qui affiche les données publiques du programme et t’aide à envoyer des transactions depuis ton propre portefeuille. Il ne détient jamais tes clés ni ton SOL.',
+        site: '{name}, qui affiche les données publiques du programme et t’aide à envoyer des transactions depuis ton propre portefeuille, ou depuis la clé que ton portefeuille lui laisse garder dans ton navigateur pour jouer tes jetons. Nos serveurs ne détiennent jamais tes clés ni ton SOL.',
         siteName: 'Ce site',
       },
       documents: {
@@ -1706,8 +1658,8 @@ const fr: Dict = {
       },
       money: {
         title: 'SOL de test et SOL réel',
-        test: 'Ce site tourne sur {cluster}. Les tickets coûtent du SOL de test, gratuit sur un faucet et sans valeur : il ne peut pas être échangé contre de l’argent réel, pas plus que ce que tu gagnes avec.',
-        real: 'Ce site tourne sur {cluster}. Les tickets coûtent du SOL réel, et les cagnottes sont payées en SOL réel.',
+        test: 'Ce site tourne sur {cluster}. Les jetons coûtent du SOL de test, gratuit sur un faucet et sans valeur : il ne peut pas être échangé contre de l’argent réel, pas plus que les jetons ou ce que tu gagnes avec.',
+        real: 'Ce site tourne sur {cluster}. Les jetons coûtent du SOL réel et se revendent contre du SOL réel.',
       },
       rounds: {
         title: 'Comment fonctionne une manche',
@@ -1717,16 +1669,16 @@ const fr: Dict = {
           'Un ticket correspond à un numéro, de 0 au numéro le plus élevé fixé dans la configuration du programme, ou de 0 à 99 à la roulette. Chaque numéro ne peut être détenu que par un seul ticket par manche.',
         price:
           'Chaque jeu a son propre prix de ticket et sa propre commission de la maison. Ils sont copiés, avec le numéro le plus élevé, à l’ouverture d’une manche, et restent fixes pour cette manche. La commission ne peut jamais dépasser 20 % de la cagnotte. Quand tu achètes, tu ne paies jamais plus que le prix qui t’a été affiché.',
-        pot: 'Le prix de chaque ticket va dans la cagnotte de la manche, détenue par le compte propre de la manche sur Solana. Dans les loteries, un numéro aléatoire entre 0 et le numéro le plus élevé est tiré, et le ticket le plus proche gagne ; en cas d’égalité, le numéro le plus bas l’emporte. À la roulette, les joueurs misent les montants de leur choix sur les numéros de 0 à 99, et plusieurs joueurs peuvent miser sur le même numéro ; un numéro aléatoire entre 0 et 99 est tiré, et le numéro misé le plus proche sur la roue gagne, le 99 étant voisin du 0 ; en cas d’égalité, le numéro qui précède le numéro tiré l’emporte. Sur le numéro gagnant, la mise la plus élevée gagne, et les mises les plus élevées à égalité se partagent le lot à parts égales. Dans Devine le numéro, les nouvelles propositions sont vérifiées par lots : un lot contient le numéro avec une probabilité égale à ses propositions divisées par les numéros pas encore essayés, la même que pour un numéro caché à l’ouverture de la manche.',
-        draw: 'Une fois qu’une manche de loterie est terminée, ou dès que de nouvelles propositions attendent une vérification, n’importe qui peut clôturer la manche, la tirer et la payer. Le propriétaire du ticket gagnant reçoit 80 % de la cagnotte, la commission de la maison va à la trésorerie, et le reste demeure dans le programme pour être tiré lors de la manche suivante du jeu. À la roulette, les gagnants reçoivent 50 % des mises de la manche, la commission de la maison va à la trésorerie, et le reste va à la cagnotte hebdomadaire de la roulette, détenue par le programme. Les samedis et dimanches (UTC), chaque tirage de la roulette décroche la cagnotte hebdomadaire avec une chance sur le nombre de minutes qu’il reste au week-end, la minute de cette manche comprise ; les gagnants d’une manche qui la décroche reçoivent aussi 90 % de la cagnotte hebdomadaire, et 10 % y restent.',
-        rent: 'Un compte de ticket contient aussi un petit dépôt de loyer, que tu récupères en fermant le ticket une fois sa manche payée. Le premier ticket d’une manche paie aussi le loyer du compte de la manche, qui reste sur Solana comme registre public de la manche. À la roulette, le compte de mise d’un joueur contient un dépôt de loyer qui est rendu au joueur une fois la manche tirée ; la cagnotte hebdomadaire paie le loyer du compte de la manche quand elle contient assez (sinon, le premier joueur de la manche le paie, et il ne lui est pas rendu), et une fois la manche payée, son compte peut être fermé une heure après sa fin, son loyer allant à la cagnotte hebdomadaire. Dans les loteries, chaque ticket paie aussi le loyer des 4 octets que son numéro occupe dans ce compte, qui n’est pas restitué à l’acheteur.',
+        pot: 'Le prix de chaque ticket va dans la cagnotte de la manche, comptée en jetons dans le compte propre de la manche sur Solana. Dans les loteries, un numéro aléatoire entre 0 et le numéro le plus élevé est tiré, et le ticket le plus proche gagne ; en cas d’égalité, le numéro le plus bas l’emporte. À la roulette, les joueurs misent les montants de leur choix sur les numéros de 0 à 99, et plusieurs joueurs peuvent miser sur le même numéro ; un numéro aléatoire entre 0 et 99 est tiré, et le numéro misé le plus proche sur la roue gagne, le 99 étant voisin du 0 ; en cas d’égalité, le numéro qui précède le numéro tiré l’emporte. Sur le numéro gagnant, la mise la plus élevée gagne, et les mises les plus élevées à égalité se partagent le lot à parts égales. Dans Devine le numéro, les nouvelles propositions sont vérifiées par lots : un lot contient le numéro avec une probabilité égale à ses propositions divisées par les numéros pas encore essayés, la même que pour un numéro caché à l’ouverture de la manche.',
+        draw: 'Une fois qu’une manche de loterie est terminée, ou dès que de nouvelles propositions attendent une vérification, n’importe qui peut clôturer la manche, la tirer et la payer. Le propriétaire du ticket gagnant reçoit 80 % de la cagnotte, la maison garde sa commission, et le reste demeure dans le programme pour être tiré lors de la manche suivante du jeu. À la roulette, les gagnants reçoivent 50 % des mises de la manche, la maison garde sa commission, et le reste va à la cagnotte hebdomadaire de la roulette, détenue par le programme. Les samedis et dimanches (UTC), chaque tirage de la roulette décroche la cagnotte hebdomadaire avec une chance sur le nombre de minutes qu’il reste au week-end, la minute de cette manche comprise ; les gagnants d’une manche qui la décroche reçoivent aussi 90 % de la cagnotte hebdomadaire, et 10 % y restent.',
+        rent: 'La caisse récupère le loyer des comptes des jeux quand ils ferment : les tickets et les mises une fois leur manche payée, une manche de la roulette une heure après sa fin. Le compte d’une manche de loterie reste sur Solana pour de bon, comme registre public de la manche.',
         queens:
-          'Queens se joue entre deux joueurs, pas en manches. Les deux engagent la même mise, détenue par le compte propre à la partie sur Solana. Le programme distribue à chaque joueur un roi, une à trois dames et un joker à partir d’un hash de bloc que personne ne connaît quand le second joueur rejoint, vérifie chaque coup et les deux pendules, et paie : le gagnant reçoit les deux mises moins la commission de la maison, et une nulle rend chaque mise sans commission. Un joueur dont la pendule tombe perd, sauf si l’autre joueur n’a plus de dame, de tour ni de pion, auquel cas la partie est nulle. Une partie que personne n’a rejointe rend sa mise au joueur qui l’a ouverte.',
+          'Queens se joue entre deux joueurs, pas en manches. Les deux engagent la même mise en jetons, détenue par le compte propre à la partie sur Solana. Le programme distribue à chaque joueur un roi, une à trois dames et un joker à partir d’un hash de bloc que personne ne connaît quand le second joueur rejoint, vérifie chaque coup et les deux pendules, et paie : le gagnant reçoit les deux mises moins la commission de la maison, et une nulle rend chaque mise sans commission. Un joueur dont la pendule tombe perd, sauf si l’autre joueur n’a plus de dame, de tour ni de pion, auquel cas la partie est nulle. Une partie que personne n’a rejointe rend sa mise au joueur qui l’a ouverte.',
       },
       wallet: {
         title: 'Ton portefeuille et tes transactions',
-        own: 'Tu joues avec ton propre portefeuille. Nous ne détenons jamais tes clés, ton SOL ni tes tickets, et nous ne pouvons pas les déplacer.',
-        sign: 'Tu signes toi-même chaque transaction, et tu paies les frais de réseau de Solana. Les transactions confirmées sont définitives : nous ne pouvons ni les annuler, ni les inverser, ni les rembourser.',
+        own: 'Tu joues avec ton propre portefeuille. Nous ne détenons jamais tes clés. Tes jetons sont détenus par le programme pour ton portefeuille : seul ton portefeuille peut les acheter ou les vendre, et nous ne pouvons pas les déplacer.',
+        sign: 'Tu signes chaque transaction toi-même, ou avec la clé que ton portefeuille laisse ton navigateur garder, et tu paies les frais de réseau de Solana. Les transactions confirmées sont définitives : nous ne pouvons ni les annuler, ni les inverser, ni les rembourser.',
         public:
           'Le numéro d’un ticket, l’adresse de son propriétaire et le drapeau de pays que tu choisis pour lui sont publics sur Solana, pour de bon. La {privacy} explique ce que cela implique.',
         keys: 'Garde les clés de ton portefeuille en sécurité. Personne, pas même nous, ne peut les récupérer pour toi.',
@@ -1735,19 +1687,22 @@ const fr: Dict = {
         title: 'Ce que l’opérateur peut et ne peut pas faire',
         intro: 'La configuration du programme a une autorité, qui peut :',
         price:
-          'modifier le prix du ticket de chaque jeu (au moins ◎0,002) et sa commission de la maison (au plus 20 %), avec effet à partir de la prochaine manche de ce jeu qui s’ouvre ;',
+          'modifier le prix du ticket de chaque jeu (au moins 10 jetons) et sa commission de la maison (au plus 20 %), avec effet à partir de la prochaine manche de ce jeu qui s’ouvre ;',
         pause:
-          'suspendre et reprendre l’ouverture de nouvelles manches. Une pause empêche seulement l’ouverture de nouvelles manches : une manche déjà en vente continue jusqu’à sa fin, et toute manche peut toujours être tirée et payée ;',
+          'suspendre et reprendre l’ouverture de nouvelles manches et la vente de coffres. Une pause empêche l’ouverture de nouvelles manches et la vente de coffres : une manche déjà en vente continue jusqu’à sa fin, toute manche peut toujours être tirée et payée, et les jetons peuvent toujours être revendus ;',
         other: 'changer la trésorerie, le numéro le plus élevé, et l’autorité elle-même.',
         cannot:
-          'Le code du programme ne permet ni à l’autorité ni à personne d’autre de prendre la cagnotte d’une manche ou de l’envoyer ailleurs qu’au propriétaire du ticket gagnant, à la trésorerie pour la commission et à la manche suivante du jeu, de prélever plus que la commission, ou de faire payer à un acheteur plus que le prix qui lui a été affiché.',
+          'Le code du programme ne permet ni à l’autorité ni à personne d’autre de retirer des jetons de la cagnotte d’une manche ou de les créditer ailleurs qu’à ses gagnants, à la commission de la maison et à la manche suivante ou à la cagnotte hebdomadaire du jeu, de prélever plus que la commission, de déplacer les jetons d’un joueur, ou de faire payer à un acheteur plus que le prix qui lui a été affiché.',
         upgrade:
           'Le programme peut être mis à niveau : quiconque détient son autorité de mise à niveau pourrait déployer un code différent, tu fais donc confiance à cette personne jusqu’à ce que le programme soit rendu immuable ou confié à un multisig. Le code source de chaque version est public, et un programme déployé peut être vérifié par rapport à lui, comme l’explique la section « Verifiable builds » du README.',
+
+        cashier:
+          'choisir les coffres en vente, et transférer du SOL de la caisse vers la trésorerie. Rien on-chain ne limite cela au SOL dont les jetons en jeu n’ont pas besoin : la revente des jetons dépend donc de l’opérateur, qui doit garder la caisse approvisionnée ;',
       },
       risks: {
         title: 'Risques',
         intro: 'En jouant, tu acceptes que :',
-        bugs: 'les logiciels peuvent avoir des bugs, y compris le programme, l’appli et ton portefeuille, et un bug pourrait te coûter tes tickets ou ton SOL ;',
+        bugs: 'les logiciels peuvent avoir des bugs, y compris le programme, l’appli et ton portefeuille, et un bug pourrait te coûter tes jetons ou ton SOL ;',
         network:
           'Solana ou l’endpoint RPC qu’utilise le site peuvent être lents, congestionnés ou hors service, et une transaction peut échouer ou arriver après la clôture d’une manche ;',
         draw: 'le tirage utilise le hash d’un slot Solana que personne ne connaît à la clôture d’une manche ou au scellement d’un lot de propositions. Les joueurs ne peuvent pas le prédire, mais le validateur qui produit ce slot pourrait l’influencer, et quiconque clôture une manche pourrait retenir un tirage défavorable jusqu’à ce que ce slot ne puisse plus être lu. Ce n’est pas un oracle d’aléa vérifiable ;',
@@ -1774,6 +1729,17 @@ const fr: Dict = {
         title: 'Contact',
         body: 'Pour toute question sur ces conditions : {email}.',
       },
+
+      chips: {
+        title: 'Jetons',
+        value:
+          'Chaque jeu se joue en jetons, comptés dans un compte que le programme tient pour ton portefeuille. 100 jetons valent un dollar américain : un coffre est affiché en dollars et payé en SOL au prix SOL/USD de Pyth, pris au bas de son intervalle de confiance. Le programme refuse un prix de plus de deux minutes ou dont l’incertitude dépasse 2 %.',
+        bonus:
+          'Les plus gros coffres comprennent des jetons bonus : 10 % du coffre de 1 000, 20 % de celui de 10 000, 30 % de celui de 100 000, 40 % de celui de 1 000 000 et 50 % de celui de 10 000 000, qui n’est en vente que lorsque l’opérateur l’ouvre. Les jetons bonus sont dépensés avant tes autres jetons à la roulette et dans les loteries, ne peuvent pas être misés aux tables ni dans Queens, et ne peuvent pas être vendus. Une cagnotte qui contient des jetons bonus paie ses gagnants en bonus dans la même proportion, arrondie au supérieur.',
+        sell: 'Tu peux revendre des jetons à tout moment, même quand les jeux sont en pause, contre du SOL au prix de Pyth pris en haut de son intervalle de confiance, moins la commission de 10 % de la caisse, tant que la caisse détient assez de SOL pour payer.',
+        key: 'Ton portefeuille peut autoriser une clé gardée dans ton navigateur à jouer tes jetons pendant 30 jours au plus, pour que tes mises ne demandent aucune validation dans le portefeuille, et donne à cette clé un peu de SOL pour les frais de réseau. La clé peut seulement miser tes jetons dans les jeux : acheter et vendre des jetons passe toujours par ton portefeuille.',
+        rent: 'Ton premier achat paie le loyer du compte qui contient tes jetons. La caisse paie le loyer de tous les autres comptes qu’ouvrent les jeux.',
+      },
     },
 
     privacy: {
@@ -1796,7 +1762,7 @@ const fr: Dict = {
         number: 'le numéro que tu as choisi, la manche et l’heure de l’achat ;',
         flag: 'le drapeau de pays que tu as choisi pour le ticket, ou aucun si tu gardes le drapeau 🏴‍☠️ Pirate.',
         ledger:
-          'Quand une manche est tirée, son compte enregistre aussi l’adresse du gagnant, le numéro gagnant et son drapeau, ainsi que le gain versé. Solana est un registre public : n’importe qui peut lire ces données, beaucoup de gens en conservent des copies, et elles y restent pour de bon. Fermer un ticket supprime son compte et restitue son loyer, mais les transactions qui l’ont créé et fermé restent dans le registre. Ni nous ni personne d’autre ne pouvons le modifier ou le supprimer.',
+          'Quand une manche est tirée, son compte enregistre aussi l’adresse du gagnant, le numéro gagnant et son drapeau, ainsi que le gain versé. Tes jetons sont comptés dans un compte dont l’adresse découle de celle de ton portefeuille, donc n’importe qui peut voir combien tu en as. Solana est un registre public : n’importe qui peut lire ces données, beaucoup de gens en conservent des copies, et elles y restent pour de bon. Fermer un ticket supprime son compte, mais les transactions qui l’ont créé et fermé restent dans le registre. Ni nous ni personne d’autre ne pouvons le modifier ou le supprimer.',
         link: 'Une adresse de portefeuille n’est pas ton nom, mais elle peut être reliée à toi, par exemple via une plateforme d’échange que tu as utilisée. Utilise un portefeuille séparé si tu veux garder ton jeu à l’écart du reste de ton activité.',
       },
       servers: {
@@ -1821,7 +1787,7 @@ const fr: Dict = {
           'Si tu signales une ligne du chat, notre serveur garde l’adresse de ton portefeuille avec la ligne, l’adresse de son auteur et l’heure, parmi les 200 derniers signalements, pour que l’opérateur les lise.',
         price: 'Le prix du SOL',
         priceBody:
-          'Pour afficher les cagnottes en dollars, notre serveur récupère le prix du SOL auprès de Coinbase, ou de CoinGecko si Coinbase ne répond pas, et le met en cache pendant une minute. Ces requêtes partent de notre serveur et ne contiennent rien sur toi.',
+          'Pour afficher en dollars le SOL de ton portefeuille, notre serveur récupère le prix du SOL auprès de Coinbase, ou de CoinGecko si Coinbase ne répond pas, et le met en cache pendant une minute. Ces requêtes partent de notre serveur et ne contiennent rien sur toi. Les prix de la caisse viennent du compte de prix de Pyth sur Solana, que l’appli lit comme les jeux.',
         push: 'Notifications des tirages',
         pushBody:
           'Si tu actives les notifications d’un jeu, ton navigateur donne à notre serveur un abonnement push : une adresse auprès du service push de ton navigateur (géré par Google, Mozilla, Apple ou Microsoft, selon le navigateur) et les clés pour lui chiffrer des messages. Nous le gardons avec ta langue et les jeux choisis, et rien d’autre : ni adresse de portefeuille, ni adresse IP. Quand une manche de l’un de ces jeux est gagnée, notre serveur envoie le résultat, chiffré, via ce service push, qui le remet à ton navigateur selon sa propre politique. Couper les notifications supprime l’abonnement, et nous le supprimons aussi quand le service push nous indique qu’il n’existe plus.',
@@ -1844,7 +1810,7 @@ const fr: Dict = {
       },
       browser: {
         title: 'Ce qui reste dans ton navigateur',
-        body: 'L’appli garde quelques réglages dans le stockage local de ton navigateur : ton thème, ton dernier portefeuille, ta connexion, ton choix de pays, le réglage du son, ta langue, l’apparence du plateau de Queens et les joueurs que tu as mis en sourdine. La page {cookies} les liste.',
+        body: 'L’appli garde quelques réglages dans le stockage local de ton navigateur : ton thème, ton dernier portefeuille, ta connexion, ton choix de pays, le réglage du son, ta langue, l’apparence du plateau de Queens et les joueurs que tu as mis en sourdine. La page {cookies} les liste. Si tu achètes des jetons, l’appli garde aussi dans l’IndexedDB de ton navigateur une clé que ton portefeuille autorise à jouer tes jetons : la page peut signer avec elle, jamais la lire.',
         cache:
           'Pour s’ouvrir sans connexion, l’appli garde aussi des copies des pages que tu visites et de ses propres fichiers dans le stockage de cache de ton navigateur. Chaque nouvelle version du site les remplace.',
       },
@@ -1887,7 +1853,7 @@ const fr: Dict = {
         saved: 'Enregistré',
         wallet: 'L’extension de ton portefeuille garde ses propres données, selon la politique de son éditeur.',
         cache:
-          'Pour s’ouvrir sans connexion, l’appli garde aussi des copies des pages que tu visites et de ses propres fichiers dans le stockage de cache de ton navigateur ; chaque nouvelle version du site les remplace. Si tu actives les notifications des tirages, ton navigateur garde aussi l’abonnement push jusqu’à ce que tu les coupes. Effacer les données de ce site supprime le tout.',
+          'Pour s’ouvrir sans connexion, l’appli garde aussi des copies des pages que tu visites et de ses propres fichiers dans le stockage de cache de ton navigateur ; chaque nouvelle version du site les remplace. Si tu actives les notifications des tirages, ton navigateur garde aussi l’abonnement push jusqu’à ce que tu les coupes. Si tu achètes des jetons, il garde aussi dans IndexedDB la clé que ton portefeuille autorise à les jouer. Effacer les données de ce site supprime le tout.',
       },
       keys: {
         theme: {
@@ -1944,8 +1910,8 @@ const fr: Dict = {
       basics: {
         title: 'Avant de jouer',
         age: 'S☉Lucky s’adresse aux personnes de 18 ans et plus, là où les loteries sont légales.',
-        test: 'Ce site tourne sur Solana {cluster} : les tickets coûtent du SOL de test, gratuit et sans valeur. C’est un bon moyen de voir comment fonctionne le jeu sans rien dépenser.',
-        real: 'Ce site tourne sur Solana Mainnet : les tickets coûtent du SOL réel.',
+        test: 'Ce site tourne sur Solana {cluster} : les jetons coûtent du SOL de test, gratuit et sans valeur. C’est un bon moyen de voir comment fonctionne le jeu sans rien dépenser.',
+        real: 'Ce site tourne sur Solana Mainnet : les jetons coûtent du SOL réel.',
         fun: 'Joue pour le plaisir, jamais pour gagner de l’argent ou pour récupérer de l’argent perdu.',
       },
       odds: {
@@ -1958,7 +1924,7 @@ const fr: Dict = {
       },
       final: {
         title: 'Les tickets sont définitifs',
-        body: 'Un ticket ne peut être ni annulé ni remboursé une fois acheté. La seule chose que tu récupères, c’est son petit dépôt de loyer, en fermant le ticket une fois sa manche payée.',
+        body: 'Un ticket ou une mise ne peut être ni annulé ni remboursé une fois placé. Les jetons peuvent être revendus, mais la caisse garde 10 %, et les jetons bonus ne peuvent pas être vendus.',
       },
       habits: {
         title: 'Que ça reste un plaisir',
@@ -1984,6 +1950,56 @@ const fr: Dict = {
         uk: 'Royaume-Uni.',
         emergency: 'Si toi ou quelqu’un d’autre êtes en danger immédiat, appelle le numéro d’urgence local.',
       },
+    },
+  },
+
+  chips: {
+    n: '{n} jeton | {n} jetons',
+    noPrompt: 'Payé avec tes jetons : aucune validation dans le portefeuille.',
+    buyMore: 'Acheter des jetons',
+    get: 'Obtenir des jetons',
+    open: 'Tes jetons : {chips}. Ouvrir la caisse',
+  },
+  cashier: {
+    kicker: 'Jetons S☉Lucky',
+    title: 'Caisse',
+    description: 'Achète des jetons en SOL, ou revends-les.',
+    close: 'Fermer la caisse',
+    yours: 'Tes jetons',
+    chips: 'Jetons',
+    bonus: 'Bonus',
+    bonusHint: 'Se joue aux jeux de la maison',
+    live: 'Ce navigateur joue tes jetons sans validation dans le portefeuille jusqu’au {date}.',
+    notLive:
+      'Ton prochain achat ou ta prochaine mise permet à ce navigateur de jouer tes jetons sans validation dans le portefeuille, pendant 30 jours.',
+    connect: 'Connecte un portefeuille pour acheter des jetons.',
+    sell: 'Revendre des jetons',
+    sellAmount: 'Jetons à revendre',
+    sellable: 'Tu peux en revendre {n}',
+    all: 'Tout',
+    sellNote:
+      'Payé en SOL au haut de la fourchette de prix de Pyth, moins les 10 % de la caisse. Les jetons bonus ne peuvent pas être vendus.',
+    sellFor: 'Revendre {chips}',
+    chests: 'Coffres',
+    price: '1 SOL = {usd} (Pyth)',
+    priceIssue:
+      'Le prix du SOL de Pyth est trop ancien ou trop incertain pour échanger maintenant : réessaie dans un instant.',
+    closed: 'La caisse n’est pas encore ouverte.',
+    off: '-{percent} %',
+    rare: 'Rare',
+    mix: '{chips} jetons + {bonus} bonus',
+    buy: 'Acheter',
+    buyChest: 'Acheter un coffre de {chips}',
+    buying: 'Achat de {chips}',
+    bought: 'Tu as acheté {chips}.',
+    selling: 'Revente de {chips}',
+    sold: 'Tu as revendu {chips} : le SOL est dans ton portefeuille.',
+    notes: {
+      value:
+        '100 jetons valent {usd}. Les coffres sont affichés en dollars et payés en SOL au prix SOL/USD de Pyth, pris au bas de sa fourchette.',
+      bonus:
+        'La remise d’un coffre vient en jetons bonus. Le bonus se joue à la roulette et dans les loteries, jamais aux tables, et ne peut pas être vendu. Une cagnotte qui contient du bonus paie ses gagnants en bonus dans la même proportion.',
+      first: 'Ton premier achat paie aussi ◎{rent} de loyer pour le compte qui contient tes jetons.',
     },
   },
 };

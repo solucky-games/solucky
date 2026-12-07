@@ -89,7 +89,8 @@ function columnPath(bar: { x: number; y: number; width: number; height: number }
           text-anchor="middle"
           class="fill-(--ui-text-muted) text-[9px] font-semibold tabular-nums"
         >
-          ◎{{ formatSol(bar.pot, 2) }}
+          <ChipsGlyph class="me-0.5" />
+          {{ formatNumber(bar.pot) }}
         </text>
         <rect
           :x="bar.band.x"
@@ -116,7 +117,9 @@ function columnPath(bar: { x: number; y: number; width: number; height: number }
       :style="{ left: `${((active.x + active.width / 2) / WIDTH) * 100}%`, transform: 'translateX(-50%)' }"
     >
       <p class="text-muted">{{ active.label }}</p>
-      <p class="font-semibold tabular-nums text-highlighted">◎{{ formatSol(active.pot, 3) }}</p>
+      <p class="font-semibold tabular-nums text-highlighted">
+        <ChipsGlyph class="me-0.5" />{{ formatNumber(active.pot) }}
+      </p>
     </div>
   </figure>
 </template>

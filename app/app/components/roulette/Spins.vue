@@ -109,7 +109,9 @@ const biggest = computed(() =>
           :to="localePath(roundPath(biggest.data.kind, biggest.data.period))"
           class="flex items-baseline gap-2 hover:text-primary"
         >
-          <span class="readout text-xl" dir="ltr">◎{{ formatSol(biggest.data.payout, 3) }}</span>
+          <span class="readout text-xl" dir="ltr"
+            ><ChipsGlyph class="me-0.5" />{{ formatNumber(biggest.data.payout) }}</span
+          >
           <span class="text-xs text-muted">
             {{
               t('roulette.stats.at', {

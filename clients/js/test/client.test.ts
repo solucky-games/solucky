@@ -46,7 +46,7 @@ import {
   fetchRoundHeader,
   findGamePda,
   findRoundPda,
-  findSessionPda,
+  findPursePda,
   findTicketPda,
   flagEmoji,
   formatCountdown,
@@ -76,7 +76,6 @@ import {
   readBoard,
   roundNumbers,
   RoundStatus,
-  sessionBudget,
   SOLUCKY_ERROR__PAUSED,
   SOLUCKY_PROGRAM_ADDRESS,
   TICKET_OFFSETS,
@@ -366,16 +365,17 @@ describe('accounts', () => {
       winnerCountry: new Uint8Array(2),
       payout: 0n,
       fee: 0n,
-      feeCollected: false,
+      bonus: 0n,
+      payoutBonus: 0n,
       bump: 255,
     });
     expect(fields.length).toBe(getRoundSize());
     // The kind byte follows the discriminator, where `fetchRounds` filters on it.
     expect(fields[ROUND_OFFSETS.kind]).toBe(Daily);
-    // `fetchPendingRounds` filters on the fee_collected byte.
-    expect(fields[ROUND_OFFSETS.feeCollected]).toBe(0);
-    const collected = getRoundEncoder().encode({ ...getRoundDecoder().decode(fields), feeCollected: true });
-    expect(collected[ROUND_OFFSETS.feeCollected]).toBe(1);
+    // `fetchPendingRounds` filters on the status byte.
+    expect(fields[ROUND_OFFSETS.status]).toBe(RoundStatus.Open);
+    const settled = getRoundEncoder().encode({ ...getRoundDecoder().decode(fields), status: RoundStatus.Settled });
+    expect(settled[ROUND_OFFSETS.status]).toBe(RoundStatus.Settled);
     // `fetchWins` filters on the winner's 32 bytes.
     const winner = address('JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF');
     const won = getRoundEncoder().encode({ ...getRoundDecoder().decode(fields), winner });
@@ -409,7 +409,8 @@ describe('accounts', () => {
       winnerCountry: new Uint8Array(2),
       payout: 0n,
       fee: 0n,
-      feeCollected: false,
+      bonus: 0n,
+      payoutBonus: 0n,
       bump: 254,
     });
     const asked: unknown[] = [];
@@ -539,25 +540,29 @@ describe('batches', () => {
       country: countryToBytes('ES'),
       maxPrice: 100_000_000n,
     });
-    const [round] = await findRoundPda({ kind: Daily, period: 20_000 });
+    const [[round], [purse]] = await Promise.all([
+      findRoundPda({ kind: Daily, period: 20_000 }),
+      findPursePda({ owner: buyer.address }),
+    ]);
     const accounts = instruction.accounts ?? [];
-    expect(accounts).toHaveLength(6 + numbers.length);
-    // No session: its slot holds the program's address.
-    expect(accounts[1]!.address).toBe(SOLUCKY_PROGRAM_ADDRESS);
-    expect(accounts[4]!.address).toBe(round);
+    expect(accounts).toHaveLength(7 + numbers.length);
+    // The buyer's own purse pays.
+    expect(accounts[1]!.address).toBe(purse);
+    expect(accounts[5]!.address).toBe(round);
     for (const [i, number] of numbers.entries()) {
       const [ticket] = await findTicketPda({ round, number });
-      expect(accounts[6 + i]).toEqual({ address: ticket, role: AccountRole.WRITABLE });
+      expect(accounts[7 + i]).toEqual({ address: ticket, role: AccountRole.WRITABLE });
     }
   });
 
   test('the most numbers per transaction fit with a wallet’s compute budget', async () => {
     const key = await generateKeyPairSigner();
-    const [session] = await findSessionPda({ owner: key.address });
-    for (const withSession of [false, true]) {
+    const owner = (await generateKeyPairSigner()).address;
+    // Signed by the owner, or by the browser key their purse lets play.
+    for (const forOwner of [undefined, owner]) {
       const instruction = await getBuyTicketsWithTicketsInstruction({
         buyer: key,
-        session: withSession ? session : undefined,
+        owner: forOwner,
         kind: Guess,
         period: 4_000_000_000,
         numbers: Array.from({ length: MAX_TICKETS_PER_TRANSACTION }, (_, i) => 21_000_000 - i),
@@ -581,11 +586,6 @@ describe('batches', () => {
     }
   });
 
-  test('a session spends what it holds above its rent', () => {
-    expect(sessionBudget(1_500n, 1_000n)).toBe(500n);
-    expect(sessionBudget(900n, 1_000n)).toBe(0n);
-  });
-
   test('a SOL transfer matches the System program’s layout', async () => {
     const source = await generateKeyPairSigner();
     const destination = address('So11111111111111111111111111111111111111112');
@@ -603,13 +603,12 @@ describe('settling', () => {
   const round = getRoundDecoder().decode(new Uint8Array(getRoundSize()));
   const now = Date.UTC(2026, 10, 10, 12);
 
-  test('a lottery round is due once its period is over, until its fee is collected', () => {
+  test('a lottery round is due once its period is over, until its winner is paid', () => {
     const today = periodOf(Daily, now);
     expect(isDue({ ...round, kind: Daily, period: today }, now)).toBe(false);
     expect(isDue({ ...round, kind: Daily, period: today - 1 }, now)).toBe(true);
-    const settled = { ...round, kind: Daily, period: today - 1, status: RoundStatus.Settled };
-    expect(isDue(settled, now)).toBe(true);
-    expect(isDue({ ...settled, feeCollected: true }, now)).toBe(false);
+    expect(isDue({ ...round, kind: Daily, period: today - 1, status: RoundStatus.Drawn }, now)).toBe(true);
+    expect(isDue({ ...round, kind: Daily, period: today - 1, status: RoundStatus.Settled }, now)).toBe(false);
   });
 
   test('a Guess round is due while guesses wait for a check', () => {
@@ -623,11 +622,11 @@ describe('settling', () => {
     const minute = periodOf(Roulette, now);
     expect(isDue({ ...round, kind: Roulette, period: minute }, now)).toBe(false);
     expect(isDue({ ...round, kind: Roulette, period: minute - 1 }, now)).toBe(true);
-    const settled = { ...round, kind: Roulette, status: RoundStatus.Settled, feeCollected: true };
+    const settled = { ...round, kind: Roulette, status: RoundStatus.Settled };
     // Round `minute - 61` ended exactly an hour ago.
     expect(isPrunable({ ...settled, period: minute - 61 }, now)).toBe(true);
     expect(isPrunable({ ...settled, period: minute - 60 }, now)).toBe(false);
-    expect(isPrunable({ ...settled, period: minute - 61, feeCollected: false }, now)).toBe(false);
+    expect(isPrunable({ ...settled, period: minute - 61, status: RoundStatus.Drawn }, now)).toBe(false);
     expect(isPrunable({ ...settled, kind: Daily, period: periodOf(Daily, now) - 9 }, now)).toBe(false);
   });
 });

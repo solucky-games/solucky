@@ -1,4 +1,15 @@
-//! S☉Lucky: four lottery games and baccarat on Solana.
+//! S☉Lucky: lottery games and card and chess tables on Solana, played with
+//! chips.
+//!
+//! Players buy chips with SOL at the cashier, at Pyth's SOL/USD price (100
+//! chips are worth $1), and sell them back for 90% of their worth. A chip
+//! account, the purse, holds them; its owner may let a key their browser
+//! keeps spend them for a while, so playing never opens the wallet. The
+//! bigger chests come with bonus chips, which play in the house's games (the
+//! lotteries and the roulette) but can never be sold or staked at a table;
+//! every prize is paid in the mix of chips and bonus its pot was made of.
+//! The cashier pays the rent of every account a game opens, and gets it back
+//! when the account closes.
 //!
 //! In the daily and hourly lotteries, players buy numbered tickets at a fixed
 //! price; a number can only be held by one ticket per round. Once the period
@@ -15,9 +26,7 @@
 //! comes out of the other half and the rest joins the weekly pot. On
 //! Saturday and Sunday (UTC) each draw hits the weekly pot with one chance
 //! in the minutes the weekend has left: the round's winners then take 90% of
-//! it. The weekly pot also pays the rent of the rounds it opens, and gets it
-//! back when an old round is pruned. Every step after a purchase is
-//! permissionless.
+//! it. Every step after a purchase is permissionless.
 //!
 //! Baccarat is played one side against the other: a creator opens a table
 //! with an entry and the seats of Player and of Banker, players pay the
@@ -68,23 +77,43 @@ pub mod solucky {
         instructions::set_game::handle_set_game(ctx, kind, ticket_price, fee_bps)
     }
 
-    /// Buys `number` in the game's round on sale, opening the round if
-    /// needed. Fails if the round's ticket price is above `max_price`.
-    pub fn buy_ticket(
-        ctx: Context<BuyTicket>,
-        kind: u8,
-        period: u32,
-        number: u32,
-        country: [u8; 2],
-        max_price: u64,
-    ) -> Result<()> {
-        instructions::buy_ticket::handle_buy_ticket(ctx, kind, period, number, country, max_price)
+    /// Opens the cashier, or sets the chests it sells (bit `i` for chest `i`).
+    pub fn set_cashier(ctx: Context<SetCashier>, chests: u8) -> Result<()> {
+        instructions::cashier::handle_set_cashier(ctx, chests)
     }
 
-    /// Buys several numbers in the game's round on sale, one ticket account
-    /// each (passed as remaining accounts, in order). Numbers someone already
-    /// holds are skipped. With a quick-buy session, its key signs, the session
-    /// pays and the tickets belong to the session's owner.
+    /// Buys a chest of chips with SOL at Pyth's price, opening the buyer's
+    /// purse if needed. Fails if it costs more than `max_lamports`.
+    pub fn buy_chips(ctx: Context<BuyChips>, chest: u8, max_lamports: u64) -> Result<()> {
+        instructions::cashier::handle_buy_chips(ctx, chest, max_lamports)
+    }
+
+    /// Sells chips (never bonus) for SOL at Pyth's price, less 10%. Fails if
+    /// it pays less than `min_lamports`.
+    pub fn sell_chips(ctx: Context<SellChips>, chips: u64, min_lamports: u64) -> Result<()> {
+        instructions::cashier::handle_sell_chips(ctx, chips, min_lamports)
+    }
+
+    /// Lets `delegate`, a key the owner's browser keeps, play the purse's
+    /// chips until `expires_at` (30 days at most); a past time revokes it.
+    pub fn set_delegate(
+        ctx: Context<SetDelegate>,
+        delegate: Pubkey,
+        expires_at: i64,
+    ) -> Result<()> {
+        instructions::cashier::handle_set_delegate(ctx, delegate, expires_at)
+    }
+
+    /// Sends SOL the cashier holds beyond what backs the chips to the
+    /// treasury: the house's fees, burned as chips.
+    pub fn withdraw_cashier(ctx: Context<WithdrawCashier>, lamports: u64) -> Result<()> {
+        instructions::cashier::handle_withdraw_cashier(ctx, lamports)
+    }
+
+    /// Buys numbers in the game's round on sale with the purse's chips, one
+    /// ticket account each (passed as remaining accounts, in order), opening
+    /// the round if needed. Numbers someone already holds are skipped. Fails
+    /// if the round's ticket price is above `max_price`.
     pub fn buy_tickets<'info>(
         ctx: Context<'info, BuyTickets<'info>>,
         kind: u8,
@@ -96,22 +125,6 @@ pub mod solucky {
         instructions::buy_tickets::handle_buy_tickets(
             ctx, kind, period, numbers, country, max_price,
         )
-    }
-
-    /// Starts a quick-buy session for a key the owner's browser keeps, or
-    /// changes its key and end, and adds `deposit` lamports to its budget.
-    pub fn open_session(
-        ctx: Context<OpenSession>,
-        delegate: Pubkey,
-        expires_at: i64,
-        deposit: u64,
-    ) -> Result<()> {
-        instructions::open_session::handle_open_session(ctx, delegate, expires_at, deposit)
-    }
-
-    /// Ends a quick-buy session; everything it holds goes back to the owner.
-    pub fn close_session(ctx: Context<CloseSession>) -> Result<()> {
-        instructions::close_session::handle_close_session(ctx)
     }
 
     /// Mints `name` (lowercase) to the signer: fails if anyone holds it.
@@ -136,25 +149,19 @@ pub mod solucky {
         instructions::draw_round::handle_draw_round(ctx)
     }
 
-    /// Pays the winner.
+    /// Pays the winner's purse.
     pub fn claim_prize(ctx: Context<ClaimPrize>) -> Result<()> {
         instructions::claim_prize::handle_claim_prize(ctx)
     }
 
-    /// Sends a settled round's house fee to the treasury.
-    pub fn collect_fee(ctx: Context<CollectFee>) -> Result<()> {
-        instructions::collect_fee::handle_collect_fee(ctx)
-    }
-
-    /// Returns a settled round's ticket rent to its owner.
+    /// Returns a settled round's ticket rent to the cashier.
     pub fn close_ticket(ctx: Context<CloseTicket>) -> Result<()> {
         instructions::close_ticket::handle_close_ticket(ctx)
     }
 
-    /// Roulette: stakes lamports on numbers of the round on sale, opening
-    /// the round if needed. Each entry puts its stake on every number of its
-    /// mask. With a quick-buy session, its key signs, the session pays and
-    /// the bet belongs to the session's owner.
+    /// Roulette: stakes the purse's chips on numbers of the round on sale,
+    /// opening the round if needed. Each entry puts its stake on every number
+    /// of its mask.
     pub fn place_bets(
         ctx: Context<PlaceBets>,
         period: u32,
@@ -164,24 +171,24 @@ pub mod solucky {
         instructions::place_bets::handle_place_bets(ctx, period, bets, country)
     }
 
-    /// Roulette: pays a winning bet and gives its rent back.
+    /// Roulette: pays a winning bet's purse; its rent goes to the cashier.
     pub fn claim_bet(ctx: Context<ClaimBet>) -> Result<()> {
         instructions::claim_bet::handle_claim_bet(ctx)
     }
 
-    /// Roulette: gives back the rent of a bet that did not win.
+    /// Roulette: returns the rent of a bet that did not win to the cashier.
     pub fn close_bet(ctx: Context<CloseBet>) -> Result<()> {
         instructions::close_bet::handle_close_bet(ctx)
     }
 
     /// Closes a settled roulette round an hour after it ends; its rent goes
-    /// to the weekly pot.
+    /// back to the cashier.
     pub fn prune_round(ctx: Context<PruneRound>) -> Result<()> {
         instructions::prune_round::handle_prune_round(ctx)
     }
 
-    /// Adds lamports to a lottery game's carry (the roulette's weekly pot),
-    /// and counts any its balance holds beyond rent and carry.
+    /// Adds chips (not bonus) from the funder's purse to a lottery game's
+    /// carry: the roulette's weekly pot, or the next draw's pot.
     pub fn fund_pot(ctx: Context<FundPot>, amount: u64) -> Result<()> {
         instructions::fund_pot::handle_fund_pot(ctx, amount)
     }
@@ -215,23 +222,25 @@ pub mod solucky {
         instructions::leave_table::handle_start_table(ctx)
     }
 
-    /// The creator ends a table between hands: entries back, rent back.
+    /// The creator ends a table between hands: entries back to the purses,
+    /// rent back to the cashier.
     pub fn cancel_table<'info>(ctx: Context<'info, CancelTable<'info>>) -> Result<()> {
         instructions::cancel_table::handle_cancel_table(ctx)
     }
 
-    /// Deals a table from the pinned slot's hash and pays the winning side.
+    /// Deals a table from the pinned slot's hash and pays the winning side's
+    /// purses.
     pub fn deal_table<'info>(ctx: Context<'info, DealTable<'info>>) -> Result<()> {
         instructions::deal_table::handle_deal_table(ctx)
     }
 
-    /// Closes a table an hour after its last deal: the house's take to the
-    /// treasury, the rent back to the creator.
+    /// Closes a table an hour after its last deal; its rent goes back to the
+    /// cashier.
     pub fn close_table(ctx: Context<CloseTable>) -> Result<()> {
         instructions::close_table::handle_close_table(ctx)
     }
 
-    /// Opens a Queens match and stakes on it: it waits for a second player
+    /// Opens a Queens match and stakes chips on it: it waits for a second player
     /// (`invited`, or anyone if it is the default key). `delegate` is a key
     /// the opener's browser keeps to make the moves.
     pub fn open_match(
@@ -263,8 +272,9 @@ pub mod solucky {
         instructions::queens_match::handle_keep_match(ctx)
     }
 
-    /// Gives a waiting match's stake and rent back to its opener: its opener
-    /// at any time, anyone once nobody kept it waiting.
+    /// Gives a waiting match's stake back to its opener's purse and its rent
+    /// to the cashier: its opener at any time, anyone once nobody kept it
+    /// waiting.
     pub fn cancel_match(ctx: Context<CancelMatch>) -> Result<()> {
         instructions::queens_match::handle_cancel_match(ctx)
     }
@@ -296,13 +306,14 @@ pub mod solucky {
         instructions::queens_match::handle_claim_timeout(ctx)
     }
 
-    /// Pays a finished match: the winner, or each player on a draw.
+    /// Pays a finished match into the purses: the winner, or each player on a
+    /// draw.
     pub fn settle_match(ctx: Context<SettleMatch>) -> Result<()> {
         instructions::queens_match::handle_settle_match(ctx)
     }
 
-    /// Closes a paid match an hour after it ended: the fee to the treasury,
-    /// the rent back to the opener.
+    /// Closes a paid match an hour after it ended; its rent goes back to the
+    /// cashier.
     pub fn close_match(ctx: Context<CloseMatch>) -> Result<()> {
         instructions::queens_match::handle_close_match(ctx)
     }
@@ -321,8 +332,8 @@ pub mod solucky {
         instructions::poker_table::handle_open_poker_table(ctx, nonce, terms)
     }
 
-    /// Buys chips at a poker table: takes a free seat, or adds to the
-    /// buyer's own. `terms` are the ones the buyer accepted.
+    /// Buys in at a poker table with the purse's chips: takes a free seat, or
+    /// adds to the buyer's own. `terms` are the ones the buyer accepted.
     pub fn buy_poker_chips(
         ctx: Context<BuyPokerChips>,
         seat: u8,
@@ -337,7 +348,7 @@ pub mod solucky {
         instructions::poker_table::handle_leave_poker_table(ctx)
     }
 
-    /// Gives the rent of a poker table nobody sits at back to its creator.
+    /// Closes a poker table nobody sits at; its rent goes back to the cashier.
     pub fn cancel_poker_table(ctx: Context<CancelPokerTable>) -> Result<()> {
         instructions::poker_table::handle_cancel_poker_table(ctx)
     }
@@ -348,7 +359,7 @@ pub mod solucky {
     }
 
     /// The dealer reports a poker table's places, first place first: the
-    /// prizes go to their wallets, the royalty to the creator.
+    /// prizes go to their purses, the royalty to the creator's.
     pub fn settle_poker_table<'info>(
         ctx: Context<'info, SettlePokerTable<'info>>,
         places: [u8; 3],
@@ -362,8 +373,8 @@ pub mod solucky {
         instructions::poker_table::handle_refund_poker_table(ctx)
     }
 
-    /// Closes a paid or refunded poker table an hour later: the house's
-    /// take to the treasury, the rent back to the creator.
+    /// Closes a paid or refunded poker table an hour later; its rent goes
+    /// back to the cashier.
     pub fn close_poker_table(ctx: Context<ClosePokerTable>) -> Result<()> {
         instructions::poker_table::handle_close_poker_table(ctx)
     }
@@ -395,7 +406,8 @@ pub mod solucky {
         instructions::blackjack_table::handle_leave_blackjack_table(ctx)
     }
 
-    /// Gives the rent of a blackjack table nobody sits at back to its creator.
+    /// Closes a blackjack table nobody sits at; its rent goes back to the
+    /// cashier.
     pub fn cancel_blackjack_table(ctx: Context<CancelBlackjackTable>) -> Result<()> {
         instructions::blackjack_table::handle_cancel_blackjack_table(ctx)
     }
@@ -422,8 +434,8 @@ pub mod solucky {
         instructions::blackjack_table::handle_refund_blackjack_table(ctx)
     }
 
-    /// Closes a paid or refunded blackjack table an hour later: the house's
-    /// take to the treasury, the rent back to the creator.
+    /// Closes a paid or refunded blackjack table an hour later; its rent
+    /// goes back to the cashier.
     pub fn close_blackjack_table(ctx: Context<CloseBlackjackTable>) -> Result<()> {
         instructions::blackjack_table::handle_close_blackjack_table(ctx)
     }

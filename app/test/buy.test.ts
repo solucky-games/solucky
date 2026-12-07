@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { betCost, type BuyState, buyBlock, CLOSING_MS, FEE_ALLOWANCE, purchaseCost } from '../app/utils/buy';
+import { type BuyState, buyBlock, CLOSING_MS } from '../app/utils/buy';
 
 const ready: BuyState = {
-  price: 100_000_000n,
+  price: 100n,
   period: 20_758,
   loading: false,
   failed: false,
@@ -15,8 +15,8 @@ const ready: BuyState = {
   msLeft: 3_600_000,
   open: true,
   full: false,
-  balance: 15_000_000_000n,
-  cost: 104_000_000n,
+  balance: 1_000n,
+  cost: 200n,
   busy: false,
   spinning: false,
 };
@@ -49,44 +49,13 @@ describe('buyBlock', () => {
     expect(buyBlock({ ...ready, tooBig: true })).toBe('outOfRange');
   });
 
-  it('compares the balance with the whole cost, not just the price', () => {
-    expect(buyBlock({ ...ready, balance: 100_000_000n })).toBe('notEnough');
+  it('compares the chips in the purse with the whole cost, not just the price', () => {
+    expect(buyBlock({ ...ready, balance: 150n })).toBe('notEnough');
     expect(buyBlock({ ...ready, balance: null })).toBeNull();
   });
 
   it('refuses a second purchase while one is running', () => {
     expect(buyBlock({ ...ready, busy: true })).toBe('busy');
     expect(buyBlock({ ...ready, spinning: true })).toBe('spinning');
-  });
-});
-
-describe('purchaseCost', () => {
-  // Today's rent: 6 960 lamports a byte, 128 bytes of overhead per account.
-  const base = { price: 100_000_000n, ticketSize: 91, roundSize: 224, rentPerByte: 6_960n };
-
-  it('adds the ticket rent, the 4 sorted-number bytes and the fees to the price', () => {
-    expect(purchaseCost({ ...base, lottery: true, roundExists: true })).toBe(
-      100_000_000n + 1_524_240n + 27_840n + FEE_ALLOWANCE,
-    );
-  });
-
-  it('charges the first buyer the round account too', () => {
-    const opening = purchaseCost({ ...base, lottery: true, roundExists: false });
-    expect(opening - purchaseCost({ ...base, lottery: true, roundExists: true })).toBe(2_449_920n);
-  });
-
-  it('keeps no sorted numbers for Guess', () => {
-    expect(purchaseCost({ ...base, lottery: false, roundExists: true })).toBe(
-      100_000_000n + 1_524_240n + FEE_ALLOWANCE,
-    );
-  });
-});
-
-describe('betCost', () => {
-  it("adds the bet's rent once and the round's only when it opens it", () => {
-    const base = { staked: 1_000n, transactions: 1, betSize: 72, roundSize: 872, rentPerByte: 10n };
-    expect(betCost({ ...base, betExists: true, roundExists: true })).toBe(1_000n + FEE_ALLOWANCE);
-    expect(betCost({ ...base, betExists: false, roundExists: true })).toBe(1_000n + 2_000n + FEE_ALLOWANCE);
-    expect(betCost({ ...base, betExists: false, roundExists: false, transactions: 0 })).toBe(1_000n + 2_000n + 10_000n);
   });
 });

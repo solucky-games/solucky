@@ -26,9 +26,9 @@ import {
   type Instruction,
   type InstructionWithAccounts,
   type InstructionWithData,
+  type ReadonlySignerAccount,
   type ReadonlyUint8Array,
   type WritableAccount,
-  type WritableSignerAccount,
 } from '@solana/kit';
 import {
   getAccountMetaFactory,
@@ -49,6 +49,7 @@ export function getLeavePokerTableDiscriminatorBytes(): ReadonlyUint8Array {
 export type LeavePokerTableInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
   TAccountPlayer extends string | AccountMeta<string> = string,
+  TAccountPurse extends string | AccountMeta<string> = string,
   TAccountPokerTable extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
@@ -56,8 +57,9 @@ export type LeavePokerTableInstruction<
   InstructionWithAccounts<
     [
       TAccountPlayer extends string
-        ? WritableSignerAccount<TAccountPlayer> & AccountSignerMeta<TAccountPlayer>
+        ? ReadonlySignerAccount<TAccountPlayer> & AccountSignerMeta<TAccountPlayer>
         : TAccountPlayer,
+      TAccountPurse extends string ? WritableAccount<TAccountPurse> : TAccountPurse,
       TAccountPokerTable extends string ? WritableAccount<TAccountPokerTable> : TAccountPokerTable,
       ...TRemainingAccounts,
     ]
@@ -87,22 +89,27 @@ export function getLeavePokerTableInstructionDataCodec(): FixedSizeCodec<
 
 export type LeavePokerTableInput<
   TAccountPlayer extends InstructionSignerInput = InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
   TAccountPokerTable extends InstructionAccountInput = InstructionAccountInput,
 > = {
+  /** The purse's owner or its browser key. */
   player: TAccountPlayer;
+  purse: TAccountPurse;
   pokerTable: TAccountPokerTable;
 };
 
 export function getLeavePokerTableInstruction<
   TAccountPlayer extends InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput,
   TAccountPokerTable extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: LeavePokerTableInput<TAccountPlayer, TAccountPokerTable>,
+  input: LeavePokerTableInput<TAccountPlayer, TAccountPurse, TAccountPokerTable>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): LeavePokerTableInstruction<
   TProgramAddress,
   ResolvedInstructionAccountMeta<TAccountPlayer, InstructionAccountInputAddress<TAccountPlayer>>,
+  ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
   ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>
 > {
   // Program address.
@@ -114,18 +121,24 @@ export function getLeavePokerTableInstruction<
 
   // Original accounts.
   const originalAccounts = {
-    player: { value: input.player ?? null, isSigner: true, isWritable: true },
+    player: { value: input.player ?? null, isSigner: true, isWritable: false },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
     pokerTable: { value: input.pokerTable ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
   return Object.freeze({
-    accounts: [getAccountMeta('player', accounts.player), getAccountMeta('pokerTable', accounts.pokerTable)],
+    accounts: [
+      getAccountMeta('player', accounts.player),
+      getAccountMeta('purse', accounts.purse),
+      getAccountMeta('pokerTable', accounts.pokerTable),
+    ],
     data: getLeavePokerTableInstructionDataEncoder().encode({}),
     programAddress,
   } as LeavePokerTableInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountPlayer, InstructionAccountInputAddress<TAccountPlayer>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
     ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>
   >);
 }
@@ -136,8 +149,10 @@ export type ParsedLeavePokerTableInstruction<
 > = {
   programAddress: Address<TProgram>;
   accounts: {
+    /** The purse's owner or its browser key. */
     player: TAccountMetas[0];
-    pokerTable: TAccountMetas[1];
+    purse: TAccountMetas[1];
+    pokerTable: TAccountMetas[2];
   };
   data: LeavePokerTableInstructionData;
 };
@@ -145,10 +160,10 @@ export type ParsedLeavePokerTableInstruction<
 export function parseLeavePokerTableInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
   instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedLeavePokerTableInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 2) {
+  if (instruction.accounts.length < 3) {
     throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, {
       actualAccountMetas: instruction.accounts.length,
-      expectedAccountMetas: 2,
+      expectedAccountMetas: 3,
     });
   }
   let accountIndex = 0;
@@ -159,7 +174,7 @@ export function parseLeavePokerTableInstruction<TProgram extends string, TAccoun
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: { player: getNextAccount(), pokerTable: getNextAccount() },
+    accounts: { player: getNextAccount(), purse: getNextAccount(), pokerTable: getNextAccount() },
     data: getLeavePokerTableInstructionDataDecoder().decode(instruction.data),
   };
 }

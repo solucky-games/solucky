@@ -2,10 +2,11 @@
  * Health check for operators. Fails when a finished lottery round is still not
  * settled some time after it ended, or a Guess winner is still unpaid (usually
  * a stopped crank), when a card table or a Queens match waits for the crank's
- * refund, payout or close longer than the grace too, when the crank's wallet
- * or the card tables' dealer key runs low, or when buying a ticket
- * fails in simulation (a broken program, client or config: what players would
- * hit first). Read-only: it needs no keypair and simulates without signatures.
+ * refund, payout or close longer than the grace too, when the crank's wallet,
+ * the card tables' dealer key or the cashier's SOL for rent runs low, or when
+ * buying chips and then a ticket fails in simulation (a stale price, a broken
+ * program, client or config: what players would hit first). Read-only: it
+ * needs no keypair and simulates without signatures.
  *
  *   bun run monitor
  *   bun run monitor --grace 15 --crank <crank address> --min-balance 0.05
@@ -31,21 +32,25 @@ import {
 } from '@solana/kit';
 import { fetchSysvarClock } from '@solana/sysvars';
 import {
+  CHESTS,
   countryToBytes,
   describeError,
   fetchBlackjackTables,
   fetchMatches,
+  fetchMaybeCashier,
   fetchMaybeConfig,
   fetchMaybeDealer,
   fetchMaybeGame,
   fetchPokerTables,
   fetchRounds,
   fetchTables,
+  findCashierPda,
   findConfigPda,
   findDealerPda,
   GAME_SLUGS,
   GameKind,
-  getBuyTicketInstructionAsync,
+  getBuyChipsInstructionAsync,
+  getBuyTicketsWithTicketsInstruction,
   getPlaceBetsWithAccountsInstruction,
   isBlackjackClosable,
   isBlackjackRefundable,
@@ -58,6 +63,7 @@ import {
   MatchStatus,
   maskOf,
   maxNumberFor,
+  onSale,
   periodEnd,
   periodOf,
   RoundStatus,
@@ -74,11 +80,10 @@ const { values: args } = parseArgs({
   },
 });
 
-const WAITING_FOR: Record<RoundStatus, string> = {
+const WAITING_FOR: Record<number, string> = {
   [RoundStatus.Open]: 'not closed',
   [RoundStatus.Closed]: 'not drawn',
   [RoundStatus.Drawn]: 'winner not paid',
-  [RoundStatus.Settled]: 'fee not collected',
 };
 
 const rpc = createSolanaRpc(RPC_URL, RPC_CONFIG);
@@ -101,7 +106,7 @@ if (!config.exists) {
 
 for (const { data: round } of rounds) {
   if (!isDue(round, now)) continue;
-  const pot = `pot ◎${lamportsToSol(round.pot)}`;
+  const pot = `pot ${round.pot} chips`;
   if (isLottery(round.kind)) {
     const late = now - periodEnd(round.kind, round.period).getTime();
     if (late > graceMs) {
@@ -109,7 +114,7 @@ for (const { data: round } of rounds) {
         `${roundLabel(round)}: ${WAITING_FOR[round.status]} ${Math.round(late / 60_000)} min after it ended (${pot})`,
       );
     }
-  } else if (round.status === RoundStatus.Drawn || round.status === RoundStatus.Settled) {
+  } else if (round.status === RoundStatus.Drawn) {
     // Guess rounds have no end time, but the crank pays a winner seconds
     // after the draw. ponytail: a check that lands mid-crank alerts once.
     problems.push(`${roundLabel(round)}: ${WAITING_FOR[round.status]} (${pot})`);
@@ -117,11 +122,17 @@ for (const { data: round } of rounds) {
 }
 
 /**
- * Simulates buying a random number in each open game, paid by `payer` (the
- * config's authority: an account that exists and holds SOL). Nothing is signed
- * or sent.
+ * Simulates what a new player does in each open game: buy the smallest chest
+ * on sale that pays a ticket, then a random number, paid by `payer` (the
+ * config's authority: an account that exists and holds SOL). Nothing is
+ * signed or sent.
  */
 async function checkBuying(payer: Address) {
+  const cashier = await fetchMaybeCashier(rpc, (await findCashierPda({ programAddress: PROGRAM_ADDRESS }))[0]);
+  if (!cashier.exists) {
+    problems.push('the cashier is not open: nobody can buy chips');
+    return;
+  }
   for (const kind of GAMES) {
     const game = await fetchMaybeGame(rpc, await gamePda(kind));
     if (!game.exists) continue;
@@ -130,6 +141,15 @@ async function checkBuying(payer: Address) {
     const period = isLottery(kind) ? periodOf(kind, at) : game.data.currentRound;
     const buyer = createNoopSigner(payer);
     const country = countryToBytes(null);
+    const chest = CHESTS.find((c) => c.chips >= game.data.ticketPrice && onSale(cashier.data.chests, c.id));
+    if (!chest) {
+      problems.push(`no chest on sale pays a ${GAME_SLUGS[kind]} ticket`);
+      continue;
+    }
+    const buyChips = await getBuyChipsInstructionAsync(
+      { owner: buyer, chest: chest.id, maxLamports: 2n ** 64n - 1n },
+      { programAddress: PROGRAM_ADDRESS },
+    );
     const instruction =
       kind === GameKind.Roulette
         ? // The roulette takes stakes: the minimum bet on one number.
@@ -142,12 +162,14 @@ async function checkBuying(payer: Address) {
             },
             { programAddress: PROGRAM_ADDRESS },
           )
-        : await getBuyTicketInstructionAsync(
+        : await getBuyTicketsWithTicketsInstruction(
             {
               buyer,
               kind,
               period,
-              number: Math.floor(Math.random() * (maxNumberFor(kind, config.exists ? config.data.maxNumber : 0) + 1)),
+              numbers: [
+                Math.floor(Math.random() * (maxNumberFor(kind, config.exists ? config.data.maxNumber : 0) + 1)),
+              ],
               country,
               maxPrice: game.data.ticketPrice,
             },
@@ -158,6 +180,7 @@ async function checkBuying(payer: Address) {
       createTransactionMessage({ version: 0 }),
       (m) => setTransactionMessageFeePayer(payer, m),
       (m) => setTransactionMessageLifetimeUsingBlockhash(blockhash, m),
+      (m) => appendTransactionMessageInstruction(buyChips, m),
       (m) => appendTransactionMessageInstruction(instruction, m),
     );
     const { value } = await rpc
@@ -170,9 +193,9 @@ async function checkBuying(payer: Address) {
       .send();
     if (value.err) {
       const reason = describeError(getSolanaErrorFromTransactionError(value.err as never));
-      problems.push(`buying a ${GAME_SLUGS[kind]} ticket fails in simulation: ${reason}`);
+      problems.push(`buying chips and a ${GAME_SLUGS[kind]} ticket fails in simulation: ${reason}`);
     } else {
-      log(`${GAME_SLUGS[kind]}: a ticket purchase simulates fine (${value.unitsConsumed} CU)`);
+      log(`${GAME_SLUGS[kind]}: buying chips and a ticket simulates fine (${value.unitsConsumed} CU)`);
     }
   }
 }
@@ -183,6 +206,15 @@ if (args.crank) {
   const { value } = await rpc.getBalance(address(args.crank), { commitment: 'confirmed' }).send();
   if (lamportsToSol(value) < Number(args['min-balance'])) {
     problems.push(`the crank ${args.crank} only has ◎${lamportsToSol(value)} left`);
+  }
+}
+
+// The cashier fronts the rent of every round, ticket, bet, table and match.
+{
+  const [cashier] = await findCashierPda({ programAddress: PROGRAM_ADDRESS });
+  const { value } = await rpc.getBalance(cashier, { commitment: 'confirmed' }).send();
+  if (lamportsToSol(value) < Number(args['min-balance'])) {
+    problems.push(`the cashier ${cashier} only has ◎${lamportsToSol(value)}: run \`bun run admin fund-cashier <SOL>\``);
   }
 }
 

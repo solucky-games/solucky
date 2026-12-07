@@ -5,7 +5,7 @@
  */
 import { GAME_SLUGS, GameKind, isLottery } from '@solucky/client';
 
-import { formatNumber, formatSol, roundPath, roundTitle } from '../../app/utils/format';
+import { formatNumber, roundPath, roundTitle } from '../../app/utils/format';
 import { DEFAULT_LOCALE, type Locale, LOCALES, localeInfo } from '../../i18n/languages';
 import type { Dict } from '../../i18n/locales/en';
 import { type Subscription, toBase64Url } from './webpush';
@@ -70,7 +70,7 @@ export function parseLocale(value: unknown): Locale {
   return LOCALES.find((l) => l.code === value)?.code ?? DEFAULT_LOCALE;
 }
 
-/** A draw as the crank reports it (`payout` in lamports, as a string), or null. */
+/** A draw as the crank reports it (`payout` in chips, as a string), or null. */
 export function parseDraw(value: unknown): Draw | null {
   const { kind, period, drawnNumber, winningNumber, payout } = (value ?? {}) as Record<string, unknown>;
   if (!GAMES.includes(kind as number) || ![period, drawnNumber, winningNumber].every(isWhole)) return null;
@@ -131,7 +131,7 @@ export async function drawMessage(draw: Draw, locale: Locale) {
     round: roundTitle(draw.kind, draw.period),
     drawn: formatNumber(draw.drawnNumber),
     winning: formatNumber(draw.winningNumber),
-    prize: formatSol(draw.payout),
+    prize: formatNumber(draw.payout),
   };
   const rtl = localeInfo(locale).dir === 'rtl';
   const template = isLottery(draw.kind) ? push.lottery : push.guess;
@@ -150,7 +150,7 @@ export interface WalletNews {
   game: 'poker' | 'blackjack' | 'baccarat' | 'queens';
   /** The table or match's address: the notification opens it. */
   id: string;
-  /** Lamports won, for `won`. */
+  /** Chips won, for `won`. */
   prize?: string;
   /** Who invites or challenges, for `invite` and `challenge`. */
   from?: string;
@@ -160,7 +160,7 @@ export interface WalletNews {
 export async function walletMessage(news: WalletNews, locale: Locale) {
   const { games, push } = (await DICTIONARIES[locale]()).default;
   const rtl = localeInfo(locale).dir === 'rtl';
-  const value = news.kind === 'won' ? formatSol(BigInt(news.prize ?? 0)) : (news.from ?? '');
+  const value = news.kind === 'won' ? formatNumber(BigInt(news.prize ?? 0)) : (news.from ?? '');
   return {
     title: games[news.game].name,
     body: push[news.kind].replace(/\{(?:prize|name)\}/, rtl ? `\u2068${value}\u2069` : value),

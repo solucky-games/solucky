@@ -25,7 +25,6 @@ import {
   type Instruction,
   type InstructionWithAccounts,
   type InstructionWithData,
-  type ReadonlyAccount,
   type ReadonlyUint8Array,
   type WritableAccount,
 } from '@solana/kit';
@@ -36,7 +35,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from '@solana/kit/program-client-core';
-import { findConfigPda } from '../pdas';
+import { findCashierPda } from '../pdas';
 import { SOLUCKY_PROGRAM_ADDRESS } from '../programs';
 
 export const CLOSE_BLACKJACK_TABLE_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
@@ -49,19 +48,15 @@ export function getCloseBlackjackTableDiscriminatorBytes(): ReadonlyUint8Array {
 
 export type CloseBlackjackTableInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
-  TAccountConfig extends string | AccountMeta<string> = string,
   TAccountBlackjackTable extends string | AccountMeta<string> = string,
-  TAccountCreator extends string | AccountMeta<string> = string,
-  TAccountTreasury extends string | AccountMeta<string> = string,
+  TAccountCashier extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
-      TAccountConfig extends string ? ReadonlyAccount<TAccountConfig> : TAccountConfig,
       TAccountBlackjackTable extends string ? WritableAccount<TAccountBlackjackTable> : TAccountBlackjackTable,
-      TAccountCreator extends string ? WritableAccount<TAccountCreator> : TAccountCreator,
-      TAccountTreasury extends string ? WritableAccount<TAccountTreasury> : TAccountTreasury,
+      TAccountCashier extends string ? WritableAccount<TAccountCashier> : TAccountCashier,
       ...TRemainingAccounts,
     ]
   >;
@@ -89,33 +84,25 @@ export function getCloseBlackjackTableInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type CloseBlackjackTableAsyncInput<
-  TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountBlackjackTable extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCreator extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTreasury extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  config?: TAccountConfig;
   blackjackTable: TAccountBlackjackTable;
-  creator: TAccountCreator;
-  treasury: TAccountTreasury;
+  cashier?: TAccountCashier;
 };
 
 export async function getCloseBlackjackTableInstructionAsync<
-  TAccountConfig extends InstructionAccountInput,
   TAccountBlackjackTable extends InstructionAccountInput,
-  TAccountCreator extends InstructionAccountInput,
-  TAccountTreasury extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: CloseBlackjackTableAsyncInput<TAccountConfig, TAccountBlackjackTable, TAccountCreator, TAccountTreasury>,
+  input: CloseBlackjackTableAsyncInput<TAccountBlackjackTable, TAccountCashier>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): Promise<
   CloseBlackjackTableInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountBlackjackTable, InstructionAccountInputAddress<TAccountBlackjackTable>>,
-    ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
-    ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
   >
 > {
   // Program address.
@@ -127,63 +114,46 @@ export async function getCloseBlackjackTableInstructionAsync<
 
   // Original accounts.
   const originalAccounts = {
-    config: { value: input.config ?? null, isSigner: false, isWritable: false },
     blackjackTable: { value: input.blackjackTable ?? null, isSigner: false, isWritable: true },
-    creator: { value: input.creator ?? null, isSigner: false, isWritable: true },
-    treasury: { value: input.treasury ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
   // Resolve default values.
-  if (!accounts.config.value) {
-    accounts.config.value = await findConfigPda({ programAddress });
+  if (!accounts.cashier.value) {
+    accounts.cashier.value = await findCashierPda({ programAddress });
   }
 
   return Object.freeze({
-    accounts: [
-      getAccountMeta('config', accounts.config),
-      getAccountMeta('blackjackTable', accounts.blackjackTable),
-      getAccountMeta('creator', accounts.creator),
-      getAccountMeta('treasury', accounts.treasury),
-    ],
+    accounts: [getAccountMeta('blackjackTable', accounts.blackjackTable), getAccountMeta('cashier', accounts.cashier)],
     data: getCloseBlackjackTableInstructionDataEncoder().encode({}),
     programAddress,
   } as CloseBlackjackTableInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountBlackjackTable, InstructionAccountInputAddress<TAccountBlackjackTable>>,
-    ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
-    ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
   >);
 }
 
 export type CloseBlackjackTableInput<
-  TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountBlackjackTable extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCreator extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTreasury extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  config: TAccountConfig;
   blackjackTable: TAccountBlackjackTable;
-  creator: TAccountCreator;
-  treasury: TAccountTreasury;
+  cashier: TAccountCashier;
 };
 
 export function getCloseBlackjackTableInstruction<
-  TAccountConfig extends InstructionAccountInput,
   TAccountBlackjackTable extends InstructionAccountInput,
-  TAccountCreator extends InstructionAccountInput,
-  TAccountTreasury extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: CloseBlackjackTableInput<TAccountConfig, TAccountBlackjackTable, TAccountCreator, TAccountTreasury>,
+  input: CloseBlackjackTableInput<TAccountBlackjackTable, TAccountCashier>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): CloseBlackjackTableInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
   ResolvedInstructionAccountMeta<TAccountBlackjackTable, InstructionAccountInputAddress<TAccountBlackjackTable>>,
-  ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
-  ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
+  ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
 > {
   // Program address.
   const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
@@ -194,28 +164,19 @@ export function getCloseBlackjackTableInstruction<
 
   // Original accounts.
   const originalAccounts = {
-    config: { value: input.config ?? null, isSigner: false, isWritable: false },
     blackjackTable: { value: input.blackjackTable ?? null, isSigner: false, isWritable: true },
-    creator: { value: input.creator ?? null, isSigner: false, isWritable: true },
-    treasury: { value: input.treasury ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
   return Object.freeze({
-    accounts: [
-      getAccountMeta('config', accounts.config),
-      getAccountMeta('blackjackTable', accounts.blackjackTable),
-      getAccountMeta('creator', accounts.creator),
-      getAccountMeta('treasury', accounts.treasury),
-    ],
+    accounts: [getAccountMeta('blackjackTable', accounts.blackjackTable), getAccountMeta('cashier', accounts.cashier)],
     data: getCloseBlackjackTableInstructionDataEncoder().encode({}),
     programAddress,
   } as CloseBlackjackTableInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountBlackjackTable, InstructionAccountInputAddress<TAccountBlackjackTable>>,
-    ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
-    ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
   >);
 }
 
@@ -225,10 +186,8 @@ export type ParsedCloseBlackjackTableInstruction<
 > = {
   programAddress: Address<TProgram>;
   accounts: {
-    config: TAccountMetas[0];
-    blackjackTable: TAccountMetas[1];
-    creator: TAccountMetas[2];
-    treasury: TAccountMetas[3];
+    blackjackTable: TAccountMetas[0];
+    cashier: TAccountMetas[1];
   };
   data: CloseBlackjackTableInstructionData;
 };
@@ -239,10 +198,10 @@ export function parseCloseBlackjackTableInstruction<
 >(
   instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedCloseBlackjackTableInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 4) {
+  if (instruction.accounts.length < 2) {
     throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, {
       actualAccountMetas: instruction.accounts.length,
-      expectedAccountMetas: 4,
+      expectedAccountMetas: 2,
     });
   }
   let accountIndex = 0;
@@ -253,12 +212,7 @@ export function parseCloseBlackjackTableInstruction<
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: {
-      config: getNextAccount(),
-      blackjackTable: getNextAccount(),
-      creator: getNextAccount(),
-      treasury: getNextAccount(),
-    },
+    accounts: { blackjackTable: getNextAccount(), cashier: getNextAccount() },
     data: getCloseBlackjackTableInstructionDataDecoder().decode(instruction.data),
   };
 }

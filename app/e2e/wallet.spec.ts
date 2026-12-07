@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-import { airdrop, createTestWallet, installTestWallet, spaced, toasts, watchForPageErrors } from './support';
+import { airdrop, createTestWallet, installTestWallet, spaced, toasts, watchForPageErrors, giveChips } from './support';
 
 // Wallet behaviour seen in real extensions: MetaMask registers a Bitcoin
 // wallet under the same name and may have no Solana account, and a wallet
@@ -19,7 +19,7 @@ async function chooseWallet(page: Page, name: string) {
 
 async function startBuying(page: Page, number: number) {
   await page.keyboard.type(String(number));
-  const buy = page.getByRole('button', { name: `Buy ${spaced(number)} for ◎0.1` });
+  const buy = page.getByRole('button', { name: `Buy ${spaced(number)} for 100 chips` });
   await expect(buy).toBeEnabled();
   await buy.click();
   return buy;
@@ -29,6 +29,7 @@ test('a wallet without sign-and-send (sign only) buys a number', async ({ page }
   const errors = watchForPageErrors(page);
   const wallet = createTestWallet();
   await airdrop(wallet.address, 2_000_000_000);
+  await giveChips(wallet.address, 100_000n);
   await installTestWallet(page, wallet);
   await page.goto('/daily');
   await chooseWallet(page, 'Test Wallet');
@@ -47,6 +48,7 @@ test('MetaMask-like: a wallet sharing its name with a Bitcoin wallet waits to be
   const errors = watchForPageErrors(page);
   const wallet = createTestWallet();
   await airdrop(wallet.address, 2_000_000_000);
+  await giveChips(wallet.address, 100_000n);
   await installTestWallet(page, wallet, { name: 'MetaMask', twin: true, restoresSession: true, signAndSend: true });
   await page.goto('/daily');
   await chooseWallet(page, 'MetaMask');
@@ -97,6 +99,7 @@ test('a purchase the wallet never answers can be cancelled', async ({ page }) =>
   const errors = watchForPageErrors(page);
   const wallet = createTestWallet();
   await airdrop(wallet.address, 2_000_000_000);
+  await giveChips(wallet.address, 100_000n);
   await installTestWallet(page, wallet, { signAndSend: true, hangSign: true });
   await page.goto('/daily');
   await chooseWallet(page, 'Test Wallet');
@@ -116,6 +119,7 @@ test('Phantom-like "Unexpected error": the toast explains it and buying the othe
   const errors = watchForPageErrors(page);
   const wallet = createTestWallet();
   await airdrop(wallet.address, 2_000_000_000);
+  await giveChips(wallet.address, 100_000n);
   await installTestWallet(page, wallet, { signAndSend: true, failSignAndSend: true });
   await page.goto('/daily');
   await chooseWallet(page, 'Test Wallet');
@@ -138,6 +142,7 @@ test('Enter on the toast’s Cancel cancels instead of buying a second ticket', 
   const errors = watchForPageErrors(page);
   const wallet = createTestWallet();
   await airdrop(wallet.address, 2_000_000_000);
+  await giveChips(wallet.address, 100_000n);
   await installTestWallet(page, wallet, { signAndSend: true, hangSign: true });
   await page.goto('/daily');
   await chooseWallet(page, 'Test Wallet');
@@ -155,7 +160,7 @@ test('Enter on the toast’s Cancel cancels instead of buying a second ticket', 
   expect(errors).toEqual([]);
 });
 
-test('a wallet without SOL is told so before it signs anything', async ({ page }) => {
+test('a wallet without chips is sent to the cashier before it signs anything', async ({ page }) => {
   const errors = watchForPageErrors(page);
   const wallet = createTestWallet();
   await installTestWallet(page, wallet, { signAndSend: true });
@@ -164,6 +169,8 @@ test('a wallet without SOL is told so before it signs anything', async ({ page }
   await expect(banner(page).getByText(wallet.address.slice(0, 4))).toBeVisible();
 
   await page.keyboard.type('7');
-  await expect(page.getByRole('button', { name: 'Not enough SOL' })).toBeDisabled();
+  await page.getByRole('main').getByRole('button', { name: 'Buy chips' }).click();
+  await expect(page.getByTestId('cashier')).toBeVisible();
+  await expect(page.getByTestId('chest-3')).toContainText('10 000');
   expect(errors).toEqual([]);
 });

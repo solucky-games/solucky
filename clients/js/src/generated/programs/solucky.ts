@@ -37,13 +37,14 @@ import {
 import {
   getBetCodec,
   getBlackjackTableCodec,
+  getCashierCodec,
   getConfigCodec,
   getDealerCodec,
   getGameCodec,
   getMatchCodec,
   getPokerTableCodec,
+  getPurseCodec,
   getRoundCodec,
-  getSessionCodec,
   getTableCodec,
   getTicketCodec,
   getUsernameCodec,
@@ -51,6 +52,8 @@ import {
   type BetArgs,
   type BlackjackTable,
   type BlackjackTableArgs,
+  type Cashier,
+  type CashierArgs,
   type Config,
   type ConfigArgs,
   type Dealer,
@@ -61,10 +64,10 @@ import {
   type MatchArgs,
   type PokerTable,
   type PokerTableArgs,
+  type Purse,
+  type PurseArgs,
   type Round,
   type RoundArgs,
-  type Session,
-  type SessionArgs,
   type Table,
   type TableArgs,
   type Ticket,
@@ -73,12 +76,12 @@ import {
   type UsernameArgs,
 } from '../accounts';
 import {
+  getBuyChipsInstructionAsync,
   getBuyPokerChipsInstructionAsync,
-  getBuyTicketInstructionAsync,
   getBuyTicketsInstructionAsync,
-  getCancelBlackjackTableInstruction,
-  getCancelMatchInstruction,
-  getCancelPokerTableInstruction,
+  getCancelBlackjackTableInstructionAsync,
+  getCancelMatchInstructionAsync,
+  getCancelPokerTableInstructionAsync,
   getCancelTableInstructionAsync,
   getClaimBetInstructionAsync,
   getClaimPrizeInstruction,
@@ -89,10 +92,8 @@ import {
   getCloseMatchInstructionAsync,
   getClosePokerTableInstructionAsync,
   getCloseRoundInstruction,
-  getCloseSessionInstructionAsync,
   getCloseTableInstructionAsync,
-  getCloseTicketInstruction,
-  getCollectFeeInstructionAsync,
+  getCloseTicketInstructionAsync,
   getDealMatchInstruction,
   getDealTableInstruction,
   getDrawRoundInstruction,
@@ -109,16 +110,18 @@ import {
   getOpenBlackjackTableInstructionAsync,
   getOpenMatchInstructionAsync,
   getOpenPokerTableInstructionAsync,
-  getOpenSessionInstructionAsync,
   getOpenTableInstructionAsync,
   getPlaceBetsInstructionAsync,
   getPlayMoveInstruction,
-  getPruneRoundInstruction,
+  getPruneRoundInstructionAsync,
   getRefundBlackjackTableInstruction,
   getRefundPokerTableInstruction,
   getReleaseUsernameInstruction,
   getResignMatchInstruction,
+  getSellChipsInstructionAsync,
+  getSetCashierInstructionAsync,
   getSetDealerInstructionAsync,
+  getSetDelegateInstructionAsync,
   getSetGameInstructionAsync,
   getSettleBlackjackTableInstructionAsync,
   getSettleMatchInstruction,
@@ -127,8 +130,9 @@ import {
   getStartPokerTableInstructionAsync,
   getStartTableInstruction,
   getUpdateConfigInstructionAsync,
+  getWithdrawCashierInstructionAsync,
+  parseBuyChipsInstruction,
   parseBuyPokerChipsInstruction,
-  parseBuyTicketInstruction,
   parseBuyTicketsInstruction,
   parseCancelBlackjackTableInstruction,
   parseCancelMatchInstruction,
@@ -143,10 +147,8 @@ import {
   parseCloseMatchInstruction,
   parseClosePokerTableInstruction,
   parseCloseRoundInstruction,
-  parseCloseSessionInstruction,
   parseCloseTableInstruction,
   parseCloseTicketInstruction,
-  parseCollectFeeInstruction,
   parseDealMatchInstruction,
   parseDealTableInstruction,
   parseDrawRoundInstruction,
@@ -163,7 +165,6 @@ import {
   parseOpenBlackjackTableInstruction,
   parseOpenMatchInstruction,
   parseOpenPokerTableInstruction,
-  parseOpenSessionInstruction,
   parseOpenTableInstruction,
   parsePlaceBetsInstruction,
   parsePlayMoveInstruction,
@@ -172,7 +173,10 @@ import {
   parseRefundPokerTableInstruction,
   parseReleaseUsernameInstruction,
   parseResignMatchInstruction,
+  parseSellChipsInstruction,
+  parseSetCashierInstruction,
   parseSetDealerInstruction,
+  parseSetDelegateInstruction,
   parseSetGameInstruction,
   parseSettleBlackjackTableInstruction,
   parseSettleMatchInstruction,
@@ -181,12 +185,13 @@ import {
   parseStartPokerTableInstruction,
   parseStartTableInstruction,
   parseUpdateConfigInstruction,
+  parseWithdrawCashierInstruction,
+  type BuyChipsAsyncInput,
   type BuyPokerChipsAsyncInput,
-  type BuyTicketAsyncInput,
   type BuyTicketsAsyncInput,
-  type CancelBlackjackTableInput,
-  type CancelMatchInput,
-  type CancelPokerTableInput,
+  type CancelBlackjackTableAsyncInput,
+  type CancelMatchAsyncInput,
+  type CancelPokerTableAsyncInput,
   type CancelTableAsyncInput,
   type ClaimBetAsyncInput,
   type ClaimPrizeInput,
@@ -197,10 +202,8 @@ import {
   type CloseMatchAsyncInput,
   type ClosePokerTableAsyncInput,
   type CloseRoundInput,
-  type CloseSessionAsyncInput,
   type CloseTableAsyncInput,
-  type CloseTicketInput,
-  type CollectFeeAsyncInput,
+  type CloseTicketAsyncInput,
   type DealMatchInput,
   type DealTableInput,
   type DrawRoundInput,
@@ -217,10 +220,9 @@ import {
   type OpenBlackjackTableAsyncInput,
   type OpenMatchAsyncInput,
   type OpenPokerTableAsyncInput,
-  type OpenSessionAsyncInput,
   type OpenTableAsyncInput,
+  type ParsedBuyChipsInstruction,
   type ParsedBuyPokerChipsInstruction,
-  type ParsedBuyTicketInstruction,
   type ParsedBuyTicketsInstruction,
   type ParsedCancelBlackjackTableInstruction,
   type ParsedCancelMatchInstruction,
@@ -235,10 +237,8 @@ import {
   type ParsedCloseMatchInstruction,
   type ParsedClosePokerTableInstruction,
   type ParsedCloseRoundInstruction,
-  type ParsedCloseSessionInstruction,
   type ParsedCloseTableInstruction,
   type ParsedCloseTicketInstruction,
-  type ParsedCollectFeeInstruction,
   type ParsedDealMatchInstruction,
   type ParsedDealTableInstruction,
   type ParsedDrawRoundInstruction,
@@ -255,7 +255,6 @@ import {
   type ParsedOpenBlackjackTableInstruction,
   type ParsedOpenMatchInstruction,
   type ParsedOpenPokerTableInstruction,
-  type ParsedOpenSessionInstruction,
   type ParsedOpenTableInstruction,
   type ParsedPlaceBetsInstruction,
   type ParsedPlayMoveInstruction,
@@ -264,7 +263,10 @@ import {
   type ParsedRefundPokerTableInstruction,
   type ParsedReleaseUsernameInstruction,
   type ParsedResignMatchInstruction,
+  type ParsedSellChipsInstruction,
+  type ParsedSetCashierInstruction,
   type ParsedSetDealerInstruction,
+  type ParsedSetDelegateInstruction,
   type ParsedSetGameInstruction,
   type ParsedSettleBlackjackTableInstruction,
   type ParsedSettleMatchInstruction,
@@ -273,14 +275,18 @@ import {
   type ParsedStartPokerTableInstruction,
   type ParsedStartTableInstruction,
   type ParsedUpdateConfigInstruction,
+  type ParsedWithdrawCashierInstruction,
   type PlaceBetsAsyncInput,
   type PlayMoveInput,
-  type PruneRoundInput,
+  type PruneRoundAsyncInput,
   type RefundBlackjackTableInput,
   type RefundPokerTableInput,
   type ReleaseUsernameInput,
   type ResignMatchInput,
+  type SellChipsAsyncInput,
+  type SetCashierAsyncInput,
   type SetDealerAsyncInput,
+  type SetDelegateAsyncInput,
   type SetGameAsyncInput,
   type SettleBlackjackTableAsyncInput,
   type SettleMatchInput,
@@ -289,17 +295,19 @@ import {
   type StartPokerTableAsyncInput,
   type StartTableInput,
   type UpdateConfigAsyncInput,
+  type WithdrawCashierAsyncInput,
 } from '../instructions';
 import {
   findBetPda,
   findBlackjackTablePda,
+  findCashierPda,
   findConfigPda,
   findDealerPda,
   findGamePda,
   findPokerTablePda,
+  findPursePda,
   findQueensMatchPda,
   findRoundPda,
-  findSessionPda,
   findTablePda,
   findTicketPda,
   findUsernamePda,
@@ -311,13 +319,14 @@ export const SOLUCKY_PROGRAM_ADDRESS =
 export enum SoluckyAccount {
   Bet,
   BlackjackTable,
+  Cashier,
   Config,
   Dealer,
   Game,
   Match,
   PokerTable,
+  Purse,
   Round,
-  Session,
   Table,
   Ticket,
   Username,
@@ -342,6 +351,15 @@ export function identifySoluckyAccount(account: { data: ReadonlyUint8Array } | R
     )
   ) {
     return SoluckyAccount.BlackjackTable;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([182, 211, 184, 150, 214, 179, 99, 165])),
+      0,
+    )
+  ) {
+    return SoluckyAccount.Cashier;
   }
   if (
     containsBytes(
@@ -391,20 +409,20 @@ export function identifySoluckyAccount(account: { data: ReadonlyUint8Array } | R
   if (
     containsBytes(
       data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([227, 125, 157, 224, 2, 72, 116, 91])),
+      0,
+    )
+  ) {
+    return SoluckyAccount.Purse;
+  }
+  if (
+    containsBytes(
+      data,
       fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([87, 127, 165, 51, 73, 78, 116, 174])),
       0,
     )
   ) {
     return SoluckyAccount.Round;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([243, 81, 72, 115, 214, 188, 72, 144])),
-      0,
-    )
-  ) {
-    return SoluckyAccount.Session;
   }
   if (
     containsBytes(
@@ -447,8 +465,9 @@ export enum SoluckyEvent {
   BlackjackRefunded,
   BlackjackSettled,
   BlackjackStarted,
+  ChipsBought,
+  ChipsSold,
   ConfigUpdated,
-  FeeCollected,
   GameUpdated,
   MatchDealt,
   MatchEnded,
@@ -543,20 +562,29 @@ export function identifySoluckyEvent(event: { data: ReadonlyUint8Array } | Reado
   if (
     containsBytes(
       data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([63, 250, 27, 187, 17, 11, 206, 50])),
+      0,
+    )
+  ) {
+    return SoluckyEvent.ChipsBought;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([85, 144, 62, 46, 7, 169, 107, 231])),
+      0,
+    )
+  ) {
+    return SoluckyEvent.ChipsSold;
+  }
+  if (
+    containsBytes(
+      data,
       fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([40, 241, 230, 122, 11, 19, 198, 194])),
       0,
     )
   ) {
     return SoluckyEvent.ConfigUpdated;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([12, 28, 17, 248, 244, 36, 8, 73])),
-      0,
-    )
-  ) {
-    return SoluckyEvent.FeeCollected;
   }
   if (
     containsBytes(
@@ -778,8 +806,8 @@ export function identifySoluckyEvent(event: { data: ReadonlyUint8Array } | Reado
 }
 
 export enum SoluckyInstruction {
+  BuyChips,
   BuyPokerChips,
-  BuyTicket,
   BuyTickets,
   CancelBlackjackTable,
   CancelMatch,
@@ -794,10 +822,8 @@ export enum SoluckyInstruction {
   CloseMatch,
   ClosePokerTable,
   CloseRound,
-  CloseSession,
   CloseTable,
   CloseTicket,
-  CollectFee,
   DealMatch,
   DealTable,
   DrawRound,
@@ -814,7 +840,6 @@ export enum SoluckyInstruction {
   OpenBlackjackTable,
   OpenMatch,
   OpenPokerTable,
-  OpenSession,
   OpenTable,
   PlaceBets,
   PlayMove,
@@ -823,7 +848,10 @@ export enum SoluckyInstruction {
   RefundPokerTable,
   ReleaseUsername,
   ResignMatch,
+  SellChips,
+  SetCashier,
   SetDealer,
+  SetDelegate,
   SetGame,
   SettleBlackjackTable,
   SettleMatch,
@@ -832,6 +860,7 @@ export enum SoluckyInstruction {
   StartPokerTable,
   StartTable,
   UpdateConfig,
+  WithdrawCashier,
 }
 
 export function identifySoluckyInstruction(
@@ -841,20 +870,20 @@ export function identifySoluckyInstruction(
   if (
     containsBytes(
       data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([220, 21, 249, 76, 148, 60, 83, 192])),
+      0,
+    )
+  ) {
+    return SoluckyInstruction.BuyChips;
+  }
+  if (
+    containsBytes(
+      data,
       fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([97, 13, 30, 70, 133, 135, 170, 197])),
       0,
     )
   ) {
     return SoluckyInstruction.BuyPokerChips;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([11, 24, 17, 193, 168, 116, 164, 169])),
-      0,
-    )
-  ) {
-    return SoluckyInstruction.BuyTicket;
   }
   if (
     containsBytes(
@@ -985,15 +1014,6 @@ export function identifySoluckyInstruction(
   if (
     containsBytes(
       data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([68, 114, 178, 140, 222, 38, 248, 211])),
-      0,
-    )
-  ) {
-    return SoluckyInstruction.CloseSession;
-  }
-  if (
-    containsBytes(
-      data,
       fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([149, 214, 44, 14, 190, 244, 132, 48])),
       0,
     )
@@ -1008,15 +1028,6 @@ export function identifySoluckyInstruction(
     )
   ) {
     return SoluckyInstruction.CloseTicket;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([60, 173, 247, 103, 4, 93, 130, 48])),
-      0,
-    )
-  ) {
-    return SoluckyInstruction.CollectFee;
   }
   if (
     containsBytes(
@@ -1165,15 +1176,6 @@ export function identifySoluckyInstruction(
   if (
     containsBytes(
       data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([130, 54, 124, 7, 236, 20, 104, 104])),
-      0,
-    )
-  ) {
-    return SoluckyInstruction.OpenSession;
-  }
-  if (
-    containsBytes(
-      data,
       fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([251, 98, 127, 54, 103, 12, 106, 246])),
       0,
     )
@@ -1246,11 +1248,38 @@ export function identifySoluckyInstruction(
   if (
     containsBytes(
       data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([147, 50, 20, 82, 168, 167, 109, 110])),
+      0,
+    )
+  ) {
+    return SoluckyInstruction.SellChips;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([53, 95, 77, 223, 141, 62, 78, 154])),
+      0,
+    )
+  ) {
+    return SoluckyInstruction.SetCashier;
+  }
+  if (
+    containsBytes(
+      data,
       fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([167, 144, 207, 9, 227, 206, 187, 42])),
       0,
     )
   ) {
     return SoluckyInstruction.SetDealer;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([242, 30, 46, 76, 108, 235, 128, 181])),
+      0,
+    )
+  ) {
+    return SoluckyInstruction.SetDelegate;
   }
   if (
     containsBytes(
@@ -1324,6 +1353,15 @@ export function identifySoluckyInstruction(
   ) {
     return SoluckyInstruction.UpdateConfig;
   }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([91, 60, 127, 236, 74, 20, 253, 183])),
+      0,
+    )
+  ) {
+    return SoluckyInstruction.WithdrawCashier;
+  }
   throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__FAILED_TO_IDENTIFY_INSTRUCTION, {
     instructionData: data,
     programName: 'solucky',
@@ -1331,8 +1369,8 @@ export function identifySoluckyInstruction(
 }
 
 export type ParsedSoluckyInstruction<TProgram extends string = 'JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF'> =
+  | ({ instructionType: SoluckyInstruction.BuyChips } & ParsedBuyChipsInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.BuyPokerChips } & ParsedBuyPokerChipsInstruction<TProgram>)
-  | ({ instructionType: SoluckyInstruction.BuyTicket } & ParsedBuyTicketInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.BuyTickets } & ParsedBuyTicketsInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.CancelBlackjackTable } & ParsedCancelBlackjackTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.CancelMatch } & ParsedCancelMatchInstruction<TProgram>)
@@ -1347,10 +1385,8 @@ export type ParsedSoluckyInstruction<TProgram extends string = 'JCupk8SMKzCzApb7
   | ({ instructionType: SoluckyInstruction.CloseMatch } & ParsedCloseMatchInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.ClosePokerTable } & ParsedClosePokerTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.CloseRound } & ParsedCloseRoundInstruction<TProgram>)
-  | ({ instructionType: SoluckyInstruction.CloseSession } & ParsedCloseSessionInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.CloseTable } & ParsedCloseTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.CloseTicket } & ParsedCloseTicketInstruction<TProgram>)
-  | ({ instructionType: SoluckyInstruction.CollectFee } & ParsedCollectFeeInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.DealMatch } & ParsedDealMatchInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.DealTable } & ParsedDealTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.DrawRound } & ParsedDrawRoundInstruction<TProgram>)
@@ -1367,7 +1403,6 @@ export type ParsedSoluckyInstruction<TProgram extends string = 'JCupk8SMKzCzApb7
   | ({ instructionType: SoluckyInstruction.OpenBlackjackTable } & ParsedOpenBlackjackTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.OpenMatch } & ParsedOpenMatchInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.OpenPokerTable } & ParsedOpenPokerTableInstruction<TProgram>)
-  | ({ instructionType: SoluckyInstruction.OpenSession } & ParsedOpenSessionInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.OpenTable } & ParsedOpenTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.PlaceBets } & ParsedPlaceBetsInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.PlayMove } & ParsedPlayMoveInstruction<TProgram>)
@@ -1376,7 +1411,10 @@ export type ParsedSoluckyInstruction<TProgram extends string = 'JCupk8SMKzCzApb7
   | ({ instructionType: SoluckyInstruction.RefundPokerTable } & ParsedRefundPokerTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.ReleaseUsername } & ParsedReleaseUsernameInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.ResignMatch } & ParsedResignMatchInstruction<TProgram>)
+  | ({ instructionType: SoluckyInstruction.SellChips } & ParsedSellChipsInstruction<TProgram>)
+  | ({ instructionType: SoluckyInstruction.SetCashier } & ParsedSetCashierInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.SetDealer } & ParsedSetDealerInstruction<TProgram>)
+  | ({ instructionType: SoluckyInstruction.SetDelegate } & ParsedSetDelegateInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.SetGame } & ParsedSetGameInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.SettleBlackjackTable } & ParsedSettleBlackjackTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.SettleMatch } & ParsedSettleMatchInstruction<TProgram>)
@@ -1384,20 +1422,21 @@ export type ParsedSoluckyInstruction<TProgram extends string = 'JCupk8SMKzCzApb7
   | ({ instructionType: SoluckyInstruction.StartBlackjackTable } & ParsedStartBlackjackTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.StartPokerTable } & ParsedStartPokerTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.StartTable } & ParsedStartTableInstruction<TProgram>)
-  | ({ instructionType: SoluckyInstruction.UpdateConfig } & ParsedUpdateConfigInstruction<TProgram>);
+  | ({ instructionType: SoluckyInstruction.UpdateConfig } & ParsedUpdateConfigInstruction<TProgram>)
+  | ({ instructionType: SoluckyInstruction.WithdrawCashier } & ParsedWithdrawCashierInstruction<TProgram>);
 
 export function parseSoluckyInstruction<TProgram extends string>(
   instruction: Instruction<TProgram> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedSoluckyInstruction<TProgram> {
   const instructionType = identifySoluckyInstruction(instruction);
   switch (instructionType) {
+    case SoluckyInstruction.BuyChips: {
+      assertIsInstructionWithAccounts(instruction);
+      return { instructionType: SoluckyInstruction.BuyChips, ...parseBuyChipsInstruction(instruction) };
+    }
     case SoluckyInstruction.BuyPokerChips: {
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.BuyPokerChips, ...parseBuyPokerChipsInstruction(instruction) };
-    }
-    case SoluckyInstruction.BuyTicket: {
-      assertIsInstructionWithAccounts(instruction);
-      return { instructionType: SoluckyInstruction.BuyTicket, ...parseBuyTicketInstruction(instruction) };
     }
     case SoluckyInstruction.BuyTickets: {
       assertIsInstructionWithAccounts(instruction);
@@ -1461,10 +1500,6 @@ export function parseSoluckyInstruction<TProgram extends string>(
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.CloseRound, ...parseCloseRoundInstruction(instruction) };
     }
-    case SoluckyInstruction.CloseSession: {
-      assertIsInstructionWithAccounts(instruction);
-      return { instructionType: SoluckyInstruction.CloseSession, ...parseCloseSessionInstruction(instruction) };
-    }
     case SoluckyInstruction.CloseTable: {
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.CloseTable, ...parseCloseTableInstruction(instruction) };
@@ -1472,10 +1507,6 @@ export function parseSoluckyInstruction<TProgram extends string>(
     case SoluckyInstruction.CloseTicket: {
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.CloseTicket, ...parseCloseTicketInstruction(instruction) };
-    }
-    case SoluckyInstruction.CollectFee: {
-      assertIsInstructionWithAccounts(instruction);
-      return { instructionType: SoluckyInstruction.CollectFee, ...parseCollectFeeInstruction(instruction) };
     }
     case SoluckyInstruction.DealMatch: {
       assertIsInstructionWithAccounts(instruction);
@@ -1550,10 +1581,6 @@ export function parseSoluckyInstruction<TProgram extends string>(
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.OpenPokerTable, ...parseOpenPokerTableInstruction(instruction) };
     }
-    case SoluckyInstruction.OpenSession: {
-      assertIsInstructionWithAccounts(instruction);
-      return { instructionType: SoluckyInstruction.OpenSession, ...parseOpenSessionInstruction(instruction) };
-    }
     case SoluckyInstruction.OpenTable: {
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.OpenTable, ...parseOpenTableInstruction(instruction) };
@@ -1589,9 +1616,21 @@ export function parseSoluckyInstruction<TProgram extends string>(
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.ResignMatch, ...parseResignMatchInstruction(instruction) };
     }
+    case SoluckyInstruction.SellChips: {
+      assertIsInstructionWithAccounts(instruction);
+      return { instructionType: SoluckyInstruction.SellChips, ...parseSellChipsInstruction(instruction) };
+    }
+    case SoluckyInstruction.SetCashier: {
+      assertIsInstructionWithAccounts(instruction);
+      return { instructionType: SoluckyInstruction.SetCashier, ...parseSetCashierInstruction(instruction) };
+    }
     case SoluckyInstruction.SetDealer: {
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.SetDealer, ...parseSetDealerInstruction(instruction) };
+    }
+    case SoluckyInstruction.SetDelegate: {
+      assertIsInstructionWithAccounts(instruction);
+      return { instructionType: SoluckyInstruction.SetDelegate, ...parseSetDelegateInstruction(instruction) };
     }
     case SoluckyInstruction.SetGame: {
       assertIsInstructionWithAccounts(instruction);
@@ -1631,6 +1670,10 @@ export function parseSoluckyInstruction<TProgram extends string>(
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.UpdateConfig, ...parseUpdateConfigInstruction(instruction) };
     }
+    case SoluckyInstruction.WithdrawCashier: {
+      assertIsInstructionWithAccounts(instruction);
+      return { instructionType: SoluckyInstruction.WithdrawCashier, ...parseWithdrawCashierInstruction(instruction) };
+    }
     default:
       throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__UNRECOGNIZED_INSTRUCTION_TYPE, {
         instructionType: instructionType as string,
@@ -1651,43 +1694,44 @@ export type SoluckyPlugin = {
 export type SoluckyPluginAccounts = {
   bet: ReturnType<typeof getBetCodec> & SelfFetchFunctions<BetArgs, Bet>;
   blackjackTable: ReturnType<typeof getBlackjackTableCodec> & SelfFetchFunctions<BlackjackTableArgs, BlackjackTable>;
+  cashier: ReturnType<typeof getCashierCodec> & SelfFetchFunctions<CashierArgs, Cashier>;
   config: ReturnType<typeof getConfigCodec> & SelfFetchFunctions<ConfigArgs, Config>;
   dealer: ReturnType<typeof getDealerCodec> & SelfFetchFunctions<DealerArgs, Dealer>;
   game: ReturnType<typeof getGameCodec> & SelfFetchFunctions<GameArgs, Game>;
   match: ReturnType<typeof getMatchCodec> & SelfFetchFunctions<MatchArgs, Match>;
   pokerTable: ReturnType<typeof getPokerTableCodec> & SelfFetchFunctions<PokerTableArgs, PokerTable>;
+  purse: ReturnType<typeof getPurseCodec> & SelfFetchFunctions<PurseArgs, Purse>;
   round: ReturnType<typeof getRoundCodec> & SelfFetchFunctions<RoundArgs, Round>;
-  session: ReturnType<typeof getSessionCodec> & SelfFetchFunctions<SessionArgs, Session>;
   table: ReturnType<typeof getTableCodec> & SelfFetchFunctions<TableArgs, Table>;
   ticket: ReturnType<typeof getTicketCodec> & SelfFetchFunctions<TicketArgs, Ticket>;
   username: ReturnType<typeof getUsernameCodec> & SelfFetchFunctions<UsernameArgs, Username>;
 };
 
 export type SoluckyPluginInstructions = {
+  buyChips: (
+    input: BuyChipsAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getBuyChipsInstructionAsync> & SelfPlanAndSendFunctions;
   buyPokerChips: (
     input: BuyPokerChipsAsyncInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getBuyPokerChipsInstructionAsync> & SelfPlanAndSendFunctions;
-  buyTicket: (
-    input: BuyTicketAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getBuyTicketInstructionAsync> & SelfPlanAndSendFunctions;
   buyTickets: (
     input: BuyTicketsAsyncInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getBuyTicketsInstructionAsync> & SelfPlanAndSendFunctions;
   cancelBlackjackTable: (
-    input: CancelBlackjackTableInput,
+    input: CancelBlackjackTableAsyncInput,
     config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getCancelBlackjackTableInstruction> & SelfPlanAndSendFunctions;
+  ) => ReturnType<typeof getCancelBlackjackTableInstructionAsync> & SelfPlanAndSendFunctions;
   cancelMatch: (
-    input: CancelMatchInput,
+    input: CancelMatchAsyncInput,
     config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getCancelMatchInstruction> & SelfPlanAndSendFunctions;
+  ) => ReturnType<typeof getCancelMatchInstructionAsync> & SelfPlanAndSendFunctions;
   cancelPokerTable: (
-    input: CancelPokerTableInput,
+    input: CancelPokerTableAsyncInput,
     config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getCancelPokerTableInstruction> & SelfPlanAndSendFunctions;
+  ) => ReturnType<typeof getCancelPokerTableInstructionAsync> & SelfPlanAndSendFunctions;
   cancelTable: (
     input: CancelTableAsyncInput,
     config?: { programAddress?: Address | HasAddress },
@@ -1728,22 +1772,14 @@ export type SoluckyPluginInstructions = {
     input: CloseRoundInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCloseRoundInstruction> & SelfPlanAndSendFunctions;
-  closeSession: (
-    input: CloseSessionAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getCloseSessionInstructionAsync> & SelfPlanAndSendFunctions;
   closeTable: (
     input: CloseTableAsyncInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getCloseTableInstructionAsync> & SelfPlanAndSendFunctions;
   closeTicket: (
-    input: CloseTicketInput,
+    input: CloseTicketAsyncInput,
     config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getCloseTicketInstruction> & SelfPlanAndSendFunctions;
-  collectFee: (
-    input: CollectFeeAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getCollectFeeInstructionAsync> & SelfPlanAndSendFunctions;
+  ) => ReturnType<typeof getCloseTicketInstructionAsync> & SelfPlanAndSendFunctions;
   dealMatch: (
     input: DealMatchInput,
     config?: { programAddress?: Address | HasAddress },
@@ -1808,10 +1844,6 @@ export type SoluckyPluginInstructions = {
     input: OpenPokerTableAsyncInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getOpenPokerTableInstructionAsync> & SelfPlanAndSendFunctions;
-  openSession: (
-    input: OpenSessionAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getOpenSessionInstructionAsync> & SelfPlanAndSendFunctions;
   openTable: (
     input: OpenTableAsyncInput,
     config?: { programAddress?: Address | HasAddress },
@@ -1825,9 +1857,9 @@ export type SoluckyPluginInstructions = {
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getPlayMoveInstruction> & SelfPlanAndSendFunctions;
   pruneRound: (
-    input: PruneRoundInput,
+    input: PruneRoundAsyncInput,
     config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getPruneRoundInstruction> & SelfPlanAndSendFunctions;
+  ) => ReturnType<typeof getPruneRoundInstructionAsync> & SelfPlanAndSendFunctions;
   refundBlackjackTable: (
     input: RefundBlackjackTableInput,
     config?: { programAddress?: Address | HasAddress },
@@ -1844,10 +1876,22 @@ export type SoluckyPluginInstructions = {
     input: ResignMatchInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getResignMatchInstruction> & SelfPlanAndSendFunctions;
+  sellChips: (
+    input: SellChipsAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getSellChipsInstructionAsync> & SelfPlanAndSendFunctions;
+  setCashier: (
+    input: SetCashierAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getSetCashierInstructionAsync> & SelfPlanAndSendFunctions;
   setDealer: (
     input: SetDealerAsyncInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getSetDealerInstructionAsync> & SelfPlanAndSendFunctions;
+  setDelegate: (
+    input: SetDelegateAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getSetDelegateInstructionAsync> & SelfPlanAndSendFunctions;
   setGame: (
     input: SetGameAsyncInput,
     config?: { programAddress?: Address | HasAddress },
@@ -1880,21 +1924,26 @@ export type SoluckyPluginInstructions = {
     input: UpdateConfigAsyncInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getUpdateConfigInstructionAsync> & SelfPlanAndSendFunctions;
+  withdrawCashier: (
+    input: WithdrawCashierAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getWithdrawCashierInstructionAsync> & SelfPlanAndSendFunctions;
 };
 
 export type SoluckyPluginPdas = {
   config: typeof findConfigPda;
+  cashier: typeof findCashierPda;
+  purse: typeof findPursePda;
   game: typeof findGamePda;
   round: typeof findRoundPda;
+  username: typeof findUsernamePda;
+  dealer: typeof findDealerPda;
   ticket: typeof findTicketPda;
   bet: typeof findBetPda;
-  username: typeof findUsernamePda;
-  session: typeof findSessionPda;
-  blackjackTable: typeof findBlackjackTablePda;
+  table: typeof findTablePda;
   queensMatch: typeof findQueensMatchPda;
   pokerTable: typeof findPokerTablePda;
-  table: typeof findTablePda;
-  dealer: typeof findDealerPda;
+  blackjackTable: typeof findBlackjackTablePda;
 };
 
 export type SoluckyPluginRequirements = ClientWithRpc<GetAccountInfoApi & GetMultipleAccountsApi> &
@@ -1908,29 +1957,30 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
         accounts: {
           bet: addSelfFetchFunctions(client, getBetCodec()),
           blackjackTable: addSelfFetchFunctions(client, getBlackjackTableCodec()),
+          cashier: addSelfFetchFunctions(client, getCashierCodec()),
           config: addSelfFetchFunctions(client, getConfigCodec()),
           dealer: addSelfFetchFunctions(client, getDealerCodec()),
           game: addSelfFetchFunctions(client, getGameCodec()),
           match: addSelfFetchFunctions(client, getMatchCodec()),
           pokerTable: addSelfFetchFunctions(client, getPokerTableCodec()),
+          purse: addSelfFetchFunctions(client, getPurseCodec()),
           round: addSelfFetchFunctions(client, getRoundCodec()),
-          session: addSelfFetchFunctions(client, getSessionCodec()),
           table: addSelfFetchFunctions(client, getTableCodec()),
           ticket: addSelfFetchFunctions(client, getTicketCodec()),
           username: addSelfFetchFunctions(client, getUsernameCodec()),
         },
         instructions: {
+          buyChips: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getBuyChipsInstructionAsync(input, {
+                programAddress: instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
           buyPokerChips: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
               getBuyPokerChipsInstructionAsync(input, {
-                programAddress: instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          buyTicket: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getBuyTicketInstructionAsync(input, {
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
@@ -1944,21 +1994,21 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
           cancelBlackjackTable: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCancelBlackjackTableInstruction(input, {
+              getCancelBlackjackTableInstructionAsync(input, {
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
           cancelMatch: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCancelMatchInstruction(input, {
+              getCancelMatchInstructionAsync(input, {
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
           cancelPokerTable: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCancelPokerTableInstruction(input, {
+              getCancelPokerTableInstructionAsync(input, {
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
@@ -2032,13 +2082,6 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
-          closeSession: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getCloseSessionInstructionAsync(input, {
-                programAddress: instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
           closeTable: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
@@ -2049,14 +2092,7 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
           closeTicket: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
-              getCloseTicketInstruction(input, {
-                programAddress: instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          collectFee: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getCollectFeeInstructionAsync(input, {
+              getCloseTicketInstructionAsync(input, {
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
@@ -2172,13 +2208,6 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
-          openSession: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getOpenSessionInstructionAsync(input, {
-                programAddress: instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
           openTable: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
@@ -2203,7 +2232,7 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
           pruneRound: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
-              getPruneRoundInstruction(input, {
+              getPruneRoundInstructionAsync(input, {
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
@@ -2235,10 +2264,31 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
+          sellChips: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getSellChipsInstructionAsync(input, {
+                programAddress: instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
+          setCashier: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getSetCashierInstructionAsync(input, {
+                programAddress: instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
           setDealer: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
               getSetDealerInstructionAsync(input, {
+                programAddress: instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
+          setDelegate: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getSetDelegateInstructionAsync(input, {
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
@@ -2298,30 +2348,39 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
+          withdrawCashier: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getWithdrawCashierInstructionAsync(input, {
+                programAddress: instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
         },
         pdas: {
           config: (pdaConfig) => findConfigPda({ programAddress: pdaConfig?.programAddress ?? config.programAddress }),
+          cashier: (pdaConfig) =>
+            findCashierPda({ programAddress: pdaConfig?.programAddress ?? config.programAddress }),
+          purse: (seeds, pdaConfig) =>
+            findPursePda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
           game: (seeds, pdaConfig) =>
             findGamePda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
           round: (seeds, pdaConfig) =>
             findRoundPda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
+          username: (seeds, pdaConfig) =>
+            findUsernamePda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
+          dealer: (pdaConfig) => findDealerPda({ programAddress: pdaConfig?.programAddress ?? config.programAddress }),
           ticket: (seeds, pdaConfig) =>
             findTicketPda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
           bet: (seeds, pdaConfig) =>
             findBetPda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
-          username: (seeds, pdaConfig) =>
-            findUsernamePda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
-          session: (seeds, pdaConfig) =>
-            findSessionPda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
-          blackjackTable: (seeds, pdaConfig) =>
-            findBlackjackTablePda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
+          table: (seeds, pdaConfig) =>
+            findTablePda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
           queensMatch: (seeds, pdaConfig) =>
             findQueensMatchPda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
           pokerTable: (seeds, pdaConfig) =>
             findPokerTablePda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
-          table: (seeds, pdaConfig) =>
-            findTablePda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
-          dealer: (pdaConfig) => findDealerPda({ programAddress: pdaConfig?.programAddress ?? config.programAddress }),
+          blackjackTable: (seeds, pdaConfig) =>
+            findBlackjackTablePda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
         },
         identifyAccount: identifySoluckyAccount,
         identifyInstruction: identifySoluckyInstruction,

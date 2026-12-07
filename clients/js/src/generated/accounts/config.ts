@@ -54,7 +54,7 @@ export function getConfigDiscriminatorBytes(): ReadonlyUint8Array {
 export type Config = {
   discriminator: ReadonlyUint8Array;
   authority: Address;
-  /** Receives the house fees through `collect_fee`. */
+  /** Receives what the authority withdraws from the cashier. */
   treasury: Address;
   /**
    * Highest number a ticket can carry (inclusive), in every game. Changes
@@ -72,7 +72,7 @@ export type Config = {
 
 export type ConfigArgs = {
   authority: Address | HasAddress;
-  /** Receives the house fees through `collect_fee`. */
+  /** Receives what the authority withdraws from the cashier. */
   treasury: Address | HasAddress;
   /**
    * Highest number a ticket can carry (inclusive), in every game. Changes

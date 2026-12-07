@@ -35,5 +35,6 @@ jobs:
         env:
           SOLANA_RPC_URL: ${{ vars.SOLANA_RPC_URL }}
           SOLANA_AUTH_TOKEN: ${{ secrets.SOLANA_AUTH_TOKEN }}
+          SOLUCKY_PROGRAM_ID: ${{ vars.SOLUCKY_PROGRAM_ID }}
           SOLUCKY_CRANK: ${{ vars.SOLUCKY_CRANK }}
           ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}

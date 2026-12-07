@@ -11,7 +11,7 @@ use crate::{
 #[derive(InitSpace)]
 pub struct Config {
     pub authority: Pubkey,
-    /// Receives the house fees through `collect_fee`.
+    /// Receives what the authority withdraws from the cashier.
     pub treasury: Pubkey,
     /// Highest number a ticket can carry (inclusive), in every game. Changes
     /// only apply to rounds opened afterwards.
@@ -29,18 +29,19 @@ pub struct Config {
 #[derive(InitSpace)]
 pub struct Game {
     pub kind: u8,
-    /// Price of one ticket, in lamports.
+    /// Price of one ticket, in chips.
     pub ticket_price: u64,
     /// House fee, in basis points of the pot. Capped at `MAX_FEE_BPS`.
     pub fee_bps: u16,
-    /// Lamports left over by the last draw, held by this account on top of
-    /// its rent. They join the pot of the next round drawn. The roulette's is
-    /// its weekly pot: every round leaves it what the winners and the fee
-    /// don't take, a weekend draw can pay 90% of it, it pays the rent of the
-    /// rounds it opens, and gets that rent back when they are pruned.
+    /// Chips left over by the last draw. They join the pot of the next round
+    /// drawn. The roulette's is its weekly pot: every round leaves it what
+    /// the winners and the fee don't take, and a weekend draw can pay 90% of
+    /// it.
     pub carry: u64,
     /// Guess only: the number of the round on sale.
     pub current_round: u32,
+    /// The bonus chips in `carry`.
+    pub carry_bonus: u64,
     pub bump: u8,
 }
 
@@ -54,12 +55,13 @@ pub enum RoundStatus {
     Closed,
     /// The winner is known; waiting for the prize to be paid.
     Drawn,
-    /// The winner was paid. The fee may still be waiting for `collect_fee`.
+    /// The winner was paid.
     Settled,
 }
 
-/// One round of a game. The account holds the pot itself, on top of its
-/// rent-exempt balance, and stays on-chain as the round's public record.
+/// One round of a game. Its pot is counted in chips, taken from the players'
+/// purses; the account only holds its rent, which the cashier fronts, and
+/// stays on-chain as the round's public record.
 ///
 /// Daily and hourly rounds are followed in the same account by the sorted
 /// list of their numbers, 4 bytes (u32 LE) each, so the draw can find the
@@ -79,7 +81,7 @@ pub struct Round {
     pub fee_bps: u16,
     pub max_number: u32,
     pub ticket_count: u32,
-    /// Lamports collected from tickets, plus the carry joined at the draw.
+    /// Chips staked, plus the carry joined at the draw.
     pub pot: u64,
     /// Rolling SHA-256 of every purchase in the round (for `GUESS`, of every
     /// purchase made while no guesses were waiting for a check).
@@ -108,7 +110,11 @@ pub struct Round {
     /// share of the weekly pot included.
     pub payout: u64,
     pub fee: u64,
-    pub fee_collected: bool,
+    /// The bonus chips in `pot`, and in each winner's `payout`: a pot pays in
+    /// its own mix, so bonus chips only turn into chips by beating someone
+    /// else's.
+    pub bonus: u64,
+    pub payout_bonus: u64,
     pub bump: u8,
 }
 
@@ -139,7 +145,7 @@ pub struct Ticket {
     pub bump: u8,
 }
 
-/// Roulette: `stake` lamports on each number whose bit is set in `mask`
+/// Roulette: `stake` chips on each number whose bit is set in `mask`
 /// (bit `n` is number `n`). A number, a section and a colour are all one of
 /// these.
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug)]
@@ -150,7 +156,7 @@ pub struct Stake {
 
 /// A player's stakes in one roulette round, by number. The closest number
 /// with a stake wins; on it, the highest stake takes the prize, and equal
-/// highest stakes split it. Closing it gives its rent back to its owner:
+/// highest stakes split it. Closing it gives its rent back to the cashier:
 /// `claim_bet` for a winner, `close_bet` for the others. `round` is at 8 and
 /// `owner` at 40, for filters.
 #[account]
@@ -164,20 +170,61 @@ pub struct Bet {
     pub bump: u8,
 }
 
-/// A quick-buy session: lets a key the owner's browser keeps buy tickets for
-/// the owner without asking the owner's wallet each time. The budget is the
-/// lamports this account holds above its rent. The key can only spend it on
-/// tickets owned by the owner, and closing the session, which the owner or
-/// the key can do, sends every lamport back to the owner.
+/// The house's cashier: sells chips for SOL at Pyth's SOL/USD price and buys
+/// them back, less `SELL_FEE_BPS`. Its lamports above rent back the chips,
+/// and it fronts the rent of every account a game opens, which comes back
+/// when the account closes.
 #[account]
 #[derive(InitSpace)]
-pub struct Session {
-    pub owner: Pubkey,
-    /// The key that signs purchases paid from this session.
-    pub delegate: Pubkey,
-    /// Purchases stop at this time (cluster clock, Unix seconds).
-    pub expires_at: i64,
+pub struct Cashier {
+    /// The chests on sale: bit `i` is `CHEST_CHIPS[i]`.
+    pub chests: u8,
     pub bump: u8,
+}
+
+/// A player's chips. `chips` play every game and can be sold; `bonus`, the
+/// discount part of a chest, only plays the house games (the lotteries, Guess
+/// and the roulette) and is never sold. A browser key the owner approves,
+/// `delegate`, can play them until `expires_at` without asking the wallet;
+/// only the owner can sell. `owner` is at 8, for filters.
+#[account]
+#[derive(InitSpace)]
+pub struct Purse {
+    pub owner: Pubkey,
+    pub delegate: Pubkey,
+    /// The delegate stops at this time (cluster clock, Unix seconds).
+    pub expires_at: i64,
+    pub chips: u64,
+    pub bonus: u64,
+    pub bump: u8,
+}
+
+impl Purse {
+    /// Whether `key` may play these chips now: the owner, or its delegate
+    /// until it expires.
+    pub fn check_player(&self, key: &Pubkey, now: i64) -> Result<()> {
+        if *key == self.owner {
+            return Ok(());
+        }
+        require_keys_eq!(*key, self.delegate, SoluckyError::NotSessionKey);
+        require!(now < self.expires_at, SoluckyError::SessionExpired);
+        Ok(())
+    }
+
+    /// Takes `amount` chips, the bonus ones first where they play. Returns
+    /// how many of them were bonus.
+    pub fn spend(&mut self, amount: u64, with_bonus: bool) -> Result<u64> {
+        let bonus = if with_bonus {
+            self.bonus.min(amount)
+        } else {
+            0
+        };
+        let chips = amount - bonus;
+        require!(self.chips >= chips, SoluckyError::NotEnoughChips);
+        self.chips -= chips;
+        self.bonus -= bonus;
+        Ok(bonus)
+    }
 }
 
 /// A player's username, minted on-chain: lowercase, and its address comes
@@ -223,16 +270,16 @@ pub enum Outcome {
 /// how many hands it plays. Players pay the entry for a seat on Player or
 /// Banker; the hand is dealt when every seat is taken or when the creator
 /// starts it, and the winning side shares the pot less the house's fee and
-/// the creator's royalty. The account holds the entries on top of its rent
-/// until the deal pays them out. Its fields are in a fixed order (`status`
-/// at 8, `creator` at 9) for the lobby's filters; new fields only go at the
-/// end.
+/// the creator's royalty. Entries and prizes are chips in the players'
+/// purses; the account only holds its rent, which the cashier fronts. Its
+/// fields are in a fixed order (`status` at 8, `creator` at 9) for the
+/// lobby's filters; new fields only go at the end.
 #[account]
 #[derive(InitSpace)]
 pub struct Table {
     pub status: TableStatus,
     pub creator: Pubkey,
-    /// What a seat costs each hand, in lamports.
+    /// What a seat costs each hand, in chips.
     pub entry: u64,
     /// The creator's own number for the table's address.
     pub nonce: u64,
@@ -263,10 +310,8 @@ pub struct Table {
     pub pot: u64,
     /// What each winner of the last hand got, or the entry back on a tie.
     pub payout: u64,
-    /// The house's take of every hand, waiting for the close.
+    /// The house's take of every hand.
     pub fee: u64,
-    /// Royalties that could not open the creator's wallet: the close sends them.
-    pub royalty: u64,
     pub dealt_at: i64,
     pub bump: u8,
 }
@@ -317,7 +362,7 @@ pub enum MatchStatus {
     Playing,
     /// Decided; waiting for `settle_match` to pay.
     Over,
-    /// Paid. The fee waits for `close_match`.
+    /// Paid.
     Settled,
 }
 
@@ -358,11 +403,11 @@ pub enum EndReason {
     MoveCap,
 }
 
-/// A match of Queens between two players, for the same stake each. The
-/// account holds the stakes on top of its rent until `settle_match` pays
-/// them out, then the house fee until `close_match`. Its fields are in a
-/// fixed order (`status` at 8, the tiers at 9 and 10, the players at 11 and
-/// 43) for the lobby's filters; new fields only go at the end.
+/// A match of Queens between two players, for the same stake each, in chips
+/// from their purses; `settle_match` pays them out. The account only holds
+/// its rent, which the cashier fronts. Its fields are in a fixed order
+/// (`status` at 8, the tiers at 9 and 10, the players at 11 and 43) for the
+/// lobby's filters; new fields only go at the end.
 #[account]
 #[derive(InitSpace)]
 pub struct Match {
@@ -379,7 +424,7 @@ pub struct Match {
     pub delegates: [Pubkey; 2],
     /// The opener's own number for the match's address.
     pub nonce: u64,
-    /// Each player's stake, in lamports, and the game's fee when the match opened.
+    /// Each player's stake, in chips, and the game's fee when the match opened.
     pub stake: u64,
     pub fee_bps: u16,
     /// While waiting: the last slot a second player can join at.
@@ -448,9 +493,10 @@ impl Match {
     }
 }
 
-/// The key that deals poker and reports each table's places. The config's
-/// authority sets it. It can start and settle tables, nothing else: it never
-/// holds a lamport of a table, and the shares it pays are the table's own.
+/// The key that deals poker and blackjack and reports each table's result.
+/// The config's authority sets it. It can start and settle tables, nothing
+/// else: it never holds a chip of a table, and the shares it pays are the
+/// table's own.
 #[account]
 #[derive(InitSpace)]
 pub struct Dealer {
@@ -459,7 +505,7 @@ pub struct Dealer {
 }
 
 /// A poker table's terms, set by its creator when it opens and never changed.
-/// Amounts in lamports, whole chips.
+/// Amounts in chips.
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace, Debug)]
 pub struct PokerTerms {
     /// Seats at the table: 2 to 9.
@@ -486,21 +532,22 @@ pub enum PokerStatus {
     Open,
     /// The dealer started it. It sells chips until late entry closes.
     Playing,
-    /// The places were paid. The house's take waits for `close_poker_table`.
+    /// The places were paid.
     Settled,
     /// Nobody settled it in time: every buy-in went back.
     Refunded,
 }
 
-/// A poker table: the account holds every buy-in on top of its rent until
-/// the dealer reports the places, then the house's take until it closes.
-/// Its fields are in a fixed order (`status` at 8, `creator` at 9) for the
-/// lobby's filters; new fields only go at the end.
+/// A poker table: it counts every buy-in, chips from the players' purses,
+/// until the dealer reports the places and the prizes go back to purses. The
+/// account only holds its rent, which the cashier fronts. Its fields are in a
+/// fixed order (`status` at 8, `creator` at 9) for the lobby's filters; new
+/// fields only go at the end.
 #[account]
 #[derive(InitSpace)]
 pub struct PokerTable {
     pub status: PokerStatus,
-    /// Who opened the table: paid its rent, and takes the royalty.
+    /// Who opened the table, and takes the royalty.
     pub creator: Pubkey,
     pub nonce: u64,
     pub terms: PokerTerms,
@@ -510,7 +557,7 @@ pub struct PokerTable {
     pub seated: u8,
     /// Each seat's player, or the default key if it is free.
     pub seats: [Pubkey; 9],
-    /// Lamports each seat paid for chips, all its buys together.
+    /// Chips each seat bought, all its buys together.
     pub paid: [u64; 9],
     /// Every buy-in: what the prizes, the royalty and the fee are taken from.
     pub pot: u64,
@@ -545,25 +592,25 @@ pub enum BlackjackStatus {
     Open,
     /// Every seat is taken and the dealer started it.
     Playing,
-    /// The winning side was paid. The house's take waits for
-    /// `close_blackjack_table`.
+    /// The winning side was paid.
     Settled,
     /// Nobody settled it in time: every entry went back.
     Refunded,
 }
 
-/// A blackjack table: the account holds every entry on top of its rent until
-/// the dealer reports the winning side, then the house's take until it
-/// closes. Its fields are in a fixed order (`status` at 8, `creator` at 9)
-/// for the lobby's filters; new fields only go at the end.
+/// A blackjack table: it counts every entry, chips from the players' purses,
+/// until the dealer reports the winning side and its players are paid. The
+/// account only holds its rent, which the cashier fronts. Its fields are in a
+/// fixed order (`status` at 8, `creator` at 9) for the lobby's filters; new
+/// fields only go at the end.
 #[account]
 #[derive(InitSpace)]
 pub struct BlackjackTable {
     pub status: BlackjackStatus,
-    /// Who opened the table: paid its rent, and takes a tenth of its pot.
+    /// Who opened the table, and takes a tenth of its pot.
     pub creator: Pubkey,
     pub nonce: u64,
-    /// Lamports every seat pays.
+    /// Chips every seat pays.
     pub entry: u64,
     /// Players on each side, 1 to 3: the first side has the first seats.
     pub sides: [u8; 2],

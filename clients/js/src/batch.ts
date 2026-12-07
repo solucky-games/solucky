@@ -6,7 +6,13 @@ import {
   type TransactionSigner,
 } from '@solana/kit';
 
-import { findRoundPda, findTicketPda, getBuyTicketsInstructionAsync, SOLUCKY_PROGRAM_ADDRESS } from './generated';
+import {
+  findPursePda,
+  findRoundPda,
+  findTicketPda,
+  getBuyTicketsInstructionAsync,
+  SOLUCKY_PROGRAM_ADDRESS,
+} from './generated';
 
 /**
  * Most numbers one `buy_tickets` transaction carries. Each number adds its
@@ -24,13 +30,14 @@ export function chunk<T>(list: readonly T[], size = MAX_TICKETS_PER_TRANSACTION)
 
 /**
  * A `buy_tickets` instruction with its ticket accounts, one per number, in
- * the same order. With `session`, `buyer` must be the session's key: the
- * session pays and its owner gets the tickets.
+ * the same order. `owner`'s purse pays and gets the tickets; `buyer` signs:
+ * the owner, or the browser key their purse lets play.
  */
 export async function getBuyTicketsWithTicketsInstruction(
   input: {
     buyer: TransactionSigner;
-    session?: Address;
+    /** Whose purse pays: the buyer's, unless the buyer is its browser key. */
+    owner?: Address;
     kind: number;
     period: number;
     numbers: readonly number[];
@@ -39,14 +46,17 @@ export async function getBuyTicketsWithTicketsInstruction(
   },
   { programAddress = SOLUCKY_PROGRAM_ADDRESS }: { programAddress?: Address } = {},
 ): Promise<Instruction> {
-  const [round] = await findRoundPda({ kind: input.kind, period: input.period }, { programAddress });
+  const [[round], [purse]] = await Promise.all([
+    findRoundPda({ kind: input.kind, period: input.period }, { programAddress }),
+    findPursePda({ owner: input.owner ?? input.buyer.address }, { programAddress }),
+  ]);
   const tickets = await Promise.all(
     input.numbers.map(async (number) => (await findTicketPda({ round, number }, { programAddress }))[0]),
   );
   const instruction = await getBuyTicketsInstructionAsync(
     {
       buyer: input.buyer,
-      session: input.session,
+      purse,
       round,
       kind: input.kind,
       period: input.period,

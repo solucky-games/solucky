@@ -35,6 +35,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from '@solana/kit/program-client-core';
+import { findCashierPda } from '../pdas';
 import { SOLUCKY_PROGRAM_ADDRESS } from '../programs';
 
 export const PRUNE_ROUND_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([224, 249, 204, 183, 225, 94, 52, 23]);
@@ -46,14 +47,14 @@ export function getPruneRoundDiscriminatorBytes(): ReadonlyUint8Array {
 export type PruneRoundInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
   TAccountRound extends string | AccountMeta<string> = string,
-  TAccountGame extends string | AccountMeta<string> = string,
+  TAccountCashier extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
       TAccountRound extends string ? WritableAccount<TAccountRound> : TAccountRound,
-      TAccountGame extends string ? WritableAccount<TAccountGame> : TAccountGame,
+      TAccountCashier extends string ? WritableAccount<TAccountCashier> : TAccountCashier,
       ...TRemainingAccounts,
     ]
   >;
@@ -80,25 +81,27 @@ export function getPruneRoundInstructionDataCodec(): FixedSizeCodec<
   return combineCodec(getPruneRoundInstructionDataEncoder(), getPruneRoundInstructionDataDecoder());
 }
 
-export type PruneRoundInput<
+export type PruneRoundAsyncInput<
   TAccountRound extends InstructionAccountInput = InstructionAccountInput,
-  TAccountGame extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
 > = {
   round: TAccountRound;
-  game: TAccountGame;
+  cashier?: TAccountCashier;
 };
 
-export function getPruneRoundInstruction<
+export async function getPruneRoundInstructionAsync<
   TAccountRound extends InstructionAccountInput,
-  TAccountGame extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: PruneRoundInput<TAccountRound, TAccountGame>,
+  input: PruneRoundAsyncInput<TAccountRound, TAccountCashier>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
-): PruneRoundInstruction<
-  TProgramAddress,
-  ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
-  ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>
+): Promise<
+  PruneRoundInstruction<
+    TProgramAddress,
+    ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
+  >
 > {
   // Program address.
   const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
@@ -110,18 +113,68 @@ export function getPruneRoundInstruction<
   // Original accounts.
   const originalAccounts = {
     round: { value: input.round ?? null, isSigner: false, isWritable: true },
-    game: { value: input.game ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
+  // Resolve default values.
+  if (!accounts.cashier.value) {
+    accounts.cashier.value = await findCashierPda({ programAddress });
+  }
+
   return Object.freeze({
-    accounts: [getAccountMeta('round', accounts.round), getAccountMeta('game', accounts.game)],
+    accounts: [getAccountMeta('round', accounts.round), getAccountMeta('cashier', accounts.cashier)],
     data: getPruneRoundInstructionDataEncoder().encode({}),
     programAddress,
   } as PruneRoundInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
-    ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
+  >);
+}
+
+export type PruneRoundInput<
+  TAccountRound extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
+> = {
+  round: TAccountRound;
+  cashier: TAccountCashier;
+};
+
+export function getPruneRoundInstruction<
+  TAccountRound extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
+  TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
+>(
+  input: PruneRoundInput<TAccountRound, TAccountCashier>,
+  config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
+): PruneRoundInstruction<
+  TProgramAddress,
+  ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
+  ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
+> {
+  // Program address.
+  const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
+  const programAddress = typeof programAddressInput === 'string' ? programAddressInput : programAddressInput.address;
+
+  // Account meta helper.
+  const getAccountMeta = getAccountMetaFactory(programAddress, 'programId');
+
+  // Original accounts.
+  const originalAccounts = {
+    round: { value: input.round ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
+  };
+  const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
+
+  return Object.freeze({
+    accounts: [getAccountMeta('round', accounts.round), getAccountMeta('cashier', accounts.cashier)],
+    data: getPruneRoundInstructionDataEncoder().encode({}),
+    programAddress,
+  } as PruneRoundInstruction<
+    TProgramAddress,
+    ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
   >);
 }
 
@@ -132,7 +185,7 @@ export type ParsedPruneRoundInstruction<
   programAddress: Address<TProgram>;
   accounts: {
     round: TAccountMetas[0];
-    game: TAccountMetas[1];
+    cashier: TAccountMetas[1];
   };
   data: PruneRoundInstructionData;
 };
@@ -154,7 +207,7 @@ export function parsePruneRoundInstruction<TProgram extends string, TAccountMeta
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: { round: getNextAccount(), game: getNextAccount() },
+    accounts: { round: getNextAccount(), cashier: getNextAccount() },
     data: getPruneRoundInstructionDataDecoder().decode(instruction.data),
   };
 }

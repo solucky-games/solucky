@@ -40,6 +40,8 @@ import { payer } from '@solana/kit-plugin-signer';
 import {
   BACCARAT,
   BLACKJACK,
+  DEFAULT_CHESTS,
+  MIN_TICKET_PRICE,
   POKER,
   QUEENS,
   findGamePda,
@@ -129,11 +131,11 @@ export type SoluckyClient = ReturnType<typeof clientFor>;
 const BPF_LOADER_UPGRADEABLE = address('BPFLoaderUpgradeab1e11111111111111111111111');
 
 /**
- * Creates the config and opens the four games, baccarat, Queens and poker at
- * one price (a ticket, baccarat's minimum stake, Queens' entry, poker's
- * lowest buy-in) and fee, in one
- * transaction. The
- * client's payer must be the program's upgrade authority.
+ * Creates the config, opens the cashier with its usual chests, and opens the
+ * games at one price in chips (a ticket, baccarat's minimum entry, Queens'
+ * entry, poker's lowest buy-in, blackjack's entry) and fee, the roulette's
+ * minimum stake at the lowest price, in one transaction. The client's payer
+ * must be the program's upgrade authority.
  */
 export async function initialize(
   client: SoluckyClient,
@@ -153,9 +155,15 @@ export async function initialize(
       programData,
       maxNumber: setup.maxNumber,
     }),
+    await ix.setCashier({ authority: client.payer, chests: DEFAULT_CHESTS }),
     ...(await Promise.all(
       [...GAMES, QUEENS, POKER].map((kind) =>
-        ix.setGame({ authority: client.payer, kind, ticketPrice: setup.ticketPrice, feeBps: setup.feeBps }),
+        ix.setGame({
+          authority: client.payer,
+          kind,
+          ticketPrice: kind === GameKind.Roulette ? MIN_TICKET_PRICE : setup.ticketPrice,
+          feeBps: setup.feeBps,
+        }),
       ),
     )),
     // Blackjack's and baccarat's house takes a tenth of a table's pot, whatever the other games' fee.

@@ -1,23 +1,20 @@
 //! Queens: a match between two players, from its opening to its payout. The
 //! rules of the board are in `crate::queens`.
 
-use anchor_lang::{
-    prelude::*,
-    system_program::{transfer, Transfer},
-};
+use anchor_lang::prelude::*;
 use solana_sha256_hasher::hashv;
 
 use crate::{
     constants::{
-        CONFIG_SEED, DRAW_DELAY_SLOTS, GAME_SEED, MATCH_SEED, PRUNE_DELAY_SECONDS, QUEENS,
-        QUEENS_CLOCKS, QUEENS_MAX_PLIES, QUEENS_STAKES, QUEENS_START_SLOTS, QUEENS_WAIT_SLOTS,
-        SLOT_HASHES_ID,
+        CASHIER_SEED, CONFIG_SEED, DRAW_DELAY_SLOTS, GAME_SEED, MATCH_SEED, PRUNE_DELAY_SECONDS,
+        QUEENS, QUEENS_CLOCKS, QUEENS_MAX_PLIES, QUEENS_STAKES, QUEENS_START_SLOTS,
+        QUEENS_WAIT_SLOTS, SLOT_HASHES_ID,
     },
     error::SoluckyError,
     events::{MatchDealt, MatchEnded, MatchJoined, MatchOpened},
     queens::{apply, can_mate, deal, is_legal, opens, standing, Standing, EMPTY},
-    state::{Config, EndReason, Game, Match, MatchResult, MatchStatus},
-    utils::{find_slot_hash, slot_hash_expired},
+    state::{Cashier, Config, EndReason, Game, Match, MatchResult, MatchStatus, Purse},
+    utils::{credit_purse, find_slot_hash, pay_from_cashier, slot_hash_expired},
 };
 
 fn pin(slot: u64) -> Result<u64> {
@@ -36,22 +33,29 @@ fn ended(key: Pubkey, game: &Match) {
     });
 }
 
-/// A player opens a match in one of the nine modes and stakes on it. The
-/// opener pays its rent and gets it back when the match closes.
+/// A player opens a match in one of the nine modes and stakes on it from
+/// their purse. The signer fronts the rent, which the cashier pays back and
+/// gets back when the match closes.
 #[derive(Accounts)]
 #[instruction(nonce: u64)]
 pub struct OpenMatch<'info> {
+    /// The purse's owner or its browser key.
     #[account(mut)]
-    pub opener: Signer<'info>,
+    pub signer: Signer<'info>,
+    /// The opener's chips.
+    #[account(mut)]
+    pub purse: Account<'info, Purse>,
+    #[account(mut, seeds = [CASHIER_SEED], bump = cashier.bump)]
+    pub cashier: Account<'info, Cashier>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Account<'info, Config>,
     #[account(seeds = [GAME_SEED, &[QUEENS]], bump = game.bump)]
     pub game: Account<'info, Game>,
     #[account(
         init,
-        payer = opener,
+        payer = signer,
         space = 8 + Match::INIT_SPACE,
-        seeds = [MATCH_SEED, opener.key().as_ref(), &nonce.to_le_bytes()],
+        seeds = [MATCH_SEED, purse.owner.as_ref(), &nonce.to_le_bytes()],
         bump
     )]
     pub queens_match: Account<'info, Match>,
@@ -67,6 +71,10 @@ pub fn handle_open_match(
     invited: Pubkey,
 ) -> Result<()> {
     require!(!ctx.accounts.config.paused, SoluckyError::Paused);
+    let clock = Clock::get()?;
+    ctx.accounts
+        .purse
+        .check_player(ctx.accounts.signer.key, clock.unix_timestamp)?;
     let multiple = QUEENS_STAKES
         .get(stake_tier as usize)
         .ok_or(SoluckyError::InvalidMode)?;
@@ -74,7 +82,7 @@ pub fn handle_open_match(
         (time_tier as usize) < QUEENS_CLOCKS.len(),
         SoluckyError::InvalidMode
     );
-    let opener = ctx.accounts.opener.key();
+    let opener = ctx.accounts.purse.owner;
     require!(invited != opener, SoluckyError::OwnMatch);
     // The pot is both stakes: it must fit, so the payout can never fail on it.
     let stake = ctx
@@ -95,7 +103,7 @@ pub fn handle_open_match(
         nonce,
         stake,
         fee_bps,
-        expires_slot: Clock::get()?.slot.saturating_add(QUEENS_WAIT_SLOTS),
+        expires_slot: clock.slot.saturating_add(QUEENS_WAIT_SLOTS),
         target_slot: 0,
         draw_slot: 0,
         slot_hash: [0; 32],
@@ -115,15 +123,11 @@ pub fn handle_open_match(
         bump: ctx.bumps.queens_match,
     });
 
-    transfer(
-        CpiContext::new(
-            System::id(),
-            Transfer {
-                from: ctx.accounts.opener.to_account_info(),
-                to: ctx.accounts.queens_match.to_account_info(),
-            },
-        ),
-        stake,
+    ctx.accounts.purse.spend(stake, false)?;
+    pay_from_cashier(
+        &ctx.accounts.cashier.to_account_info(),
+        &ctx.accounts.signer.to_account_info(),
+        Rent::get()?.minimum_balance(8 + Match::INIT_SPACE),
     )?;
 
     emit!(MatchOpened {
@@ -136,14 +140,17 @@ pub fn handle_open_match(
     Ok(())
 }
 
-/// A second player takes the other seat with the same stake, and pins the
-/// slot whose hash, unknown to everyone now, will deal the match. `stake` and
-/// `fee_bps` are what the joiner saw: a match cancelled and opened again at
-/// the same address with other terms is refused.
+/// A second player takes the other seat with the same stake, from their
+/// purse, and pins the slot whose hash, unknown to everyone now, will deal
+/// the match. `stake` and `fee_bps` are what the joiner saw: a match
+/// cancelled and opened again at the same address with other terms is
+/// refused.
 #[derive(Accounts)]
 pub struct JoinMatch<'info> {
+    /// The purse's owner or its browser key.
+    pub signer: Signer<'info>,
     #[account(mut)]
-    pub joiner: Signer<'info>,
+    pub purse: Account<'info, Purse>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Account<'info, Config>,
     #[account(
@@ -153,7 +160,6 @@ pub struct JoinMatch<'info> {
         constraint = queens_match.status == MatchStatus::Waiting @ SoluckyError::MatchNotWaiting
     )]
     pub queens_match: Account<'info, Match>,
-    pub system_program: Program<'info, System>,
 }
 
 pub fn handle_join_match(
@@ -163,8 +169,12 @@ pub fn handle_join_match(
     fee_bps: u16,
 ) -> Result<()> {
     require!(!ctx.accounts.config.paused, SoluckyError::Paused);
-    let slot = Clock::get()?.slot;
-    let joiner = ctx.accounts.joiner.key();
+    let clock = Clock::get()?;
+    let slot = clock.slot;
+    ctx.accounts
+        .purse
+        .check_player(ctx.accounts.signer.key, clock.unix_timestamp)?;
+    let joiner = ctx.accounts.purse.owner;
     let game = &ctx.accounts.queens_match;
     // An opener who went away must not be sat down to lose on time.
     require!(slot <= game.expires_slot, SoluckyError::MatchExpired);
@@ -183,17 +193,7 @@ pub fn handle_join_match(
         SoluckyError::OwnMatch
     );
     require!(delegate != Pubkey::default(), SoluckyError::OwnMatch);
-
-    transfer(
-        CpiContext::new(
-            System::id(),
-            Transfer {
-                from: ctx.accounts.joiner.to_account_info(),
-                to: ctx.accounts.queens_match.to_account_info(),
-            },
-        ),
-        stake,
-    )?;
+    ctx.accounts.purse.spend(stake, false)?;
 
     let game = &mut ctx.accounts.queens_match;
     game.players[1] = joiner;
@@ -251,23 +251,25 @@ pub fn handle_keep_match(ctx: Context<SeatAction>) -> Result<()> {
     Ok(())
 }
 
-/// A match nobody joined goes back to its opener, stake and rent: on the
-/// opener's word (wallet or browser key) at any time, on anyone's once it
-/// expired. Open during a pause too.
+/// A match nobody joined gives its stake back to its opener's purse and its
+/// rent to the cashier: on the opener's word (wallet or browser key) at any
+/// time, on anyone's once it expired. Open during a pause too.
 #[derive(Accounts)]
 pub struct CancelMatch<'info> {
     pub signer: Signer<'info>,
     #[account(
         mut,
-        close = opener,
+        close = cashier,
         seeds = [MATCH_SEED, queens_match.players[0].as_ref(), &queens_match.nonce.to_le_bytes()],
         bump = queens_match.bump,
         constraint = queens_match.status == MatchStatus::Waiting @ SoluckyError::MatchNotWaiting
     )]
     pub queens_match: Account<'info, Match>,
-    /// CHECK: the match's opener, who gets the stake and the rent back.
-    #[account(mut, address = queens_match.players[0])]
-    pub opener: UncheckedAccount<'info>,
+    /// CHECK: the opener's purse, checked when it is paid.
+    #[account(mut)]
+    pub opener_purse: UncheckedAccount<'info>,
+    #[account(mut, seeds = [CASHIER_SEED], bump = cashier.bump)]
+    pub cashier: Account<'info, Cashier>,
 }
 
 pub fn handle_cancel_match(ctx: Context<CancelMatch>) -> Result<()> {
@@ -279,7 +281,7 @@ pub fn handle_cancel_match(ctx: Context<CancelMatch>) -> Result<()> {
             || Clock::get()?.slot > game.expires_slot,
         SoluckyError::MatchStillWaiting
     );
-    Ok(())
+    credit_purse(&ctx.accounts.opener_purse, &game.players[0], game.stake, 0)
 }
 
 /// Anyone deals a joined match once its pinned slot has passed. If nobody
@@ -458,8 +460,8 @@ pub fn handle_claim_timeout(ctx: Context<ClaimTimeout>) -> Result<()> {
     Ok(())
 }
 
-/// Anyone pays a finished match: the winner both stakes less the fee, or
-/// each player their stake on a draw.
+/// Anyone pays a finished match into the players' purses: the winner both
+/// stakes less the fee, or each player their stake on a draw.
 #[derive(Accounts)]
 pub struct SettleMatch<'info> {
     #[account(
@@ -469,17 +471,16 @@ pub struct SettleMatch<'info> {
         constraint = queens_match.status == MatchStatus::Over @ SoluckyError::MatchNotOver
     )]
     pub queens_match: Account<'info, Match>,
-    /// CHECK: the match's opener, paid on a win or a draw.
-    #[account(mut, address = queens_match.players[0])]
-    pub opener: UncheckedAccount<'info>,
-    /// CHECK: the match's joiner, paid on a win or a draw.
-    #[account(mut, address = queens_match.players[1])]
-    pub joiner: UncheckedAccount<'info>,
+    /// CHECK: the opener's purse, checked when it is paid.
+    #[account(mut)]
+    pub opener_purse: UncheckedAccount<'info>,
+    /// CHECK: the joiner's purse, checked when it is paid.
+    #[account(mut)]
+    pub joiner_purse: UncheckedAccount<'info>,
 }
 
 pub fn handle_settle_match(ctx: Context<SettleMatch>) -> Result<()> {
     let game = &mut ctx.accounts.queens_match;
-    // From the stored amounts, never the balance: anyone can send lamports to the match.
     let payout = game.payout;
     let (opener_gets, joiner_gets) = match game.result {
         MatchResult::Seat0 => (payout, 0),
@@ -487,41 +488,24 @@ pub fn handle_settle_match(ctx: Context<SettleMatch>) -> Result<()> {
         _ => (payout, payout),
     };
     game.status = MatchStatus::Settled;
-
-    // Every credit is at least a stake, above an empty wallet's rent.
-    game.sub_lamports(opener_gets + joiner_gets)?;
-    if opener_gets > 0 {
-        ctx.accounts.opener.add_lamports(opener_gets)?;
-    }
-    if joiner_gets > 0 {
-        ctx.accounts.joiner.add_lamports(joiner_gets)?;
-    }
-    Ok(())
+    credit_purse(&ctx.accounts.opener_purse, &game.players[0], opener_gets, 0)?;
+    credit_purse(&ctx.accounts.joiner_purse, &game.players[1], joiner_gets, 0)
 }
 
-/// Anyone closes a paid match an hour after it ended: the fee goes to the
-/// treasury in the config, the rent back to the opener. The players were
-/// paid by `settle_match`, so a treasury that cannot be paid only holds up
-/// the rent.
-// ponytail: an opener who makes their own address uncreditable blocks only this close (one fee).
+/// Anyone closes a paid match an hour after it ended: its rent goes back to
+/// the cashier. The players were paid by `settle_match`.
 #[derive(Accounts)]
 pub struct CloseMatch<'info> {
-    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
-    pub config: Account<'info, Config>,
     #[account(
         mut,
-        close = opener,
+        close = cashier,
         seeds = [MATCH_SEED, queens_match.players[0].as_ref(), &queens_match.nonce.to_le_bytes()],
         bump = queens_match.bump,
         constraint = queens_match.status == MatchStatus::Settled @ SoluckyError::MatchNotSettled
     )]
     pub queens_match: Account<'info, Match>,
-    /// CHECK: the match's opener, who paid its rent.
-    #[account(mut, address = queens_match.players[0])]
-    pub opener: UncheckedAccount<'info>,
-    /// CHECK: must be the treasury in the config.
-    #[account(mut, address = config.treasury)]
-    pub treasury: UncheckedAccount<'info>,
+    #[account(mut, seeds = [CASHIER_SEED], bump = cashier.bump)]
+    pub cashier: Account<'info, Cashier>,
 }
 
 pub fn handle_close_match(ctx: Context<CloseMatch>) -> Result<()> {
@@ -530,10 +514,5 @@ pub fn handle_close_match(ctx: Context<CloseMatch>) -> Result<()> {
         Clock::get()?.unix_timestamp >= game.ended_at.saturating_add(PRUNE_DELAY_SECONDS),
         SoluckyError::MatchCloseTooEarly
     );
-    let fee = game.fee;
-    if fee > 0 {
-        ctx.accounts.queens_match.sub_lamports(fee)?;
-        ctx.accounts.treasury.add_lamports(fee)?;
-    }
     Ok(())
 }

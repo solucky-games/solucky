@@ -8,6 +8,7 @@ import { type Match, MatchResult, MatchStatus, QUEENS_CLOCKS, SLOT_MS } from '@s
  * how the game plays.
  */
 const { t } = useI18n();
+const chipsText = useChipsText();
 const { named } = useWho();
 const localePath = useLocalePath();
 const title = computed(() => `${t('games.queens.name')} · S☉Lucky`);
@@ -35,7 +36,7 @@ async function play(stake: number, time: number) {
 }
 
 const modeOf = (data: Match) =>
-  t('queens.mode', { amount: formatSol(data.stake), minutes: minutes[data.timeTier] ?? 0 });
+  t('queens.mode', { amount: chipsText(data.stake), minutes: minutes[data.timeTier] ?? 0 });
 
 function statusOf({ data }: Account<Match>): string {
   if (data.status === MatchStatus.Waiting)
@@ -48,7 +49,7 @@ function statusOf({ data }: Account<Match>): string {
 function resultOf(data: Match): string {
   if (data.result === MatchResult.Draw) return t('queens.drawn');
   const winner = data.players[data.result === MatchResult.Seat0 ? 0 : 1]!;
-  return t('queens.wonBy', { player: named(winner), amount: formatSol(data.payout) });
+  return t('queens.wonBy', { player: named(winner), amount: chipsText(data.payout) });
 }
 
 const rules = ['deal', 'moves', 'first', 'win', 'draw', 'clock', 'pay', 'chain'] as const;
@@ -137,7 +138,7 @@ const rules = ['deal', 'moves', 'first', 'win', 'draw', 'clock', 'pay', 'chain']
             @click="play(stake, time)"
           >
             <span class="font-mono text-lg text-highlighted" dir="ltr"
-              >◎{{ formatSol(queens.stakeOf(stake) ?? 0n) }}</span
+              ><ChipsGlyph class="me-0.5" />{{ formatNumber(queens.stakeOf(stake) ?? 0n) }}</span
             >
             <span class="text-sm text-muted">{{ t('queens.minutes', { n: m }) }}</span>
             <span

@@ -13,6 +13,7 @@ import type { Who } from '~/utils/profile';
  * opens a table, or challenges a player in the room to one.
  */
 const { t } = useI18n();
+const chipsText = useChipsText();
 const route = useRoute();
 const localePath = useLocalePath();
 const toast = useToast();
@@ -88,7 +89,7 @@ async function cancelTable() {
   if (await blackjack.cancel()) await navigateTo(localePath('/blackjack'));
 }
 
-const sol = (lamports: bigint | string) => formatSol(BigInt(lamports));
+const sol = (chips: bigint | string) => chipsText(BigInt(chips));
 const versus = (terms: BlackjackView['terms']) => t('blackjack.versus', { a: terms.sides[0], b: terms.sides[1] });
 const facts = computed(() => {
   const table = view.value;
