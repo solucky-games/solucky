@@ -17,8 +17,6 @@ import {
   fixEncoderSize,
   getAddressDecoder,
   getAddressEncoder,
-  getBooleanDecoder,
-  getBooleanEncoder,
   getBytesDecoder,
   getBytesEncoder,
   getStructDecoder,
@@ -70,7 +68,7 @@ export type Round = {
   feeBps: number;
   maxNumber: number;
   ticketCount: number;
-  /** Lamports collected from tickets, plus the carry joined at the draw. */
+  /** Chips staked, plus the carry joined at the draw. */
   pot: bigint;
   /**
    * Rolling SHA-256 of every purchase in the round (for `GUESS`, of every
@@ -105,7 +103,13 @@ export type Round = {
    */
   payout: bigint;
   fee: bigint;
-  feeCollected: boolean;
+  /**
+   * The bonus chips in `pot`, and in each winner's `payout`: a pot pays in
+   * its own mix, so bonus chips only turn into chips by beating someone
+   * else's.
+   */
+  bonus: bigint;
+  payoutBonus: bigint;
   bump: number;
 };
 
@@ -122,7 +126,7 @@ export type RoundArgs = {
   feeBps: number;
   maxNumber: number;
   ticketCount: number;
-  /** Lamports collected from tickets, plus the carry joined at the draw. */
+  /** Chips staked, plus the carry joined at the draw. */
   pot: number | bigint;
   /**
    * Rolling SHA-256 of every purchase in the round (for `GUESS`, of every
@@ -157,7 +161,13 @@ export type RoundArgs = {
    */
   payout: number | bigint;
   fee: number | bigint;
-  feeCollected: boolean;
+  /**
+   * The bonus chips in `pot`, and in each winner's `payout`: a pot pays in
+   * its own mix, so bonus chips only turn into chips by beating someone
+   * else's.
+   */
+  bonus: number | bigint;
+  payoutBonus: number | bigint;
   bump: number;
 };
 
@@ -188,7 +198,8 @@ export function getRoundEncoder(): FixedSizeEncoder<RoundArgs> {
       ['winnerCountry', fixEncoderSize(getBytesEncoder(), 2)],
       ['payout', getU64Encoder()],
       ['fee', getU64Encoder()],
-      ['feeCollected', getBooleanEncoder()],
+      ['bonus', getU64Encoder()],
+      ['payoutBonus', getU64Encoder()],
       ['bump', getU8Encoder()],
     ]),
     (value) => ({ ...value, discriminator: ROUND_DISCRIMINATOR }),
@@ -221,7 +232,8 @@ export function getRoundDecoder(): FixedSizeDecoder<Round> {
     ['winnerCountry', fixDecoderSize(getBytesDecoder(), 2)],
     ['payout', getU64Decoder()],
     ['fee', getU64Decoder()],
-    ['feeCollected', getBooleanDecoder()],
+    ['bonus', getU64Decoder()],
+    ['payoutBonus', getU64Decoder()],
     ['bump', getU8Decoder()],
   ]);
 }
@@ -290,5 +302,5 @@ export async function fetchAllMaybeRound(
 }
 
 export function getRoundSize(): number {
-  return 224;
+  return 239;
 }

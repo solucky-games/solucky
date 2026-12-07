@@ -1,31 +1,31 @@
 use anchor_lang::prelude::*;
 
 use crate::{
-    constants::TICKET_SEED,
+    constants::{CASHIER_SEED, TICKET_SEED},
     error::SoluckyError,
-    state::{Round, RoundStatus, Ticket},
+    state::{Cashier, Round, RoundStatus, Ticket},
 };
 
-/// Once a round is settled, a player can close their ticket to get its rent
-/// back. The round keeps the totals and the winner, until a roulette round
-/// is pruned; its tickets can still be closed then.
+/// Once a round is settled, anyone can close its tickets: their rent goes
+/// back to the cashier, which paid it. The round keeps the totals and the
+/// winner, until a roulette round is pruned; its tickets can still be closed
+/// then.
 #[derive(Accounts)]
 pub struct CloseTicket<'info> {
-    #[account(mut)]
-    pub owner: Signer<'info>,
     /// CHECK: the ticket's round, pinned by `has_one = round` and the
     /// ticket's seeds: a settled round, or no data once it was pruned (only
     /// settled rounds are, and only this program can give the address data).
     pub round: UncheckedAccount<'info>,
     #[account(
         mut,
-        close = owner,
+        close = cashier,
         seeds = [TICKET_SEED, round.key().as_ref(), &ticket.number.to_le_bytes()],
         bump = ticket.bump,
-        has_one = round,
-        has_one = owner
+        has_one = round
     )]
     pub ticket: Account<'info, Ticket>,
+    #[account(mut, seeds = [CASHIER_SEED], bump = cashier.bump)]
+    pub cashier: Account<'info, Cashier>,
 }
 
 pub fn handle_close_ticket(ctx: Context<CloseTicket>) -> Result<()> {

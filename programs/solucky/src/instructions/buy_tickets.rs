@@ -1,18 +1,18 @@
 use anchor_lang::{
     prelude::*,
-    system_program::{
-        allocate, assign, create_account, transfer, Allocate, Assign, CreateAccount, Transfer,
-    },
+    system_program::{allocate, assign, Allocate, Assign},
 };
 use solana_sha256_hasher::hashv;
 
 use crate::{
-    constants::{CONFIG_SEED, GAME_SEED, MAX_LOTTERY_TICKETS, ROULETTE, ROUND_SEED, TICKET_SEED},
+    constants::{
+        CASHIER_SEED, CONFIG_SEED, GAME_SEED, MAX_LOTTERY_TICKETS, ROULETTE, ROULETTE_MAX_NUMBER,
+        ROUND_SEED, TICKET_SEED,
+    },
     error::SoluckyError,
     events::TicketPurchased,
-    instructions::buy_ticket::prepare_round,
-    state::{Config, Game, Round, RoundStatus, Session, Ticket},
-    utils::{insert_many_sorted, is_valid_country},
+    state::{Cashier, Config, Game, Purse, Round, RoundStatus, Ticket},
+    utils::{insert_many_sorted, is_valid_country, pay_from_cashier, period_of, period_seconds},
 };
 
 /// The ticket accounts follow these, one per number and in the same order,
@@ -20,22 +20,23 @@ use crate::{
 #[derive(Accounts)]
 #[instruction(kind: u8, period: u32)]
 pub struct BuyTickets<'info> {
-    /// Pays the network fee and opens the round if needed. Without a session
-    /// it pays for the tickets and owns them.
+    /// The purse's owner or its browser key. It fronts the rent of a round
+    /// it opens, which the cashier pays back, so it only spends network fees.
     #[account(mut)]
     pub buyer: Signer<'info>,
-    /// A quick-buy session whose key is `buyer`: the tickets are paid from it
-    /// and belong to its owner.
-    #[account(
-        mut,
-        constraint = session.delegate == buyer.key() @ SoluckyError::NotSessionKey
-    )]
-    pub session: Option<Account<'info, Session>>,
+    /// Pays for the tickets, bonus chips first; the tickets are its owner's.
+    #[account(mut)]
+    pub purse: Account<'info, Purse>,
+    /// Pays the rent of the tickets and of the round's new bytes.
+    #[account(mut, seeds = [CASHIER_SEED], bump = cashier.bump)]
+    pub cashier: Account<'info, Cashier>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Account<'info, Config>,
     #[account(seeds = [GAME_SEED, &kind.to_le_bytes()], bump = game.bump)]
     pub game: Account<'info, Game>,
-    /// See `BuyTicket::round`.
+    /// Opened by the round's first buyer. A lottery round grows by 4 bytes a
+    /// ticket, and `init_if_needed` wants an existing account's size to match
+    /// `space`, hence the `max`.
     #[account(
         init_if_needed,
         payer = buyer,
@@ -64,14 +65,10 @@ pub fn handle_buy_tickets<'info>(
     let clock = Clock::get()?;
     let program_id = ctx.program_id;
     let accounts = &mut *ctx.accounts;
-    let session = accounts.session.as_ref();
-    if let Some(session) = session {
-        require!(
-            clock.unix_timestamp < session.expires_at,
-            SoluckyError::SessionExpired
-        );
-    }
-    let owner = session.map_or(accounts.buyer.key(), |session| session.owner);
+    accounts
+        .purse
+        .check_player(accounts.buyer.key, clock.unix_timestamp)?;
+    let owner = accounts.purse.owner;
 
     // The roulette takes stakes (`place_bets`), not tickets.
     require!(kind != ROULETTE, SoluckyError::InvalidGame);
@@ -87,7 +84,6 @@ pub fn handle_buy_tickets<'info>(
     let round = &mut accounts.round;
     let round_key = round.key();
     let round_info = round.to_account_info();
-    let buyer_info = accounts.buyer.to_account_info();
     let price = round.ticket_price;
     // The first ticket opens the round at the game's price; the buyer never
     // pays more than the price they were shown.
@@ -98,9 +94,9 @@ pub fn handle_buy_tickets<'info>(
     let space = 8 + Ticket::INIT_SPACE;
     let ticket_rent = rent.minimum_balance(space);
     let mut bought: Vec<u32> = Vec::with_capacity(numbers.len());
-    // With a session, what each new ticket still needs for its rent. The
-    // session pays it once every ticket exists: lamports moved by hand
-    // before a system call would unbalance that call.
+    // What each new ticket still needs for its rent. The cashier pays it once
+    // every ticket exists: lamports moved by hand before a system call would
+    // unbalance that call.
     let mut unfunded: Vec<(&AccountInfo<'info>, u64)> = Vec::new();
 
     for (&number, info) in numbers.iter().zip(tickets) {
@@ -122,59 +118,29 @@ pub fn handle_buy_tickets<'info>(
             SoluckyError::RoundFull
         );
 
+        // Less what someone may have sent to the address first.
+        unfunded.push((info, ticket_rent.saturating_sub(info.lamports())));
         let seeds: &[&[u8]] = &[TICKET_SEED, round_key.as_ref(), &number_bytes, &[bump]];
-        let shortfall = ticket_rent.saturating_sub(info.lamports());
-        if session.is_none() && shortfall == ticket_rent {
-            create_account(
-                CpiContext::new_with_signer(
-                    System::id(),
-                    CreateAccount {
-                        from: buyer_info.clone(),
-                        to: info.clone(),
-                    },
-                    &[seeds],
-                ),
-                ticket_rent,
-                space as u64,
-                program_id,
-            )?;
-        } else {
-            // Someone sent lamports to the address first, or a session pays.
-            if session.is_some() {
-                unfunded.push((info, shortfall));
-            } else if shortfall > 0 {
-                transfer(
-                    CpiContext::new(
-                        System::id(),
-                        Transfer {
-                            from: buyer_info.clone(),
-                            to: info.clone(),
-                        },
-                    ),
-                    shortfall,
-                )?;
-            }
-            allocate(
-                CpiContext::new_with_signer(
-                    System::id(),
-                    Allocate {
-                        account_to_allocate: info.clone(),
-                    },
-                    &[seeds],
-                ),
-                space as u64,
-            )?;
-            assign(
-                CpiContext::new_with_signer(
-                    System::id(),
-                    Assign {
-                        account_to_assign: info.clone(),
-                    },
-                    &[seeds],
-                ),
-                program_id,
-            )?;
-        }
+        allocate(
+            CpiContext::new_with_signer(
+                System::id(),
+                Allocate {
+                    account_to_allocate: info.clone(),
+                },
+                &[seeds],
+            ),
+            space as u64,
+        )?;
+        assign(
+            CpiContext::new_with_signer(
+                System::id(),
+                Assign {
+                    account_to_assign: info.clone(),
+                },
+                &[seeds],
+            ),
+            program_id,
+        )?;
 
         round.ticket_count = index.checked_add(1).ok_or(SoluckyError::Overflow)?;
         round.pot = round.pot.checked_add(price).ok_or(SoluckyError::Overflow)?;
@@ -213,15 +179,18 @@ pub fn handle_buy_tickets<'info>(
     }
     require!(!bought.is_empty(), SoluckyError::AllTaken);
 
-    // The price of every ticket, and in a lottery the rent of the 4 bytes a
-    // number adds to the round's sorted list, so the pot never pays for
-    // storage.
-    let count = bought.len() as u64;
-    let mut cost = price.checked_mul(count).ok_or(SoluckyError::Overflow)?;
+    let cost = price
+        .checked_mul(bought.len() as u64)
+        .ok_or(SoluckyError::Overflow)?;
+    let bonus = accounts.purse.spend(cost, true)?;
+    round.bonus += bonus;
+
+    // A lottery round keeps its numbers sorted after its fields.
+    let mut numbers_rent = 0;
     if lottery {
         let old_len = round_info.data_len();
         let new_len = old_len + 4 * bought.len();
-        cost += rent.minimum_balance(new_len) - rent.minimum_balance(old_len);
+        numbers_rent = rent.minimum_balance(new_len) - rent.minimum_balance(old_len);
         round_info.resize(new_len)?;
         bought.sort_unstable();
         insert_many_sorted(
@@ -230,39 +199,96 @@ pub fn handle_buy_tickets<'info>(
         );
     }
 
-    match session {
-        None => transfer(
-            CpiContext::new(
-                System::id(),
-                Transfer {
-                    from: buyer_info,
-                    to: round_info,
-                },
-            ),
-            cost,
-        )?,
-        Some(session) => {
-            // The key paid the new round's rent; the session pays it back,
-            // so the key only ever spends network fees.
-            let refund = if opened {
-                rent.minimum_balance(8 + Round::INIT_SPACE)
-            } else {
-                0
-            };
-            let tickets_rent: u64 = unfunded.iter().map(|(_, lamports)| lamports).sum();
-            let total = cost + tickets_rent + refund;
-            let floor = rent.minimum_balance(session.to_account_info().data_len());
-            require!(
-                session.get_lamports() >= floor.saturating_add(total),
-                SoluckyError::SessionBudgetLow
-            );
-            session.sub_lamports(total)?;
-            round_info.add_lamports(cost)?;
-            for (info, lamports) in unfunded {
-                info.add_lamports(lamports)?;
-            }
-            buyer_info.add_lamports(refund)?;
-        }
+    // The cashier pays every rent, and gives back the rent of a round the
+    // buyer opened.
+    let cashier = accounts.cashier.to_account_info();
+    for (info, lamports) in unfunded {
+        pay_from_cashier(&cashier, info, lamports)?;
+    }
+    pay_from_cashier(&cashier, &round_info, numbers_rent)?;
+    if opened {
+        pay_from_cashier(
+            &cashier,
+            &accounts.buyer.to_account_info(),
+            rent.minimum_balance(8 + Round::INIT_SPACE),
+        )?;
     }
     Ok(())
+}
+
+/// Checks that `period` is the game's round on sale and that it still takes
+/// tickets, opening it at the game's price if it is new. Returns whether it
+/// was opened now. A pause only stops new rounds from opening: a round
+/// already on sale keeps selling until it ends, so a pause can never hold
+/// up a pot (a Guess round only ends when a guess finds its number).
+pub(crate) fn prepare_round(
+    round: &mut Account<Round>,
+    config: &Config,
+    game: &Game,
+    kind: u8,
+    period: u32,
+    bump: u8,
+    clock: &Clock,
+) -> Result<bool> {
+    // The lotteries only: the other games have tables or matches, never rounds.
+    require!(kind <= ROULETTE, SoluckyError::InvalidGame);
+    let on_sale = match period_seconds(kind) {
+        Some(seconds) => period_of(clock.unix_timestamp, seconds)?,
+        None => game.current_round,
+    };
+    require!(period == on_sale, SoluckyError::WrongRound);
+
+    // A new account is all zeros, and a round's price is never zero.
+    let opened = round.ticket_price == 0;
+    if opened {
+        require!(!config.paused, SoluckyError::Paused);
+        let round_key = round.key();
+        round.set_inner(Round {
+            kind,
+            period,
+            status: RoundStatus::Open,
+            ticket_price: game.ticket_price,
+            fee_bps: game.fee_bps,
+            max_number: if kind == ROULETTE {
+                ROULETTE_MAX_NUMBER
+            } else {
+                config.max_number
+            },
+            ticket_count: 0,
+            pot: 0,
+            entropy: hashv(&[
+                b"solucky",
+                &[kind],
+                &period.to_le_bytes(),
+                round_key.as_ref(),
+            ])
+            .to_bytes(),
+            target_slot: 0,
+            checked: 0,
+            sealed_count: 0,
+            draw_slot: 0,
+            slot_hash: [0; 32],
+            randomness: [0; 32],
+            drawn_number: 0,
+            winning_index: 0,
+            winning_number: 0,
+            winner: Pubkey::default(),
+            winner_country: [0; 2],
+            payout: 0,
+            fee: 0,
+            bonus: 0,
+            payout_bonus: 0,
+            bump,
+        });
+    }
+    match round.status {
+        RoundStatus::Open => {}
+        // Guess: sales go on while the last guesses wait for their check, but
+        // stop once the pinned slot's hash, and so the check's result, is out.
+        RoundStatus::Closed if !round.is_lottery() => {
+            require!(clock.slot <= round.target_slot, SoluckyError::BatchSealed)
+        }
+        _ => return err!(SoluckyError::RoundNotOpen),
+    }
+    Ok(opened)
 }

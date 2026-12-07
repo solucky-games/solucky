@@ -17,7 +17,7 @@ import { SOLUCKY_PROGRAM_ADDRESS } from '../programs';
 
 /** Unauthorized: Only the authority can do this */
 export const SOLUCKY_ERROR__UNAUTHORIZED = 0x1770; // 6000
-/** InvalidTicketPrice: The ticket price must be at least 0.002 SOL */
+/** InvalidTicketPrice: The price must be at least 10 chips */
 export const SOLUCKY_ERROR__INVALID_TICKET_PRICE = 0x1771; // 6001
 /** FeeTooHigh: The fee is above the 20% cap */
 export const SOLUCKY_ERROR__FEE_TOO_HIGH = 0x1772; // 6002
@@ -55,153 +55,160 @@ export const SOLUCKY_ERROR__ROUND_NOT_SETTLED = 0x1781; // 6017
 export const SOLUCKY_ERROR__OVERFLOW = 0x1782; // 6018
 /** PriceChanged: The ticket price is higher than the price you accepted */
 export const SOLUCKY_ERROR__PRICE_CHANGED = 0x1783; // 6019
-/** FeeAlreadyCollected: The fee of this round was already collected */
-export const SOLUCKY_ERROR__FEE_ALREADY_COLLECTED = 0x1784; // 6020
 /** RoundFull: This round has sold all the tickets it can hold */
-export const SOLUCKY_ERROR__ROUND_FULL = 0x1785; // 6021
+export const SOLUCKY_ERROR__ROUND_FULL = 0x1784; // 6020
 /** NothingToCheck: There are no new guesses to check */
-export const SOLUCKY_ERROR__NOTHING_TO_CHECK = 0x1786; // 6022
+export const SOLUCKY_ERROR__NOTHING_TO_CHECK = 0x1785; // 6021
 /** BatchSealed: The latest guesses are being checked; try again in a few seconds */
-export const SOLUCKY_ERROR__BATCH_SEALED = 0x1787; // 6023
+export const SOLUCKY_ERROR__BATCH_SEALED = 0x1786; // 6022
 /** InvalidGame: Unknown game */
-export const SOLUCKY_ERROR__INVALID_GAME = 0x1788; // 6024
+export const SOLUCKY_ERROR__INVALID_GAME = 0x1787; // 6023
 /** TicketsMismatch: Give one ticket account for each number, and at least one number */
-export const SOLUCKY_ERROR__TICKETS_MISMATCH = 0x1789; // 6025
+export const SOLUCKY_ERROR__TICKETS_MISMATCH = 0x1788; // 6024
 /** WrongTicketAccount: A ticket account does not match its number */
-export const SOLUCKY_ERROR__WRONG_TICKET_ACCOUNT = 0x178a; // 6026
+export const SOLUCKY_ERROR__WRONG_TICKET_ACCOUNT = 0x1789; // 6025
 /** AllTaken: Every number was already taken */
-export const SOLUCKY_ERROR__ALL_TAKEN = 0x178b; // 6027
-/** NotSessionKey: This key cannot spend from this session */
-export const SOLUCKY_ERROR__NOT_SESSION_KEY = 0x178c; // 6028
-/** SessionExpired: The quick-buy session has ended */
-export const SOLUCKY_ERROR__SESSION_EXPIRED = 0x178d; // 6029
-/** SessionBudgetLow: The quick-buy session has too little left for these tickets */
-export const SOLUCKY_ERROR__SESSION_BUDGET_LOW = 0x178e; // 6030
-/** InvalidSessionExpiry: A quick-buy session must end in the future, within 30 days */
-export const SOLUCKY_ERROR__INVALID_SESSION_EXPIRY = 0x178f; // 6031
+export const SOLUCKY_ERROR__ALL_TAKEN = 0x178a; // 6026
+/** NotSessionKey: This key cannot play these chips */
+export const SOLUCKY_ERROR__NOT_SESSION_KEY = 0x178b; // 6027
+/** SessionExpired: This browser's key has expired: approve it again */
+export const SOLUCKY_ERROR__SESSION_EXPIRED = 0x178c; // 6028
+/** InvalidSessionExpiry: A browser key can be approved for 30 days at most */
+export const SOLUCKY_ERROR__INVALID_SESSION_EXPIRY = 0x178d; // 6029
 /** NotPrunable: Only roulette rounds can be pruned */
-export const SOLUCKY_ERROR__NOT_PRUNABLE = 0x1790; // 6032
-/** FeeNotCollected: The fee of this round has not been collected yet */
-export const SOLUCKY_ERROR__FEE_NOT_COLLECTED = 0x1791; // 6033
+export const SOLUCKY_ERROR__NOT_PRUNABLE = 0x178e; // 6030
 /** PruneTooEarly: A round stays on-chain for an hour after it ends */
-export const SOLUCKY_ERROR__PRUNE_TOO_EARLY = 0x1792; // 6034
+export const SOLUCKY_ERROR__PRUNE_TOO_EARLY = 0x178f; // 6031
 /** StakeTooLow: The entry is below the game's minimum */
-export const SOLUCKY_ERROR__STAKE_TOO_LOW = 0x1793; // 6035
+export const SOLUCKY_ERROR__STAKE_TOO_LOW = 0x1790; // 6032
 /** TableNotOpen: The table is not open */
-export const SOLUCKY_ERROR__TABLE_NOT_OPEN = 0x1794; // 6036
+export const SOLUCKY_ERROR__TABLE_NOT_OPEN = 0x1791; // 6033
 /** TableNotJoined: The table is not waiting for its deal */
-export const SOLUCKY_ERROR__TABLE_NOT_JOINED = 0x1795; // 6037
+export const SOLUCKY_ERROR__TABLE_NOT_JOINED = 0x1792; // 6034
 /** TableNotDealt: The table has not been dealt */
-export const SOLUCKY_ERROR__TABLE_NOT_DEALT = 0x1796; // 6038
+export const SOLUCKY_ERROR__TABLE_NOT_DEALT = 0x1793; // 6035
 /** OwnTable: You cannot join your own table */
-export const SOLUCKY_ERROR__OWN_TABLE = 0x1797; // 6039
+export const SOLUCKY_ERROR__OWN_TABLE = 0x1794; // 6036
 /** TableChanged: The table changed: its entry or fee is not the one you accepted */
-export const SOLUCKY_ERROR__TABLE_CHANGED = 0x1798; // 6040
+export const SOLUCKY_ERROR__TABLE_CHANGED = 0x1795; // 6037
 /** TableCloseTooEarly: A table stays on-chain for an hour after its deal */
-export const SOLUCKY_ERROR__TABLE_CLOSE_TOO_EARLY = 0x1799; // 6041
+export const SOLUCKY_ERROR__TABLE_CLOSE_TOO_EARLY = 0x1796; // 6038
 /** InvalidMode: Unknown stake or clock */
-export const SOLUCKY_ERROR__INVALID_MODE = 0x179a; // 6042
+export const SOLUCKY_ERROR__INVALID_MODE = 0x1797; // 6039
 /** MatchNotWaiting: The match is not waiting for a player */
-export const SOLUCKY_ERROR__MATCH_NOT_WAITING = 0x179b; // 6043
+export const SOLUCKY_ERROR__MATCH_NOT_WAITING = 0x1798; // 6040
 /** MatchExpired: Nobody kept this match waiting; its stake goes back to its opener */
-export const SOLUCKY_ERROR__MATCH_EXPIRED = 0x179c; // 6044
+export const SOLUCKY_ERROR__MATCH_EXPIRED = 0x1799; // 6041
 /** MatchStillWaiting: The match is still waiting for a player */
-export const SOLUCKY_ERROR__MATCH_STILL_WAITING = 0x179d; // 6045
+export const SOLUCKY_ERROR__MATCH_STILL_WAITING = 0x179a; // 6042
 /** MatchChanged: The match changed: its stake, fee or clock is not the one you accepted */
-export const SOLUCKY_ERROR__MATCH_CHANGED = 0x179e; // 6046
+export const SOLUCKY_ERROR__MATCH_CHANGED = 0x179b; // 6043
 /** OwnMatch: You cannot play against yourself */
-export const SOLUCKY_ERROR__OWN_MATCH = 0x179f; // 6047
+export const SOLUCKY_ERROR__OWN_MATCH = 0x179c; // 6044
 /** NotInvited: This match is kept for another player */
-export const SOLUCKY_ERROR__NOT_INVITED = 0x17a0; // 6048
+export const SOLUCKY_ERROR__NOT_INVITED = 0x179d; // 6045
 /** MatchNotDealing: The match is not waiting for its deal */
-export const SOLUCKY_ERROR__MATCH_NOT_DEALING = 0x17a1; // 6049
+export const SOLUCKY_ERROR__MATCH_NOT_DEALING = 0x179e; // 6046
 /** MatchNotPlaying: The match is not being played */
-export const SOLUCKY_ERROR__MATCH_NOT_PLAYING = 0x17a2; // 6050
+export const SOLUCKY_ERROR__MATCH_NOT_PLAYING = 0x179f; // 6047
 /** NotInMatch: This key does not play in this match */
-export const SOLUCKY_ERROR__NOT_IN_MATCH = 0x17a3; // 6051
+export const SOLUCKY_ERROR__NOT_IN_MATCH = 0x17a0; // 6048
 /** NotYourTurn: It is not your turn */
-export const SOLUCKY_ERROR__NOT_YOUR_TURN = 0x17a4; // 6052
+export const SOLUCKY_ERROR__NOT_YOUR_TURN = 0x17a1; // 6049
 /** StaleMove: The board has moved on since this was sent */
-export const SOLUCKY_ERROR__STALE_MOVE = 0x17a5; // 6053
+export const SOLUCKY_ERROR__STALE_MOVE = 0x17a2; // 6050
 /** IllegalMove: That move is not allowed */
-export const SOLUCKY_ERROR__ILLEGAL_MOVE = 0x17a6; // 6054
+export const SOLUCKY_ERROR__ILLEGAL_MOVE = 0x17a3; // 6051
 /** OutOfTime: Your clock ran out */
-export const SOLUCKY_ERROR__OUT_OF_TIME = 0x17a7; // 6055
+export const SOLUCKY_ERROR__OUT_OF_TIME = 0x17a4; // 6052
 /** ClockRunning: The clock has not run out */
-export const SOLUCKY_ERROR__CLOCK_RUNNING = 0x17a8; // 6056
+export const SOLUCKY_ERROR__CLOCK_RUNNING = 0x17a5; // 6053
 /** MatchNotOver: The match is not over */
-export const SOLUCKY_ERROR__MATCH_NOT_OVER = 0x17a9; // 6057
+export const SOLUCKY_ERROR__MATCH_NOT_OVER = 0x17a6; // 6054
 /** MatchNotSettled: The match has not been paid */
-export const SOLUCKY_ERROR__MATCH_NOT_SETTLED = 0x17aa; // 6058
+export const SOLUCKY_ERROR__MATCH_NOT_SETTLED = 0x17a7; // 6055
 /** MatchCloseTooEarly: A match stays on-chain for an hour after it ends */
-export const SOLUCKY_ERROR__MATCH_CLOSE_TOO_EARLY = 0x17ab; // 6059
+export const SOLUCKY_ERROR__MATCH_CLOSE_TOO_EARLY = 0x17a8; // 6056
 /** InvalidUsername: A username is 3 to 15 lowercase letters, digits or underscores */
-export const SOLUCKY_ERROR__INVALID_USERNAME = 0x17ac; // 6060
+export const SOLUCKY_ERROR__INVALID_USERNAME = 0x17a9; // 6057
 /** InvalidBet: A bet needs numbers from 0 to 99 and a stake on each */
-export const SOLUCKY_ERROR__INVALID_BET = 0x17ad; // 6061
+export const SOLUCKY_ERROR__INVALID_BET = 0x17aa; // 6058
 /** BetTooLow: The bet is below the table's minimum */
-export const SOLUCKY_ERROR__BET_TOO_LOW = 0x17ae; // 6062
+export const SOLUCKY_ERROR__BET_TOO_LOW = 0x17ab; // 6059
 /** NotWinningBet: This is not a winning bet */
-export const SOLUCKY_ERROR__NOT_WINNING_BET = 0x17af; // 6063
+export const SOLUCKY_ERROR__NOT_WINNING_BET = 0x17ac; // 6060
 /** BetWon: This bet won: claim it instead */
-export const SOLUCKY_ERROR__BET_WON = 0x17b0; // 6064
+export const SOLUCKY_ERROR__BET_WON = 0x17ad; // 6061
 /** InvalidTerms: These table terms are not allowed */
-export const SOLUCKY_ERROR__INVALID_TERMS = 0x17b1; // 6065
-/** PrizeTooSmall: The prizes of the smallest table would be too small to pay: raise the buy-in */
-export const SOLUCKY_ERROR__PRIZE_TOO_SMALL = 0x17b2; // 6066
+export const SOLUCKY_ERROR__INVALID_TERMS = 0x17ae; // 6062
 /** PokerChanged: The table changed: its terms are not the ones you accepted */
-export const SOLUCKY_ERROR__POKER_CHANGED = 0x17b3; // 6067
+export const SOLUCKY_ERROR__POKER_CHANGED = 0x17af; // 6063
 /** PokerBuyClosed: The table no longer sells chips */
-export const SOLUCKY_ERROR__POKER_BUY_CLOSED = 0x17b4; // 6068
-/** InvalidBuyIn: The buy-in is outside the table's range, or not whole chips */
-export const SOLUCKY_ERROR__INVALID_BUY_IN = 0x17b5; // 6069
+export const SOLUCKY_ERROR__POKER_BUY_CLOSED = 0x17b0; // 6064
+/** InvalidBuyIn: The buy-in is outside the table's range */
+export const SOLUCKY_ERROR__INVALID_BUY_IN = 0x17b1; // 6065
 /** SeatTaken: That seat is taken */
-export const SOLUCKY_ERROR__SEAT_TAKEN = 0x17b6; // 6070
+export const SOLUCKY_ERROR__SEAT_TAKEN = 0x17b2; // 6066
 /** AlreadySeated: You already sit at this table */
-export const SOLUCKY_ERROR__ALREADY_SEATED = 0x17b7; // 6071
+export const SOLUCKY_ERROR__ALREADY_SEATED = 0x17b3; // 6067
 /** NotSeated: You do not sit at this table */
-export const SOLUCKY_ERROR__NOT_SEATED = 0x17b8; // 6072
+export const SOLUCKY_ERROR__NOT_SEATED = 0x17b4; // 6068
 /** PokerNotPlaying: The table has not started: it is still open */
-export const SOLUCKY_ERROR__POKER_NOT_PLAYING = 0x17b9; // 6073
+export const SOLUCKY_ERROR__POKER_NOT_PLAYING = 0x17b5; // 6069
 /** PokerNotOpen: The table has started */
-export const SOLUCKY_ERROR__POKER_NOT_OPEN = 0x17ba; // 6074
+export const SOLUCKY_ERROR__POKER_NOT_OPEN = 0x17b6; // 6070
 /** PokerNeedsPlayers: A table needs two players to start */
-export const SOLUCKY_ERROR__POKER_NEEDS_PLAYERS = 0x17bb; // 6075
+export const SOLUCKY_ERROR__POKER_NEEDS_PLAYERS = 0x17b7; // 6071
 /** PokerNotEmpty: Players sit at this table: they leave first */
-export const SOLUCKY_ERROR__POKER_NOT_EMPTY = 0x17bc; // 6076
+export const SOLUCKY_ERROR__POKER_NOT_EMPTY = 0x17b8; // 6072
 /** NotDealer: Only the dealer's key reports a table */
-export const SOLUCKY_ERROR__NOT_DEALER = 0x17bd; // 6077
+export const SOLUCKY_ERROR__NOT_DEALER = 0x17b9; // 6073
 /** InvalidPlaces: The places must be the table's paid places, each a different seated player */
-export const SOLUCKY_ERROR__INVALID_PLACES = 0x17be; // 6078
+export const SOLUCKY_ERROR__INVALID_PLACES = 0x17ba; // 6074
 /** PokerRefundTooEarly: The table can still be settled: refunds open a day after it started */
-export const SOLUCKY_ERROR__POKER_REFUND_TOO_EARLY = 0x17bf; // 6079
+export const SOLUCKY_ERROR__POKER_REFUND_TOO_EARLY = 0x17bb; // 6075
 /** PokerNotOver: The table is not over */
-export const SOLUCKY_ERROR__POKER_NOT_OVER = 0x17c0; // 6080
+export const SOLUCKY_ERROR__POKER_NOT_OVER = 0x17bc; // 6076
 /** PokerCloseTooEarly: A table stays on-chain for an hour after it is paid */
-export const SOLUCKY_ERROR__POKER_CLOSE_TOO_EARLY = 0x17c1; // 6081
+export const SOLUCKY_ERROR__POKER_CLOSE_TOO_EARLY = 0x17bd; // 6077
 /** BlackjackNotFull: A blackjack table starts once every seat is taken */
-export const SOLUCKY_ERROR__BLACKJACK_NOT_FULL = 0x17c2; // 6082
+export const SOLUCKY_ERROR__BLACKJACK_NOT_FULL = 0x17be; // 6078
 /** BlackjackRefundTooEarly: The table can still be settled: refunds open an hour after it started */
-export const SOLUCKY_ERROR__BLACKJACK_REFUND_TOO_EARLY = 0x17c3; // 6083
+export const SOLUCKY_ERROR__BLACKJACK_REFUND_TOO_EARLY = 0x17bf; // 6079
 /** TableFull: That side of the table has no free seat */
-export const SOLUCKY_ERROR__TABLE_FULL = 0x17c4; // 6084
+export const SOLUCKY_ERROR__TABLE_FULL = 0x17c0; // 6080
 /** TableNotReady: Each side needs a player before the deal */
-export const SOLUCKY_ERROR__TABLE_NOT_READY = 0x17c5; // 6085
+export const SOLUCKY_ERROR__TABLE_NOT_READY = 0x17c1; // 6081
 /** WrongSeats: The accounts must be the table's seated players, in seat order */
-export const SOLUCKY_ERROR__WRONG_SEATS = 0x17c6; // 6086
+export const SOLUCKY_ERROR__WRONG_SEATS = 0x17c2; // 6082
+/** NotEnoughChips: Not enough chips */
+export const SOLUCKY_ERROR__NOT_ENOUGH_CHIPS = 0x17c3; // 6083
+/** WrongPurse: A chip account does not belong to its player */
+export const SOLUCKY_ERROR__WRONG_PURSE = 0x17c4; // 6084
+/** CashierLow: The cashier cannot pay this right now */
+export const SOLUCKY_ERROR__CASHIER_LOW = 0x17c5; // 6085
+/** ChestNotOnSale: That chest is not on sale */
+export const SOLUCKY_ERROR__CHEST_NOT_ON_SALE = 0x17c6; // 6086
+/** BadPrice: This is not Pyth's SOL/USD price */
+export const SOLUCKY_ERROR__BAD_PRICE = 0x17c7; // 6087
+/** PriceStale: The SOL price is too old: try again in a few seconds */
+export const SOLUCKY_ERROR__PRICE_STALE = 0x17c8; // 6088
+/** PriceUncertain: The SOL price is too uncertain right now: try again shortly */
+export const SOLUCKY_ERROR__PRICE_UNCERTAIN = 0x17c9; // 6089
 
 export type SoluckyError =
   | typeof SOLUCKY_ERROR__ALL_TAKEN
   | typeof SOLUCKY_ERROR__ALREADY_SEATED
+  | typeof SOLUCKY_ERROR__BAD_PRICE
   | typeof SOLUCKY_ERROR__BATCH_SEALED
   | typeof SOLUCKY_ERROR__BET_TOO_LOW
   | typeof SOLUCKY_ERROR__BET_WON
   | typeof SOLUCKY_ERROR__BLACKJACK_NOT_FULL
   | typeof SOLUCKY_ERROR__BLACKJACK_REFUND_TOO_EARLY
+  | typeof SOLUCKY_ERROR__CASHIER_LOW
+  | typeof SOLUCKY_ERROR__CHEST_NOT_ON_SALE
   | typeof SOLUCKY_ERROR__CLOCK_RUNNING
   | typeof SOLUCKY_ERROR__DRAW_STILL_POSSIBLE
-  | typeof SOLUCKY_ERROR__FEE_ALREADY_COLLECTED
-  | typeof SOLUCKY_ERROR__FEE_NOT_COLLECTED
   | typeof SOLUCKY_ERROR__FEE_TOO_HIGH
   | typeof SOLUCKY_ERROR__ILLEGAL_MOVE
   | typeof SOLUCKY_ERROR__INVALID_BET
@@ -225,6 +232,7 @@ export type SoluckyError =
   | typeof SOLUCKY_ERROR__MATCH_NOT_WAITING
   | typeof SOLUCKY_ERROR__MATCH_STILL_WAITING
   | typeof SOLUCKY_ERROR__NOT_DEALER
+  | typeof SOLUCKY_ERROR__NOT_ENOUGH_CHIPS
   | typeof SOLUCKY_ERROR__NOTHING_TO_CHECK
   | typeof SOLUCKY_ERROR__NOT_IN_MATCH
   | typeof SOLUCKY_ERROR__NOT_INVITED
@@ -250,7 +258,8 @@ export type SoluckyError =
   | typeof SOLUCKY_ERROR__POKER_NOT_PLAYING
   | typeof SOLUCKY_ERROR__POKER_REFUND_TOO_EARLY
   | typeof SOLUCKY_ERROR__PRICE_CHANGED
-  | typeof SOLUCKY_ERROR__PRIZE_TOO_SMALL
+  | typeof SOLUCKY_ERROR__PRICE_STALE
+  | typeof SOLUCKY_ERROR__PRICE_UNCERTAIN
   | typeof SOLUCKY_ERROR__PRUNE_TOO_EARLY
   | typeof SOLUCKY_ERROR__RANDOMNESS_UNAVAILABLE
   | typeof SOLUCKY_ERROR__ROUND_ALREADY_DRAWN
@@ -261,7 +270,6 @@ export type SoluckyError =
   | typeof SOLUCKY_ERROR__ROUND_NOT_OVER
   | typeof SOLUCKY_ERROR__ROUND_NOT_SETTLED
   | typeof SOLUCKY_ERROR__SEAT_TAKEN
-  | typeof SOLUCKY_ERROR__SESSION_BUDGET_LOW
   | typeof SOLUCKY_ERROR__SESSION_EXPIRED
   | typeof SOLUCKY_ERROR__STAKE_TOO_LOW
   | typeof SOLUCKY_ERROR__STALE_MOVE
@@ -275,6 +283,7 @@ export type SoluckyError =
   | typeof SOLUCKY_ERROR__TARGET_SLOT_NOT_REACHED
   | typeof SOLUCKY_ERROR__TICKETS_MISMATCH
   | typeof SOLUCKY_ERROR__UNAUTHORIZED
+  | typeof SOLUCKY_ERROR__WRONG_PURSE
   | typeof SOLUCKY_ERROR__WRONG_ROUND
   | typeof SOLUCKY_ERROR__WRONG_SEATS
   | typeof SOLUCKY_ERROR__WRONG_TICKET_ACCOUNT;
@@ -284,27 +293,28 @@ if (process.env['NODE_ENV'] !== 'production') {
   soluckyErrorMessages = {
     [SOLUCKY_ERROR__ALL_TAKEN]: `Every number was already taken`,
     [SOLUCKY_ERROR__ALREADY_SEATED]: `You already sit at this table`,
+    [SOLUCKY_ERROR__BAD_PRICE]: `This is not Pyth's SOL/USD price`,
     [SOLUCKY_ERROR__BATCH_SEALED]: `The latest guesses are being checked; try again in a few seconds`,
     [SOLUCKY_ERROR__BET_TOO_LOW]: `The bet is below the table's minimum`,
     [SOLUCKY_ERROR__BET_WON]: `This bet won: claim it instead`,
     [SOLUCKY_ERROR__BLACKJACK_NOT_FULL]: `A blackjack table starts once every seat is taken`,
     [SOLUCKY_ERROR__BLACKJACK_REFUND_TOO_EARLY]: `The table can still be settled: refunds open an hour after it started`,
+    [SOLUCKY_ERROR__CASHIER_LOW]: `The cashier cannot pay this right now`,
+    [SOLUCKY_ERROR__CHEST_NOT_ON_SALE]: `That chest is not on sale`,
     [SOLUCKY_ERROR__CLOCK_RUNNING]: `The clock has not run out`,
     [SOLUCKY_ERROR__DRAW_STILL_POSSIBLE]: `The pinned slot can still be drawn`,
-    [SOLUCKY_ERROR__FEE_ALREADY_COLLECTED]: `The fee of this round was already collected`,
-    [SOLUCKY_ERROR__FEE_NOT_COLLECTED]: `The fee of this round has not been collected yet`,
     [SOLUCKY_ERROR__FEE_TOO_HIGH]: `The fee is above the 20% cap`,
     [SOLUCKY_ERROR__ILLEGAL_MOVE]: `That move is not allowed`,
     [SOLUCKY_ERROR__INVALID_BET]: `A bet needs numbers from 0 to 99 and a stake on each`,
-    [SOLUCKY_ERROR__INVALID_BUY_IN]: `The buy-in is outside the table's range, or not whole chips`,
+    [SOLUCKY_ERROR__INVALID_BUY_IN]: `The buy-in is outside the table's range`,
     [SOLUCKY_ERROR__INVALID_COUNTRY]: `The country must be an uppercase ISO 3166-1 alpha-2 code`,
     [SOLUCKY_ERROR__INVALID_GAME]: `Unknown game`,
     [SOLUCKY_ERROR__INVALID_MAX_NUMBER]: `The highest number must be greater than zero`,
     [SOLUCKY_ERROR__INVALID_MODE]: `Unknown stake or clock`,
     [SOLUCKY_ERROR__INVALID_PLACES]: `The places must be the table's paid places, each a different seated player`,
-    [SOLUCKY_ERROR__INVALID_SESSION_EXPIRY]: `A quick-buy session must end in the future, within 30 days`,
+    [SOLUCKY_ERROR__INVALID_SESSION_EXPIRY]: `A browser key can be approved for 30 days at most`,
     [SOLUCKY_ERROR__INVALID_TERMS]: `These table terms are not allowed`,
-    [SOLUCKY_ERROR__INVALID_TICKET_PRICE]: `The ticket price must be at least 0.002 SOL`,
+    [SOLUCKY_ERROR__INVALID_TICKET_PRICE]: `The price must be at least 10 chips`,
     [SOLUCKY_ERROR__INVALID_USERNAME]: `A username is 3 to 15 lowercase letters, digits or underscores`,
     [SOLUCKY_ERROR__MATCH_CHANGED]: `The match changed: its stake, fee or clock is not the one you accepted`,
     [SOLUCKY_ERROR__MATCH_CLOSE_TOO_EARLY]: `A match stays on-chain for an hour after it ends`,
@@ -316,12 +326,13 @@ if (process.env['NODE_ENV'] !== 'production') {
     [SOLUCKY_ERROR__MATCH_NOT_WAITING]: `The match is not waiting for a player`,
     [SOLUCKY_ERROR__MATCH_STILL_WAITING]: `The match is still waiting for a player`,
     [SOLUCKY_ERROR__NOT_DEALER]: `Only the dealer's key reports a table`,
+    [SOLUCKY_ERROR__NOT_ENOUGH_CHIPS]: `Not enough chips`,
     [SOLUCKY_ERROR__NOTHING_TO_CHECK]: `There are no new guesses to check`,
     [SOLUCKY_ERROR__NOT_IN_MATCH]: `This key does not play in this match`,
     [SOLUCKY_ERROR__NOT_INVITED]: `This match is kept for another player`,
     [SOLUCKY_ERROR__NOT_PRUNABLE]: `Only roulette rounds can be pruned`,
     [SOLUCKY_ERROR__NOT_SEATED]: `You do not sit at this table`,
-    [SOLUCKY_ERROR__NOT_SESSION_KEY]: `This key cannot spend from this session`,
+    [SOLUCKY_ERROR__NOT_SESSION_KEY]: `This key cannot play these chips`,
     [SOLUCKY_ERROR__NOT_WINNING_BET]: `This is not a winning bet`,
     [SOLUCKY_ERROR__NOT_WINNING_TICKET]: `This is not the winning ticket`,
     [SOLUCKY_ERROR__NOT_YOUR_TURN]: `It is not your turn`,
@@ -341,7 +352,8 @@ if (process.env['NODE_ENV'] !== 'production') {
     [SOLUCKY_ERROR__POKER_NOT_PLAYING]: `The table has not started: it is still open`,
     [SOLUCKY_ERROR__POKER_REFUND_TOO_EARLY]: `The table can still be settled: refunds open a day after it started`,
     [SOLUCKY_ERROR__PRICE_CHANGED]: `The ticket price is higher than the price you accepted`,
-    [SOLUCKY_ERROR__PRIZE_TOO_SMALL]: `The prizes of the smallest table would be too small to pay: raise the buy-in`,
+    [SOLUCKY_ERROR__PRICE_STALE]: `The SOL price is too old: try again in a few seconds`,
+    [SOLUCKY_ERROR__PRICE_UNCERTAIN]: `The SOL price is too uncertain right now: try again shortly`,
     [SOLUCKY_ERROR__PRUNE_TOO_EARLY]: `A round stays on-chain for an hour after it ends`,
     [SOLUCKY_ERROR__RANDOMNESS_UNAVAILABLE]: `The pinned slot's hash is not readable yet; try again shortly, or close the round again once it expired`,
     [SOLUCKY_ERROR__ROUND_ALREADY_DRAWN]: `The round was already drawn`,
@@ -352,8 +364,7 @@ if (process.env['NODE_ENV'] !== 'production') {
     [SOLUCKY_ERROR__ROUND_NOT_OVER]: `The round has not ended yet`,
     [SOLUCKY_ERROR__ROUND_NOT_SETTLED]: `The round has not been settled`,
     [SOLUCKY_ERROR__SEAT_TAKEN]: `That seat is taken`,
-    [SOLUCKY_ERROR__SESSION_BUDGET_LOW]: `The quick-buy session has too little left for these tickets`,
-    [SOLUCKY_ERROR__SESSION_EXPIRED]: `The quick-buy session has ended`,
+    [SOLUCKY_ERROR__SESSION_EXPIRED]: `This browser's key has expired: approve it again`,
     [SOLUCKY_ERROR__STAKE_TOO_LOW]: `The entry is below the game's minimum`,
     [SOLUCKY_ERROR__STALE_MOVE]: `The board has moved on since this was sent`,
     [SOLUCKY_ERROR__TABLE_CHANGED]: `The table changed: its entry or fee is not the one you accepted`,
@@ -366,6 +377,7 @@ if (process.env['NODE_ENV'] !== 'production') {
     [SOLUCKY_ERROR__TARGET_SLOT_NOT_REACHED]: `The pinned slot has not been reached yet`,
     [SOLUCKY_ERROR__TICKETS_MISMATCH]: `Give one ticket account for each number, and at least one number`,
     [SOLUCKY_ERROR__UNAUTHORIZED]: `Only the authority can do this`,
+    [SOLUCKY_ERROR__WRONG_PURSE]: `A chip account does not belong to its player`,
     [SOLUCKY_ERROR__WRONG_ROUND]: `Tickets can only be bought for the round on sale`,
     [SOLUCKY_ERROR__WRONG_SEATS]: `The accounts must be the table's seated players, in seat order`,
     [SOLUCKY_ERROR__WRONG_TICKET_ACCOUNT]: `A ticket account does not match its number`,

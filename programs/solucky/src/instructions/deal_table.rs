@@ -7,14 +7,14 @@ use crate::{
     error::SoluckyError,
     events::{TableDealt, TableStarted},
     state::{Outcome, Side, Table, TableStatus},
-    utils::{find_slot_hash, prize_of, slot_hash_expired},
+    utils::{credit_purse, find_slot_hash, prize_of, slot_hash_expired},
 };
 
 /// Anyone deals a table once its pinned slot has passed, and pays at once:
 /// the winning side shares the pot less the house's fee and the creator's
-/// royalty, or everyone gets the entry back on a tie. The seated wallets are
-/// the remaining accounts, in seat order. If nobody dealt while the slot's
-/// hash was readable, this pins a new slot instead.
+/// royalty, or everyone gets the entry back on a tie. The seated players'
+/// purses are the remaining accounts, in seat order. If nobody dealt while
+/// the slot's hash was readable, this pins a new slot instead.
 #[derive(Accounts)]
 pub struct DealTable<'info> {
     #[account(
@@ -24,9 +24,9 @@ pub struct DealTable<'info> {
         constraint = table.status == TableStatus::Joined @ SoluckyError::TableNotJoined
     )]
     pub table: Account<'info, Table>,
-    /// CHECK: the table's creator, paid the royalty.
-    #[account(mut, address = table.creator)]
-    pub creator: UncheckedAccount<'info>,
+    /// CHECK: the table's creator's purse, paid the royalty; checked when it is.
+    #[account(mut)]
+    pub creator_purse: UncheckedAccount<'info>,
     /// CHECK: the SlotHashes sysvar, read by hand because it is too large to
     /// deserialize on-chain.
     #[account(address = SLOT_HASHES_ID)]
@@ -60,14 +60,11 @@ pub fn handle_deal_table<'info>(ctx: Context<'info, DealTable<'info>>) -> Result
         return Ok(());
     };
 
-    let wallets = ctx.remaining_accounts;
+    let purses = ctx.remaining_accounts;
     require!(
-        wallets.len() == table.seated().count(),
+        purses.len() == table.seated().count(),
         SoluckyError::WrongSeats
     );
-    for (wallet, seat) in wallets.iter().zip(table.seated()) {
-        require_keys_eq!(wallet.key(), *seat, SoluckyError::WrongSeats);
-    }
 
     let randomness = hashv(&[
         &slot_hash,
@@ -77,10 +74,9 @@ pub fn handle_deal_table<'info>(ctx: Context<'info, DealTable<'info>>) -> Result
     ])
     .to_bytes();
     let hand = deal(&randomness);
-    // From the entries, never the balance: anyone can send lamports to the
-    // table. `open_table` checked that eight entries fit in a u64.
+    // `open_table` checked that eight entries fit in a u64.
     let entry = table.entry;
-    let pot = entry * wallets.len() as u64;
+    let pot = entry * purses.len() as u64;
     let winners = match hand.outcome {
         Outcome::Player => table.taken(Side::Player),
         Outcome::Banker => table.taken(Side::Banker),
@@ -98,28 +94,21 @@ pub fn handle_deal_table<'info>(ctx: Context<'info, DealTable<'info>>) -> Result
         Outcome::Banker => table.seats_of(Side::Banker).contains(&seat),
         _ => true,
     };
-    // Every credit is at least 70% of the minimum entry, above an empty
-    // wallet's rent. The first winner takes what the split leaves over.
+    // The first winner takes what the split leaves over.
     let mut dust = dust;
-    let mut paid = 0;
     let taken = (0..table.seats.len()).filter(|seat| table.seats[*seat] != Pubkey::default());
-    for (wallet, seat) in wallets.iter().zip(taken) {
-        if won(seat) {
-            wallet.add_lamports(payout + dust)?;
-            paid += payout + dust;
-            dust = 0;
-        }
+    for (purse, seat) in purses.iter().zip(taken) {
+        let paid = if won(seat) {
+            payout + std::mem::take(&mut dust)
+        } else {
+            0
+        };
+        // Every seated purse is checked, paid or not.
+        credit_purse(purse, &table.seats[seat], paid, 0)?;
     }
-    // A royalty too small to open an empty wallet waits for the close, which
-    // sends the creator everything left but the fee.
-    let creator = &ctx.accounts.creator;
-    if royalty > 0 && creator.lamports() + royalty >= Rent::get()?.minimum_balance(0) {
-        creator.add_lamports(royalty)?;
-        paid += royalty;
-    } else {
-        table.royalty += royalty;
+    if royalty > 0 {
+        credit_purse(&ctx.accounts.creator_purse, &table.creator, royalty, 0)?;
     }
-    table.sub_lamports(paid)?;
 
     table.draw_slot = slot;
     table.slot_hash = slot_hash;

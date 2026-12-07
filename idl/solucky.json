@@ -9,10 +9,112 @@
   },
   "instructions": [
     {
+      "name": "buy_chips",
+      "docs": [
+        "Buys a chest of chips with SOL at Pyth's price, opening the buyer's",
+        "purse if needed. Fails if it costs more than `max_lamports`."
+      ],
+      "discriminator": [
+        220,
+        21,
+        249,
+        76,
+        148,
+        60,
+        83,
+        192
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "purse",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  117,
+                  114,
+                  115,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "price",
+          "address": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "chest",
+          "type": "u8"
+        },
+        {
+          "name": "max_lamports",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "buy_poker_chips",
       "docs": [
-        "Buys chips at a poker table: takes a free seat, or adds to the",
-        "buyer's own. `terms` are the ones the buyer accepted."
+        "Buys in at a poker table with the purse's chips: takes a free seat, or",
+        "adds to the buyer's own. `terms` are the ones the buyer accepted."
       ],
       "discriminator": [
         97,
@@ -27,8 +129,14 @@
       "accounts": [
         {
           "name": "buyer",
-          "writable": true,
+          "docs": [
+            "The purse's owner or its browser key."
+          ],
           "signer": true
+        },
+        {
+          "name": "purse",
+          "writable": true
         },
         {
           "name": "config",
@@ -75,10 +183,6 @@
               }
             ]
           }
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
         }
       ],
       "args": [
@@ -101,26 +205,62 @@
       ]
     },
     {
-      "name": "buy_ticket",
+      "name": "buy_tickets",
       "docs": [
-        "Buys `number` in the game's round on sale, opening the round if",
-        "needed. Fails if the round's ticket price is above `max_price`."
+        "Buys numbers in the game's round on sale with the purse's chips, one",
+        "ticket account each (passed as remaining accounts, in order), opening",
+        "the round if needed. Numbers someone already holds are skipped. Fails",
+        "if the round's ticket price is above `max_price`."
       ],
       "discriminator": [
-        11,
+        48,
+        16,
+        122,
+        137,
         24,
-        17,
-        193,
-        168,
-        116,
-        164,
-        169
+        214,
+        198,
+        58
       ],
       "accounts": [
         {
           "name": "buyer",
+          "docs": [
+            "The purse's owner or its browser key. It fronts the rent of a round",
+            "it opens, which the cashier pays back, so it only spends network fees."
+          ],
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "purse",
+          "docs": [
+            "Pays for the tickets, bonus chips first; the tickets are its owner's."
+          ],
+          "writable": true
+        },
+        {
+          "name": "cashier",
+          "docs": [
+            "Pays the rent of the tickets and of the round's new bytes."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "config",
@@ -192,173 +332,6 @@
           }
         },
         {
-          "name": "ticket",
-          "docs": [
-            "Fails with \"already in use\" if someone holds this number in the round."
-          ],
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  116,
-                  105,
-                  99,
-                  107,
-                  101,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "round"
-              },
-              {
-                "kind": "arg",
-                "path": "number"
-              }
-            ]
-          }
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "kind",
-          "type": "u8"
-        },
-        {
-          "name": "period",
-          "type": "u32"
-        },
-        {
-          "name": "number",
-          "type": "u32"
-        },
-        {
-          "name": "country",
-          "type": {
-            "array": [
-              "u8",
-              2
-            ]
-          }
-        },
-        {
-          "name": "max_price",
-          "type": "u64"
-        }
-      ]
-    },
-    {
-      "name": "buy_tickets",
-      "docs": [
-        "Buys several numbers in the game's round on sale, one ticket account",
-        "each (passed as remaining accounts, in order). Numbers someone already",
-        "holds are skipped. With a quick-buy session, its key signs, the session",
-        "pays and the tickets belong to the session's owner."
-      ],
-      "discriminator": [
-        48,
-        16,
-        122,
-        137,
-        24,
-        214,
-        198,
-        58
-      ],
-      "accounts": [
-        {
-          "name": "buyer",
-          "docs": [
-            "Pays the network fee and opens the round if needed. Without a session",
-            "it pays for the tickets and owns them."
-          ],
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "session",
-          "docs": [
-            "A quick-buy session whose key is `buyer`: the tickets are paid from it",
-            "and belong to its owner."
-          ],
-          "writable": true,
-          "optional": true
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "game",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  103,
-                  97,
-                  109,
-                  101
-                ]
-              },
-              {
-                "kind": "arg",
-                "path": "kind"
-              }
-            ]
-          }
-        },
-        {
-          "name": "round",
-          "docs": [
-            "See `BuyTicket::round`."
-          ],
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  114,
-                  111,
-                  117,
-                  110,
-                  100
-                ]
-              },
-              {
-                "kind": "arg",
-                "path": "kind"
-              },
-              {
-                "kind": "arg",
-                "path": "period"
-              }
-            ]
-          }
-        },
-        {
           "name": "system_program",
           "address": "11111111111111111111111111111111"
         }
@@ -396,7 +369,8 @@
     {
       "name": "cancel_blackjack_table",
       "docs": [
-        "Gives the rent of a blackjack table nobody sits at back to its creator."
+        "Closes a blackjack table nobody sits at; its rent goes back to the",
+        "cashier."
       ],
       "discriminator": [
         203,
@@ -410,11 +384,13 @@
       ],
       "accounts": [
         {
-          "name": "creator",
-          "writable": true,
-          "signer": true,
-          "relations": [
-            "blackjack_table"
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "purse",
+          "docs": [
+            "The creator's purse: who may act for them."
           ]
         },
         {
@@ -448,6 +424,26 @@
               }
             ]
           }
+        },
+        {
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         }
       ],
       "args": []
@@ -455,8 +451,9 @@
     {
       "name": "cancel_match",
       "docs": [
-        "Gives a waiting match's stake and rent back to its opener: its opener",
-        "at any time, anyone once nobody kept it waiting."
+        "Gives a waiting match's stake back to its opener's purse and its rent",
+        "to the cashier: its opener at any time, anyone once nobody kept it",
+        "waiting."
       ],
       "discriminator": [
         142,
@@ -502,8 +499,28 @@
           }
         },
         {
-          "name": "opener",
+          "name": "opener_purse",
           "writable": true
+        },
+        {
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         }
       ],
       "args": []
@@ -511,7 +528,7 @@
     {
       "name": "cancel_poker_table",
       "docs": [
-        "Gives the rent of a poker table nobody sits at back to its creator."
+        "Closes a poker table nobody sits at; its rent goes back to the cashier."
       ],
       "discriminator": [
         28,
@@ -525,11 +542,13 @@
       ],
       "accounts": [
         {
-          "name": "creator",
-          "writable": true,
-          "signer": true,
-          "relations": [
-            "poker_table"
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "purse",
+          "docs": [
+            "The creator's purse: who may act for them."
           ]
         },
         {
@@ -559,6 +578,26 @@
               }
             ]
           }
+        },
+        {
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         }
       ],
       "args": []
@@ -566,7 +605,8 @@
     {
       "name": "cancel_table",
       "docs": [
-        "The creator ends a table between hands: entries back, rent back."
+        "The creator ends a table between hands: entries back to the purses,",
+        "rent back to the cashier."
       ],
       "discriminator": [
         242,
@@ -580,30 +620,14 @@
       ],
       "accounts": [
         {
-          "name": "creator",
-          "writable": true,
-          "signer": true,
-          "relations": [
-            "table"
-          ]
+          "name": "signer",
+          "signer": true
         },
         {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
+          "name": "purse",
+          "docs": [
+            "The creator's purse: who may act for them."
+          ]
         },
         {
           "name": "table",
@@ -634,8 +658,24 @@
           }
         },
         {
-          "name": "treasury",
-          "writable": true
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         }
       ],
       "args": []
@@ -643,7 +683,7 @@
     {
       "name": "claim_bet",
       "docs": [
-        "Roulette: pays a winning bet and gives its rent back."
+        "Roulette: pays a winning bet's purse; its rent goes to the cashier."
       ],
       "discriminator": [
         60,
@@ -706,17 +746,35 @@
               },
               {
                 "kind": "account",
-                "path": "owner"
+                "path": "bet.owner",
+                "account": "Bet"
               }
             ]
           }
         },
         {
-          "name": "owner",
+          "name": "purse",
+          "writable": true
+        },
+        {
+          "name": "cashier",
           "writable": true,
-          "relations": [
-            "bet"
-          ]
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         }
       ],
       "args": []
@@ -724,7 +782,7 @@
     {
       "name": "claim_prize",
       "docs": [
-        "Pays the winner."
+        "Pays the winner's purse."
       ],
       "discriminator": [
         157,
@@ -796,11 +854,8 @@
           }
         },
         {
-          "name": "owner",
-          "writable": true,
-          "relations": [
-            "ticket"
-          ]
+          "name": "purse",
+          "writable": true
         }
       ],
       "args": []
@@ -913,7 +968,7 @@
     {
       "name": "close_bet",
       "docs": [
-        "Roulette: gives back the rent of a bet that did not win."
+        "Roulette: returns the rent of a bet that did not win to the cashier."
       ],
       "discriminator": [
         185,
@@ -955,17 +1010,31 @@
               },
               {
                 "kind": "account",
-                "path": "owner"
+                "path": "bet.owner",
+                "account": "Bet"
               }
             ]
           }
         },
         {
-          "name": "owner",
+          "name": "cashier",
           "writable": true,
-          "relations": [
-            "bet"
-          ]
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         }
       ],
       "args": []
@@ -973,8 +1042,8 @@
     {
       "name": "close_blackjack_table",
       "docs": [
-        "Closes a paid or refunded blackjack table an hour later: the house's",
-        "take to the treasury, the rent back to the creator."
+        "Closes a paid or refunded blackjack table an hour later; its rent",
+        "goes back to the cashier."
       ],
       "discriminator": [
         218,
@@ -987,24 +1056,6 @@
         211
       ],
       "accounts": [
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
         {
           "name": "blackjack_table",
           "writable": true,
@@ -1038,12 +1089,24 @@
           }
         },
         {
-          "name": "creator",
-          "writable": true
-        },
-        {
-          "name": "treasury",
-          "writable": true
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         }
       ],
       "args": []
@@ -1051,8 +1114,8 @@
     {
       "name": "close_match",
       "docs": [
-        "Closes a paid match an hour after it ended: the fee to the treasury,",
-        "the rent back to the opener."
+        "Closes a paid match an hour after it ended; its rent goes back to the",
+        "cashier."
       ],
       "discriminator": [
         79,
@@ -1065,24 +1128,6 @@
         239
       ],
       "accounts": [
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
         {
           "name": "queens_match",
           "writable": true,
@@ -1112,12 +1157,24 @@
           }
         },
         {
-          "name": "opener",
-          "writable": true
-        },
-        {
-          "name": "treasury",
-          "writable": true
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         }
       ],
       "args": []
@@ -1125,8 +1182,8 @@
     {
       "name": "close_poker_table",
       "docs": [
-        "Closes a paid or refunded poker table an hour later: the house's",
-        "take to the treasury, the rent back to the creator."
+        "Closes a paid or refunded poker table an hour later; its rent goes",
+        "back to the cashier."
       ],
       "discriminator": [
         226,
@@ -1139,24 +1196,6 @@
         143
       ],
       "accounts": [
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
         {
           "name": "poker_table",
           "writable": true,
@@ -1186,12 +1225,24 @@
           }
         },
         {
-          "name": "creator",
-          "writable": true
-        },
-        {
-          "name": "treasury",
-          "writable": true
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         }
       ],
       "args": []
@@ -1249,64 +1300,10 @@
       "args": []
     },
     {
-      "name": "close_session",
-      "docs": [
-        "Ends a quick-buy session; everything it holds goes back to the owner."
-      ],
-      "discriminator": [
-        68,
-        114,
-        178,
-        140,
-        222,
-        38,
-        248,
-        211
-      ],
-      "accounts": [
-        {
-          "name": "authority",
-          "docs": [
-            "The owner, or the session's key."
-          ],
-          "signer": true
-        },
-        {
-          "name": "session",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  101,
-                  115,
-                  115,
-                  105,
-                  111,
-                  110
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "owner"
-              }
-            ]
-          }
-        },
-        {
-          "name": "owner",
-          "writable": true
-        }
-      ],
-      "args": []
-    },
-    {
       "name": "close_table",
       "docs": [
-        "Closes a table an hour after its last deal: the house's take to the",
-        "treasury, the rent back to the creator."
+        "Closes a table an hour after its last deal; its rent goes back to the",
+        "cashier."
       ],
       "discriminator": [
         149,
@@ -1319,24 +1316,6 @@
         48
       ],
       "accounts": [
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
         {
           "name": "table",
           "writable": true,
@@ -1366,12 +1345,24 @@
           }
         },
         {
-          "name": "creator",
-          "writable": true
-        },
-        {
-          "name": "treasury",
-          "writable": true
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         }
       ],
       "args": []
@@ -1379,7 +1370,7 @@
     {
       "name": "close_ticket",
       "docs": [
-        "Returns a settled round's ticket rent to its owner."
+        "Returns a settled round's ticket rent to the cashier."
       ],
       "discriminator": [
         66,
@@ -1392,14 +1383,6 @@
         117
       ],
       "accounts": [
-        {
-          "name": "owner",
-          "writable": true,
-          "signer": true,
-          "relations": [
-            "ticket"
-          ]
-        },
         {
           "name": "round",
           "docs": [
@@ -1437,75 +1420,26 @@
               }
             ]
           }
-        }
-      ],
-      "args": []
-    },
-    {
-      "name": "collect_fee",
-      "docs": [
-        "Sends a settled round's house fee to the treasury."
-      ],
-      "discriminator": [
-        60,
-        173,
-        247,
-        103,
-        4,
-        93,
-        130,
-        48
-      ],
-      "accounts": [
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
         },
         {
-          "name": "round",
+          "name": "cashier",
           "writable": true,
           "pda": {
             "seeds": [
               {
                 "kind": "const",
                 "value": [
-                  114,
-                  111,
-                  117,
-                  110,
-                  100
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
                 ]
-              },
-              {
-                "kind": "account",
-                "path": "round.kind",
-                "account": "Round"
-              },
-              {
-                "kind": "account",
-                "path": "round.period",
-                "account": "Round"
               }
             ]
           }
-        },
-        {
-          "name": "treasury",
-          "writable": true
         }
       ],
       "args": []
@@ -1568,7 +1502,8 @@
     {
       "name": "deal_table",
       "docs": [
-        "Deals a table from the pinned slot's hash and pays the winning side."
+        "Deals a table from the pinned slot's hash and pays the winning side's",
+        "purses."
       ],
       "discriminator": [
         193,
@@ -1610,7 +1545,7 @@
           }
         },
         {
-          "name": "creator",
+          "name": "creator_purse",
           "writable": true
         },
         {
@@ -1708,8 +1643,8 @@
     {
       "name": "fund_pot",
       "docs": [
-        "Adds lamports to a lottery game's carry (the roulette's weekly pot),",
-        "and counts any its balance holds beyond rent and carry."
+        "Adds chips (not bonus) from the funder's purse to a lottery game's",
+        "carry: the roulette's weekly pot, or the next draw's pot."
       ],
       "discriminator": [
         128,
@@ -1724,8 +1659,11 @@
       "accounts": [
         {
           "name": "funder",
-          "writable": true,
           "signer": true
+        },
+        {
+          "name": "purse",
+          "writable": true
         },
         {
           "name": "game",
@@ -1748,10 +1686,6 @@
               }
             ]
           }
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
         }
       ],
       "args": [
@@ -1846,8 +1780,14 @@
       "accounts": [
         {
           "name": "player",
-          "writable": true,
+          "docs": [
+            "The purse's owner or its browser key."
+          ],
           "signer": true
+        },
+        {
+          "name": "purse",
+          "writable": true
         },
         {
           "name": "config",
@@ -1898,10 +1838,6 @@
               }
             ]
           }
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
         }
       ],
       "args": [
@@ -1933,9 +1869,15 @@
       ],
       "accounts": [
         {
-          "name": "joiner",
-          "writable": true,
+          "name": "signer",
+          "docs": [
+            "The purse's owner or its browser key."
+          ],
           "signer": true
+        },
+        {
+          "name": "purse",
+          "writable": true
         },
         {
           "name": "config",
@@ -1982,10 +1924,6 @@
               }
             ]
           }
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
         }
       ],
       "args": [
@@ -2021,9 +1959,15 @@
       ],
       "accounts": [
         {
-          "name": "player",
-          "writable": true,
+          "name": "signer",
+          "docs": [
+            "The purse's owner or its browser key."
+          ],
           "signer": true
+        },
+        {
+          "name": "purse",
+          "writable": true
         },
         {
           "name": "config",
@@ -2070,10 +2014,6 @@
               }
             ]
           }
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
         }
       ],
       "args": [
@@ -2164,8 +2104,14 @@
       "accounts": [
         {
           "name": "player",
-          "writable": true,
+          "docs": [
+            "The purse's owner or its browser key."
+          ],
           "signer": true
+        },
+        {
+          "name": "purse",
+          "writable": true
         },
         {
           "name": "blackjack_table",
@@ -2220,8 +2166,14 @@
       "accounts": [
         {
           "name": "player",
-          "writable": true,
+          "docs": [
+            "The purse's owner or its browser key."
+          ],
           "signer": true
+        },
+        {
+          "name": "purse",
+          "writable": true
         },
         {
           "name": "poker_table",
@@ -2271,9 +2223,15 @@
       ],
       "accounts": [
         {
-          "name": "player",
-          "writable": true,
+          "name": "signer",
+          "docs": [
+            "The purse's owner or its browser key."
+          ],
           "signer": true
+        },
+        {
+          "name": "purse",
+          "writable": true
         },
         {
           "name": "table",
@@ -2380,9 +2338,38 @@
       ],
       "accounts": [
         {
-          "name": "creator",
+          "name": "signer",
+          "docs": [
+            "The purse's owner or its browser key."
+          ],
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "purse",
+          "docs": [
+            "The creator's purse: who the table is."
+          ]
+        },
+        {
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "config",
@@ -2426,7 +2413,8 @@
               },
               {
                 "kind": "account",
-                "path": "creator"
+                "path": "purse.owner",
+                "account": "Purse"
               },
               {
                 "kind": "arg",
@@ -2467,7 +2455,7 @@
     {
       "name": "open_match",
       "docs": [
-        "Opens a Queens match and stakes on it: it waits for a second player",
+        "Opens a Queens match and stakes chips on it: it waits for a second player",
         "(`invited`, or anyone if it is the default key). `delegate` is a key",
         "the opener's browser keeps to make the moves."
       ],
@@ -2483,9 +2471,39 @@
       ],
       "accounts": [
         {
-          "name": "opener",
+          "name": "signer",
+          "docs": [
+            "The purse's owner or its browser key."
+          ],
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "purse",
+          "docs": [
+            "The opener's chips."
+          ],
+          "writable": true
+        },
+        {
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "config",
@@ -2525,7 +2543,8 @@
               },
               {
                 "kind": "account",
-                "path": "opener"
+                "path": "purse.owner",
+                "account": "Purse"
               },
               {
                 "kind": "arg",
@@ -2579,9 +2598,38 @@
       ],
       "accounts": [
         {
-          "name": "creator",
+          "name": "signer",
+          "docs": [
+            "The purse's owner or its browser key."
+          ],
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "purse",
+          "docs": [
+            "The creator's purse: who the table is."
+          ]
+        },
+        {
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "config",
@@ -2621,7 +2669,8 @@
               },
               {
                 "kind": "account",
-                "path": "creator"
+                "path": "purse.owner",
+                "account": "Purse"
               },
               {
                 "kind": "arg",
@@ -2651,72 +2700,6 @@
       ]
     },
     {
-      "name": "open_session",
-      "docs": [
-        "Starts a quick-buy session for a key the owner's browser keeps, or",
-        "changes its key and end, and adds `deposit` lamports to its budget."
-      ],
-      "discriminator": [
-        130,
-        54,
-        124,
-        7,
-        236,
-        20,
-        104,
-        104
-      ],
-      "accounts": [
-        {
-          "name": "owner",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "session",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  101,
-                  115,
-                  115,
-                  105,
-                  111,
-                  110
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "owner"
-              }
-            ]
-          }
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "delegate",
-          "type": "pubkey"
-        },
-        {
-          "name": "expires_at",
-          "type": "i64"
-        },
-        {
-          "name": "deposit",
-          "type": "u64"
-        }
-      ]
-    },
-    {
       "name": "open_table",
       "docs": [
         "Opens a baccarat table with its terms; with a `side`, its creator",
@@ -2734,9 +2717,39 @@
       ],
       "accounts": [
         {
-          "name": "creator",
+          "name": "signer",
+          "docs": [
+            "The purse's owner or its browser key."
+          ],
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "purse",
+          "docs": [
+            "The creator's chips."
+          ],
+          "writable": true
+        },
+        {
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "config",
@@ -2776,7 +2789,8 @@
               },
               {
                 "kind": "account",
-                "path": "creator"
+                "path": "purse.owner",
+                "account": "Purse"
               },
               {
                 "kind": "arg",
@@ -2827,10 +2841,9 @@
     {
       "name": "place_bets",
       "docs": [
-        "Roulette: stakes lamports on numbers of the round on sale, opening",
-        "the round if needed. Each entry puts its stake on every number of its",
-        "mask. With a quick-buy session, its key signs, the session pays and",
-        "the bet belongs to the session's owner."
+        "Roulette: stakes the purse's chips on numbers of the round on sale,",
+        "opening the round if needed. Each entry puts its stake on every number",
+        "of its mask."
       ],
       "discriminator": [
         49,
@@ -2846,20 +2859,41 @@
         {
           "name": "buyer",
           "docs": [
-            "Pays the network fee and opens the round if needed. Without a session",
-            "it pays for the bets and owns them."
+            "The purse's owner or its browser key. It fronts the rent of a round",
+            "it opens, which the cashier pays back, so it only spends network fees."
           ],
           "writable": true,
           "signer": true
         },
         {
-          "name": "session",
+          "name": "purse",
           "docs": [
-            "A quick-buy session whose key is `buyer`: the bets are paid from it",
-            "and belong to its owner."
+            "Pays for the bets, bonus chips first; the bet is its owner's."
+          ],
+          "writable": true
+        },
+        {
+          "name": "cashier",
+          "docs": [
+            "Pays the rent of the bet and of a new round's board."
           ],
           "writable": true,
-          "optional": true
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "config",
@@ -2880,12 +2914,7 @@
           }
         },
         {
-          "name": "game",
-          "docs": [
-            "Its weekly pot pays the rent of a round the buyer opens, when it holds",
-            "that much; `prune_round` gives it back."
-          ],
-          "writable": true
+          "name": "game"
         },
         {
           "name": "round",
@@ -2897,7 +2926,7 @@
         {
           "name": "bet",
           "docs": [
-            "checked and opened by hand because its owner may be the session's."
+            "checked and opened by hand because its owner is the purse's."
           ],
           "writable": true
         },
@@ -3001,7 +3030,7 @@
       "name": "prune_round",
       "docs": [
         "Closes a settled roulette round an hour after it ends; its rent goes",
-        "to the weekly pot."
+        "back to the cashier."
       ],
       "discriminator": [
         224,
@@ -3043,23 +3072,21 @@
           }
         },
         {
-          "name": "game",
+          "name": "cashier",
           "writable": true,
           "pda": {
             "seeds": [
               {
                 "kind": "const",
                 "value": [
-                  103,
+                  99,
                   97,
-                  109,
-                  101
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
                 ]
-              },
-              {
-                "kind": "account",
-                "path": "round.kind",
-                "account": "Round"
               }
             ]
           }
@@ -3250,6 +3277,160 @@
       "args": []
     },
     {
+      "name": "sell_chips",
+      "docs": [
+        "Sells chips (never bonus) for SOL at Pyth's price, less 10%. Fails if",
+        "it pays less than `min_lamports`."
+      ],
+      "discriminator": [
+        147,
+        50,
+        20,
+        82,
+        168,
+        167,
+        109,
+        110
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "purse",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  117,
+                  114,
+                  115,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "price",
+          "address": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE"
+        }
+      ],
+      "args": [
+        {
+          "name": "chips",
+          "type": "u64"
+        },
+        {
+          "name": "min_lamports",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "set_cashier",
+      "docs": [
+        "Opens the cashier, or sets the chests it sells (bit `i` for chest `i`)."
+      ],
+      "discriminator": [
+        53,
+        95,
+        77,
+        223,
+        141,
+        62,
+        78,
+        154
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "chests",
+          "type": "u8"
+        }
+      ]
+    },
+    {
       "name": "set_dealer",
       "docs": [
         "Sets the key that deals poker and reports its tables."
@@ -3319,6 +3500,66 @@
         {
           "name": "key",
           "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "set_delegate",
+      "docs": [
+        "Lets `delegate`, a key the owner's browser keeps, play the purse's",
+        "chips until `expires_at` (30 days at most); a past time revokes it."
+      ],
+      "discriminator": [
+        242,
+        30,
+        46,
+        76,
+        108,
+        235,
+        128,
+        181
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "purse",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  117,
+                  114,
+                  115,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "delegate",
+          "type": "pubkey"
+        },
+        {
+          "name": "expires_at",
+          "type": "i64"
         }
       ]
     },
@@ -3477,7 +3718,10 @@
           }
         },
         {
-          "name": "creator",
+          "name": "creator_purse",
+          "docs": [
+            "checked when it is paid."
+          ],
           "writable": true
         }
       ],
@@ -3491,7 +3735,8 @@
     {
       "name": "settle_match",
       "docs": [
-        "Pays a finished match: the winner, or each player on a draw."
+        "Pays a finished match into the purses: the winner, or each player on a",
+        "draw."
       ],
       "discriminator": [
         71,
@@ -3533,11 +3778,11 @@
           }
         },
         {
-          "name": "opener",
+          "name": "opener_purse",
           "writable": true
         },
         {
-          "name": "joiner",
+          "name": "joiner_purse",
           "writable": true
         }
       ],
@@ -3547,7 +3792,7 @@
       "name": "settle_poker_table",
       "docs": [
         "The dealer reports a poker table's places, first place first: the",
-        "prizes go to their wallets, the royalty to the creator."
+        "prizes go to their purses, the royalty to the creator's."
       ],
       "discriminator": [
         215,
@@ -3611,7 +3856,10 @@
           }
         },
         {
-          "name": "creator",
+          "name": "creator_purse",
+          "docs": [
+            "when it is paid."
+          ],
           "writable": true
         }
       ],
@@ -3786,10 +4034,13 @@
       ],
       "accounts": [
         {
-          "name": "creator",
-          "signer": true,
-          "relations": [
-            "table"
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "purse",
+          "docs": [
+            "The creator's purse: who may act for them."
           ]
         },
         {
@@ -3876,6 +4127,80 @@
           }
         }
       ]
+    },
+    {
+      "name": "withdraw_cashier",
+      "docs": [
+        "Sends SOL the cashier holds beyond what backs the chips to the",
+        "treasury: the house's fees, burned as chips."
+      ],
+      "discriminator": [
+        91,
+        60,
+        127,
+        236,
+        74,
+        20,
+        253,
+        183
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "cashier",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "treasury",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "lamports",
+          "type": "u64"
+        }
+      ]
     }
   ],
   "accounts": [
@@ -3903,6 +4228,19 @@
         36,
         255,
         74
+      ]
+    },
+    {
+      "name": "Cashier",
+      "discriminator": [
+        182,
+        211,
+        184,
+        150,
+        214,
+        179,
+        99,
+        165
       ]
     },
     {
@@ -3971,6 +4309,19 @@
       ]
     },
     {
+      "name": "Purse",
+      "discriminator": [
+        227,
+        125,
+        157,
+        224,
+        2,
+        72,
+        116,
+        91
+      ]
+    },
+    {
       "name": "Round",
       "discriminator": [
         87,
@@ -3981,19 +4332,6 @@
         78,
         116,
         174
-      ]
-    },
-    {
-      "name": "Session",
-      "discriminator": [
-        243,
-        81,
-        72,
-        115,
-        214,
-        188,
-        72,
-        144
       ]
     },
     {
@@ -4129,6 +4467,32 @@
       ]
     },
     {
+      "name": "ChipsBought",
+      "discriminator": [
+        63,
+        250,
+        27,
+        187,
+        17,
+        11,
+        206,
+        50
+      ]
+    },
+    {
+      "name": "ChipsSold",
+      "discriminator": [
+        85,
+        144,
+        62,
+        46,
+        7,
+        169,
+        107,
+        231
+      ]
+    },
+    {
       "name": "ConfigUpdated",
       "discriminator": [
         40,
@@ -4139,19 +4503,6 @@
         19,
         198,
         194
-      ]
-    },
-    {
-      "name": "FeeCollected",
-      "discriminator": [
-        12,
-        28,
-        17,
-        248,
-        244,
-        36,
-        8,
-        73
       ]
     },
     {
@@ -4476,7 +4827,7 @@
     {
       "code": 6001,
       "name": "InvalidTicketPrice",
-      "msg": "The ticket price must be at least 0.002 SOL"
+      "msg": "The price must be at least 10 chips"
     },
     {
       "code": 6002,
@@ -4570,338 +4921,353 @@
     },
     {
       "code": 6020,
-      "name": "FeeAlreadyCollected",
-      "msg": "The fee of this round was already collected"
-    },
-    {
-      "code": 6021,
       "name": "RoundFull",
       "msg": "This round has sold all the tickets it can hold"
     },
     {
-      "code": 6022,
+      "code": 6021,
       "name": "NothingToCheck",
       "msg": "There are no new guesses to check"
     },
     {
-      "code": 6023,
+      "code": 6022,
       "name": "BatchSealed",
       "msg": "The latest guesses are being checked; try again in a few seconds"
     },
     {
-      "code": 6024,
+      "code": 6023,
       "name": "InvalidGame",
       "msg": "Unknown game"
     },
     {
-      "code": 6025,
+      "code": 6024,
       "name": "TicketsMismatch",
       "msg": "Give one ticket account for each number, and at least one number"
     },
     {
-      "code": 6026,
+      "code": 6025,
       "name": "WrongTicketAccount",
       "msg": "A ticket account does not match its number"
     },
     {
-      "code": 6027,
+      "code": 6026,
       "name": "AllTaken",
       "msg": "Every number was already taken"
     },
     {
-      "code": 6028,
+      "code": 6027,
       "name": "NotSessionKey",
-      "msg": "This key cannot spend from this session"
+      "msg": "This key cannot play these chips"
+    },
+    {
+      "code": 6028,
+      "name": "SessionExpired",
+      "msg": "This browser's key has expired: approve it again"
     },
     {
       "code": 6029,
-      "name": "SessionExpired",
-      "msg": "The quick-buy session has ended"
+      "name": "InvalidSessionExpiry",
+      "msg": "A browser key can be approved for 30 days at most"
     },
     {
       "code": 6030,
-      "name": "SessionBudgetLow",
-      "msg": "The quick-buy session has too little left for these tickets"
-    },
-    {
-      "code": 6031,
-      "name": "InvalidSessionExpiry",
-      "msg": "A quick-buy session must end in the future, within 30 days"
-    },
-    {
-      "code": 6032,
       "name": "NotPrunable",
       "msg": "Only roulette rounds can be pruned"
     },
     {
-      "code": 6033,
-      "name": "FeeNotCollected",
-      "msg": "The fee of this round has not been collected yet"
-    },
-    {
-      "code": 6034,
+      "code": 6031,
       "name": "PruneTooEarly",
       "msg": "A round stays on-chain for an hour after it ends"
     },
     {
-      "code": 6035,
+      "code": 6032,
       "name": "StakeTooLow",
       "msg": "The entry is below the game's minimum"
     },
     {
-      "code": 6036,
+      "code": 6033,
       "name": "TableNotOpen",
       "msg": "The table is not open"
     },
     {
-      "code": 6037,
+      "code": 6034,
       "name": "TableNotJoined",
       "msg": "The table is not waiting for its deal"
     },
     {
-      "code": 6038,
+      "code": 6035,
       "name": "TableNotDealt",
       "msg": "The table has not been dealt"
     },
     {
-      "code": 6039,
+      "code": 6036,
       "name": "OwnTable",
       "msg": "You cannot join your own table"
     },
     {
-      "code": 6040,
+      "code": 6037,
       "name": "TableChanged",
       "msg": "The table changed: its entry or fee is not the one you accepted"
     },
     {
-      "code": 6041,
+      "code": 6038,
       "name": "TableCloseTooEarly",
       "msg": "A table stays on-chain for an hour after its deal"
     },
     {
-      "code": 6042,
+      "code": 6039,
       "name": "InvalidMode",
       "msg": "Unknown stake or clock"
     },
     {
-      "code": 6043,
+      "code": 6040,
       "name": "MatchNotWaiting",
       "msg": "The match is not waiting for a player"
     },
     {
-      "code": 6044,
+      "code": 6041,
       "name": "MatchExpired",
       "msg": "Nobody kept this match waiting; its stake goes back to its opener"
     },
     {
-      "code": 6045,
+      "code": 6042,
       "name": "MatchStillWaiting",
       "msg": "The match is still waiting for a player"
     },
     {
-      "code": 6046,
+      "code": 6043,
       "name": "MatchChanged",
       "msg": "The match changed: its stake, fee or clock is not the one you accepted"
     },
     {
-      "code": 6047,
+      "code": 6044,
       "name": "OwnMatch",
       "msg": "You cannot play against yourself"
     },
     {
-      "code": 6048,
+      "code": 6045,
       "name": "NotInvited",
       "msg": "This match is kept for another player"
     },
     {
-      "code": 6049,
+      "code": 6046,
       "name": "MatchNotDealing",
       "msg": "The match is not waiting for its deal"
     },
     {
-      "code": 6050,
+      "code": 6047,
       "name": "MatchNotPlaying",
       "msg": "The match is not being played"
     },
     {
-      "code": 6051,
+      "code": 6048,
       "name": "NotInMatch",
       "msg": "This key does not play in this match"
     },
     {
-      "code": 6052,
+      "code": 6049,
       "name": "NotYourTurn",
       "msg": "It is not your turn"
     },
     {
-      "code": 6053,
+      "code": 6050,
       "name": "StaleMove",
       "msg": "The board has moved on since this was sent"
     },
     {
-      "code": 6054,
+      "code": 6051,
       "name": "IllegalMove",
       "msg": "That move is not allowed"
     },
     {
-      "code": 6055,
+      "code": 6052,
       "name": "OutOfTime",
       "msg": "Your clock ran out"
     },
     {
-      "code": 6056,
+      "code": 6053,
       "name": "ClockRunning",
       "msg": "The clock has not run out"
     },
     {
-      "code": 6057,
+      "code": 6054,
       "name": "MatchNotOver",
       "msg": "The match is not over"
     },
     {
-      "code": 6058,
+      "code": 6055,
       "name": "MatchNotSettled",
       "msg": "The match has not been paid"
     },
     {
-      "code": 6059,
+      "code": 6056,
       "name": "MatchCloseTooEarly",
       "msg": "A match stays on-chain for an hour after it ends"
     },
     {
-      "code": 6060,
+      "code": 6057,
       "name": "InvalidUsername",
       "msg": "A username is 3 to 15 lowercase letters, digits or underscores"
     },
     {
-      "code": 6061,
+      "code": 6058,
       "name": "InvalidBet",
       "msg": "A bet needs numbers from 0 to 99 and a stake on each"
     },
     {
-      "code": 6062,
+      "code": 6059,
       "name": "BetTooLow",
       "msg": "The bet is below the table's minimum"
     },
     {
-      "code": 6063,
+      "code": 6060,
       "name": "NotWinningBet",
       "msg": "This is not a winning bet"
     },
     {
-      "code": 6064,
+      "code": 6061,
       "name": "BetWon",
       "msg": "This bet won: claim it instead"
     },
     {
-      "code": 6065,
+      "code": 6062,
       "name": "InvalidTerms",
       "msg": "These table terms are not allowed"
     },
     {
-      "code": 6066,
-      "name": "PrizeTooSmall",
-      "msg": "The prizes of the smallest table would be too small to pay: raise the buy-in"
-    },
-    {
-      "code": 6067,
+      "code": 6063,
       "name": "PokerChanged",
       "msg": "The table changed: its terms are not the ones you accepted"
     },
     {
-      "code": 6068,
+      "code": 6064,
       "name": "PokerBuyClosed",
       "msg": "The table no longer sells chips"
     },
     {
-      "code": 6069,
+      "code": 6065,
       "name": "InvalidBuyIn",
-      "msg": "The buy-in is outside the table's range, or not whole chips"
+      "msg": "The buy-in is outside the table's range"
     },
     {
-      "code": 6070,
+      "code": 6066,
       "name": "SeatTaken",
       "msg": "That seat is taken"
     },
     {
-      "code": 6071,
+      "code": 6067,
       "name": "AlreadySeated",
       "msg": "You already sit at this table"
     },
     {
-      "code": 6072,
+      "code": 6068,
       "name": "NotSeated",
       "msg": "You do not sit at this table"
     },
     {
-      "code": 6073,
+      "code": 6069,
       "name": "PokerNotPlaying",
       "msg": "The table has not started: it is still open"
     },
     {
-      "code": 6074,
+      "code": 6070,
       "name": "PokerNotOpen",
       "msg": "The table has started"
     },
     {
-      "code": 6075,
+      "code": 6071,
       "name": "PokerNeedsPlayers",
       "msg": "A table needs two players to start"
     },
     {
-      "code": 6076,
+      "code": 6072,
       "name": "PokerNotEmpty",
       "msg": "Players sit at this table: they leave first"
     },
     {
-      "code": 6077,
+      "code": 6073,
       "name": "NotDealer",
       "msg": "Only the dealer's key reports a table"
     },
     {
-      "code": 6078,
+      "code": 6074,
       "name": "InvalidPlaces",
       "msg": "The places must be the table's paid places, each a different seated player"
     },
     {
-      "code": 6079,
+      "code": 6075,
       "name": "PokerRefundTooEarly",
       "msg": "The table can still be settled: refunds open a day after it started"
     },
     {
-      "code": 6080,
+      "code": 6076,
       "name": "PokerNotOver",
       "msg": "The table is not over"
     },
     {
-      "code": 6081,
+      "code": 6077,
       "name": "PokerCloseTooEarly",
       "msg": "A table stays on-chain for an hour after it is paid"
     },
     {
-      "code": 6082,
+      "code": 6078,
       "name": "BlackjackNotFull",
       "msg": "A blackjack table starts once every seat is taken"
     },
     {
-      "code": 6083,
+      "code": 6079,
       "name": "BlackjackRefundTooEarly",
       "msg": "The table can still be settled: refunds open an hour after it started"
     },
     {
-      "code": 6084,
+      "code": 6080,
       "name": "TableFull",
       "msg": "That side of the table has no free seat"
     },
     {
-      "code": 6085,
+      "code": 6081,
       "name": "TableNotReady",
       "msg": "Each side needs a player before the deal"
     },
     {
-      "code": 6086,
+      "code": 6082,
       "name": "WrongSeats",
       "msg": "The accounts must be the table's seated players, in seat order"
+    },
+    {
+      "code": 6083,
+      "name": "NotEnoughChips",
+      "msg": "Not enough chips"
+    },
+    {
+      "code": 6084,
+      "name": "WrongPurse",
+      "msg": "A chip account does not belong to its player"
+    },
+    {
+      "code": 6085,
+      "name": "CashierLow",
+      "msg": "The cashier cannot pay this right now"
+    },
+    {
+      "code": 6086,
+      "name": "ChestNotOnSale",
+      "msg": "That chest is not on sale"
+    },
+    {
+      "code": 6087,
+      "name": "BadPrice",
+      "msg": "This is not Pyth's SOL/USD price"
+    },
+    {
+      "code": 6088,
+      "name": "PriceStale",
+      "msg": "The SOL price is too old: try again in a few seconds"
+    },
+    {
+      "code": 6089,
+      "name": "PriceUncertain",
+      "msg": "The SOL price is too uncertain right now: try again shortly"
     }
   ],
   "types": [
@@ -4910,7 +5276,7 @@
       "docs": [
         "A player's stakes in one roulette round, by number. The closest number",
         "with a stake wins; on it, the highest stake takes the prize, and equal",
-        "highest stakes split it. Closing it gives its rent back to its owner:",
+        "highest stakes split it. Closing it gives its rent back to the cashier:",
         "`claim_bet` for a winner, `close_bet` for the others. `round` is at 8 and",
         "`owner` at 40, for filters."
       ],
@@ -4956,8 +5322,8 @@
     {
       "name": "BetPlaced",
       "docs": [
-        "A player staked `staked` lamports in a roulette round, on the numbers",
-        "of each entry."
+        "A player staked `staked` chips in a roulette round, on the numbers of",
+        "each entry."
       ],
       "type": {
         "kind": "struct",
@@ -5167,10 +5533,11 @@
     {
       "name": "BlackjackTable",
       "docs": [
-        "A blackjack table: the account holds every entry on top of its rent until",
-        "the dealer reports the winning side, then the house's take until it",
-        "closes. Its fields are in a fixed order (`status` at 8, `creator` at 9)",
-        "for the lobby's filters; new fields only go at the end."
+        "A blackjack table: it counts every entry, chips from the players' purses,",
+        "until the dealer reports the winning side and its players are paid. The",
+        "account only holds its rent, which the cashier fronts. Its fields are in a",
+        "fixed order (`status` at 8, `creator` at 9) for the lobby's filters; new",
+        "fields only go at the end."
       ],
       "type": {
         "kind": "struct",
@@ -5186,7 +5553,7 @@
           {
             "name": "creator",
             "docs": [
-              "Who opened the table: paid its rent, and takes a tenth of its pot."
+              "Who opened the table, and takes a tenth of its pot."
             ],
             "type": "pubkey"
           },
@@ -5197,7 +5564,7 @@
           {
             "name": "entry",
             "docs": [
-              "Lamports every seat pays."
+              "Chips every seat pays."
             ],
             "type": "u64"
           },
@@ -5292,6 +5659,86 @@
       }
     },
     {
+      "name": "Cashier",
+      "docs": [
+        "The house's cashier: sells chips for SOL at Pyth's SOL/USD price and buys",
+        "them back, less `SELL_FEE_BPS`. Its lamports above rent back the chips,",
+        "and it fronts the rent of every account a game opens, which comes back",
+        "when the account closes."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "chests",
+            "docs": [
+              "The chests on sale: bit `i` is `CHEST_CHIPS[i]`."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ChipsBought",
+      "docs": [
+        "A player bought chest `chest`: `chips` chips and `bonus` bonus chips,",
+        "for `lamports`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "chest",
+            "type": "u8"
+          },
+          {
+            "name": "chips",
+            "type": "u64"
+          },
+          {
+            "name": "bonus",
+            "type": "u64"
+          },
+          {
+            "name": "lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ChipsSold",
+      "docs": [
+        "A player sold `chips` chips back for `lamports`, the cashier's fee taken."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "chips",
+            "type": "u64"
+          },
+          {
+            "name": "lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "Config",
       "docs": [
         "Global settings. Only `authority` can change them."
@@ -5306,7 +5753,7 @@
           {
             "name": "treasury",
             "docs": [
-              "Receives the house fees through `collect_fee`."
+              "Receives what the authority withdraws from the cashier."
             ],
             "type": "pubkey"
           },
@@ -5396,9 +5843,10 @@
     {
       "name": "Dealer",
       "docs": [
-        "The key that deals poker and reports each table's places. The config's",
-        "authority sets it. It can start and settle tables, nothing else: it never",
-        "holds a lamport of a table, and the shares it pays are the table's own."
+        "The key that deals poker and blackjack and reports each table's result.",
+        "The config's authority sets it. It can start and settle tables, nothing",
+        "else: it never holds a chip of a table, and the shares it pays are the",
+        "table's own."
       ],
       "type": {
         "kind": "struct",
@@ -5447,30 +5895,6 @@
       }
     },
     {
-      "name": "FeeCollected",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "kind",
-            "type": "u8"
-          },
-          {
-            "name": "period",
-            "type": "u32"
-          },
-          {
-            "name": "treasury",
-            "type": "pubkey"
-          },
-          {
-            "name": "fee",
-            "type": "u64"
-          }
-        ]
-      }
-    },
-    {
       "name": "Game",
       "docs": [
         "One of the four games: `DAILY`, `HOURLY`, `GUESS` or `ROULETTE`. Price",
@@ -5486,7 +5910,7 @@
           {
             "name": "ticket_price",
             "docs": [
-              "Price of one ticket, in lamports."
+              "Price of one ticket, in chips."
             ],
             "type": "u64"
           },
@@ -5500,11 +5924,10 @@
           {
             "name": "carry",
             "docs": [
-              "Lamports left over by the last draw, held by this account on top of",
-              "its rent. They join the pot of the next round drawn. The roulette's is",
-              "its weekly pot: every round leaves it what the winners and the fee",
-              "don't take, a weekend draw can pay 90% of it, it pays the rent of the",
-              "rounds it opens, and gets that rent back when they are pruned."
+              "Chips left over by the last draw. They join the pot of the next round",
+              "drawn. The roulette's is its weekly pot: every round leaves it what",
+              "the winners and the fee don't take, and a weekend draw can pay 90% of",
+              "it."
             ],
             "type": "u64"
           },
@@ -5514,6 +5937,13 @@
               "Guess only: the number of the round on sale."
             ],
             "type": "u32"
+          },
+          {
+            "name": "carry_bonus",
+            "docs": [
+              "The bonus chips in `carry`."
+            ],
+            "type": "u64"
           },
           {
             "name": "bump",
@@ -5545,11 +5975,11 @@
     {
       "name": "Match",
       "docs": [
-        "A match of Queens between two players, for the same stake each. The",
-        "account holds the stakes on top of its rent until `settle_match` pays",
-        "them out, then the house fee until `close_match`. Its fields are in a",
-        "fixed order (`status` at 8, the tiers at 9 and 10, the players at 11 and",
-        "43) for the lobby's filters; new fields only go at the end."
+        "A match of Queens between two players, for the same stake each, in chips",
+        "from their purses; `settle_match` pays them out. The account only holds",
+        "its rent, which the cashier fronts. Its fields are in a fixed order",
+        "(`status` at 8, the tiers at 9 and 10, the players at 11 and 43) for the",
+        "lobby's filters; new fields only go at the end."
       ],
       "type": {
         "kind": "struct",
@@ -5610,7 +6040,7 @@
           {
             "name": "stake",
             "docs": [
-              "Each player's stake, in lamports, and the game's fee when the match opened."
+              "Each player's stake, in chips, and the game's fee when the match opened."
             ],
             "type": "u64"
           },
@@ -6122,10 +6552,11 @@
     {
       "name": "PokerTable",
       "docs": [
-        "A poker table: the account holds every buy-in on top of its rent until",
-        "the dealer reports the places, then the house's take until it closes.",
-        "Its fields are in a fixed order (`status` at 8, `creator` at 9) for the",
-        "lobby's filters; new fields only go at the end."
+        "A poker table: it counts every buy-in, chips from the players' purses,",
+        "until the dealer reports the places and the prizes go back to purses. The",
+        "account only holds its rent, which the cashier fronts. Its fields are in a",
+        "fixed order (`status` at 8, `creator` at 9) for the lobby's filters; new",
+        "fields only go at the end."
       ],
       "type": {
         "kind": "struct",
@@ -6141,7 +6572,7 @@
           {
             "name": "creator",
             "docs": [
-              "Who opened the table: paid its rent, and takes the royalty."
+              "Who opened the table, and takes the royalty."
             ],
             "type": "pubkey"
           },
@@ -6186,7 +6617,7 @@
           {
             "name": "paid",
             "docs": [
-              "Lamports each seat paid for chips, all its buys together."
+              "Chips each seat bought, all its buys together."
             ],
             "type": {
               "array": [
@@ -6254,7 +6685,7 @@
       "name": "PokerTerms",
       "docs": [
         "A poker table's terms, set by its creator when it opens and never changed.",
-        "Amounts in lamports, whole chips."
+        "Amounts in chips."
       ],
       "type": {
         "kind": "struct",
@@ -6324,7 +6755,7 @@
     {
       "name": "PotFunded",
       "docs": [
-        "Lamports were added to a lottery game's carry (the roulette's weekly pot)."
+        "Chips were added to a lottery game's carry (the roulette's weekly pot)."
       ],
       "type": {
         "kind": "struct",
@@ -6381,10 +6812,53 @@
       }
     },
     {
+      "name": "Purse",
+      "docs": [
+        "A player's chips. `chips` play every game and can be sold; `bonus`, the",
+        "discount part of a chest, only plays the house games (the lotteries, Guess",
+        "and the roulette) and is never sold. A browser key the owner approves,",
+        "`delegate`, can play them until `expires_at` without asking the wallet;",
+        "only the owner can sell. `owner` is at 8, for filters."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "delegate",
+            "type": "pubkey"
+          },
+          {
+            "name": "expires_at",
+            "docs": [
+              "The delegate stops at this time (cluster clock, Unix seconds)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "chips",
+            "type": "u64"
+          },
+          {
+            "name": "bonus",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
       "name": "Round",
       "docs": [
-        "One round of a game. The account holds the pot itself, on top of its",
-        "rent-exempt balance, and stays on-chain as the round's public record.",
+        "One round of a game. Its pot is counted in chips, taken from the players'",
+        "purses; the account only holds its rent, which the cashier fronts, and",
+        "stays on-chain as the round's public record.",
         "",
         "Daily and hourly rounds are followed in the same account by the sorted",
         "list of their numbers, 4 bytes (u32 LE) each, so the draw can find the",
@@ -6437,7 +6911,7 @@
           {
             "name": "pot",
             "docs": [
-              "Lamports collected from tickets, plus the carry joined at the draw."
+              "Chips staked, plus the carry joined at the draw."
             ],
             "type": "u64"
           },
@@ -6547,8 +7021,17 @@
             "type": "u64"
           },
           {
-            "name": "fee_collected",
-            "type": "bool"
+            "name": "bonus",
+            "docs": [
+              "The bonus chips in `pot`, and in each winner's `payout`: a pot pays in",
+              "its own mix, so bonus chips only turn into chips by beating someone",
+              "else's."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "payout_bonus",
+            "type": "u64"
           },
           {
             "name": "bump",
@@ -6664,7 +7147,7 @@
     {
       "name": "RoundPruned",
       "docs": [
-        "A settled roulette round was closed; its rent went to the weekly pot."
+        "A settled roulette round was closed; its rent went back to the cashier."
       ],
       "type": {
         "kind": "struct",
@@ -6705,43 +7188,6 @@
       }
     },
     {
-      "name": "Session",
-      "docs": [
-        "A quick-buy session: lets a key the owner's browser keeps buy tickets for",
-        "the owner without asking the owner's wallet each time. The budget is the",
-        "lamports this account holds above its rent. The key can only spend it on",
-        "tickets owned by the owner, and closing the session, which the owner or",
-        "the key can do, sends every lamport back to the owner."
-      ],
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "owner",
-            "type": "pubkey"
-          },
-          {
-            "name": "delegate",
-            "docs": [
-              "The key that signs purchases paid from this session."
-            ],
-            "type": "pubkey"
-          },
-          {
-            "name": "expires_at",
-            "docs": [
-              "Purchases stop at this time (cluster clock, Unix seconds)."
-            ],
-            "type": "i64"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          }
-        ]
-      }
-    },
-    {
       "name": "Side",
       "docs": [
         "A side of a baccarat table: the hand its player backs."
@@ -6761,7 +7207,7 @@
     {
       "name": "Stake",
       "docs": [
-        "Roulette: `stake` lamports on each number whose bit is set in `mask`",
+        "Roulette: `stake` chips on each number whose bit is set in `mask`",
         "(bit `n` is number `n`). A number, a section and a colour are all one of",
         "these."
       ],
@@ -6786,10 +7232,10 @@
         "how many hands it plays. Players pay the entry for a seat on Player or",
         "Banker; the hand is dealt when every seat is taken or when the creator",
         "starts it, and the winning side shares the pot less the house's fee and",
-        "the creator's royalty. The account holds the entries on top of its rent",
-        "until the deal pays them out. Its fields are in a fixed order (`status`",
-        "at 8, `creator` at 9) for the lobby's filters; new fields only go at the",
-        "end."
+        "the creator's royalty. Entries and prizes are chips in the players'",
+        "purses; the account only holds its rent, which the cashier fronts. Its",
+        "fields are in a fixed order (`status` at 8, `creator` at 9) for the",
+        "lobby's filters; new fields only go at the end."
       ],
       "type": {
         "kind": "struct",
@@ -6809,7 +7255,7 @@
           {
             "name": "entry",
             "docs": [
-              "What a seat costs each hand, in lamports."
+              "What a seat costs each hand, in chips."
             ],
             "type": "u64"
           },
@@ -6946,14 +7392,7 @@
           {
             "name": "fee",
             "docs": [
-              "The house's take of every hand, waiting for the close."
-            ],
-            "type": "u64"
-          },
-          {
-            "name": "royalty",
-            "docs": [
-              "Royalties that could not open the creator's wallet: the close sends them."
+              "The house's take of every hand."
             ],
             "type": "u64"
           },
@@ -6987,10 +7426,6 @@
         "fields": [
           {
             "name": "table",
-            "type": "pubkey"
-          },
-          {
-            "name": "treasury",
             "type": "pubkey"
           },
           {
@@ -7352,7 +7787,7 @@
         "Blackjack between two sides of 1 to 3 players, with no dealer's hand: a",
         "game only so `set_game` can set its lowest entry (the game's",
         "`ticket_price`) and the house's fee. Its tables are `BlackjackTable`",
-        "accounts. The cards are dealt off-chain, as poker's are: the table holds",
+        "accounts. The cards are dealt off-chain, as poker's are: the table counts",
         "the entries and pays the side the dealer's key reports."
       ],
       "type": "u8",
@@ -7402,6 +7837,23 @@
       "value": "[1, 3, 5]"
     },
     {
+      "name": "CASHIER_SEED",
+      "docs": [
+        "The house's cashier (`Cashier`): sells and buys back chips, and fronts",
+        "the games' rent."
+      ],
+      "type": "bytes",
+      "value": "[99, 97, 115, 104, 105, 101, 114]"
+    },
+    {
+      "name": "CHIPS_PER_USD",
+      "docs": [
+        "What a chip is worth: 100 chips to the US dollar."
+      ],
+      "type": "u64",
+      "value": "100"
+    },
+    {
       "name": "CONFIG_SEED",
       "type": "bytes",
       "value": "[99, 111, 110, 102, 105, 103]"
@@ -7424,6 +7876,15 @@
       "name": "DEALER_SEED",
       "type": "bytes",
       "value": "[100, 101, 97, 108, 101, 114]"
+    },
+    {
+      "name": "DEFAULT_CHESTS",
+      "docs": [
+        "The chests on sale when the cashier opens: every one but the last, which",
+        "the authority puts on sale now and then."
+      ],
+      "type": "u8",
+      "value": "63"
     },
     {
       "name": "DRAW_DELAY_SLOTS",
@@ -7513,8 +7974,8 @@
     {
       "name": "MAX_SESSION_SECONDS",
       "docs": [
-        "Longest a quick-buy session can last: 30 days. Its owner can end it at",
-        "any time before."
+        "Longest a purse's delegate can play: 30 days. Its owner can end it at any",
+        "time before."
       ],
       "type": "i64",
       "value": "2592000"
@@ -7532,12 +7993,10 @@
     {
       "name": "MIN_TICKET_PRICE",
       "docs": [
-        "Lowest ticket price: 0.002 SOL. The winner's 80% of the smallest pot is",
-        "then above the rent-exempt minimum of an empty wallet, so it can always be",
-        "paid."
+        "Lowest price of a ticket, a bet or an entry: 10 chips, the smallest chip."
       ],
       "type": "u64",
-      "value": "2000000"
+      "value": "10"
     },
     {
       "name": "MIN_USERNAME_LEN",
@@ -7569,19 +8028,11 @@
         "Poker, a tournament table of Texas Hold'em: a game only so `set_game` can",
         "set its lowest buy-in (the game's `ticket_price`) and its fee. Its tables",
         "are `PokerTable` accounts, never rounds. The cards are dealt off-chain,",
-        "since nothing here can keep one hidden: the table holds the buy-ins and",
-        "pays the places the dealer's key reports."
+        "since nothing here can keep one hidden: the table counts the buy-ins and",
+        "pays the places the dealer's key reports. A table chip is a chip."
       ],
       "type": "u8",
       "value": "6"
-    },
-    {
-      "name": "POKER_CHIP",
-      "docs": [
-        "Lamports in one chip: buy-ins and blinds are whole chips."
-      ],
-      "type": "u64",
-      "value": "100000"
     },
     {
       "name": "POKER_LIFE_SECONDS",
@@ -7606,27 +8057,43 @@
       "value": "9"
     },
     {
-      "name": "POKER_MIN_PRIZE",
-      "docs": [
-        "The smallest prize a table may pay: above the rent-exempt minimum of an",
-        "empty wallet, so paying a place can never fail."
-      ],
-      "type": "u64",
-      "value": "1000000"
-    },
-    {
       "name": "POKER_SEED",
       "type": "bytes",
       "value": "[112, 111, 107, 101, 114]"
     },
     {
+      "name": "PRICE_MAX_AGE_SECONDS",
+      "docs": [
+        "The oldest price the cashier trades at, in seconds."
+      ],
+      "type": "i64",
+      "value": "120"
+    },
+    {
+      "name": "PRICE_MAX_CONF_BPS",
+      "docs": [
+        "The widest price the cashier trades at: its confidence at most 2% of it."
+      ],
+      "type": "u16",
+      "value": "200"
+    },
+    {
       "name": "PRUNE_DELAY_SECONDS",
       "docs": [
         "A settled roulette round stays on-chain this long after it ends; then",
-        "`prune_round` can close it and return its rent to the weekly pot."
+        "`prune_round` can close it and return its rent to the cashier. Tables",
+        "and matches close this long after they end, too."
       ],
       "type": "i64",
       "value": "3600"
+    },
+    {
+      "name": "PURSE_SEED",
+      "docs": [
+        "A player's chips (`Purse`): this seed and the owner's address."
+      ],
+      "type": "bytes",
+      "value": "[112, 117, 114, 115, 101]"
     },
     {
       "name": "QUEENS",
@@ -7707,9 +8174,12 @@
       "value": "[114, 111, 117, 110, 100]"
     },
     {
-      "name": "SESSION_SEED",
-      "type": "bytes",
-      "value": "[115, 101, 115, 115, 105, 111, 110]"
+      "name": "SELL_FEE_BPS",
+      "docs": [
+        "What the cashier keeps when it buys chips back: 10%."
+      ],
+      "type": "u16",
+      "value": "1000"
     },
     {
       "name": "TABLE_MAX_SIDE",

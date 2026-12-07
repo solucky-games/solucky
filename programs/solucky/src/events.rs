@@ -56,16 +56,27 @@ pub struct RoundDrawn {
     pub carry_out: u64,
 }
 
+/// A player bought chest `chest`: `chips` chips and `bonus` bonus chips,
+/// for `lamports`.
 #[event]
-pub struct FeeCollected {
-    pub kind: u8,
-    pub period: u32,
-    pub treasury: Pubkey,
-    pub fee: u64,
+pub struct ChipsBought {
+    pub owner: Pubkey,
+    pub chest: u8,
+    pub chips: u64,
+    pub bonus: u64,
+    pub lamports: u64,
 }
 
-/// A player staked `staked` lamports in a roulette round, on the numbers
-/// of each entry.
+/// A player sold `chips` chips back for `lamports`, the cashier's fee taken.
+#[event]
+pub struct ChipsSold {
+    pub owner: Pubkey,
+    pub chips: u64,
+    pub lamports: u64,
+}
+
+/// A player staked `staked` chips in a roulette round, on the numbers of
+/// each entry.
 #[event]
 pub struct BetPlaced {
     pub period: u32,
@@ -76,7 +87,7 @@ pub struct BetPlaced {
     pub pot: u64,
 }
 
-/// Lamports were added to a lottery game's carry (the roulette's weekly pot).
+/// Chips were added to a lottery game's carry (the roulette's weekly pot).
 #[event]
 pub struct PotFunded {
     pub kind: u8,
@@ -85,7 +96,7 @@ pub struct PotFunded {
     pub carry: u64,
 }
 
-/// A settled roulette round was closed; its rent went to the weekly pot.
+/// A settled roulette round was closed; its rent went back to the cashier.
 #[event]
 pub struct RoundPruned {
     pub kind: u8,
@@ -162,7 +173,6 @@ pub struct TableDealt {
 #[event]
 pub struct TableClosed {
     pub table: Pubkey,
-    pub treasury: Pubkey,
     pub fee: u64,
 }
 

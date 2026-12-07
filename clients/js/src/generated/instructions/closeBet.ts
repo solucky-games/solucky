@@ -31,13 +31,12 @@ import {
 } from '@solana/kit';
 import {
   getAccountMetaFactory,
-  getAddressFromResolvedInstructionAccount,
   type InstructionAccountInput,
   type InstructionAccountInputAddress,
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from '@solana/kit/program-client-core';
-import { findBetPda } from '../pdas';
+import { findCashierPda } from '../pdas';
 import { SOLUCKY_PROGRAM_ADDRESS } from '../programs';
 
 export const CLOSE_BET_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([185, 206, 13, 184, 176, 108, 140, 107]);
@@ -50,7 +49,7 @@ export type CloseBetInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
   TAccountRound extends string | AccountMeta<string> = string,
   TAccountBet extends string | AccountMeta<string> = string,
-  TAccountOwner extends string | AccountMeta<string> = string,
+  TAccountCashier extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
@@ -58,7 +57,7 @@ export type CloseBetInstruction<
     [
       TAccountRound extends string ? ReadonlyAccount<TAccountRound> : TAccountRound,
       TAccountBet extends string ? WritableAccount<TAccountBet> : TAccountBet,
-      TAccountOwner extends string ? WritableAccount<TAccountOwner> : TAccountOwner,
+      TAccountCashier extends string ? WritableAccount<TAccountCashier> : TAccountCashier,
       ...TRemainingAccounts,
     ]
   >;
@@ -88,31 +87,31 @@ export function getCloseBetInstructionDataCodec(): FixedSizeCodec<
 export type CloseBetAsyncInput<
   TAccountRound extends InstructionAccountInput = InstructionAccountInput,
   TAccountBet extends InstructionAccountInput = InstructionAccountInput,
-  TAccountOwner extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
 > = {
   /**
    * seeds: drawn, or no data once it was pruned (only settled rounds are,
    * and only this program can give the address data).
    */
   round: TAccountRound;
-  bet?: TAccountBet;
-  owner: TAccountOwner;
+  bet: TAccountBet;
+  cashier?: TAccountCashier;
 };
 
 export async function getCloseBetInstructionAsync<
   TAccountRound extends InstructionAccountInput,
   TAccountBet extends InstructionAccountInput,
-  TAccountOwner extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: CloseBetAsyncInput<TAccountRound, TAccountBet, TAccountOwner>,
+  input: CloseBetAsyncInput<TAccountRound, TAccountBet, TAccountCashier>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): Promise<
   CloseBetInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
     ResolvedInstructionAccountMeta<TAccountBet, InstructionAccountInputAddress<TAccountBet>>,
-    ResolvedInstructionAccountMeta<TAccountOwner, InstructionAccountInputAddress<TAccountOwner>>
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
   >
 > {
   // Program address.
@@ -126,26 +125,20 @@ export async function getCloseBetInstructionAsync<
   const originalAccounts = {
     round: { value: input.round ?? null, isSigner: false, isWritable: false },
     bet: { value: input.bet ?? null, isSigner: false, isWritable: true },
-    owner: { value: input.owner ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
   // Resolve default values.
-  if (!accounts.bet.value) {
-    accounts.bet.value = await findBetPda(
-      {
-        round: getAddressFromResolvedInstructionAccount('round', accounts.round.value),
-        owner: getAddressFromResolvedInstructionAccount('owner', accounts.owner.value),
-      },
-      { programAddress },
-    );
+  if (!accounts.cashier.value) {
+    accounts.cashier.value = await findCashierPda({ programAddress });
   }
 
   return Object.freeze({
     accounts: [
       getAccountMeta('round', accounts.round),
       getAccountMeta('bet', accounts.bet),
-      getAccountMeta('owner', accounts.owner),
+      getAccountMeta('cashier', accounts.cashier),
     ],
     data: getCloseBetInstructionDataEncoder().encode({}),
     programAddress,
@@ -153,14 +146,14 @@ export async function getCloseBetInstructionAsync<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
     ResolvedInstructionAccountMeta<TAccountBet, InstructionAccountInputAddress<TAccountBet>>,
-    ResolvedInstructionAccountMeta<TAccountOwner, InstructionAccountInputAddress<TAccountOwner>>
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
   >);
 }
 
 export type CloseBetInput<
   TAccountRound extends InstructionAccountInput = InstructionAccountInput,
   TAccountBet extends InstructionAccountInput = InstructionAccountInput,
-  TAccountOwner extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
 > = {
   /**
    * seeds: drawn, or no data once it was pruned (only settled rounds are,
@@ -168,22 +161,22 @@ export type CloseBetInput<
    */
   round: TAccountRound;
   bet: TAccountBet;
-  owner: TAccountOwner;
+  cashier: TAccountCashier;
 };
 
 export function getCloseBetInstruction<
   TAccountRound extends InstructionAccountInput,
   TAccountBet extends InstructionAccountInput,
-  TAccountOwner extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: CloseBetInput<TAccountRound, TAccountBet, TAccountOwner>,
+  input: CloseBetInput<TAccountRound, TAccountBet, TAccountCashier>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): CloseBetInstruction<
   TProgramAddress,
   ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
   ResolvedInstructionAccountMeta<TAccountBet, InstructionAccountInputAddress<TAccountBet>>,
-  ResolvedInstructionAccountMeta<TAccountOwner, InstructionAccountInputAddress<TAccountOwner>>
+  ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
 > {
   // Program address.
   const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
@@ -196,7 +189,7 @@ export function getCloseBetInstruction<
   const originalAccounts = {
     round: { value: input.round ?? null, isSigner: false, isWritable: false },
     bet: { value: input.bet ?? null, isSigner: false, isWritable: true },
-    owner: { value: input.owner ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
@@ -204,7 +197,7 @@ export function getCloseBetInstruction<
     accounts: [
       getAccountMeta('round', accounts.round),
       getAccountMeta('bet', accounts.bet),
-      getAccountMeta('owner', accounts.owner),
+      getAccountMeta('cashier', accounts.cashier),
     ],
     data: getCloseBetInstructionDataEncoder().encode({}),
     programAddress,
@@ -212,7 +205,7 @@ export function getCloseBetInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
     ResolvedInstructionAccountMeta<TAccountBet, InstructionAccountInputAddress<TAccountBet>>,
-    ResolvedInstructionAccountMeta<TAccountOwner, InstructionAccountInputAddress<TAccountOwner>>
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
   >);
 }
 
@@ -228,7 +221,7 @@ export type ParsedCloseBetInstruction<
      */
     round: TAccountMetas[0];
     bet: TAccountMetas[1];
-    owner: TAccountMetas[2];
+    cashier: TAccountMetas[2];
   };
   data: CloseBetInstructionData;
 };
@@ -250,7 +243,7 @@ export function parseCloseBetInstruction<TProgram extends string, TAccountMetas 
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: { round: getNextAccount(), bet: getNextAccount(), owner: getNextAccount() },
+    accounts: { round: getNextAccount(), bet: getNextAccount(), cashier: getNextAccount() },
     data: getCloseBetInstructionDataDecoder().decode(instruction.data),
   };
 }

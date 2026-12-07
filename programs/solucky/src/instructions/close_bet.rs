@@ -1,14 +1,15 @@
 use anchor_lang::prelude::*;
 
 use crate::{
-    constants::BET_SEED,
+    constants::{BET_SEED, CASHIER_SEED},
     error::SoluckyError,
-    state::{Bet, Round, RoundStatus},
+    state::{Bet, Cashier, Round, RoundStatus},
     utils::Board,
 };
 
 /// Once a roulette round is drawn, anyone can close a bet that did not win:
-/// its rent goes back to its owner. A winning bet is closed by `claim_bet`.
+/// its rent goes back to the cashier, which paid it. A winning bet is closed
+/// by `claim_bet`.
 #[derive(Accounts)]
 pub struct CloseBet<'info> {
     /// CHECK: the bet's round, pinned by `has_one = round` and the bet's
@@ -17,16 +18,14 @@ pub struct CloseBet<'info> {
     pub round: UncheckedAccount<'info>,
     #[account(
         mut,
-        close = owner,
-        seeds = [BET_SEED, round.key().as_ref(), owner.key().as_ref()],
+        close = cashier,
+        seeds = [BET_SEED, round.key().as_ref(), bet.owner.as_ref()],
         bump = bet.bump,
-        has_one = round,
-        has_one = owner
+        has_one = round
     )]
     pub bet: Box<Account<'info, Bet>>,
-    /// CHECK: the bet's owner, enforced by `has_one` above.
-    #[account(mut)]
-    pub owner: UncheckedAccount<'info>,
+    #[account(mut, seeds = [CASHIER_SEED], bump = cashier.bump)]
+    pub cashier: Account<'info, Cashier>,
 }
 
 pub fn handle_close_bet(ctx: Context<CloseBet>) -> Result<()> {

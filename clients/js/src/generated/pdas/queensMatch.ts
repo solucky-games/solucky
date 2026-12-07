@@ -8,9 +8,9 @@
 
 import {
   getAddressEncoder,
-  getBytesEncoder,
   getProgramDerivedAddress,
   getU64Encoder,
+  getUtf8Encoder,
   type Address,
   type HasAddress,
   type ProgramDerivedAddress,
@@ -33,7 +33,7 @@ export async function findQueensMatchPda(
   return await getProgramDerivedAddress({
     programAddress,
     seeds: [
-      getBytesEncoder().encode(new Uint8Array([109, 97, 116, 99, 104])),
+      getUtf8Encoder().encode('match'),
       getAddressEncoder().encode(seeds.opener),
       getU64Encoder().encode(seeds.nonce),
     ],

@@ -26,9 +26,9 @@ import {
   type Instruction,
   type InstructionWithAccounts,
   type InstructionWithData,
+  type ReadonlySignerAccount,
   type ReadonlyUint8Array,
   type WritableAccount,
-  type WritableSignerAccount,
 } from '@solana/kit';
 import {
   getAccountMetaFactory,
@@ -48,16 +48,18 @@ export function getLeaveTableDiscriminatorBytes(): ReadonlyUint8Array {
 
 export type LeaveTableInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
-  TAccountPlayer extends string | AccountMeta<string> = string,
+  TAccountSigner extends string | AccountMeta<string> = string,
+  TAccountPurse extends string | AccountMeta<string> = string,
   TAccountTable extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
-      TAccountPlayer extends string
-        ? WritableSignerAccount<TAccountPlayer> & AccountSignerMeta<TAccountPlayer>
-        : TAccountPlayer,
+      TAccountSigner extends string
+        ? ReadonlySignerAccount<TAccountSigner> & AccountSignerMeta<TAccountSigner>
+        : TAccountSigner,
+      TAccountPurse extends string ? WritableAccount<TAccountPurse> : TAccountPurse,
       TAccountTable extends string ? WritableAccount<TAccountTable> : TAccountTable,
       ...TRemainingAccounts,
     ]
@@ -86,23 +88,28 @@ export function getLeaveTableInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type LeaveTableInput<
-  TAccountPlayer extends InstructionSignerInput = InstructionSignerInput,
+  TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
   TAccountTable extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  player: TAccountPlayer;
+  /** The purse's owner or its browser key. */
+  signer: TAccountSigner;
+  purse: TAccountPurse;
   table: TAccountTable;
 };
 
 export function getLeaveTableInstruction<
-  TAccountPlayer extends InstructionSignerInput,
+  TAccountSigner extends InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput,
   TAccountTable extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: LeaveTableInput<TAccountPlayer, TAccountTable>,
+  input: LeaveTableInput<TAccountSigner, TAccountPurse, TAccountTable>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): LeaveTableInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<TAccountPlayer, InstructionAccountInputAddress<TAccountPlayer>>,
+  ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+  ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
   ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>
 > {
   // Program address.
@@ -114,18 +121,24 @@ export function getLeaveTableInstruction<
 
   // Original accounts.
   const originalAccounts = {
-    player: { value: input.player ?? null, isSigner: true, isWritable: true },
+    signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
     table: { value: input.table ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
   return Object.freeze({
-    accounts: [getAccountMeta('player', accounts.player), getAccountMeta('table', accounts.table)],
+    accounts: [
+      getAccountMeta('signer', accounts.signer),
+      getAccountMeta('purse', accounts.purse),
+      getAccountMeta('table', accounts.table),
+    ],
     data: getLeaveTableInstructionDataEncoder().encode({}),
     programAddress,
   } as LeaveTableInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountPlayer, InstructionAccountInputAddress<TAccountPlayer>>,
+    ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
     ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>
   >);
 }
@@ -136,8 +149,10 @@ export type ParsedLeaveTableInstruction<
 > = {
   programAddress: Address<TProgram>;
   accounts: {
-    player: TAccountMetas[0];
-    table: TAccountMetas[1];
+    /** The purse's owner or its browser key. */
+    signer: TAccountMetas[0];
+    purse: TAccountMetas[1];
+    table: TAccountMetas[2];
   };
   data: LeaveTableInstructionData;
 };
@@ -145,10 +160,10 @@ export type ParsedLeaveTableInstruction<
 export function parseLeaveTableInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
   instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedLeaveTableInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 2) {
+  if (instruction.accounts.length < 3) {
     throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, {
       actualAccountMetas: instruction.accounts.length,
-      expectedAccountMetas: 2,
+      expectedAccountMetas: 3,
     });
   }
   let accountIndex = 0;
@@ -159,7 +174,7 @@ export function parseLeaveTableInstruction<TProgram extends string, TAccountMeta
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: { player: getNextAccount(), table: getNextAccount() },
+    accounts: { signer: getNextAccount(), purse: getNextAccount(), table: getNextAccount() },
     data: getLeaveTableInstructionDataDecoder().decode(instruction.data),
   };
 }

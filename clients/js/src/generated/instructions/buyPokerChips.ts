@@ -31,9 +31,9 @@ import {
   type InstructionWithAccounts,
   type InstructionWithData,
   type ReadonlyAccount,
+  type ReadonlySignerAccount,
   type ReadonlyUint8Array,
   type WritableAccount,
-  type WritableSignerAccount,
 } from '@solana/kit';
 import {
   getAccountMetaFactory,
@@ -56,20 +56,20 @@ export function getBuyPokerChipsDiscriminatorBytes(): ReadonlyUint8Array {
 export type BuyPokerChipsInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
   TAccountBuyer extends string | AccountMeta<string> = string,
+  TAccountPurse extends string | AccountMeta<string> = string,
   TAccountConfig extends string | AccountMeta<string> = string,
   TAccountPokerTable extends string | AccountMeta<string> = string,
-  TAccountSystemProgram extends string | AccountMeta<string> = '11111111111111111111111111111111',
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
       TAccountBuyer extends string
-        ? WritableSignerAccount<TAccountBuyer> & AccountSignerMeta<TAccountBuyer>
+        ? ReadonlySignerAccount<TAccountBuyer> & AccountSignerMeta<TAccountBuyer>
         : TAccountBuyer,
+      TAccountPurse extends string ? WritableAccount<TAccountPurse> : TAccountPurse,
       TAccountConfig extends string ? ReadonlyAccount<TAccountConfig> : TAccountConfig,
       TAccountPokerTable extends string ? WritableAccount<TAccountPokerTable> : TAccountPokerTable,
-      TAccountSystemProgram extends string ? ReadonlyAccount<TAccountSystemProgram> : TAccountSystemProgram,
       ...TRemainingAccounts,
     ]
   >;
@@ -113,14 +113,15 @@ export function getBuyPokerChipsInstructionDataCodec(): FixedSizeCodec<
 
 export type BuyPokerChipsAsyncInput<
   TAccountBuyer extends InstructionSignerInput = InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountPokerTable extends InstructionAccountInput = InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
+  /** The purse's owner or its browser key. */
   buyer: TAccountBuyer;
+  purse: TAccountPurse;
   config?: TAccountConfig;
   pokerTable: TAccountPokerTable;
-  systemProgram?: TAccountSystemProgram;
   seat: BuyPokerChipsInstructionDataArgs['seat'];
   amount: BuyPokerChipsInstructionDataArgs['amount'];
   terms: BuyPokerChipsInstructionDataArgs['terms'];
@@ -128,20 +129,20 @@ export type BuyPokerChipsAsyncInput<
 
 export async function getBuyPokerChipsInstructionAsync<
   TAccountBuyer extends InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountPokerTable extends InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: BuyPokerChipsAsyncInput<TAccountBuyer, TAccountConfig, TAccountPokerTable, TAccountSystemProgram>,
+  input: BuyPokerChipsAsyncInput<TAccountBuyer, TAccountPurse, TAccountConfig, TAccountPokerTable>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): Promise<
   BuyPokerChipsInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountBuyer, InstructionAccountInputAddress<TAccountBuyer>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-    ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>,
-    ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
+    ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>
   >
 > {
   // Program address.
@@ -153,10 +154,10 @@ export async function getBuyPokerChipsInstructionAsync<
 
   // Original accounts.
   const originalAccounts = {
-    buyer: { value: input.buyer ?? null, isSigner: true, isWritable: true },
+    buyer: { value: input.buyer ?? null, isSigner: true, isWritable: false },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
     pokerTable: { value: input.pokerTable ?? null, isSigner: false, isWritable: true },
-    systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
@@ -167,38 +168,36 @@ export async function getBuyPokerChipsInstructionAsync<
   if (!accounts.config.value) {
     accounts.config.value = await findConfigPda({ programAddress });
   }
-  if (!accounts.systemProgram.value) {
-    accounts.systemProgram.value = '11111111111111111111111111111111' as Address<'11111111111111111111111111111111'>;
-  }
 
   return Object.freeze({
     accounts: [
       getAccountMeta('buyer', accounts.buyer),
+      getAccountMeta('purse', accounts.purse),
       getAccountMeta('config', accounts.config),
       getAccountMeta('pokerTable', accounts.pokerTable),
-      getAccountMeta('systemProgram', accounts.systemProgram),
     ],
     data: getBuyPokerChipsInstructionDataEncoder().encode(args as BuyPokerChipsInstructionDataArgs),
     programAddress,
   } as BuyPokerChipsInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountBuyer, InstructionAccountInputAddress<TAccountBuyer>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-    ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>,
-    ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
+    ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>
   >);
 }
 
 export type BuyPokerChipsInput<
   TAccountBuyer extends InstructionSignerInput = InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountPokerTable extends InstructionAccountInput = InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
+  /** The purse's owner or its browser key. */
   buyer: TAccountBuyer;
+  purse: TAccountPurse;
   config: TAccountConfig;
   pokerTable: TAccountPokerTable;
-  systemProgram?: TAccountSystemProgram;
   seat: BuyPokerChipsInstructionDataArgs['seat'];
   amount: BuyPokerChipsInstructionDataArgs['amount'];
   terms: BuyPokerChipsInstructionDataArgs['terms'];
@@ -206,19 +205,19 @@ export type BuyPokerChipsInput<
 
 export function getBuyPokerChipsInstruction<
   TAccountBuyer extends InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountPokerTable extends InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: BuyPokerChipsInput<TAccountBuyer, TAccountConfig, TAccountPokerTable, TAccountSystemProgram>,
+  input: BuyPokerChipsInput<TAccountBuyer, TAccountPurse, TAccountConfig, TAccountPokerTable>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): BuyPokerChipsInstruction<
   TProgramAddress,
   ResolvedInstructionAccountMeta<TAccountBuyer, InstructionAccountInputAddress<TAccountBuyer>>,
+  ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
   ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-  ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>,
-  ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
+  ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>
 > {
   // Program address.
   const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
@@ -229,36 +228,31 @@ export function getBuyPokerChipsInstruction<
 
   // Original accounts.
   const originalAccounts = {
-    buyer: { value: input.buyer ?? null, isSigner: true, isWritable: true },
+    buyer: { value: input.buyer ?? null, isSigner: true, isWritable: false },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
     pokerTable: { value: input.pokerTable ?? null, isSigner: false, isWritable: true },
-    systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
   // Original args.
   const args = { ...input };
 
-  // Resolve default values.
-  if (!accounts.systemProgram.value) {
-    accounts.systemProgram.value = '11111111111111111111111111111111' as Address<'11111111111111111111111111111111'>;
-  }
-
   return Object.freeze({
     accounts: [
       getAccountMeta('buyer', accounts.buyer),
+      getAccountMeta('purse', accounts.purse),
       getAccountMeta('config', accounts.config),
       getAccountMeta('pokerTable', accounts.pokerTable),
-      getAccountMeta('systemProgram', accounts.systemProgram),
     ],
     data: getBuyPokerChipsInstructionDataEncoder().encode(args as BuyPokerChipsInstructionDataArgs),
     programAddress,
   } as BuyPokerChipsInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountBuyer, InstructionAccountInputAddress<TAccountBuyer>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-    ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>,
-    ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
+    ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>
   >);
 }
 
@@ -268,10 +262,11 @@ export type ParsedBuyPokerChipsInstruction<
 > = {
   programAddress: Address<TProgram>;
   accounts: {
+    /** The purse's owner or its browser key. */
     buyer: TAccountMetas[0];
-    config: TAccountMetas[1];
-    pokerTable: TAccountMetas[2];
-    systemProgram: TAccountMetas[3];
+    purse: TAccountMetas[1];
+    config: TAccountMetas[2];
+    pokerTable: TAccountMetas[3];
   };
   data: BuyPokerChipsInstructionData;
 };
@@ -295,9 +290,9 @@ export function parseBuyPokerChipsInstruction<TProgram extends string, TAccountM
     programAddress: instruction.programAddress,
     accounts: {
       buyer: getNextAccount(),
+      purse: getNextAccount(),
       config: getNextAccount(),
       pokerTable: getNextAccount(),
-      systemProgram: getNextAccount(),
     },
     data: getBuyPokerChipsInstructionDataDecoder().decode(instruction.data),
   };

@@ -18,8 +18,6 @@ import {
   getI64Encoder,
   getStructDecoder,
   getStructEncoder,
-  getU64Decoder,
-  getU64Encoder,
   SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
   SolanaError,
   transformEncoder,
@@ -47,19 +45,19 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from '@solana/kit/program-client-core';
-import { findSessionPda } from '../pdas';
+import { findPursePda } from '../pdas';
 import { SOLUCKY_PROGRAM_ADDRESS } from '../programs';
 
-export const OPEN_SESSION_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([130, 54, 124, 7, 236, 20, 104, 104]);
+export const SET_DELEGATE_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([242, 30, 46, 76, 108, 235, 128, 181]);
 
-export function getOpenSessionDiscriminatorBytes(): ReadonlyUint8Array {
-  return fixEncoderSize(getBytesEncoder(), 8).encode(OPEN_SESSION_DISCRIMINATOR);
+export function getSetDelegateDiscriminatorBytes(): ReadonlyUint8Array {
+  return fixEncoderSize(getBytesEncoder(), 8).encode(SET_DELEGATE_DISCRIMINATOR);
 }
 
-export type OpenSessionInstruction<
+export type SetDelegateInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
   TAccountOwner extends string | AccountMeta<string> = string,
-  TAccountSession extends string | AccountMeta<string> = string,
+  TAccountPurse extends string | AccountMeta<string> = string,
   TAccountSystemProgram extends string | AccountMeta<string> = '11111111111111111111111111111111',
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
@@ -69,79 +67,67 @@ export type OpenSessionInstruction<
       TAccountOwner extends string
         ? WritableSignerAccount<TAccountOwner> & AccountSignerMeta<TAccountOwner>
         : TAccountOwner,
-      TAccountSession extends string ? WritableAccount<TAccountSession> : TAccountSession,
+      TAccountPurse extends string ? WritableAccount<TAccountPurse> : TAccountPurse,
       TAccountSystemProgram extends string ? ReadonlyAccount<TAccountSystemProgram> : TAccountSystemProgram,
       ...TRemainingAccounts,
     ]
   >;
 
-export type OpenSessionInstructionData = {
-  discriminator: ReadonlyUint8Array;
-  delegate: Address;
-  expiresAt: bigint;
-  deposit: bigint;
-};
+export type SetDelegateInstructionData = { discriminator: ReadonlyUint8Array; delegate: Address; expiresAt: bigint };
 
-export type OpenSessionInstructionDataArgs = {
-  delegate: Address | HasAddress;
-  expiresAt: number | bigint;
-  deposit: number | bigint;
-};
+export type SetDelegateInstructionDataArgs = { delegate: Address | HasAddress; expiresAt: number | bigint };
 
-export function getOpenSessionInstructionDataEncoder(): FixedSizeEncoder<OpenSessionInstructionDataArgs> {
+export function getSetDelegateInstructionDataEncoder(): FixedSizeEncoder<SetDelegateInstructionDataArgs> {
   return transformEncoder(
     getStructEncoder([
       ['discriminator', fixEncoderSize(getBytesEncoder(), 8)],
       ['delegate', getAddressEncoder()],
       ['expiresAt', getI64Encoder()],
-      ['deposit', getU64Encoder()],
     ]),
-    (value) => ({ ...value, discriminator: OPEN_SESSION_DISCRIMINATOR }),
+    (value) => ({ ...value, discriminator: SET_DELEGATE_DISCRIMINATOR }),
   );
 }
 
-export function getOpenSessionInstructionDataDecoder(): FixedSizeDecoder<OpenSessionInstructionData> {
+export function getSetDelegateInstructionDataDecoder(): FixedSizeDecoder<SetDelegateInstructionData> {
   return getStructDecoder([
     ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
     ['delegate', getAddressDecoder()],
     ['expiresAt', getI64Decoder()],
-    ['deposit', getU64Decoder()],
   ]);
 }
 
-export function getOpenSessionInstructionDataCodec(): FixedSizeCodec<
-  OpenSessionInstructionDataArgs,
-  OpenSessionInstructionData
+export function getSetDelegateInstructionDataCodec(): FixedSizeCodec<
+  SetDelegateInstructionDataArgs,
+  SetDelegateInstructionData
 > {
-  return combineCodec(getOpenSessionInstructionDataEncoder(), getOpenSessionInstructionDataDecoder());
+  return combineCodec(getSetDelegateInstructionDataEncoder(), getSetDelegateInstructionDataDecoder());
 }
 
-export type OpenSessionAsyncInput<
+export type SetDelegateAsyncInput<
   TAccountOwner extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSession extends InstructionAccountInput = InstructionAccountInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
   owner: TAccountOwner;
-  session?: TAccountSession;
+  purse?: TAccountPurse;
   systemProgram?: TAccountSystemProgram;
-  delegate: OpenSessionInstructionDataArgs['delegate'];
-  expiresAt: OpenSessionInstructionDataArgs['expiresAt'];
-  deposit: OpenSessionInstructionDataArgs['deposit'];
+  delegate: SetDelegateInstructionDataArgs['delegate'];
+  expiresAt: SetDelegateInstructionDataArgs['expiresAt'];
 };
 
-export async function getOpenSessionInstructionAsync<
+export async function getSetDelegateInstructionAsync<
   TAccountOwner extends InstructionSignerInput,
-  TAccountSession extends InstructionAccountInput,
+  TAccountPurse extends InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: OpenSessionAsyncInput<TAccountOwner, TAccountSession, TAccountSystemProgram>,
+  input: SetDelegateAsyncInput<TAccountOwner, TAccountPurse, TAccountSystemProgram>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): Promise<
-  OpenSessionInstruction<
+  SetDelegateInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountOwner, InstructionAccountInputAddress<TAccountOwner>>,
-    ResolvedInstructionAccountMeta<TAccountSession, InstructionAccountInputAddress<TAccountSession>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
     ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
   >
 > {
@@ -155,7 +141,7 @@ export async function getOpenSessionInstructionAsync<
   // Original accounts.
   const originalAccounts = {
     owner: { value: input.owner ?? null, isSigner: true, isWritable: true },
-    session: { value: input.session ?? null, isSigner: false, isWritable: true },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
     systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
@@ -164,8 +150,8 @@ export async function getOpenSessionInstructionAsync<
   const args = { ...input };
 
   // Resolve default values.
-  if (!accounts.session.value) {
-    accounts.session.value = await findSessionPda(
+  if (!accounts.purse.value) {
+    accounts.purse.value = await findPursePda(
       { owner: getAddressFromResolvedInstructionAccount('owner', accounts.owner.value) },
       { programAddress },
     );
@@ -177,44 +163,43 @@ export async function getOpenSessionInstructionAsync<
   return Object.freeze({
     accounts: [
       getAccountMeta('owner', accounts.owner),
-      getAccountMeta('session', accounts.session),
+      getAccountMeta('purse', accounts.purse),
       getAccountMeta('systemProgram', accounts.systemProgram),
     ],
-    data: getOpenSessionInstructionDataEncoder().encode(args as OpenSessionInstructionDataArgs),
+    data: getSetDelegateInstructionDataEncoder().encode(args as SetDelegateInstructionDataArgs),
     programAddress,
-  } as OpenSessionInstruction<
+  } as SetDelegateInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountOwner, InstructionAccountInputAddress<TAccountOwner>>,
-    ResolvedInstructionAccountMeta<TAccountSession, InstructionAccountInputAddress<TAccountSession>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
     ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
   >);
 }
 
-export type OpenSessionInput<
+export type SetDelegateInput<
   TAccountOwner extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSession extends InstructionAccountInput = InstructionAccountInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
   owner: TAccountOwner;
-  session: TAccountSession;
+  purse: TAccountPurse;
   systemProgram?: TAccountSystemProgram;
-  delegate: OpenSessionInstructionDataArgs['delegate'];
-  expiresAt: OpenSessionInstructionDataArgs['expiresAt'];
-  deposit: OpenSessionInstructionDataArgs['deposit'];
+  delegate: SetDelegateInstructionDataArgs['delegate'];
+  expiresAt: SetDelegateInstructionDataArgs['expiresAt'];
 };
 
-export function getOpenSessionInstruction<
+export function getSetDelegateInstruction<
   TAccountOwner extends InstructionSignerInput,
-  TAccountSession extends InstructionAccountInput,
+  TAccountPurse extends InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: OpenSessionInput<TAccountOwner, TAccountSession, TAccountSystemProgram>,
+  input: SetDelegateInput<TAccountOwner, TAccountPurse, TAccountSystemProgram>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
-): OpenSessionInstruction<
+): SetDelegateInstruction<
   TProgramAddress,
   ResolvedInstructionAccountMeta<TAccountOwner, InstructionAccountInputAddress<TAccountOwner>>,
-  ResolvedInstructionAccountMeta<TAccountSession, InstructionAccountInputAddress<TAccountSession>>,
+  ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
   ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
 > {
   // Program address.
@@ -227,7 +212,7 @@ export function getOpenSessionInstruction<
   // Original accounts.
   const originalAccounts = {
     owner: { value: input.owner ?? null, isSigner: true, isWritable: true },
-    session: { value: input.session ?? null, isSigner: false, isWritable: true },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
     systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
@@ -243,35 +228,35 @@ export function getOpenSessionInstruction<
   return Object.freeze({
     accounts: [
       getAccountMeta('owner', accounts.owner),
-      getAccountMeta('session', accounts.session),
+      getAccountMeta('purse', accounts.purse),
       getAccountMeta('systemProgram', accounts.systemProgram),
     ],
-    data: getOpenSessionInstructionDataEncoder().encode(args as OpenSessionInstructionDataArgs),
+    data: getSetDelegateInstructionDataEncoder().encode(args as SetDelegateInstructionDataArgs),
     programAddress,
-  } as OpenSessionInstruction<
+  } as SetDelegateInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountOwner, InstructionAccountInputAddress<TAccountOwner>>,
-    ResolvedInstructionAccountMeta<TAccountSession, InstructionAccountInputAddress<TAccountSession>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
     ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
   >);
 }
 
-export type ParsedOpenSessionInstruction<
+export type ParsedSetDelegateInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
   TAccountMetas extends readonly AccountMeta[] = readonly AccountMeta[],
 > = {
   programAddress: Address<TProgram>;
   accounts: {
     owner: TAccountMetas[0];
-    session: TAccountMetas[1];
+    purse: TAccountMetas[1];
     systemProgram: TAccountMetas[2];
   };
-  data: OpenSessionInstructionData;
+  data: SetDelegateInstructionData;
 };
 
-export function parseOpenSessionInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
+export function parseSetDelegateInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
   instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
-): ParsedOpenSessionInstruction<TProgram, TAccountMetas> {
+): ParsedSetDelegateInstruction<TProgram, TAccountMetas> {
   if (instruction.accounts.length < 3) {
     throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, {
       actualAccountMetas: instruction.accounts.length,
@@ -286,7 +271,7 @@ export function parseOpenSessionInstruction<TProgram extends string, TAccountMet
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: { owner: getNextAccount(), session: getNextAccount(), systemProgram: getNextAccount() },
-    data: getOpenSessionInstructionDataDecoder().decode(instruction.data),
+    accounts: { owner: getNextAccount(), purse: getNextAccount(), systemProgram: getNextAccount() },
+    data: getSetDelegateInstructionDataDecoder().decode(instruction.data),
   };
 }

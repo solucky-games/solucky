@@ -68,7 +68,7 @@ export function getPokerTableDiscriminatorBytes(): ReadonlyUint8Array {
 export type PokerTable = {
   discriminator: ReadonlyUint8Array;
   status: PokerStatus;
-  /** Who opened the table: paid its rent, and takes the royalty. */
+  /** Who opened the table, and takes the royalty. */
   creator: Address;
   nonce: bigint;
   terms: PokerTerms;
@@ -78,7 +78,7 @@ export type PokerTable = {
   seated: number;
   /** Each seat's player, or the default key if it is free. */
   seats: Array<Address>;
-  /** Lamports each seat paid for chips, all its buys together. */
+  /** Chips each seat bought, all its buys together. */
   paid: Array<bigint>;
   /** Every buy-in: what the prizes, the royalty and the fee are taken from. */
   pot: bigint;
@@ -95,7 +95,7 @@ export type PokerTable = {
 
 export type PokerTableArgs = {
   status: PokerStatusArgs;
-  /** Who opened the table: paid its rent, and takes the royalty. */
+  /** Who opened the table, and takes the royalty. */
   creator: Address | HasAddress;
   nonce: number | bigint;
   terms: PokerTermsArgs;
@@ -105,7 +105,7 @@ export type PokerTableArgs = {
   seated: number;
   /** Each seat's player, or the default key if it is free. */
   seats: Array<Address | HasAddress>;
-  /** Lamports each seat paid for chips, all its buys together. */
+  /** Chips each seat bought, all its buys together. */
   paid: Array<number | bigint>;
   /** Every buy-in: what the prizes, the royalty and the fee are taken from. */
   pot: number | bigint;

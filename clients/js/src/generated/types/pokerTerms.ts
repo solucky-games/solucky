@@ -27,7 +27,7 @@ import {
 
 /**
  * A poker table's terms, set by its creator when it opens and never changed.
- * Amounts in lamports, whole chips.
+ * Amounts in chips.
  */
 export type PokerTerms = {
   /** Seats at the table: 2 to 9. */

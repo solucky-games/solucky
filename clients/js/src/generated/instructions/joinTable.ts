@@ -31,9 +31,9 @@ import {
   type InstructionWithAccounts,
   type InstructionWithData,
   type ReadonlyAccount,
+  type ReadonlySignerAccount,
   type ReadonlyUint8Array,
   type WritableAccount,
-  type WritableSignerAccount,
 } from '@solana/kit';
 import {
   getAccountMetaFactory,
@@ -55,21 +55,21 @@ export function getJoinTableDiscriminatorBytes(): ReadonlyUint8Array {
 
 export type JoinTableInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
-  TAccountPlayer extends string | AccountMeta<string> = string,
+  TAccountSigner extends string | AccountMeta<string> = string,
+  TAccountPurse extends string | AccountMeta<string> = string,
   TAccountConfig extends string | AccountMeta<string> = string,
   TAccountTable extends string | AccountMeta<string> = string,
-  TAccountSystemProgram extends string | AccountMeta<string> = '11111111111111111111111111111111',
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
-      TAccountPlayer extends string
-        ? WritableSignerAccount<TAccountPlayer> & AccountSignerMeta<TAccountPlayer>
-        : TAccountPlayer,
+      TAccountSigner extends string
+        ? ReadonlySignerAccount<TAccountSigner> & AccountSignerMeta<TAccountSigner>
+        : TAccountSigner,
+      TAccountPurse extends string ? WritableAccount<TAccountPurse> : TAccountPurse,
       TAccountConfig extends string ? ReadonlyAccount<TAccountConfig> : TAccountConfig,
       TAccountTable extends string ? WritableAccount<TAccountTable> : TAccountTable,
-      TAccountSystemProgram extends string ? ReadonlyAccount<TAccountSystemProgram> : TAccountSystemProgram,
       ...TRemainingAccounts,
     ]
   >;
@@ -107,36 +107,37 @@ export function getJoinTableInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type JoinTableAsyncInput<
-  TAccountPlayer extends InstructionSignerInput = InstructionSignerInput,
+  TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountTable extends InstructionAccountInput = InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  player: TAccountPlayer;
+  /** The purse's owner or its browser key. */
+  signer: TAccountSigner;
+  purse: TAccountPurse;
   config?: TAccountConfig;
   table: TAccountTable;
-  systemProgram?: TAccountSystemProgram;
   side: JoinTableInstructionDataArgs['side'];
   entry: JoinTableInstructionDataArgs['entry'];
   feeBps: JoinTableInstructionDataArgs['feeBps'];
 };
 
 export async function getJoinTableInstructionAsync<
-  TAccountPlayer extends InstructionSignerInput,
+  TAccountSigner extends InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountTable extends InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: JoinTableAsyncInput<TAccountPlayer, TAccountConfig, TAccountTable, TAccountSystemProgram>,
+  input: JoinTableAsyncInput<TAccountSigner, TAccountPurse, TAccountConfig, TAccountTable>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): Promise<
   JoinTableInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountPlayer, InstructionAccountInputAddress<TAccountPlayer>>,
+    ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-    ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
-    ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
+    ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>
   >
 > {
   // Program address.
@@ -148,10 +149,10 @@ export async function getJoinTableInstructionAsync<
 
   // Original accounts.
   const originalAccounts = {
-    player: { value: input.player ?? null, isSigner: true, isWritable: true },
+    signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
     table: { value: input.table ?? null, isSigner: false, isWritable: true },
-    systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
@@ -162,58 +163,56 @@ export async function getJoinTableInstructionAsync<
   if (!accounts.config.value) {
     accounts.config.value = await findConfigPda({ programAddress });
   }
-  if (!accounts.systemProgram.value) {
-    accounts.systemProgram.value = '11111111111111111111111111111111' as Address<'11111111111111111111111111111111'>;
-  }
 
   return Object.freeze({
     accounts: [
-      getAccountMeta('player', accounts.player),
+      getAccountMeta('signer', accounts.signer),
+      getAccountMeta('purse', accounts.purse),
       getAccountMeta('config', accounts.config),
       getAccountMeta('table', accounts.table),
-      getAccountMeta('systemProgram', accounts.systemProgram),
     ],
     data: getJoinTableInstructionDataEncoder().encode(args as JoinTableInstructionDataArgs),
     programAddress,
   } as JoinTableInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountPlayer, InstructionAccountInputAddress<TAccountPlayer>>,
+    ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-    ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
-    ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
+    ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>
   >);
 }
 
 export type JoinTableInput<
-  TAccountPlayer extends InstructionSignerInput = InstructionSignerInput,
+  TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountTable extends InstructionAccountInput = InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  player: TAccountPlayer;
+  /** The purse's owner or its browser key. */
+  signer: TAccountSigner;
+  purse: TAccountPurse;
   config: TAccountConfig;
   table: TAccountTable;
-  systemProgram?: TAccountSystemProgram;
   side: JoinTableInstructionDataArgs['side'];
   entry: JoinTableInstructionDataArgs['entry'];
   feeBps: JoinTableInstructionDataArgs['feeBps'];
 };
 
 export function getJoinTableInstruction<
-  TAccountPlayer extends InstructionSignerInput,
+  TAccountSigner extends InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountTable extends InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: JoinTableInput<TAccountPlayer, TAccountConfig, TAccountTable, TAccountSystemProgram>,
+  input: JoinTableInput<TAccountSigner, TAccountPurse, TAccountConfig, TAccountTable>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): JoinTableInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<TAccountPlayer, InstructionAccountInputAddress<TAccountPlayer>>,
+  ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+  ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
   ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-  ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
-  ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
+  ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>
 > {
   // Program address.
   const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
@@ -224,36 +223,31 @@ export function getJoinTableInstruction<
 
   // Original accounts.
   const originalAccounts = {
-    player: { value: input.player ?? null, isSigner: true, isWritable: true },
+    signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
     table: { value: input.table ?? null, isSigner: false, isWritable: true },
-    systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
   // Original args.
   const args = { ...input };
 
-  // Resolve default values.
-  if (!accounts.systemProgram.value) {
-    accounts.systemProgram.value = '11111111111111111111111111111111' as Address<'11111111111111111111111111111111'>;
-  }
-
   return Object.freeze({
     accounts: [
-      getAccountMeta('player', accounts.player),
+      getAccountMeta('signer', accounts.signer),
+      getAccountMeta('purse', accounts.purse),
       getAccountMeta('config', accounts.config),
       getAccountMeta('table', accounts.table),
-      getAccountMeta('systemProgram', accounts.systemProgram),
     ],
     data: getJoinTableInstructionDataEncoder().encode(args as JoinTableInstructionDataArgs),
     programAddress,
   } as JoinTableInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountPlayer, InstructionAccountInputAddress<TAccountPlayer>>,
+    ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-    ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>,
-    ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
+    ResolvedInstructionAccountMeta<TAccountTable, InstructionAccountInputAddress<TAccountTable>>
   >);
 }
 
@@ -263,10 +257,11 @@ export type ParsedJoinTableInstruction<
 > = {
   programAddress: Address<TProgram>;
   accounts: {
-    player: TAccountMetas[0];
-    config: TAccountMetas[1];
-    table: TAccountMetas[2];
-    systemProgram: TAccountMetas[3];
+    /** The purse's owner or its browser key. */
+    signer: TAccountMetas[0];
+    purse: TAccountMetas[1];
+    config: TAccountMetas[2];
+    table: TAccountMetas[3];
   };
   data: JoinTableInstructionData;
 };
@@ -288,12 +283,7 @@ export function parseJoinTableInstruction<TProgram extends string, TAccountMetas
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: {
-      player: getNextAccount(),
-      config: getNextAccount(),
-      table: getNextAccount(),
-      systemProgram: getNextAccount(),
-    },
+    accounts: { signer: getNextAccount(), purse: getNextAccount(), config: getNextAccount(), table: getNextAccount() },
     data: getJoinTableInstructionDataDecoder().decode(instruction.data),
   };
 }

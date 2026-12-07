@@ -64,10 +64,10 @@ export function getBlackjackTableDiscriminatorBytes(): ReadonlyUint8Array {
 export type BlackjackTable = {
   discriminator: ReadonlyUint8Array;
   status: BlackjackStatus;
-  /** Who opened the table: paid its rent, and takes a tenth of its pot. */
+  /** Who opened the table, and takes a tenth of its pot. */
   creator: Address;
   nonce: bigint;
-  /** Lamports every seat pays. */
+  /** Chips every seat pays. */
   entry: bigint;
   /** Players on each side, 1 to 3: the first side has the first seats. */
   sides: ReadonlyUint8Array;
@@ -94,10 +94,10 @@ export type BlackjackTable = {
 
 export type BlackjackTableArgs = {
   status: BlackjackStatusArgs;
-  /** Who opened the table: paid its rent, and takes a tenth of its pot. */
+  /** Who opened the table, and takes a tenth of its pot. */
   creator: Address | HasAddress;
   nonce: number | bigint;
-  /** Lamports every seat pays. */
+  /** Chips every seat pays. */
   entry: number | bigint;
   /** Players on each side, 1 to 3: the first side has the first seats. */
   sides: ReadonlyUint8Array;
