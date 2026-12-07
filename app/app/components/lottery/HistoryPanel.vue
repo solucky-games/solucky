@@ -45,7 +45,9 @@ async function reclaimAll() {
           <p class="flex items-baseline gap-2.5">
             <span class="kicker">{{ t('history.total') }}</span>
             <span class="readout font-mono text-4xl leading-none">{{ Math.round(roundsShown) }}</span>
-            <span class="kicker">{{ t('history.games', totals.rounds) }}</span>
+            <span class="kicker">{{
+              t(kind === GameKind.Roulette ? 'history.spins' : 'history.games', totals.rounds)
+            }}</span>
           </p>
         </header>
 
@@ -105,7 +107,7 @@ async function reclaimAll() {
           icon="i-lucide-coins"
           :title="
             t(
-              'history.rent',
+              kind === GameKind.Roulette ? 'history.rentBets' : 'history.rent',
               {
                 n: leftovers.length,
                 sol: formatSol(

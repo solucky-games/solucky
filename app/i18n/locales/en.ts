@@ -682,6 +682,9 @@ const en = {
     closestWins:
       'Closest bet: {number}. Its top stake takes ◎{prize} | Closest bet: {number}. {n} top stakes take ◎{prize} each',
     weeklyWon: 'Including ◎{amount} from the weekly pot',
+    /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
+    paid: 'Paid to your wallet.',
+    paying: 'Paid to your wallet when the round is settled.',
     table: 'Roulette table, numbers 0 to {max}',
     free: '{number}, no bets',
     taken: '{number}, top stake ◎{stake} by {who}',
@@ -690,6 +693,7 @@ const en = {
     outbid: '{number}, your ◎{mine} is behind ◎{stake}',
     selected: '{number}, ◎{stake} in your chips',
     slip: 'Your chips',
+    tapHint: 'Pick a chip, then tap the felt.',
     hint: 'Pick a chip, then tap numbers, a section or a colour: each tap adds the chip to every number it covers. The number with a bet closest to the ball, around the wheel, wins. On it, the highest stake takes the prize, and equal highest stakes split it.',
     place: 'Place ◎{price}',
     minimum: 'Minimum bet: ◎{price}',
@@ -707,6 +711,7 @@ const en = {
     sharing: 'Sharing the lead',
     behind: 'Behind',
     noBets: 'No bets yet this minute. Be the first.',
+    connect: 'Connect a wallet to play. Your bets show up here.',
     yourNone: 'Your stakes of this round show here, number by number.',
     numbers: '{n} number | {n} numbers',
     outside: 'Outside bets',
@@ -714,7 +719,20 @@ const en = {
     black: 'Black',
     even: 'Even',
     odd: 'Odd',
+    /** The numbers the ball stopped on, spin after spin, under the wheel. */
+    recent: 'Last spins',
     everyMinute: 'Every minute',
+    /** The past spins in numbers, beside the table (Spins.vue). */
+    stats: {
+      title: 'Spins in numbers',
+      from: 'From the last spin | From the last {n} spins',
+      empty: 'The numbers show up here once the ball has stopped a few times.',
+      hot: 'Where it stopped most',
+      hotNone: 'No number has come up twice yet.',
+      biggest: 'Biggest win',
+      at: '{round}, number {number}',
+      fair: 'Each spin is drawn on its own: the spins before it don’t change the next one.',
+    },
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     weekly: {
       title: 'Weekly pot',
@@ -1342,12 +1360,14 @@ const en = {
     title: 'History',
     total: 'Total',
     games: 'game | games',
+    spins: 'spin | spins',
     waiting: 'Waiting for the draw',
     settle: 'Settle',
     settleDay: 'Settle {day}',
     anyone:
       'Anyone can close, draw and pay a finished round. It only costs network fees; the prize always goes to the winner.',
     rent: '{n} old ticket holds ◎{sol} of rent | {n} old tickets hold ◎{sol} of rent',
+    rentBets: '{n} old bet holds ◎{sol} of rent | {n} old bets hold ◎{sol} of rent',
     rentHint: 'Close them to get that SOL back. The round keeps its results.',
     getBack: 'Get it back',
     winners: 'Winners',
@@ -1381,6 +1401,8 @@ const en = {
     joined: 'joined',
     now: 'now',
     empty: 'The table is open. The next ticket shows up here the moment it lands.',
+    /** The same at the roulette, which takes bets. */
+    emptyBets: 'Bets are open. The next one shows up here the moment it lands.',
     joinedOne: 'A new player joined the table',
     joinedMany: '{n} new player joined the table | {n} new players joined the table',
     hereNow: '{n} here now',

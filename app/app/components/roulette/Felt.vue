@@ -11,7 +11,9 @@ import { type Bet, type Board, countryFromBytes, flagEmoji } from '@solucky/clie
  * with what your chips are about to add. Tap a number to add the selected
  * chip to it, or an outside bet under the numbers (thirds, halves, even,
  * red, black, odd) to add it to every number of the area (`add`). The drawn
- * number gets the ball, and the winning number a brass ring.
+ * number gets the ball, and the winning number a brass ring. On a touch
+ * screen the finger hides the small cells, so the one pressed shows its
+ * number over it, as a phone's keyboard shows a key.
  */
 const props = defineProps<{
   ring: number;
@@ -93,6 +95,7 @@ function press(numbers: number[]) {
       class="grid grid-cols-10 gap-[2px] rounded-xl bg-(--casino-brass-deep) p-[2px]"
       role="group"
       :aria-label="t('roulette.table', { max: formatNumber(props.ring - 1) })"
+      @touchstart.passive="() => {}"
     >
       <button
         v-for="cell in cells"
@@ -106,6 +109,7 @@ function press(numbers: number[]) {
         :aria-label="cell.label"
         :aria-disabled="!props.open"
         :title="cell.who || undefined"
+        :data-n="cell.n"
         @click="press([cell.n])"
       >
         <span class="number font-mono">{{ cell.n }}</span>
@@ -202,6 +206,32 @@ function press(numbers: number[]) {
 
 .cell[aria-disabled='true'] {
   cursor: default;
+}
+
+/* The number under the finger, above it while pressed. Safari only applies :active with a touch listener (on the grid). */
+@media (hover: none) {
+  .cell.free:active::after {
+    content: attr(data-n);
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    left: 50%;
+    z-index: 2;
+    min-width: 3rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.8rem;
+    background: inherit;
+    color: var(--casino-ivory);
+    font-family: var(--font-mono);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+    translate: -50% 0;
+    box-shadow:
+      0 0 0 2px var(--casino-ivory),
+      0 8px 16px oklch(0% 0 0 / 0.55);
+    pointer-events: none;
+  }
 }
 
 /* An outside bet: a box of felt. */

@@ -17,8 +17,9 @@ import {
 } from '@solucky/client';
 
 /**
- * The roulette's casino table: the weekly pot, the wheel, the felt and your
- * chips. While the minute runs, the croupier calls for bets and the wheel
+ * The roulette's casino table: the wheel with the minute running round it
+ * and your bet under it; beside it the chips, the felt and the last spins.
+ * While the minute runs, the croupier calls for bets and the wheel
  * turns slowly; pick a chip and tap numbers, sections or colors on the felt
  * to stack your stakes, then place them all at once from your wallet (or
  * quick buy). Every wallet's stakes show on the felt as they confirm, read
@@ -41,6 +42,7 @@ const {
   myBet,
   myStakes,
   ticketPrice,
+  feeBps,
   config,
   configMissing,
   busy,
@@ -56,12 +58,19 @@ const now = useNow();
 const toast = useToast();
 const quick = useQuickBuy();
 const { rentPerByte } = useRent();
+const localePath = useLocalePath();
+const intl = useIntlLocale();
+const fee = computed(() =>
+  new Intl.NumberFormat(intl.value, { style: 'percent', maximumFractionDigits: 2 }).format(feeBps.value / 10_000),
+);
 
 const left = computed(() =>
   period.value === null ? 0 : msUntilClose(kind.value as LotteryKind, period.value, now.value),
 );
 /** The last seconds of the minute: no more bets. */
 const closing = computed(() => left.value < CLOSING_MS);
+/** How far the minute is, 0 to 1: the ring round the wheel. */
+const elapsed = computed(() => Math.min(1, Math.max(0, 1 - left.value / 60_000)));
 
 // The pause only stops a new round from opening.
 const paused = computed(() => (config.value?.data.paused ?? false) && !round.value);
@@ -76,6 +85,9 @@ const rack = computed(() => (ticketPrice.value === null ? [] : chipRack(ticketPr
 const picked = ref<bigint | null>(null);
 const typed = ref<number | null>(null);
 const chip = computed(() => picked.value ?? ticketPrice.value ?? 0n);
+/** A chip's color by its place in the rack, the table's minimum always red; and its face, with no leading zero. */
+const tone = (i: number) => `tone-${5 - rack.value.length + i}`;
+const face = (amount: bigint) => formatSol(amount).replace(/^0\./, '.');
 function pick(amount: bigint) {
   picked.value = amount;
   typed.value = null;
@@ -221,6 +233,17 @@ watch(
 const shown = computed(() => (lastDrawn.value && lastDrawn.value.address === landedKey.value ? lastDrawn.value : null));
 /** The ball is coming to rest on a new draw (the next minute's bets are already open). */
 const landing = computed(() => !!result.value && landedKey.value !== null && result.value.key !== landedKey.value);
+/** The last spins, newest first, but not the one the ball is still rolling to. */
+const recent = computed(() =>
+  rounds.value
+    .filter(
+      (r) =>
+        r.data.period !== period.value &&
+        (r.data.status === RoundStatus.Drawn || r.data.status === RoundStatus.Settled) &&
+        !(landing.value && r.address === result.value?.key),
+    )
+    .slice(0, 9),
+);
 
 // The last spin's board: how many top stakes shared the prize, and what the weekly pot added to each.
 const shownBoard = shallowRef<{ key: string; board: Board } | null>(null);
@@ -244,6 +267,8 @@ watch([period, myBet], ([p, bet]) => {
 });
 
 const cheered = new Set<string>();
+/** The last spin you won, once the ball has stopped on it: its block under the wheel says so. */
+const won = ref<string | null>(null);
 function onLanded() {
   if (!lastDrawn.value) return;
   landedKey.value = lastDrawn.value.address;
@@ -256,6 +281,7 @@ watch([shown, outcome], ([r, result]) => {
   const n = r.data.winningNumber;
   const mine = staked.get(r.data.period)?.[n] ?? 0n;
   if (!address.value || mine === 0n || mine !== result.top[n]) return;
+  won.value = r.address;
   sound.play('pot');
   burst.value?.fire(40, false);
   toast.add({
@@ -275,197 +301,428 @@ const call = computed(() => {
 
 <template>
   <LotterySurface hero>
-    <div class="grid grid-cols-1 gap-7 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-9">
-      <RouletteWeeklyPot class="lg:col-span-2" />
+    <!-- Two columns, as tall as the panels beside the table: the wheel with your bet at its foot, and the felt with
+         the last spins at its foot. A phone reads one: the wheel, the last spins, the felt, your bet; the columns
+         step aside there (contents), and order sorts what was in them. -->
+    <div class="grid grid-cols-1 gap-4 p-5 sm:p-7 lg:h-full lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-x-10">
+      <div class="flex min-w-0 flex-col gap-6 max-lg:contents">
+        <!-- The wheel: the croupier's call over it, the minute round it, the clock and the last spin under it. -->
+        <div class="flex min-w-0 flex-col items-center gap-5 max-lg:-order-1 max-lg:mb-4">
+          <p
+            class="kicker flex items-center gap-3 rounded-full px-5 py-2 text-sm text-highlighted shadow-(--neu-in-sm)"
+          >
+            <span
+              class="led-dot"
+              :class="spinning || closing ? 'animate-breathe text-warning' : 'text-tertiary'"
+              aria-hidden="true"
+            />
+            {{ call }}
+          </p>
+          <div class="relative w-full max-w-[19rem] sm:max-w-[24rem] lg:max-w-[28rem]">
+            <RouletteWheel
+              :ring="POCKETS"
+              :spinning="spinning"
+              :result="result"
+              :covered="covered"
+              @landed="onLanded"
+            />
+            <!-- The minute, in the gap between the wheel and its disc. -->
+            <svg
+              viewBox="-100 -100 200 200"
+              class="pointer-events-none absolute inset-0 size-full -rotate-90"
+              aria-hidden="true"
+            >
+              <circle r="95.6" class="minute-track" />
+              <circle
+                r="95.6"
+                class="minute"
+                :class="{ closing }"
+                pathLength="1"
+                :style="{ strokeDashoffset: 1 - elapsed }"
+              />
+            </svg>
+          </div>
+          <ClientOnly>
+            <div v-if="period !== null" class="flex items-center gap-3">
+              <span class="kicker text-[0.65rem]">{{ t('stage.closesIn') }}</span>
+              <LotteryCountdown :ms="left" seconds :final="10" />
+            </div>
+          </ClientOnly>
 
-      <!-- The wheel, the croupier's call over it, and the last spin under it. -->
-      <div class="flex min-w-0 flex-col items-center gap-5">
-        <p class="kicker flex items-center gap-3 rounded-full px-5 py-2 text-sm text-highlighted shadow-(--neu-in-sm)">
-          <span
-            class="led-dot"
-            :class="spinning || closing ? 'animate-breathe text-warning' : 'text-tertiary'"
-            aria-hidden="true"
-          />
-          {{ call }}
-        </p>
-        <RouletteWheel :ring="POCKETS" :spinning="spinning" :result="result" :covered="covered" @landed="onLanded" />
-        <div class="min-h-[4.5rem] text-center" aria-live="polite">
-          <p v-if="spinning || landing" class="kicker text-secondary">{{ t('roulette.spinning') }}</p>
-          <template v-else-if="shown">
-            <p class="kicker text-[0.6rem]">
-              {{ t('roulette.last') }} · {{ roundTitle(shown.data.kind, shown.data.period) }}
-            </p>
-            <p class="mt-1 text-lg text-highlighted">
-              {{ t('roulette.landed', { number: formatNumber(shown.data.drawnNumber) }) }}
-            </p>
-            <p class="text-sm text-muted">
-              {{
-                t(
-                  'roulette.closestWins',
-                  {
-                    number: formatNumber(shown.data.winningNumber),
-                    prize: formatSol(shown.data.payout, 3),
-                    n: outcome?.winners ?? 1,
-                  },
-                  outcome?.winners ?? 1,
-                )
-              }}
-            </p>
-            <p v-if="outcome && outcome.weekly > 0n" class="text-sm text-secondary">
-              {{ t('roulette.weeklyWon', { amount: formatSol(outcome.weekly, 3) }) }}
-            </p>
-          </template>
+          <div class="min-h-[4.5rem] text-center" aria-live="polite">
+            <p v-if="spinning || landing" class="kicker text-secondary">{{ t('roulette.spinning') }}</p>
+            <!-- Your win: what you get, where it goes, and a way to tell it. -->
+            <template v-else-if="shown && won === shown.address">
+              <p class="kicker text-[0.6rem]">
+                {{ t('roulette.last') }} · {{ roundTitle(shown.data.kind, shown.data.period) }}
+              </p>
+              <p class="mt-1 flex items-center justify-center gap-2">
+                <UIcon name="i-lucide-trophy" class="size-6 shrink-0 text-secondary" />
+                <span class="text-lucky text-2xl font-medium">
+                  {{ t('reveal.youWon', { amount: formatSol(shown.data.payout, 3) }) }}
+                </span>
+              </p>
+              <p class="text-sm text-pretty text-muted">
+                {{ t('roulette.landed', { number: formatNumber(shown.data.drawnNumber) }) }} ·
+                {{ t(shown.data.status === RoundStatus.Settled ? 'roulette.paid' : 'roulette.paying') }}
+              </p>
+              <p v-if="outcome && outcome.weekly > 0n" class="text-sm text-secondary">
+                {{ t('roulette.weeklyWon', { amount: formatSol(outcome.weekly, 3) }) }}
+              </p>
+              <ShareButton
+                :path="localePath(roundPath(shown.data.kind, shown.data.period))"
+                :text="t('reveal.youWon', { amount: formatSol(shown.data.payout, 3) })"
+                :label="t('share.label')"
+                size="sm"
+                color="secondary"
+                variant="soft"
+                class="mt-3"
+              />
+            </template>
+            <template v-else-if="shown">
+              <p class="kicker text-[0.6rem]">
+                {{ t('roulette.last') }} · {{ roundTitle(shown.data.kind, shown.data.period) }}
+              </p>
+              <p class="mt-1 text-lg text-highlighted">
+                {{ t('roulette.landed', { number: formatNumber(shown.data.drawnNumber) }) }}
+              </p>
+              <p class="text-sm text-pretty text-muted">
+                {{
+                  t(
+                    'roulette.closestWins',
+                    {
+                      number: formatNumber(shown.data.winningNumber),
+                      prize: formatSol(shown.data.payout, 3),
+                      n: outcome?.winners ?? 1,
+                    },
+                    outcome?.winners ?? 1,
+                  )
+                }}
+              </p>
+              <p v-if="outcome && outcome.weekly > 0n" class="text-sm text-secondary">
+                {{ t('roulette.weeklyWon', { amount: formatSol(outcome.weekly, 3) }) }}
+              </p>
+            </template>
+          </div>
+        </div>
+
+        <!-- Your bet: what your chips cover, your chance with them, the button, and what it costs. On a phone its
+           box steps aside too, so the button can stay in view over the whole table, not just its column. -->
+        <div class="flex min-w-0 flex-col gap-4 max-lg:contents lg:mt-auto">
+          <div class="space-y-2.5 rounded-[1.5rem] px-4 py-3 shadow-(--neu-in-sm)">
+            <div class="flex items-center justify-between gap-3">
+              <span class="kicker flex items-center gap-1 text-[0.65rem]">
+                {{ t('roulette.slip') }}
+                <UPopover :content="{ side: 'top' }">
+                  <UButton
+                    icon="i-lucide-circle-help"
+                    color="neutral"
+                    variant="link"
+                    size="xs"
+                    :aria-label="t('home.howItWorks')"
+                  />
+                  <template #content>
+                    <p class="max-w-xs p-4 text-sm text-pretty text-toned">{{ t('roulette.hint') }}</p>
+                  </template>
+                </UPopover>
+              </span>
+              <span v-if="taps.length" class="flex gap-1">
+                <UButton
+                  :label="t('roulette.undo')"
+                  icon="i-lucide-undo-2"
+                  size="xs"
+                  color="neutral"
+                  variant="ghost"
+                  @click="undo"
+                />
+                <UButton
+                  :label="t('roulette.clear')"
+                  icon="i-lucide-x"
+                  size="xs"
+                  color="neutral"
+                  variant="ghost"
+                  @click="clear"
+                />
+              </span>
+            </div>
+            <p v-if="!taps.length" class="text-xs text-pretty text-muted">{{ t('roulette.tapHint') }}</p>
+            <template v-else>
+              <p class="font-mono text-sm text-highlighted tabular-nums">
+                {{ t('roulette.onNumbers', { total: formatSol(total), n: stacks.length }, stacks.length) }}
+              </p>
+              <ul class="flex max-h-16 flex-wrap gap-1.5 overflow-y-auto" dir="ltr">
+                <li
+                  v-for="[n, stake] in stacks"
+                  :key="n"
+                  class="rounded-full px-2 py-0.5 font-mono text-xs text-toned tabular-nums shadow-(--neu-xs)"
+                >
+                  {{ formatNumber(n) }} · ◎{{ formatSol(stake) }}
+                </li>
+              </ul>
+            </template>
+            <div class="flex items-center gap-3">
+              <span class="kicker shrink-0 text-[0.65rem]">{{ t('batch.share') }}</span>
+              <div
+                class="gauge flex-1"
+                :style="{ '--p': chance === null ? 0 : chanceShown, '--c': 'var(--ui-secondary)' }"
+                aria-hidden="true"
+              >
+                <i />
+              </div>
+              <LotteryPercent
+                :ratio="chance === null ? null : chanceShown"
+                class="shrink-0 font-mono text-base tabular-nums"
+              />
+            </div>
+          </div>
+
+          <!-- On a phone, once chips are on the felt, the button stays at the bottom of the screen (main.css lifts what floats there). -->
+          <ClientOnly>
+            <div
+              class="relative"
+              :class="{
+                'buy-bar max-lg:sticky max-lg:bottom-3 max-lg:z-30 max-lg:rounded-[1.5rem] max-lg:bg-default max-lg:p-2 max-lg:shadow-(--neu-lg)':
+                  taps.length,
+              }"
+            >
+              <UButton
+                v-if="connected"
+                size="xl"
+                block
+                :loading="busy"
+                :disabled="!canPlace"
+                class="bg-lucky rounded-2xl py-4 text-base font-medium text-white shadow-(--neu-accent) hover:opacity-95 active:shadow-(--neu-in-sm) disabled:opacity-50"
+                icon="i-lucide-coins"
+                @click="place"
+              >
+                {{ placeLabel }}
+              </UButton>
+              <WalletButton v-else block />
+              <LotteryBurst ref="burst" />
+            </div>
+          </ClientOnly>
+          <ClientOnly><LotteryQuickBuy v-if="connected" /></ClientOnly>
+          <p class="text-center text-xs text-pretty text-muted">
+            <template v-if="cost !== null && rentPerByte !== null">
+              {{ t('batch.total', { sol: formatSol(cost, 4) }) }}
+              <template v-if="!myBet">
+                {{ t('roulette.deposit', { rent: formatSol((128n + BigInt(getBetSize())) * rentPerByte, 4) }) }}
+              </template>
+              <br />
+            </template>
+            {{ t('pot.splitRoulette', { fee }) }}
+          </p>
         </div>
       </div>
 
-      <!-- The felt and your chips. -->
-      <div class="flex min-w-0 flex-col gap-4">
-        <header class="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
-          <h2 class="min-w-0 leading-none">
-            <span class="kicker block">{{ t('pick.kicker') }}</span>
-            <span
-              class="mt-1.5 block text-2xl font-light tracking-[0.16em] wrap-break-word text-highlighted uppercase sm:text-3xl sm:tracking-[0.24em]"
-            >
-              {{ t('pick.title') }}
-            </span>
-          </h2>
-          <p class="ms-auto text-end leading-none">
-            <span class="kicker block">{{ t('pick.win') }}</span>
-            <span class="readout mt-1.5 block text-2xl sm:text-3xl" dir="ltr">
-              ◎{{ formatSol(Math.round(prizeShown), 3) }}
-            </span>
-          </p>
-        </header>
-
-        <!-- The rack: the chip each tap on the felt adds. -->
-        <div class="flex flex-wrap items-center gap-2" role="group" :aria-label="t('roulette.chips')">
-          <span class="kicker text-[0.65rem]">{{ t('roulette.chips') }}</span>
-          <UButton
-            v-for="amount in rack"
-            :key="String(amount)"
-            :label="`◎${formatSol(amount)}`"
-            size="sm"
-            color="neutral"
-            :variant="chip === amount && typed === null ? 'solid' : 'soft'"
-            class="rounded-full font-mono"
-            :class="chip === amount && typed === null ? 'shadow-(--neu-in-sm)' : 'shadow-(--neu-xs)'"
-            :aria-label="t('roulette.chip', { amount: formatSol(amount) })"
-            :aria-pressed="chip === amount && typed === null"
-            dir="ltr"
-            @click="pick(amount)"
-          />
-          <UInputNumber
-            v-model="typed"
-            :min="0"
-            :step="0.01"
-            :format-options="{ maximumFractionDigits: 6 }"
-            size="sm"
-            orientation="vertical"
-            class="w-44"
-            :placeholder="t('roulette.custom')"
-            :aria-label="t('roulette.custom')"
-          />
-        </div>
-
-        <RouletteFelt
-          :ring="POCKETS"
-          :board="board"
-          :bets="bets"
-          :wallet="address"
-          :mine="myStakes"
-          :slip="slip"
-          :open="open && !busy"
-          :drawn="shown?.data.drawnNumber ?? null"
-          :winning="shown?.data.winningNumber ?? null"
-          @add="add"
-        />
-
-        <UAlert
-          v-if="configMissing"
-          color="warning"
-          variant="subtle"
-          icon="i-lucide-construction"
-          :title="t('pick.notSetUp')"
-        />
-        <UAlert v-else-if="paused" color="warning" variant="subtle" icon="i-lucide-pause" :title="t('pick.paused')" />
-
-        <!-- Your chips, what they would win, and placing them. -->
-        <div class="space-y-3 rounded-[1.5rem] p-4 shadow-(--neu-in-sm)">
-          <div class="flex items-center justify-between gap-3">
-            <span class="kicker text-[0.65rem]">{{ t('roulette.slip') }}</span>
-            <span v-if="taps.length" class="flex gap-1">
-              <UButton
-                :label="t('roulette.undo')"
-                icon="i-lucide-undo-2"
-                size="xs"
-                color="neutral"
-                variant="ghost"
-                @click="undo"
-              />
-              <UButton
-                :label="t('roulette.clear')"
-                icon="i-lucide-x"
-                size="xs"
-                color="neutral"
-                variant="ghost"
-                @click="clear"
-              />
-            </span>
-          </div>
-          <p v-if="!taps.length" class="text-xs text-pretty text-muted">{{ t('roulette.hint') }}</p>
-          <template v-else>
-            <p class="font-mono text-sm text-highlighted tabular-nums">
-              {{ t('roulette.onNumbers', { total: formatSol(total), n: stacks.length }, stacks.length) }}
-            </p>
-            <ul class="flex max-h-24 flex-wrap gap-1.5 overflow-y-auto" dir="ltr">
-              <li
-                v-for="[n, stake] in stacks"
-                :key="n"
-                class="rounded-full px-2 py-0.5 font-mono text-xs text-toned tabular-nums shadow-(--neu-xs)"
+      <div class="flex min-w-0 flex-col gap-6 max-lg:contents">
+        <!-- Where the ball stopped, spin after spin, as the board over a casino's wheel shows it. -->
+        <nav
+          v-if="recent.length"
+          class="w-full max-lg:-order-1 max-lg:mb-4 lg:order-last lg:mt-auto"
+          :aria-label="t('roulette.recent')"
+        >
+          <p class="kicker text-center text-[0.6rem]">{{ t('roulette.recent') }}</p>
+          <ol class="mt-3 flex flex-wrap justify-center gap-1.5" dir="ltr">
+            <li v-for="(r, i) in recent" :key="r.address">
+              <NuxtLink
+                :to="localePath(roundPath(r.data.kind, r.data.period))"
+                class="spin grid place-items-center rounded-full font-mono tabular-nums"
+                :class="[`spin-${pocketColor(r.data.drawnNumber)}`, i ? 'size-7 text-[0.65rem]' : 'size-9 text-xs']"
+                :title="`${roundTitle(r.data.kind, r.data.period)} · ${t('roulette.landed', { number: formatNumber(r.data.drawnNumber) })}`"
               >
-                {{ formatNumber(n) }} · ◎{{ formatSol(stake) }}
-              </li>
-            </ul>
-          </template>
-          <div class="flex items-baseline justify-between gap-3">
-            <span class="kicker text-[0.65rem]">{{ t('batch.share') }}</span>
-            <LotteryPercent :ratio="chance === null ? null : chanceShown" class="font-mono text-lg tabular-nums" />
-          </div>
-          <div
-            class="gauge"
-            :style="{ '--p': chance === null ? 0 : chanceShown, '--c': 'var(--ui-secondary)' }"
-            aria-hidden="true"
-          >
-            <i />
-          </div>
-        </div>
+                {{ r.data.drawnNumber }}
+              </NuxtLink>
+            </li>
+          </ol>
+        </nav>
+        <!-- The felt: the chip in hand and the numbers. -->
+        <div class="flex min-w-0 flex-col gap-4 max-lg:-order-1">
+          <header class="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+            <h2 class="min-w-0 leading-none">
+              <span class="kicker block">{{ t('pick.kicker') }}</span>
+              <span
+                class="mt-1.5 block text-2xl font-light tracking-[0.16em] wrap-break-word text-highlighted uppercase sm:tracking-[0.24em]"
+              >
+                {{ t('pick.title') }}
+              </span>
+            </h2>
+            <p class="ms-auto text-end leading-none">
+              <span class="kicker block">{{ t('pick.win') }}</span>
+              <span class="readout mt-1.5 block text-2xl" dir="ltr">◎{{ formatSol(Math.round(prizeShown), 3) }}</span>
+            </p>
+          </header>
 
-        <ClientOnly>
-          <div class="relative">
-            <UButton
-              v-if="connected"
-              size="xl"
-              block
-              :loading="busy"
-              :disabled="!canPlace"
-              class="bg-lucky rounded-2xl py-4 text-base font-medium text-white shadow-(--neu-accent) hover:opacity-95 active:shadow-(--neu-in-sm) disabled:opacity-50"
-              icon="i-lucide-coins"
-              @click="place"
+          <!-- The rack: the chip each tap on the felt adds. -->
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-3" role="group" :aria-label="t('roulette.chips')">
+            <button
+              v-for="(amount, i) in rack"
+              :key="String(amount)"
+              type="button"
+              class="rack-chip font-mono"
+              :class="[tone(i), { on: chip === amount && typed === null }]"
+              :aria-label="t('roulette.chip', { amount: formatSol(amount) })"
+              :aria-pressed="chip === amount && typed === null"
+              dir="ltr"
+              @click="pick(amount)"
             >
-              {{ placeLabel }}
-            </UButton>
-            <WalletButton v-else block />
-            <LotteryBurst ref="burst" />
+              {{ face(amount) }}
+            </button>
+            <UInputNumber
+              v-model="typed"
+              :min="0"
+              :step="0.01"
+              :format-options="{ maximumFractionDigits: 6 }"
+              size="sm"
+              orientation="vertical"
+              class="w-44"
+              :placeholder="t('roulette.custom')"
+              :aria-label="t('roulette.custom')"
+            />
           </div>
-          <LotteryQuickBuy v-if="connected" />
-        </ClientOnly>
-        <p v-if="cost !== null && rentPerByte !== null" class="text-center text-xs text-muted">
-          {{ t('batch.total', { sol: formatSol(cost, 4) }) }}
-          <template v-if="!myBet">
-            {{ t('roulette.deposit', { rent: formatSol((128n + BigInt(getBetSize())) * rentPerByte, 4) }) }}
-          </template>
-        </p>
+
+          <RouletteFelt
+            :ring="POCKETS"
+            :board="board"
+            :bets="bets"
+            :wallet="address"
+            :mine="myStakes"
+            :slip="slip"
+            :open="open && !busy"
+            :drawn="shown?.data.drawnNumber ?? null"
+            :winning="shown?.data.winningNumber ?? null"
+            @add="add"
+          />
+
+          <UAlert
+            v-if="configMissing"
+            color="warning"
+            variant="subtle"
+            icon="i-lucide-construction"
+            :title="t('pick.notSetUp')"
+          />
+          <UAlert v-else-if="paused" color="warning" variant="subtle" icon="i-lucide-pause" :title="t('pick.paused')" />
+        </div>
       </div>
     </div>
   </LotterySurface>
 </template>
+
+<style scoped>
+/* The minute round the wheel: a groove, and the time gone in it. */
+.minute-track {
+  fill: none;
+  stroke: color-mix(in oklab, var(--ui-text-dimmed) 22%, transparent);
+  stroke-width: 1.4;
+}
+
+.minute {
+  fill: none;
+  stroke: var(--ui-secondary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  transition:
+    stroke-dashoffset 1s linear,
+    stroke 0.4s;
+}
+
+.minute.closing {
+  stroke: var(--ui-warning);
+}
+
+/* The rack's chips, as casino chips: a face in the chip's color, spots round its edge, an inlay ring. */
+.rack-chip {
+  position: relative;
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  place-items: center;
+  border-radius: 9999px;
+  color: var(--casino-ivory);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-shadow: 0 1px 1px oklch(0% 0 0 / 0.5);
+  background:
+    radial-gradient(circle, var(--tone) 0 56%, transparent 57%),
+    repeating-conic-gradient(var(--tone) 0 30deg, var(--casino-ivory) 30deg 45deg);
+  box-shadow:
+    0 3px 0 color-mix(in oklab, var(--tone) 55%, black),
+    0 6px 10px -4px oklch(0% 0 0 / 0.55);
+  transition:
+    transform 0.25s var(--ease-spring),
+    box-shadow 0.25s;
+}
+
+.rack-chip::after {
+  content: '';
+  position: absolute;
+  inset: 20%;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--casino-ivory) 55%, transparent);
+  pointer-events: none;
+}
+
+.rack-chip:hover {
+  transform: translateY(-2px);
+}
+
+.rack-chip:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: 3px;
+}
+
+/* The chip in hand lifts off the rack. */
+.rack-chip.on {
+  transform: translateY(-6px);
+  box-shadow:
+    0 3px 0 color-mix(in oklab, var(--tone) 55%, black),
+    0 12px 14px -6px oklch(0% 0 0 / 0.6),
+    0 0 0 2px var(--casino-brass);
+}
+
+.tone-0 {
+  --tone: var(--casino-black);
+}
+
+.tone-1 {
+  --tone: var(--casino-green);
+}
+
+.tone-2 {
+  --tone: var(--casino-wood);
+}
+
+.tone-3 {
+  --tone: var(--casino-red);
+}
+
+.tone-4 {
+  --tone: var(--casino-brass-deep);
+}
+
+/* The last spins: balls in their pocket's color. */
+.spin {
+  color: var(--casino-ivory);
+  box-shadow: var(--neu-xs);
+  transition: transform 0.2s var(--ease-spring);
+}
+
+.spin:hover {
+  transform: translateY(-2px);
+}
+
+.spin-red {
+  background: var(--casino-red);
+}
+
+.spin-black {
+  background: var(--casino-black);
+  outline: 1px solid color-mix(in oklab, var(--casino-ivory) 30%, transparent);
+  outline-offset: -1px;
+}
+
+.spin-green {
+  background: var(--casino-green);
+}
+</style>
