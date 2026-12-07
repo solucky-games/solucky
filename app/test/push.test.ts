@@ -104,10 +104,10 @@ describe('draw notifications', () => {
   });
 
   it('tells each browser the result in its language', async () => {
-    const draw = { kind: 0, period: 20_382, drawnNumber: 1_234_567, winningNumber: 1_234_500, payout: 80_000_000n };
+    const draw = { kind: 0, period: 20_382, drawnNumber: 1_234_567, winningNumber: 1_234_500, payout: 800n };
     expect(await drawMessage(draw, 'en')).toEqual({
       title: 'Daily lottery',
-      body: 'Round 2025-10-21: 1\u00a0234\u00a0567 was drawn. The closest ticket, 1\u00a0234\u00a0500, wins ◎0.08.',
+      body: 'Round 2025-10-21: 1\u00a0234\u00a0567 was drawn. The closest ticket, 1\u00a0234\u00a0500, wins 800 chips.',
       url: '/rounds/daily/2025-10-21',
       tag: 'draw-0',
     });
@@ -129,9 +129,9 @@ describe('table and match notifications', () => {
       url: `/poker/${id}`,
       tag: `poker-${id}`,
     });
-    const won = await walletMessage({ kind: 'won', game: 'blackjack', id, prize: '250000000' }, 'es');
+    const won = await walletMessage({ kind: 'won', game: 'blackjack', id, prize: '2500' }, 'es');
     expect(won.url).toBe(`/es/blackjack/${id}`);
-    expect(won.body).toContain('◎0.25');
+    expect(won.body).toContain('2\u00a0500');
     expect((await walletMessage({ kind: 'start', game: 'blackjack', id }, 'en')).body).toBe(
       'Your table is starting: the first hand is being dealt.',
     );
@@ -145,8 +145,8 @@ describe('table and match notifications', () => {
     expect((await walletMessage({ kind: 'invite', game: 'baccarat', id, from: '@ana' }, 'ar')).body).toContain(
       '\u2068@ana\u2069',
     );
-    expect((await walletMessage({ kind: 'won', game: 'poker', id, prize: '250000000' }, 'ar')).body).toContain(
-      '\u20680.25\u2069',
+    expect((await walletMessage({ kind: 'won', game: 'poker', id, prize: '2500' }, 'ar')).body).toContain(
+      '\u20682\u00a0500\u2069',
     );
   });
 });

@@ -54,7 +54,7 @@ const creator = (table: BlackjackView) => nameOf(table.creator.name, table.creat
           <span class="flex items-center justify-between gap-2">
             <span class="font-mono text-sm">
               {{ t('blackjack.versus', { a: table.terms.sides[0], b: table.terms.sides[1] }) }}
-              · ◎{{ formatSol(BigInt(table.terms.entry)) }}
+              · <ChipsGlyph class="me-0.5" />{{ formatNumber(BigInt(table.terms.entry)) }}
             </span>
             <UBadge
               :label="t(`blackjack.lobby.${BADGE[table.status].key}`)"

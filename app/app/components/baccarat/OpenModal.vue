@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { lamportsToSol, tableSplit } from '@solucky/client';
+import { tableSplit } from '@solucky/client';
 
 import { BACCARAT_FORMATS, BACCARAT_MAX_SIDE } from '~/utils/baccarat';
 import type { NewBaccaratTable } from '~/composables/useBaccarat';
@@ -10,7 +10,7 @@ import type { NewBaccaratTable } from '~/composables/useBaccarat';
  * whether the creator sits (and pays the entry) or only hosts.
  */
 const props = defineProps<{
-  /** The lowest entry the game takes (lamports) and the house's fee. */
+  /** The lowest entry the game takes (chips) and the house's fee. */
   minEntry: bigint;
   feeBps: number;
   busy: boolean;
@@ -18,8 +18,9 @@ const props = defineProps<{
 const open = defineModel<boolean>('open', { required: true });
 const emit = defineEmits<{ submit: [terms: NewBaccaratTable] }>();
 const { t } = useI18n();
+const chipsText = useChipsText();
 
-const floor = lamportsToSol(props.minEntry);
+const floor = Number(props.minEntry);
 const entry = ref(floor);
 const sides = ref<[number, number]>([1, 1]);
 /** One hand, a number of them, or no limit. */
@@ -27,9 +28,9 @@ const life = ref<'one' | 'many' | 'open'>('one');
 const many = ref(5);
 const seat = ref<'0' | '1' | 'host'>('0');
 
-const lamports = computed(() => BigInt(Math.round(Math.max(0, entry.value || 0) * 1e9)));
+const chips = computed(() => BigInt(Math.round(Math.max(0, entry.value || 0))));
 const valid = computed(
-  () => lamports.value >= props.minEntry && (life.value !== 'many' || (many.value >= 2 && many.value <= 65_535)),
+  () => chips.value >= props.minEntry && (life.value !== 'many' || (many.value >= 2 && many.value <= 65_535)),
 );
 const formats = BACCARAT_FORMATS.map(([player, banker]) => ({
   player,
@@ -55,7 +56,7 @@ const split = computed(() => {
 function submit() {
   if (!valid.value) return;
   emit('submit', {
-    entry: lamports.value,
+    entry: chips.value,
     sides: [...sides.value],
     rounds: life.value === 'one' ? 1 : life.value === 'many' ? Math.round(many.value) : 0,
     side: seat.value === 'host' ? null : (Number(seat.value) as 0 | 1),
@@ -69,13 +70,13 @@ function submit() {
       <form class="space-y-5" data-testid="baccarat-terms" @submit.prevent="submit">
         <UFormField
           :label="t('baccarat.terms.entry')"
-          :help="t('baccarat.terms.minEntry', { amount: formatSol(minEntry) })"
+          :help="t('baccarat.terms.minEntry', { amount: chipsText(minEntry) })"
         >
           <UInputNumber
             v-model="entry"
             :min="floor"
             :step="floor"
-            :format-options="{ maximumFractionDigits: 4 }"
+            :format-options="{ maximumFractionDigits: 0 }"
             class="w-full"
           />
         </UFormField>
@@ -123,9 +124,7 @@ function submit() {
           block
           size="lg"
           :label="
-            seat === 'host'
-              ? t('baccarat.terms.submit')
-              : t('baccarat.terms.submitFor', { amount: formatSol(lamports) })
+            seat === 'host' ? t('baccarat.terms.submit') : t('baccarat.terms.submitFor', { amount: chipsText(chips) })
           "
           :loading="busy"
           :disabled="busy || !valid"

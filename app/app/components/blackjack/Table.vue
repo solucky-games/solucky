@@ -26,6 +26,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ sit: [seat: number] }>();
 const { t } = useI18n();
+const chipsText = useChipsText();
 
 const sides = computed(() => props.view.terms.sides);
 /** The side at the bottom: yours, or the first for a spectator. */
@@ -52,8 +53,8 @@ const name = (i: number) => {
   return nameOf(seat.who?.name, seat.a);
 };
 const seated = computed(() => props.view.seats.filter(Boolean).length);
-const entry = computed(() => formatSol(BigInt(props.view.terms.entry)));
-const pot = computed(() => formatSol(BigInt(props.view.terms.entry) * BigInt(seated.value)));
+const entry = computed(() => chipsText(BigInt(props.view.terms.entry)));
+const pot = computed(() => BigInt(props.view.terms.entry) * BigInt(seated.value));
 
 const status = computed(() => {
   const { view } = props;
@@ -106,7 +107,9 @@ watch(
             </span>
           </div>
           <p class="kicker text-[0.65rem] text-(--casino-ivory)">
-            <span class="readout text-sm tabular-nums" data-testid="blackjack-pot">◎{{ pot }}</span>
+            <span class="readout text-sm tabular-nums" data-testid="blackjack-pot"
+              ><ChipsGlyph class="me-0.5" />{{ formatNumber(pot) }}</span
+            >
           </p>
           <p
             v-if="!mini"

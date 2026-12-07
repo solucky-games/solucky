@@ -3,11 +3,14 @@ import {
   findBlackjackTablePda,
   findConfigPda,
   findGamePda,
+  findPursePda,
   type Game,
+  getCancelBlackjackTableInstructionAsync,
   getJoinBlackjackTableInstructionAsync,
+  getLeaveBlackjackTableInstruction,
   getOpenBlackjackTableInstructionAsync,
 } from '@solucky/client';
-import { address as toAddress } from '@solana/kit';
+import { type Address, type Instruction, type TransactionSigner, address as toAddress } from '@solana/kit';
 
 import {
   type BlackjackChat,
@@ -42,9 +45,9 @@ export function useBlackjack(id: Ref<string | null>) {
   const { status, onEvent } = useLive();
   const { isMuted } = useMuted();
   const { client, programAddress } = useSolana();
-  const { address: wallet, refreshBalance } = useWallet();
+  const { address: wallet } = useWallet();
   const { signedIn, logIn, me } = useProfile();
-  const { run } = useTransaction();
+  const chips = useChips();
   const sound = useSound();
 
   const tables = ref<BlackjackView[] | null>(null);
@@ -151,18 +154,24 @@ export function useBlackjack(id: Ref<string | null>) {
     send({ a: 'leave' });
   });
 
-  /** Sends one transaction, then has the server read the table from the chain. */
-  async function transact(table: string, label: string, sendIt: Parameters<typeof run>[1], success: string) {
-    if (busy.value || !wallet.value) return null;
+  /** Sends one play from the purse, then has the server read the table from the chain. */
+  async function transact(
+    table: string,
+    label: string,
+    build: (signer: TransactionSigner, purse: Address) => Promise<Instruction[]>,
+    success: string,
+  ) {
+    const owner = wallet.value;
+    if (busy.value || !owner) return null;
     busy.value = true;
     try {
       // The table must know the seat is this page's: the sign-in comes before the money.
       if (!signedIn.value) await logIn().catch(() => {});
-      const signature = await run(label, sendIt, success);
+      const [purse] = await findPursePda({ owner }, { programAddress });
+      const signature = await chips.send(label, async (signer) => [await build(signer, purse)], success);
       if (signature) {
         sound.play('chips');
         send({ a: 'sync', m: table });
-        void refreshBalance();
       }
       return signature;
     } finally {
@@ -170,9 +179,9 @@ export function useBlackjack(id: Ref<string | null>) {
     }
   }
 
-  const joinAt = (table: string, at: number, entry: bigint) =>
+  const joinAt = (player: TransactionSigner, purse: Address, table: string, at: number, entry: bigint) =>
     getJoinBlackjackTableInstructionAsync(
-      { player: client.payer, blackjackTable: toAddress(table), seat: at, entry },
+      { player, purse, blackjackTable: toAddress(table), seat: at, entry },
       { programAddress },
     );
 
@@ -188,24 +197,21 @@ export function useBlackjack(id: Ref<string | null>) {
     const signature = await transact(
       table,
       t('blackjack.tx.opening'),
-      async (config) =>
-        client.sendTransaction(
-          [
-            await getOpenBlackjackTableInstructionAsync(
-              {
-                creator: client.payer,
-                game: gameAddress,
-                blackjackTable: table,
-                nonce,
-                ...terms,
-                sides: Uint8Array.from(terms.sides),
-              },
-              { programAddress },
-            ),
-            await joinAt(table, 0, terms.entry),
-          ],
-          config,
+      async (signer, purse) => [
+        await getOpenBlackjackTableInstructionAsync(
+          {
+            signer,
+            purse,
+            game: gameAddress,
+            blackjackTable: table,
+            nonce,
+            ...terms,
+            sides: Uint8Array.from(terms.sides),
+          },
+          { programAddress },
         ),
+        await joinAt(signer, purse, table, 0, terms.entry),
+      ],
       t('blackjack.tx.opened'),
     );
     return signature ? table : null;
@@ -216,7 +222,7 @@ export function useBlackjack(id: Ref<string | null>) {
     return transact(
       table.id,
       t('blackjack.tx.joining'),
-      async (config) => client.sendTransaction([await joinAt(table.id, at, BigInt(table.terms.entry))], config),
+      async (signer, purse) => [await joinAt(signer, purse, table.id, at, BigInt(table.terms.entry))],
       t('blackjack.tx.joined'),
     );
   }
@@ -228,10 +234,9 @@ export function useBlackjack(id: Ref<string | null>) {
     return transact(
       table.id,
       t('blackjack.tx.leaving'),
-      (config) =>
-        client.solucky.instructions
-          .leaveBlackjackTable({ player: client.payer, blackjackTable: toAddress(table.id) })
-          .sendTransaction(config),
+      async (player, purse) => [
+        getLeaveBlackjackTableInstruction({ player, purse, blackjackTable: toAddress(table.id) }, { programAddress }),
+      ],
       t('blackjack.tx.left'),
     );
   }
@@ -243,10 +248,12 @@ export function useBlackjack(id: Ref<string | null>) {
     return transact(
       table.id,
       t('blackjack.tx.cancelling'),
-      (config) =>
-        client.solucky.instructions
-          .cancelBlackjackTable({ creator: client.payer, blackjackTable: toAddress(table.id) })
-          .sendTransaction(config),
+      async (signer, purse) => [
+        await getCancelBlackjackTableInstructionAsync(
+          { signer, purse, blackjackTable: toAddress(table.id) },
+          { programAddress },
+        ),
+      ],
       t('blackjack.tx.cancelled'),
     );
   }

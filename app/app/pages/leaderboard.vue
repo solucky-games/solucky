@@ -78,7 +78,9 @@ const { data: rows, error } = useFetch<{ a: string; w: number; l: number; d: num
             <span class="hidden font-mono text-xs whitespace-nowrap text-muted sm:block">
               {{ t('leaderboard.record', { w: row.w, l: row.l, d: row.d }) }}
             </span>
-            <span class="font-mono whitespace-nowrap text-highlighted">◎{{ formatSol(row.won, 3) }}</span>
+            <span class="font-mono whitespace-nowrap text-highlighted"
+              ><ChipsGlyph class="me-0.5" />{{ formatNumber(row.won) }}</span
+            >
           </NuxtLink>
         </li>
       </ol>

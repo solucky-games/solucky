@@ -16,6 +16,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ open: [] }>();
 const { t } = useI18n();
+const chipsText = useChipsText();
 const localePath = useLocalePath();
 
 const RANK = { dealing: 0, open: 1, dealt: 2 } as const;
@@ -100,7 +101,7 @@ const grid = computed(() => (props.compact ? 'grid-cols-1' : 'grid-cols-[repeat(
           <span class="flex min-w-0 flex-1 flex-col gap-1">
             <span class="flex items-center justify-between gap-2">
               <span class="font-mono text-sm whitespace-nowrap">{{
-                t('baccarat.entry', { amount: formatSol(BigInt(table.entry)) })
+                t('baccarat.entry', { amount: chipsText(BigInt(table.entry)) })
               }}</span>
               <UBadge
                 :label="status(table).label"
@@ -116,7 +117,7 @@ const grid = computed(() => (props.compact ? 'grid-cols-1' : 'grid-cols-[repeat(
                 {{ taken(table) }}/{{ table.sides[0] + table.sides[1] }}
               </span>
               <span v-if="pot(table)" class="whitespace-nowrap text-default">{{
-                t('baccarat.pot', { amount: formatSol(pot(table)) })
+                t('baccarat.pot', { amount: chipsText(pot(table)) })
               }}</span>
             </span>
             <span class="truncate text-xs text-muted">{{ t('baccarat.by', { name: creator(table) }) }}</span>

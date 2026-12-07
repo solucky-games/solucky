@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import {
-  lamportsToSol,
-  MAX_ROYALTY_BPS,
-  POKER_CHIP,
-  POKER_MAX_LATE_SECONDS,
-  POKER_MAX_SEATS,
-  prizesPayable,
-} from '@solucky/client';
+import { MAX_ROYALTY_BPS, POKER_MAX_LATE_SECONDS, POKER_MAX_SEATS } from '@solucky/client';
 
 import type { PokerTerms } from '~/utils/poker';
 
@@ -18,7 +11,7 @@ import type { PokerTerms } from '~/utils/poker';
  * said here first.
  */
 const props = defineProps<{
-  /** The lowest buy-in the game takes (lamports) and the house's fee. */
+  /** The lowest buy-in the game takes (chips) and the house's fee. */
   minBuyIn: bigint;
   feeBps: number;
   busy: boolean;
@@ -26,14 +19,14 @@ const props = defineProps<{
 const open = defineModel<boolean>('open', { required: true });
 const emit = defineEmits<{ submit: [terms: PokerTerms] }>();
 const { t } = useI18n();
+const chipsText = useChipsText();
 
-const chipsOfSol = (sol: number) => Math.round((Math.max(0, sol || 0) * 1e9) / Number(POKER_CHIP));
-const floor = lamportsToSol(props.minBuyIn);
+const floor = Number(props.minBuyIn);
 
 const seats = ref(6);
 const minBuy = ref(floor);
 const maxBuy = ref(floor * 5);
-const smallBlind = ref(Math.max(1, Math.round(chipsOfSol(floor) / 100)));
+const smallBlind = ref(Math.max(1, Math.round(floor / 100)));
 const levelMinutes = ref(10);
 const lateMinutes = ref(15);
 const royalty = ref(5);
@@ -47,8 +40,8 @@ watch(winners, (count) => {
 
 const terms = computed<PokerTerms>(() => ({
   seats: seats.value,
-  minBuy: chipsOfSol(minBuy.value),
-  maxBuy: chipsOfSol(maxBuy.value),
+  minBuy: Math.round(Math.max(0, minBuy.value || 0)),
+  maxBuy: Math.round(Math.max(0, maxBuy.value || 0)),
   smallBlind: Math.round(smallBlind.value || 0),
   levelSeconds: Math.round((levelMinutes.value || 0) * 60),
   lateSeconds: Math.round((lateMinutes.value || 0) * 60),
@@ -57,17 +50,12 @@ const terms = computed<PokerTerms>(() => ({
 }));
 
 const problem = computed(() => {
-  const { minBuy: min, payoutBps: bps, smallBlind: small, royaltyBps } = terms.value;
+  const { minBuy: min, payoutBps: bps, smallBlind: small } = terms.value;
   if (bps[0] + bps[1] + bps[2] !== 10_000 || bps[0] < bps[1] || bps[1] < bps[2]) return t('poker.terms.sum');
   if (small < 1 || small * 2 > min) return t('poker.terms.blindTooBig');
-  if (!prizesPayable({ minBuyIn: BigInt(min) * POKER_CHIP, royaltyBps, payoutBps: bps }, props.feeBps))
-    return t('poker.terms.tooSmall');
   return null;
 });
-const valid = computed(
-  () =>
-    !problem.value && terms.value.minBuy * Number(POKER_CHIP) >= Number(props.minBuyIn) && maxBuy.value >= minBuy.value,
-);
+const valid = computed(() => !problem.value && terms.value.minBuy >= floor && maxBuy.value >= minBuy.value);
 const split = computed(() =>
   t('poker.terms.split', {
     fee: props.feeBps / 100,
@@ -87,7 +75,7 @@ const split = computed(() =>
               v-model="minBuy"
               :min="floor"
               :step="floor"
-              :format-options="{ maximumFractionDigits: 4 }"
+              :format-options="{ maximumFractionDigits: 0 }"
               class="w-full"
             />
           </UFormField>
@@ -96,12 +84,12 @@ const split = computed(() =>
               v-model="maxBuy"
               :min="minBuy"
               :step="floor"
-              :format-options="{ maximumFractionDigits: 4 }"
+              :format-options="{ maximumFractionDigits: 0 }"
               class="w-full"
             />
           </UFormField>
           <p class="col-span-2 -mt-2 text-xs text-muted">
-            {{ t('poker.terms.buyHint', { min: formatSol(props.minBuyIn) }) }}
+            {{ t('poker.terms.buyHint', { min: chipsText(props.minBuyIn) }) }}
           </p>
           <UFormField :label="t('poker.terms.seats')">
             <UInputNumber v-model="seats" :min="2" :max="POKER_MAX_SEATS" class="w-full" />

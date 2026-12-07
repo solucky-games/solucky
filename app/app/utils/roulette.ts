@@ -1,5 +1,7 @@
 import { type Board, closestStaked, leadShare, raised } from '@solucky/client';
 
+import { chipFace, DENOMINATIONS } from './chips';
+
 /**
  * The roulette's casino wheel and table: pocket colors, who owns which part
  * of the wheel, and the run of the ball as it comes to rest. Angles are
@@ -74,25 +76,20 @@ export function chipTone(address: string, count: number): number {
   return hash % count;
 }
 
-/**
- * A stake as it fits on a chip's face: SOL with three digits at most, and no
- * leading zero (`.05`, `1.5`, `12`). Empty for no stake.
- */
-export function chipLabel(lamports: bigint): string {
-  if (lamports <= 0n) return '';
-  const sol = Number(lamports) / 1e9;
-  if (sol >= 100) return String(Math.round(sol));
-  if (sol < 0.001) return '<.001';
-  const text = sol >= 10 ? sol.toFixed(1) : sol >= 1 ? sol.toFixed(2) : sol.toPrecision(2);
-  return text.replace(/\.?0+$/, '').replace(/^0\./, '.') || '0';
+/** A stake as it fits on a chip's face (`50`, `1.5K`, `12K`). Empty for no stake. */
+export function chipLabel(chips: bigint): string {
+  return chips <= 0n ? '' : chipFace(chips);
 }
 
-/** The chips of a table whose minimum bet is `min` lamports: from a fiftieth of it (red at the minimum) to five times. */
+/** The rack of a table whose minimum bet is `min` chips: the five smallest denominations from it up. */
 export function chipRack(min: bigint): bigint[] {
-  return [min / 50n, min / 10n, min / 2n, min, min * 5n].filter((chip) => chip > 0n);
+  return DENOMINATIONS.map((d) => BigInt(d.value))
+    .filter((value) => value >= min)
+    .reverse()
+    .slice(0, 5);
 }
 
-/** A slip, lamports by number, from the taps that built it: each adds its chip to every one of its numbers. */
+/** A slip, chips by number, from the taps that built it: each adds its chip to every one of its numbers. */
 export function slipOf(taps: readonly { numbers: readonly number[]; stake: bigint }[]): Map<number, bigint> {
   const slip = new Map<number, bigint>();
   for (const { numbers, stake } of taps) for (const n of numbers) slip.set(n, (slip.get(n) ?? 0n) + stake);

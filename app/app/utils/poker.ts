@@ -3,9 +3,6 @@ import type { Who } from './profile';
 /** Seconds a player has for each move; then they check, or fold to a bet. */
 export const POKER_TURN_SECONDS = 25;
 
-/** Lamports in one chip: 0.0001 SOL (the program's `POKER_CHIP`). */
-export const POKER_CHIP = 100_000;
-
 /** The most seats a table has (the program's `POKER_MAX_SEATS`). */
 export const POKER_MAX_SEATS = 9;
 

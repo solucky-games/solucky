@@ -31,7 +31,8 @@ const mine = computed(() => !!data.value && data.value.winner === address.value)
 const title = computed(() =>
   data.value ? t('reveal.title', { round: roundTitle(data.value.kind, data.value.period) }) : '',
 );
-const amount = computed(() => (data.value ? formatSol(data.value.payout, 3) : ''));
+const chipsText = useChipsText();
+const amount = computed(() => (data.value ? chipsText(data.value.payout) : ''));
 /** While rolling, the reels spin at the winning number's width so they stop in place. */
 const reelValue = computed(() =>
   !data.value

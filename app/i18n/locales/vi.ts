@@ -56,12 +56,12 @@ const vi: Dict = {
     disabled: 'Đã tắt thông báo',
     blocked: 'Thông báo đang bị chặn trên trang này. Hãy cho phép trong cài đặt trình duyệt rồi thử lại.',
     failed: 'Không thể thay đổi thông báo. Hãy thử lại.',
-    lottery: 'Vòng {round}: số {drawn} được quay ra. Vé gần nhất, {winning}, thắng ◎{prize}.',
-    guess: 'Vòng {round}: con số là {winning}. Lượt đoán tìm ra nó thắng ◎{prize}.',
+    lottery: 'Vòng {round}: số {drawn} được quay ra. Vé gần nhất, {winning}, thắng {prize} chip.',
+    guess: 'Vòng {round}: con số là {winning}. Lượt đoán tìm ra nó thắng {prize} chip.',
     tablesSignIn: 'Hãy đăng nhập bằng ví trước, để chúng tôi biết bàn nào là của bạn.',
     turn: 'Đến lượt bạn.',
     start: 'Bàn của bạn đang bắt đầu: ván đầu tiên đang được chia.',
-    won: 'Bàn đã kết thúc: ◎{prize} đã vào ví của bạn.',
+    won: 'Bàn đã kết thúc: bạn thắng {prize} chip.',
     tablesOn: 'Báo cho tôi về các bàn và ván đấu của tôi',
     tablesOff: 'Tắt thông báo về bàn và ván đấu của tôi',
     tablesEnabledHint:
@@ -80,8 +80,8 @@ const vi: Dict = {
     label: 'Mạng',
     test: 'Testnet',
     main: 'Mainnet',
-    testHere: 'Solana {cluster}: vé được trả bằng SOL thử nghiệm, không có giá trị thật',
-    mainHere: 'Solana Mainnet: vé được trả bằng SOL thật',
+    testHere: 'Solana {cluster}: chip được mua bằng SOL thử nghiệm, không có giá trị thật',
+    mainHere: 'Solana Mainnet: chip được mua bằng SOL thật',
     goTest: 'Chơi bằng SOL thử nghiệm miễn phí',
     goMain: 'Chơi bằng SOL thật trên Solana Mainnet',
     soon: 'Sắp ra mắt',
@@ -108,7 +108,7 @@ const vi: Dict = {
   },
 
   home: {
-    lead: 'Roulette quay mỗi phút, mỗi ngày một lượt quay số, mỗi giờ một lượt quay số, và một con số ẩn để truy tìm. Người thắng xổ số nhận 80% quỹ thưởng, phần còn lại được chuyển sang vòng tiếp theo; roulette trả một nửa tiền cược của mỗi vòng và góp vào quỹ thưởng tuần. Mọi vé, mọi lamport và mọi lượt quay số đều nằm trên Solana, nơi ai cũng có thể kiểm tra.',
+    lead: 'Roulette quay mỗi phút, mỗi ngày một lượt quay số, mỗi giờ một lượt quay số, và một con số ẩn để truy tìm. Người thắng xổ số nhận 80% quỹ thưởng, phần còn lại được chuyển sang vòng tiếp theo; roulette trả một nửa tiền cược của mỗi vòng và góp vào quỹ thưởng tuần. Mọi chip, mọi vé và mọi lượt quay số đều nằm trên Solana, nơi ai cũng có thể kiểm tra.',
     playNow: 'Chơi ngay',
     howItWorks: 'Cách hoạt động',
 
@@ -125,7 +125,7 @@ const vi: Dict = {
         locked: {
           title: 'Quỹ thưởng bị khóa trong chương trình',
           description:
-            'Tiền mua vé và tiền cược đi thẳng vào tài khoản của vòng. Chương trình chỉ trả cho người thắng phần của họ trong số tiền đó (80% trong các trò xổ số, 50% với roulette), trả phí cho kho bạc, và chuyển phần còn lại sang vòng tiếp theo của trò chơi hoặc, với roulette, vào quỹ thưởng tuần của nó. Bên vận hành không thể rút số tiền đó.',
+            'Chip đã cược được đưa vào quỹ thưởng của vòng, được ghi nhận trong chính tài khoản của vòng. Chương trình chỉ trả cho người thắng phần của họ trong quỹ đó (80% trong các trò xổ số, 50% với roulette), thu phí nhà cái, và chuyển phần còn lại sang vòng tiếp theo của trò chơi hoặc, với roulette, vào quỹ thưởng tuần của nó. Không ai có thể lấy chip ra khỏi một quỹ thưởng.',
         },
         draw: {
           title: 'Lượt quay số không ai đoán trước được',
@@ -176,7 +176,7 @@ const vi: Dict = {
         },
         roulette: {
           q: 'Roulette hoạt động thế nào?',
-          a: 'Mỗi phút (UTC) một vòng mới mở ra, trên một bánh xe có các số từ 0 đến 99 theo thứ tự, trong đó 99 nằm cạnh 0. Bạn tự chọn đặt bao nhiêu vào mỗi số; một cược vào một khu vực hoặc một màu sẽ đặt cùng mức cược vào mọi số mà nó bao phủ, và nhiều người chơi có thể cược vào cùng một số. Vài giây sau khi phút đó kết thúc, một số ngẫu nhiên được quay ra, và số có cược gần nó nhất tính quanh bánh xe sẽ thắng; nếu hòa, số nằm trước số được quay ra thắng. Trên số thắng, mức cược cao nhất nhận 50% tiền cược của vòng, và các mức cược cao nhất bằng nhau thì chia đều. Phí nhà cái được trừ từ nửa còn lại, và phần dư được đưa vào quỹ thưởng tuần. Vào thứ Bảy và Chủ nhật (UTC), mỗi lượt quay số có một cơ hội trên số phút còn lại của cuối tuần để trúng quỹ thưởng tuần, nên vòng cuối cùng của Chủ nhật luôn trúng: những người thắng vòng đó còn nhận 90% quỹ thưởng tuần, và 10% ở lại cho tuần sau. Khi quỹ thưởng tuần có đủ tiền, nó trả tiền thuê tài khoản của vòng thay cho người chơi mở vòng; một giờ sau khi vòng kết thúc, tài khoản đó được đóng và tiền thuê của nó quay về quỹ thưởng tuần.',
+          a: 'Mỗi phút (UTC) một vòng mới mở ra, trên một bánh xe có các số từ 0 đến 99 theo thứ tự, trong đó 99 nằm cạnh 0. Bạn tự chọn đặt bao nhiêu vào mỗi số; một cược vào một khu vực hoặc một màu sẽ đặt cùng mức cược vào mọi số mà nó bao phủ, và nhiều người chơi có thể cược vào cùng một số. Vài giây sau khi phút đó kết thúc, một số ngẫu nhiên được quay ra, và số có cược gần nó nhất tính quanh bánh xe sẽ thắng; nếu hòa, số nằm trước số được quay ra thắng. Trên số thắng, mức cược cao nhất nhận 50% tiền cược của vòng, và các mức cược cao nhất bằng nhau thì chia đều. Phí nhà cái được trừ từ nửa còn lại, và phần dư được đưa vào quỹ thưởng tuần. Vào thứ Bảy và Chủ nhật (UTC), mỗi lượt quay số có một cơ hội trên số phút còn lại của cuối tuần để trúng quỹ thưởng tuần, nên vòng cuối cùng của Chủ nhật luôn trúng: những người thắng vòng đó còn nhận 90% quỹ thưởng tuần, và 10% ở lại cho tuần sau. Một giờ sau khi vòng kết thúc, tài khoản của vòng được đóng.',
         },
         guess: {
           q: 'Đoán số hoạt động thế nào?',
@@ -184,12 +184,12 @@ const vi: Dict = {
         },
         real: {
           q: 'Đây có phải tiền thật không?',
-          a: 'Có. Trang này chạy trên Solana Mainnet: vé có giá bằng SOL thật, và giải thưởng được trả bằng SOL thật. Để chơi thử trước với SOL thử nghiệm miễn phí, hãy chọn mạng thử nghiệm trong menu cài đặt. Chỉ chơi bằng số tiền bạn có thể chấp nhận mất, và chỉ ở nơi xổ số trực tuyến là hợp pháp với bạn.',
+          a: 'Có. Trang này chạy trên Solana Mainnet: chip được mua bằng SOL thật và bán lại lấy SOL thật. Để chơi thử trước với SOL thử nghiệm miễn phí, hãy chọn mạng thử nghiệm trong menu cài đặt. Chỉ chơi bằng số tiền bạn có thể chấp nhận mất, và chỉ ở nơi xổ số trực tuyến là hợp pháp với bạn.',
           test: 'Không. Trang này chạy trên Solana {cluster}, nơi SOL là tiền thử nghiệm miễn phí từ faucet và không có giá trị, nên bạn có thể tìm hiểu các trò chơi mà không tốn gì. Các trò chơi tương tự chạy bằng SOL thật trên Solana Mainnet: hãy chọn mạng đó trong menu cài đặt.',
         },
         price: {
           q: 'Một vé giá bao nhiêu?',
-          a: 'Giá vé của mỗi trò chơi được đặt trên chuỗi và hiển thị trên trang Chơi của trò chơi đó; với roulette, đó là mức cược tối thiểu, và bạn tự chọn mức cược của mình từ mức đó trở lên. Ngoài giá vé, tài khoản vé còn giữ một khoản đặt cọc tiền thuê nhỏ, bạn sẽ nhận lại khi đóng vé sau khi vòng đã được trả thưởng; khoản đặt cọc của một cược roulette được trả lại cho bạn sau khi vòng của nó được quay số. Vé đầu tiên của một vòng còn trả tiền thuê cho tài khoản của vòng, tài khoản này ở lại trên chuỗi làm hồ sơ công khai của vòng; với roulette, quỹ thưởng tuần trả khoản tiền thuê đó khi có đủ tiền, và tài khoản được đóng một giờ sau khi vòng kết thúc. Trong các trò xổ số, mỗi vé còn trả cho 4 byte mà con số của nó chiếm trong đó.',
+          a: 'Giá của mỗi trò chơi được đặt trên chuỗi bằng chip và hiển thị trên trang Chơi của trò chơi đó; với roulette, đó là mức cược tối thiểu, và bạn tự chọn mức cược của mình từ mức đó trở lên. Bạn mua chip bằng SOL tại quầy thu ngân: 100 chip có giá trị một đô la Mỹ theo giá SOL/USD của Pyth, và các rương lớn hơn tặng thêm chip bonus, dùng được với roulette và trong các trò xổ số nhưng không thể bán. Bán lại chip mất phí 10%. Quầy thu ngân trả tiền thuê cho các tài khoản mà các trò chơi mở; lần mua đầu tiên của bạn trả tiền thuê cho tài khoản giữ chip của bạn.',
         },
         odds: {
           q: 'Tỉ lệ thắng của tôi được tính thế nào?',
@@ -218,7 +218,7 @@ const vi: Dict = {
     split: {
       title: 'của mỗi quỹ thưởng thuộc về người thắng',
       rouletteTitle: 'tiền cược của mỗi vòng thuộc về những người thắng',
-      lead: 'Chương trình trả phần này cho chủ vé thắng khi vòng được tất toán. Phí nhà cái được trừ từ {rest} còn lại, và phần dư được chuyển sang vòng tiếp theo của trò chơi.',
+      lead: 'Chương trình ghi có phần này bằng chip cho chủ vé thắng khi vòng được tất toán. Phí nhà cái được trừ từ {rest} còn lại, và phần dư được chuyển sang vòng tiếp theo của trò chơi.',
       rouletteLead:
         'Chương trình trả phần này cho mức cược cao nhất trên số thắng, chia đều giữa các mức cược cao nhất bằng nhau, khi vòng được tất toán. Phí nhà cái được trừ từ {rest} còn lại, và phần dư được đưa vào quỹ thưởng tuần.',
       winner: 'Người thắng',
@@ -395,7 +395,7 @@ const vi: Dict = {
         pot: {
           title: 'Quỹ thưởng tuần lớn dần',
           description:
-            'Mọi mức cược đều vào quỹ thưởng của vòng. Một nửa dành cho những người thắng; nửa còn lại, sau khi trừ phí nhà cái, được đưa vào quỹ thưởng tuần. Khi quỹ đó có đủ tiền, nó còn trả tiền thuê tài khoản của vòng thay cho người mở vòng.',
+            'Mọi mức cược đều vào quỹ thưởng của vòng. Một nửa dành cho những người thắng; nửa còn lại, sau khi trừ phí nhà cái, được đưa vào quỹ thưởng tuần.',
           when: 'Suốt cả phút',
         },
         win: {
@@ -455,7 +455,7 @@ const vi: Dict = {
   play: {
     description:
       'Chọn một con số trong xổ số hằng ngày hoặc hằng giờ, hoặc truy tìm con số ẩn, và xem quỹ thưởng tăng lên trực tiếp trên Solana.',
-    testMoney: 'Bạn đang chơi trên Solana {cluster}: vé được trả bằng SOL thử nghiệm, không có giá trị thật.',
+    testMoney: 'Bạn đang chơi trên Solana {cluster}: chip được mua bằng SOL thử nghiệm, không có giá trị thật.',
     localFunds: 'Trỏ ví của bạn đến {url}, rồi nạp tiền vào ví bằng lệnh: {command}',
     phantomFunds:
       'Trong Phantom: Settings → Developer Settings → bật Testnet Mode → chọn {cluster}. Sau đó nhận SOL thử nghiệm miễn phí từ faucet.',
@@ -479,17 +479,15 @@ const vi: Dict = {
     searchCountry: 'Tìm quốc gia',
     notSetUp: 'Trò chơi này chưa được thiết lập trên mạng này.',
     paused: 'Việc bán vé đang tạm dừng.',
-    buy: 'Mua số {number} với giá ◎{price}',
+    buy: 'Mua số {number} với giá {price}',
     takenToday: 'Số {number} đã có người chọn',
     outOfRange: 'Số nằm ngoài phạm vi',
-    notEnough: 'Không đủ SOL',
     loading: 'Đang tải vòng…',
     unavailable: 'Vòng không khả dụng',
     closing: 'Vòng này sắp đóng',
     over: 'Vòng này đã kết thúc',
     full: 'Vòng này đã đầy',
     keys: 'Phím 0–9 để nhập, ⌫ để xóa, Enter để mua.',
-    rent: 'Mỗi vé còn giữ ◎{rent} tiền thuê tài khoản, bạn sẽ nhận lại sau khi quay số.',
     best: 'Vị trí tốt nhất',
     bestHint: 'Chọn số còn trống đang chiếm phần lớn nhất của lần quay lúc này',
     share: 'Cơ hội thắng với số {number}',
@@ -518,60 +516,17 @@ const vi: Dict = {
     shareHint: 'Phần của chúng trên đường kẻ lúc này. Vé mua sau ở gần đó sẽ thu hẹp phần này.',
     chance: 'Khả năng một trong các số này là con số ẩn',
     none: 'Không còn số trống để mua',
-    buy: 'Mua {n} vé với giá ◎{price}',
-    viaQuick: 'Mua nhanh sẽ trả: không cần xác nhận trong ví.',
+    buy: 'Mua {n} vé với giá {price}',
     viaWallet: '{n} giao dịch, phê duyệt một lần trong ví của bạn.',
-    total: 'Tổng cộng khoảng ◎{sol}, đã gồm tiền thuê và phí.',
     buying: 'Mua {n} vé',
     bought: 'Đã mua {n} vé',
     boughtSome: 'Đã mua {n} trên {count} vé: người khác đã lấy các số còn lại trước',
-    oneApproval: 'Phê duyệt {n} giao dịch trong ví của bạn, tất cả cùng một lúc.',
-  },
-
-  quick: {
-    title: 'Mua nhanh',
-    statusOff: 'mua vé mà không cần xác nhận trong ví mỗi lần',
-    statusOn: 'đang bật · còn ◎{sol} · kết thúc {when}',
-    statusLow: 'đang bật · còn ◎{sol} · hãy nạp thêm tiền để bù phí mạng cho khóa',
-    statusEnded: 'đã kết thúc · còn ◎{sol} để lấy lại',
-    statusElsewhere: 'đang bật ở trình duyệt khác · còn ◎{sol}',
-    setUp: 'Thiết lập',
-    manage: 'Quản lý',
-    explain:
-      'Phê duyệt một lần và đặt ngân sách. Sau đó trình duyệt này giữ một khóa dùng ngân sách đó để mua vé cho ví của bạn, không cần xác nhận trong ví. Vé và mọi giải thưởng đều là của bạn.',
-    safety:
-      'Chương trình chỉ cho phép khóa dùng ngân sách để mua vé cho ví của bạn. Bất kỳ ai dùng trình duyệt này đều có thể dùng nó theo cách đó, nên hãy để ngân sách nhỏ. Tắt mua nhanh sẽ gửi phần còn lại về ví của bạn.',
-    budget: 'Ngân sách (SOL)',
-    tickets: 'Đủ mua tối đa {n} vé',
-    lasts: 'Kết thúc sau',
-    days: '{n} ngày',
-    float:
-      'Khóa cũng nhận ◎{sol} để trả phí mạng, và phiên giữ một ít tiền thuê. Cả hai sẽ được trả lại khi bạn tắt mua nhanh.',
-    turnOn: 'Bật với ◎{sol}',
-    useHere: 'Dùng trong trình duyệt này',
-    elsewhereHint:
-      'Mua nhanh đang bật cho một khóa ở trình duyệt khác. Hãy chuyển nó sang đây bằng một lần phê duyệt trong ví, hoặc tắt nó để lấy lại ngân sách.',
-    add: 'Thêm vào ngân sách (SOL)',
-    addButton: 'Thêm ◎{sol}',
-    renew: 'Gia hạn',
-    turnOff: 'Tắt',
-    turnOffReturn: 'Tắt và lấy lại ◎{sol}',
-    returnFloat: 'Trả lại ◎{sol} phí từ trình duyệt này',
-    unsupported: 'Trình duyệt này không thể giữ khóa mua nhanh.',
-    opening: 'Bật mua nhanh',
-    funding: 'Thêm ◎{sol} vào mua nhanh',
-    on: 'Mua nhanh đã bật',
-    closing: 'Tắt mua nhanh',
-    off: 'Mua nhanh đã tắt. Mọi thứ đã về lại ví của bạn.',
-    returning: 'Hoàn trả phí',
-    returned: 'Phí đã về lại ví của bạn',
-    noPrompt: 'Mua nhanh ký giao dịch: không cần xác nhận trong ví.',
   },
 
   /** The left panel of the play page: today's pot and tickets. */
   pot: {
     title: 'SOLPOT',
-    carried: 'Bao gồm ◎{carry} chuyển sang từ vòng trước',
+    carried: 'Bao gồm {carry} chuyển sang từ vòng trước',
     split: '80% cho người thắng · {fee} phí nhà cái · phần còn lại cho vòng tiếp theo',
     splitRoulette: '50% cho những người thắng · {fee} phí nhà cái · phần còn lại vào quỹ thưởng tuần',
     inPlay: 'Các số đang chơi',
@@ -596,19 +551,19 @@ const vi: Dict = {
       name: 'Poker',
       short: 'Poker',
       description:
-        'Các bàn giải đấu Texas Hold’em trên Solana: mở một bàn với mức buy-in, blind và giải thưởng của riêng bạn, hoặc ngồi vào một ghế. Người thắng được trả thưởng về ví.',
+        'Các bàn giải đấu Texas Hold’em trên Solana: mở một bàn với mức buy-in, blind và giải thưởng của riêng bạn, hoặc ngồi vào một ghế. Người thắng được trả thưởng bằng chip.',
     },
     blackjack: {
       name: 'Blackjack',
       short: 'Blackjack',
       description:
-        'Blackjack trực tiếp giữa hai phe, mỗi phe 1 đến 3 người chơi: mở bàn hoặc ngồi vào ghế với phí vào bàn bằng SOL, và phe thắng đủ số ván sẽ nhận pot. Ai cũng có thể xem.',
+        'Blackjack trực tiếp giữa hai phe, mỗi phe 1 đến 3 người chơi: mở bàn hoặc ngồi vào ghế với phí vào bàn bằng chip, và phe thắng đủ số ván sẽ nhận pot. Ai cũng có thể xem.',
     },
     baccarat: {
       name: 'Baccarat',
       short: 'Baccarat',
       description:
-        'Baccarat tại các bàn trực tiếp, mỗi cửa từ 1 đến 4 ghế: trả phí vào bàn bằng SOL để ngồi cửa Con hoặc cửa Cái, một slot mà không ai biết trước được sẽ chia bài, và cửa thắng chia nhau quỹ thưởng. Ai cũng có thể xem.',
+        'Baccarat tại các bàn trực tiếp, mỗi cửa từ 1 đến 4 ghế: trả phí vào bàn bằng chip để ngồi cửa Con hoặc cửa Cái, một slot mà không ai biết trước được sẽ chia bài, và cửa thắng chia nhau quỹ thưởng. Ai cũng có thể xem.',
     },
     queens: {
       name: 'Queens',
@@ -664,28 +619,28 @@ const vi: Dict = {
     spinning: 'Đang quay…',
     last: 'Lượt quay gần nhất',
     landed: 'Viên bi dừng ở số {number}',
-    closestWins: 'Cược gần nhất: số {number}. Số cược cao nhất: {n}, mỗi cược nhận ◎{prize}',
-    weeklyWon: 'Bao gồm ◎{amount} từ quỹ thưởng tuần',
-    paid: 'Đã trả vào ví của bạn.',
-    paying: 'Sẽ trả vào ví của bạn khi vòng được tất toán.',
+    closestWins: 'Cược gần nhất: số {number}. Số cược cao nhất: {n}, mỗi cược nhận {prize}',
+    weeklyWon: 'Bao gồm {amount} từ quỹ thưởng tuần',
+    paid: 'Đã cộng vào chip của bạn.',
+    paying: 'Sẽ cộng vào chip của bạn khi vòng được tất toán.',
     table: 'Bàn roulette, các số từ 0 đến {max}',
     free: 'Số {number}, chưa có cược',
-    taken: 'Số {number}, mức cược cao nhất ◎{stake} của {who}',
-    mine: 'Số {number}, ◎{stake} của bạn đang dẫn đầu',
-    tied: 'Số {number}, ◎{stake} của bạn đang đồng dẫn đầu',
-    outbid: 'Số {number}, ◎{mine} của bạn đang xếp sau ◎{stake}',
-    selected: 'Số {number}, ◎{stake} trong chip của bạn',
+    taken: 'Số {number}, mức cược cao nhất {stake} của {who}',
+    mine: 'Số {number}, bạn dẫn đầu với {stake}',
+    tied: 'Số {number}, bạn đồng dẫn đầu với {stake}',
+    outbid: 'Số {number}, bạn xếp sau với {mine}, so với {stake}',
+    selected: 'Số {number}, {stake} chờ đặt',
     tapHint: 'Chọn một chip, rồi chạm vào bàn.',
     hint: 'Chọn một chip, rồi chạm vào các số, một khu vực hoặc một màu: mỗi lần chạm thêm chip đó vào mọi số được bao phủ. Số có cược gần viên bi nhất, tính quanh bánh xe, sẽ thắng. Trên số đó, mức cược cao nhất nhận giải thưởng, và các mức cược cao nhất bằng nhau thì chia đều.',
-    place: 'Đặt ◎{price}',
-    minimum: 'Cược tối thiểu: ◎{price}',
+    place: 'Đặt {price}',
+    minimum: 'Cược tối thiểu: {price}',
     tooMany: 'Quá nhiều mức cược khác nhau: hãy dùng ít cỡ chip hơn',
-    placing: 'Đang đặt ◎{amount} vào roulette',
-    placed: '◎{amount} của bạn đã ở trên bàn.',
+    placing: 'Đang đặt {amount} vào roulette',
+    placed: 'Đã đặt cược: {amount}.',
     clear: 'Xóa',
     undo: 'Hoàn tác',
     lost: 'Cược gần nhất: số {number}, không phải của bạn. Cơ hội của bạn là {chance}.',
-    takes: 'Cược gần nhất: số {number}. {who} nhận ◎{prize}',
+    takes: 'Cược gần nhất: số {number}. {who} nhận {prize}',
     repeat: 'Lặp lại cược trước',
     double: 'Gấp đôi',
     best: 'Vị trí tốt nhất',
@@ -696,9 +651,8 @@ const vi: Dict = {
       'Mỗi số được tô màu theo cược thắng nếu bóng dừng ở đó: vàng nếu là của bạn, ngà nếu là của người chơi khác.',
     watch: 'Xem vòng quay',
     chips: 'Chip',
-    chip: 'Chip ◎{amount}',
-    custom: 'Số tiền khác (SOL)',
-    deposit: 'Bao gồm khoản đặt cọc ◎{rent} cho cược của bạn, được trả lại sau lượt quay số.',
+    chip: 'Chip {amount}',
+    custom: 'Số lượng khác (chip)',
     leading: 'Đang dẫn đầu',
     sharing: 'Đồng dẫn đầu',
     behind: 'Xếp sau',
@@ -730,8 +684,8 @@ const vi: Dict = {
       grows:
         'Một nửa của mỗi vòng, sau khi trừ phí nhà cái, được đưa vào đây. Một lượt quay số vào thứ Bảy hoặc Chủ nhật (UTC) trả 90% quỹ.',
       opens: 'Cuối tuần bắt đầu sau',
-      live: 'Vòng này: 1 trên {n} cơ hội trả thêm ◎{prize}',
-      sure: 'Vòng cuối cùng của cuối tuần: những người thắng nhận thêm ◎{prize}',
+      live: 'Vòng này: 1 trên {n} cơ hội trả thêm {prize}',
+      sure: 'Vòng cuối cùng của cuối tuần: những người thắng nhận thêm {prize}',
       split: '90% cho những người thắng vòng đó · 10% ở lại cho tuần sau',
     },
   },
@@ -761,7 +715,7 @@ const vi: Dict = {
     table: 'Bàn poker, Texas Hold’em',
     tag: 'Texas Hold’em · bàn giải đấu',
     intro:
-      'Mở một bàn với điều kiện của riêng bạn, hoặc ngồi vào một bàn. Chip được mua bằng SOL; số chip bán ra chính là giải thưởng, được trả về ví của người thắng khi bàn kết thúc.',
+      'Mở một bàn với điều kiện của riêng bạn, hoặc ngồi vào một bàn. Tiền buy-in chính là giải thưởng, được trả bằng chip cho người thắng khi bàn kết thúc.',
     you: 'Bạn',
     dealer: 'Dealer',
     board: 'Bài chung',
@@ -809,7 +763,7 @@ const vi: Dict = {
     },
     over: 'Bàn đã kết thúc',
     place: '{n}. {name}',
-    paying: 'Giải thưởng đang được chuyển về ví của người thắng…',
+    paying: 'Giải thưởng đang được chuyển đến người thắng…',
     back: 'Tất cả các bàn',
     gone: 'Bàn này đã đóng, hoặc chưa từng được mở.',
     loading: 'Đang đọc bàn…',
@@ -829,9 +783,9 @@ const vi: Dict = {
       empty: 'Chưa có bàn nào. Hãy mở bàn đầu tiên.',
       open: 'Mở bàn',
       players: '{n}/{seats} người chơi',
-      buyIn: '◎{min} – ◎{max}',
-      buyInOne: '◎{min}',
-      prize: 'Chip đã bán: ◎{pot}',
+      buyIn: '{min} đến {max}',
+      buyInOne: '{min}',
+      prize: 'Giải thưởng {pot}',
       by: 'do {name} mở',
       statusOpen: 'Đang mở',
       statusLate: 'Vào muộn',
@@ -840,11 +794,11 @@ const vi: Dict = {
     },
     terms: {
       title: 'Mở bàn',
-      hint: 'Điều kiện của bạn được cố định khi bàn mở. Bạn trả tiền thuê tài khoản của bàn, và nhận lại khi bàn đóng.',
+      hint: 'Điều kiện của bạn được cố định khi bàn mở.',
       seats: 'Số ghế',
-      minBuy: 'Buy-in thấp nhất (SOL)',
-      maxBuy: 'Buy-in cao nhất (SOL)',
-      buyHint: 'Tối thiểu ◎{min}. Một chip là ◎0.0001.',
+      minBuy: 'Buy-in thấp nhất (chip)',
+      maxBuy: 'Buy-in cao nhất (chip)',
+      buyHint: 'Tối thiểu {min}.',
       smallBlind: 'Small blind (chip)',
       smallBlindHint: 'Big blind gấp đôi mức đó: {bb} chip.',
       level: 'Blind tăng gấp đôi sau mỗi (phút)',
@@ -853,24 +807,21 @@ const vi: Dict = {
       lateHint:
         'Sau ván đầu tiên, người chơi vẫn có thể ngồi vào hoặc mua thêm chip trong khoảng thời gian này. Sau đó, người chơi hết chip sẽ bị loại.',
       royalty: 'Hoa hồng của bạn',
-      royaltyHint: '{percent}% số chip bán ra sẽ về ví của bạn khi bàn được trả thưởng. Tối đa 30%.',
+      royaltyHint: '{percent}% số chip bán ra sẽ thuộc về bạn khi bàn được trả thưởng. Tối đa 30%.',
       winners: 'Số thứ hạng được trả thưởng',
       share: 'Hạng {n} (%)',
       sum: 'Các phần phải có tổng bằng 100%, hạng nhất cao nhất.',
-      tooSmall:
-        'Với hai người chơi ở mức buy-in thấp nhất, giải cuối cùng sẽ quá nhỏ để trả. Hãy tăng buy-in hoặc trả thưởng cho ít hạng hơn.',
       blindTooBig: 'Big blind không được lớn hơn buy-in thấp nhất.',
       split: 'Trong số chip bán ra: {fee}% nhà cái, {royalty}% bạn, {prize}% giải thưởng.',
       submit: 'Mở bàn',
     },
     buy: {
       title: 'Mua chip',
-      amount: 'Buy-in (SOL)',
-      range: 'Từ ◎{min} đến ◎{max}.',
-      gets: 'Bạn nhận {chips} chip.',
+      amount: 'Buy-in (chip)',
+      range: 'Từ {min} đến {max}.',
       split: 'Số chip bán ra chính là giải thưởng: {places}. Nhà cái giữ {fee}%, người tạo bàn {royalty}%.',
       placeShare: 'hạng {n} {percent}%',
-      submit: 'Buy-in ◎{amount}',
+      submit: 'Buy-in {amount}',
       closed: 'Bàn này không còn bán chip nữa.',
     },
     chat: {
@@ -900,8 +851,8 @@ const vi: Dict = {
       bust: '{name} bị loại',
       blinds: 'Blind hiện là {sb}/{bb}',
       over: 'Bàn đã kết thúc',
-      paid: '{name} thắng ◎{amount}',
-      youPaid: 'Bạn thắng ◎{amount}: tiền đã vào ví của bạn',
+      paid: '{name} thắng {amount}',
+      youPaid: 'Bạn thắng {amount}',
       yourTurn: 'Đến lượt bạn tại bàn poker',
     },
     tx: {
@@ -912,7 +863,7 @@ const vi: Dict = {
       leaving: 'Đang rời bàn',
       left: 'Bạn đã rời bàn, buy-in đã được trả lại',
       cancelling: 'Đang đóng bàn',
-      cancelled: 'Đã đóng bàn, tiền thuê đã được trả lại',
+      cancelled: 'Đã đóng bàn',
     },
   },
 
@@ -931,13 +882,13 @@ const vi: Dict = {
     versus: '{a} đấu {b}',
     hand: 'Ván {n}',
     firstTo: 'Thắng {n} ván trước',
-    pot: 'Pot ◎{sol}',
-    entry: 'Phí vào ◎{sol}',
+    pot: 'Pot {sol}',
+    entry: 'Phí vào {sol}',
     stood: 'Đã dừng',
     bust: 'Quá 21',
     empty: 'Ghế trống',
     sit: 'Ngồi',
-    sitAt: 'Ngồi vào ghế {n} với ◎{sol}',
+    sitAt: 'Ngồi vào ghế {n} với {sol}',
     waiting: 'Đang chờ người chơi: {n} trên {seats}',
     starting: 'Đã đủ ghế: đang chia bài…',
     yourTurn: 'Lượt của bạn',
@@ -946,7 +897,7 @@ const vi: Dict = {
     push: 'Hòa: ván này được chơi lại',
     over: '{side} thắng bàn này',
     paying: 'Đang trả thưởng cho người thắng…',
-    paid: '◎{sol} cho mỗi người thắng',
+    paid: '{sol} cho mỗi người thắng',
     hit: 'Rút bài',
     stand: 'Dừng',
     rematch: 'Tái đấu',
@@ -988,23 +939,23 @@ const vi: Dict = {
       title: 'Mở bàn',
       challenge: 'Thách đấu {name}',
       hint: 'Bạn ngồi ghế đầu tiên và trả phí vào bàn cùng lúc. Trước ván đầu tiên, bạn có thể rời bàn và lấy lại.',
-      entry: 'Phí vào bàn (SOL)',
-      entryHint: 'Ít nhất ◎{min}. Ghế nào cũng trả mức này.',
+      entry: 'Phí vào bàn (chip)',
+      entryHint: 'Ít nhất {min}. Ghế nào cũng trả mức này.',
       format: 'Người chơi',
       target: 'Số ván cần thắng',
       split:
-        'Khi đủ ghế, pot là ◎{pot}: ◎{each} cho mỗi người thắng ở phe bạn, ◎{other} ở phe kia, ◎{creator} cho bạn vì mở bàn và ◎{house} cho nhà cái.',
-      submit: 'Mở và ngồi với ◎{sol}',
+        'Khi đủ ghế, pot là {pot}: {each} cho mỗi người thắng ở phe bạn, {other} ở phe kia, {creator} cho bạn vì mở bàn và {house} cho nhà cái.',
+      submit: 'Mở và ngồi với {sol}',
     },
     invite: {
-      toast: '{name} mời bạn vào một bàn: {format}, phí vào ◎{sol}',
+      toast: '{name} mời bạn vào một bàn: {format}, phí vào {sol}',
       join: 'Xem bàn',
       sent: 'Đã gửi lời mời tới {name}',
     },
     news: {
       sat: '{name} đã ngồi vào bàn',
       left: '{name} đã rời bàn',
-      youWon: 'Bạn thắng ◎{sol}',
+      youWon: 'Bạn thắng {sol}',
       yourTurn: 'Đến lượt bạn ở bàn blackjack',
     },
     tx: {
@@ -1015,7 +966,7 @@ const vi: Dict = {
       leaving: 'Đang rời bàn',
       left: 'Bạn đã rời bàn, phí vào đã được hoàn lại',
       cancelling: 'Đang đóng bàn',
-      cancelled: 'Bàn đã đóng, tiền thuê đã được hoàn lại',
+      cancelled: 'Bàn đã đóng',
     },
   },
 
@@ -1045,7 +996,7 @@ const vi: Dict = {
     connect: 'Kết nối ví để chơi. Ai cũng có thể xem.',
     yours: 'Các ván của bạn',
     modes: 'Chọn tiền tham gia và đồng hồ',
-    mode: '◎{amount} · {minutes} phút',
+    mode: '{amount} · {minutes} phút',
     minutes: 'Mỗi người {n} phút',
     someoneWaits: 'Có người chơi đang chờ',
     openOne: 'Mở một ván',
@@ -1073,7 +1024,7 @@ const vi: Dict = {
     dealing: 'Đang chia quân…',
     inPlay: 'Nước {n}',
     drawn: 'Hòa',
-    wonBy: '{player} thắng ◎{amount}',
+    wonBy: '{player} thắng {amount}',
     reasons: {
       pending: 'Chưa kết thúc',
       checkmate: 'Chiếu hết',
@@ -1088,7 +1039,7 @@ const vi: Dict = {
     view3d: 'Bàn cờ 3D',
     viewFlat: 'Bàn cờ phẳng',
     gone: 'Không có ván nào ở đây. Một ván đóng lại một giờ sau khi kết thúc, và ván bị hủy thì biến mất ngay.',
-    stakes: 'Mỗi người ◎{amount} · ◎{pot} trong ván',
+    stakes: 'Mỗi người {amount} · {pot} trong ván',
     startsIn: 'Đồng hồ chạy sau {n} giây',
     yourMove: 'Lượt của bạn',
     theirMove: 'Lượt của đối thủ',
@@ -1104,10 +1055,10 @@ const vi: Dict = {
       wood: 'Gỗ',
       felt: 'Nỉ',
     },
-    youWon: 'Bạn thắng ◎{amount}',
-    youLost: 'Bạn thua ◎{amount}',
+    youWon: 'Bạn thắng {amount}',
+    youLost: 'Bạn thua {amount}',
     cancel: 'Hủy và lấy lại tiền tham gia',
-    join: 'Tham gia với ◎{amount}',
+    join: 'Tham gia với {amount}',
     offerDraw: 'Đề nghị hòa',
     acceptDraw: 'Chấp nhận hòa',
     drawOffered: 'Đã đề nghị hòa',
@@ -1140,8 +1091,8 @@ const vi: Dict = {
     natural: 'Bài tự nhiên',
     you: 'Bạn',
     /** What a seat costs each hand. */
-    entry: '◎{amount} mỗi ghế',
-    pot: 'Quỹ thưởng ◎{amount}',
+    entry: '{amount} mỗi ghế',
+    pot: 'Quỹ thưởng {amount}',
     /** Which hand a table is at: of the hands it plays, or with no limit. */
     round: 'Ván {n}/{of}',
     roundOpen: 'Ván {n}',
@@ -1151,16 +1102,16 @@ const vi: Dict = {
     playerWins: 'Con thắng',
     bankerWins: 'Cái thắng',
     tie: 'Hòa',
-    youWon: 'Bạn thắng ◎{amount}',
-    youLost: 'Bạn thua ◎{amount}',
-    push: 'Hòa: ◎{amount} của bạn đã được trả lại',
+    youWon: 'Bạn thắng {amount}',
+    youLost: 'Bạn thua {amount}',
+    push: 'Hòa: {amount} được trả lại cho bạn',
     waiting: 'Đang chờ người chơi',
     dealing: 'Các ghế đã trả tiền. Bài sẽ đến trong vài giây.',
     deal: 'Chia bài',
     /** A player’s own card, face down, waiting to be turned. */
     tapToTurn: 'Chạm vào lá bài của bạn để lật',
     /** A free seat’s button: the side and the entry. */
-    joinSide: 'Ngồi cửa {side} với ◎{amount}',
+    joinSide: 'Ngồi cửa {side} với {amount}',
     freeSeat: 'Ghế trống',
     /** The creator’s button to deal before every seat is taken, and why it is not there yet. */
     start: 'Chia ngay',
@@ -1194,8 +1145,8 @@ const vi: Dict = {
     /** The form of a new table. */
     terms: {
       title: 'Mở bàn',
-      entry: 'Phí vào bàn mỗi ghế (SOL)',
-      minEntry: 'Tối thiểu ◎{amount}',
+      entry: 'Phí vào bàn mỗi ghế (chip)',
+      minEntry: 'Tối thiểu {amount}',
       format: 'Ghế: Con đấu Cái',
       playerSeats: 'Số ghế cửa Con',
       bankerSeats: 'Số ghế cửa Cái',
@@ -1206,7 +1157,7 @@ const vi: Dict = {
       seat: 'Ghế của bạn',
       hostOnly: 'Chỉ làm chủ bàn',
       submit: 'Mở bàn',
-      submitFor: 'Mở và ngồi với ◎{amount}',
+      submitFor: 'Mở và ngồi với {amount}',
     },
     /** The signed-in players in the room. */
     people: {
@@ -1219,7 +1170,7 @@ const vi: Dict = {
     /** An invitation to a table, as a toast. */
     invite: {
       title: '{name} mời bạn vào một bàn',
-      terms: '{player} đấu {banker}, ◎{amount} mỗi ghế',
+      terms: '{player} đấu {banker}, {amount} mỗi ghế',
       go: 'Xem bàn',
     },
     /** The hands a table played, a bead each. */
@@ -1289,7 +1240,7 @@ const vi: Dict = {
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Vòng {round}',
-    winnerTakes: 'Người thắng nhận ◎{prize}',
+    winnerTakes: 'Người thắng nhận {prize}',
     lastDraw: 'Lần quay gần nhất',
     closesIn: 'Đóng sau',
   },
@@ -1306,8 +1257,8 @@ const vi: Dict = {
   reveal: {
     title: 'Vòng {round} đã quay số',
     number: 'Số trúng thưởng',
-    youWon: 'Bạn đã thắng ◎{amount}!',
-    winner: 'Người thắng nhận ◎{amount}',
+    youWon: 'Bạn đã thắng {amount}!',
+    winner: 'Người thắng nhận {amount}',
     see: 'Xem lần quay',
     close: 'Đóng',
   },
@@ -1323,10 +1274,6 @@ const vi: Dict = {
     settleDay: 'Tất toán {day}',
     anyone:
       'Ai cũng có thể đóng, quay số và trả thưởng một vòng đã kết thúc. Chỉ tốn phí mạng; giải thưởng luôn thuộc về người thắng.',
-    rent: '{n} vé cũ đang giữ ◎{sol} tiền thuê',
-    rentBets: '{n} cược cũ đang giữ ◎{sol} tiền thuê',
-    rentHint: 'Đóng chúng để lấy lại số SOL đó. Vòng vẫn giữ kết quả của nó.',
-    getBack: 'Lấy lại',
     winners: 'Người thắng',
     noWinners: 'Chưa có người thắng',
     firstDraw: 'Người thắng đầu tiên sẽ xuất hiện ở đây.',
@@ -1363,12 +1310,12 @@ const vi: Dict = {
     hereNow: '{n} người đang ở đây',
     locked: '{who} đã chốt số {number}',
     lockedMany: '{who} đã chốt {n} số',
-    potNow: 'Quỹ thưởng hiện là ◎{pot} với {n} vé',
-    potBets: 'Quỹ thưởng hiện là ◎{pot} với {n} lượt cược',
+    potNow: 'Quỹ thưởng hiện là {pot} với {n} vé',
+    potBets: 'Quỹ thưởng hiện là {pot} với {n} lượt cược',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} đã đăng nhập',
     signup: '{who} vừa tham gia S☉Lucky',
-    won: '{who} đã thắng ◎{amount}',
+    won: '{who} đã thắng {amount}',
     wonWith: '{game}, với số {number}',
   },
 
@@ -1388,9 +1335,8 @@ const vi: Dict = {
     closing: 'Đóng vòng {day}',
     drawing: 'Quay số vòng {day}',
     paying: 'Trả thưởng cho người thắng vòng {day}',
-    paid: 'Đã trả ◎{amount} cho người thắng vòng {day}',
+    paid: 'Đã trả {amount} cho người thắng vòng {day}',
     settleFailed: 'Không thể tất toán vòng {day}',
-    reclaiming: 'Hoàn trả tiền thuê vé',
     slowSlot: 'Cụm đang chậm đạt tới slot quay số. Hãy thử lại sau một phút.',
     noWinner: 'Không tìm thấy vé thắng.',
   },
@@ -1459,7 +1405,7 @@ const vi: Dict = {
       'Đây không phải là một vòng của trò chơi này. Vòng hằng ngày được đặt tên theo dạng YYYY-MM-DD, vòng hằng giờ theo dạng YYYY-MM-DDTHH, vòng roulette theo dạng YYYY-MM-DDTHH:MM, và vòng Đoán số theo số thứ tự của chúng.',
     pruned: 'Vòng này không còn trên chuỗi',
     prunedHint:
-      'Tài khoản của một vòng roulette được đóng một giờ sau khi vòng kết thúc, và tiền thuê của nó được đưa vào quỹ thưởng tuần; một vòng không ai chơi thì chưa từng có tài khoản. Kết quả quay số của vòng vẫn còn trong lịch sử giao dịch của chương trình.',
+      'Tài khoản của một vòng roulette được đóng một giờ sau khi vòng kết thúc, và tiền thuê của nó được trả về quầy thu ngân; một vòng không ai chơi thì chưa từng có tài khoản. Kết quả quay số của vòng vẫn còn trong lịch sử giao dịch của chương trình.',
     kicker: 'Vòng',
     nobody: 'Không ai chơi trong vòng này',
     beFirst: 'Hãy là người đầu tiên mua vé trong vòng này.',
@@ -1467,7 +1413,7 @@ const vi: Dict = {
     pot: 'Quỹ thưởng',
     usd: '{usd} theo giá hôm nay',
     winner: 'Người thắng',
-    won: 'Thắng ◎{payout} · phí ◎{fee}',
+    won: 'Thắng {payout} · phí {fee}',
     unpaid: 'Chưa trả thưởng',
     anyone: 'Ai cũng có thể hoàn tất vòng này. Chỉ tốn phí mạng.',
     settle: 'Tất toán vòng này',
@@ -1540,7 +1486,7 @@ const vi: Dict = {
     /** The program's own errors, in the order of programs/solucky/src/error.rs (codes 6000 and up). */
     program: {
       unauthorized: 'Chỉ quản trị viên mới có thể làm việc này.',
-      invalidTicketPrice: 'Giá vé phải ít nhất là 0.002 SOL.',
+      invalidTicketPrice: 'Giá vé phải ít nhất là 10 chip.',
       feeTooHigh: 'Phí vượt quá mức trần 20%.',
       invalidMaxNumber: 'Số lớn nhất phải lớn hơn không.',
       paused: 'Việc bán vé đang tạm dừng.',
@@ -1560,7 +1506,6 @@ const vi: Dict = {
       roundNotSettled: 'Vòng chưa được tất toán.',
       overflow: 'Tràn số học.',
       priceChanged: 'Giá vé cao hơn mức giá bạn đã chấp nhận.',
-      feeAlreadyCollected: 'Phí của vòng này đã được thu.',
       roundFull: 'Vòng này đã bán hết số vé mà nó có thể chứa.',
       nothingToCheck: 'Không có lượt đoán mới nào để kiểm tra.',
       batchSealed: 'Các lượt đoán mới nhất đang được kiểm tra; hãy thử lại sau vài giây.',
@@ -1568,12 +1513,11 @@ const vi: Dict = {
       ticketsMismatch: 'Cần một tài khoản vé cho mỗi số, và ít nhất một số.',
       wrongTicketAccount: 'Một tài khoản vé không khớp với số của nó.',
       allTaken: 'Mọi số đều đã có người chọn. Hãy chọn số khác.',
-      notSessionKey: 'Khóa này không thể chi tiêu từ phiên mua nhanh này.',
-      sessionExpired: 'Mua nhanh đã kết thúc. Hãy gia hạn hoặc tắt nó.',
-      sessionBudgetLow: 'Mua nhanh không còn đủ tiền cho các vé này. Hãy nạp thêm, hoặc mua bằng ví của bạn.',
-      invalidSessionExpiry: 'Mua nhanh phải kết thúc trong tương lai, trong vòng 30 ngày.',
+      notSessionKey: 'Khóa của trình duyệt này không thể chơi số chip này: hãy phê duyệt lại bằng ví của bạn.',
+      sessionExpired:
+        'Quyền chơi chip của bạn trên trình duyệt này đã hết hạn: ví của bạn sẽ gia hạn nó ở lượt chơi tiếp theo.',
+      invalidSessionExpiry: 'Một trình duyệt chỉ có thể chơi chip của bạn trong tối đa 30 ngày.',
       notPrunable: 'Chỉ có thể xóa các vòng roulette.',
-      feeNotCollected: 'Phí của vòng này chưa được thu.',
       pruneTooEarly: 'Một vòng ở lại trên chuỗi trong một giờ sau khi kết thúc.',
       invalidBet: 'Một cược cần các số từ 0 đến 99 và một mức cược cho mỗi số.',
       betTooLow: 'Mức cược thấp hơn mức tối thiểu của bàn.',
@@ -1607,6 +1551,14 @@ const vi: Dict = {
       matchNotOver: 'Ván này chưa kết thúc.',
       matchNotSettled: 'Ván này chưa được trả thưởng.',
       matchCloseTooEarly: 'Một ván ở lại trên chuỗi trong một giờ sau khi kết thúc.',
+
+      notEnoughChips: 'Không đủ chip: hãy mua thêm tại quầy thu ngân.',
+      wrongPurse: 'Số chip này thuộc về một người chơi khác.',
+      cashierLow: 'Quầy thu ngân không thể chi trả khoản này lúc này. Hãy thử một số lượng nhỏ hơn, hoặc thử lại sau.',
+      chestNotOnSale: 'Rương đó hiện không được bán.',
+      badPrice: 'Đó không phải là giá SOL/USD của Pyth.',
+      priceStale: 'Giá SOL đã quá cũ: hãy thử lại sau vài giây.',
+      priceUncertain: 'Giá SOL lúc này quá bất định: hãy thử lại sau giây lát.',
     },
   },
 
@@ -1655,7 +1607,7 @@ const vi: Dict = {
         program:
           '{name}, một chương trình Solana bán vé, giữ quỹ thưởng của mỗi ngày và trả thưởng cho người thắng. Trang web này sử dụng chương trình tại {address} trên Solana {cluster}. Bất kỳ ai cũng có thể dùng trực tiếp chương trình mà không cần trang web này.',
         programName: 'Chương trình',
-        site: '{name}, nơi hiển thị dữ liệu công khai của chương trình và giúp bạn gửi giao dịch từ chính ví của mình. Trang web không bao giờ giữ khóa hay SOL của bạn.',
+        site: '{name}, nơi hiển thị dữ liệu công khai của chương trình và giúp bạn gửi giao dịch từ chính ví của mình, hoặc từ khóa mà ví của bạn cho phép nó giữ trong trình duyệt để chơi chip của bạn. Máy chủ của chúng tôi không bao giờ giữ khóa hay SOL của bạn.',
         siteName: 'Trang web này',
       },
       documents: {
@@ -1688,8 +1640,8 @@ const vi: Dict = {
       },
       money: {
         title: 'SOL thử nghiệm và SOL thật',
-        test: 'Trang web này chạy trên {cluster}. Vé được trả bằng SOL thử nghiệm, nhận miễn phí từ faucet và không có giá trị: không thể đổi thành tiền thật, và mọi thứ bạn thắng được bằng nó cũng vậy.',
-        real: 'Trang web này chạy trên {cluster}. Vé được trả bằng SOL thật, và quỹ thưởng được trả bằng SOL thật.',
+        test: 'Trang web này chạy trên {cluster}. Chip được mua bằng SOL thử nghiệm, nhận miễn phí từ faucet và không có giá trị: SOL thử nghiệm không thể đổi thành tiền thật, chip và mọi thứ bạn thắng được bằng chip cũng vậy.',
+        real: 'Trang web này chạy trên {cluster}. Chip được mua bằng SOL thật và bán lại lấy SOL thật.',
       },
       rounds: {
         title: 'Một vòng diễn ra thế nào',
@@ -1699,16 +1651,16 @@ const vi: Dict = {
           'Một vé là một con số, từ 0 đến số lớn nhất được đặt trong cấu hình của chương trình, hoặc từ 0 đến 99 trong roulette. Mỗi số chỉ thuộc về một vé trong mỗi vòng.',
         price:
           'Mỗi trò chơi có giá vé và phí nhà cái riêng. Chúng được sao chép, cùng với số lớn nhất, khi một vòng mở, và giữ nguyên trong suốt vòng đó. Phí không bao giờ được vượt quá 20% quỹ thưởng. Khi mua, bạn không bao giờ trả nhiều hơn mức giá đã được hiển thị cho bạn.',
-        pot: 'Giá của mỗi vé được đưa vào quỹ thưởng của vòng, do chính tài khoản của vòng trên Solana nắm giữ. Trong các trò xổ số, một số ngẫu nhiên từ 0 đến số lớn nhất được quay ra và vé gần nó nhất sẽ thắng; nếu hòa, số nhỏ hơn thắng. Với roulette, người chơi đặt số tiền tùy chọn vào các số từ 0 đến 99, và nhiều người chơi có thể cược vào cùng một số; một số ngẫu nhiên từ 0 đến 99 được quay ra và số có cược gần nó nhất quanh bánh xe sẽ thắng, trên bánh xe đó 99 nằm cạnh 0; nếu hòa, số nằm trước số được quay ra thắng. Trên số thắng, mức cược cao nhất thắng, và các mức cược cao nhất bằng nhau chia đều giải thưởng. Trong Đoán số, các lượt đoán mới được kiểm tra theo từng lô: một lô chứa con số với tỉ lệ bằng số lượt đoán trong lô chia cho số con số chưa được thử, đúng bằng tỉ lệ đối với một con số được giấu từ khi vòng mở.',
-        draw: 'Khi một vòng xổ số đã kết thúc, hoặc ngay khi có lượt đoán mới đang chờ kiểm tra, bất kỳ ai cũng có thể đóng vòng, quay số và trả thưởng. Chủ sở hữu vé thắng nhận 80% quỹ thưởng, phí nhà cái được chuyển vào kho bạc, và phần còn lại ở lại trong chương trình cho vòng tiếp theo của trò chơi được quay số. Với roulette, những người thắng nhận 50% tiền cược của vòng, phí nhà cái được chuyển vào kho bạc, và phần còn lại được đưa vào quỹ thưởng tuần của roulette, do chương trình nắm giữ. Vào các ngày thứ Bảy và Chủ nhật (UTC), mỗi lượt quay số roulette trúng quỹ thưởng tuần với một cơ hội trên số phút còn lại của cuối tuần, tính cả phút của vòng đó; những người thắng của vòng trúng quỹ còn nhận 90% quỹ thưởng tuần, và 10% ở lại trong quỹ.',
-        rent: 'Tài khoản vé còn giữ một khoản đặt cọc tiền thuê nhỏ, bạn sẽ nhận lại khi đóng vé sau khi vòng của nó đã được trả thưởng. Vé đầu tiên của một vòng còn trả tiền thuê cho tài khoản của vòng, tài khoản này ở lại trên Solana làm hồ sơ công khai của vòng. Với roulette, tài khoản cược của người chơi giữ một khoản đặt cọc tiền thuê, được trả lại cho người chơi sau khi vòng được quay số; quỹ thưởng tuần trả tiền thuê tài khoản của vòng khi có đủ tiền (nếu không, người chơi đầu tiên của vòng trả khoản đó và không được hoàn lại), và khi vòng đã được trả thưởng, tài khoản của nó có thể được đóng một giờ sau khi vòng kết thúc, với tiền thuê được đưa vào quỹ thưởng tuần. Trong các trò xổ số, mỗi vé còn trả tiền thuê cho 4 byte mà con số của nó chiếm trong tài khoản đó, khoản này không được hoàn lại cho người mua.',
+        pot: 'Giá của mỗi vé được đưa vào quỹ thưởng của vòng, được ghi nhận bằng chip trong chính tài khoản của vòng trên Solana. Trong các trò xổ số, một số ngẫu nhiên từ 0 đến số lớn nhất được quay ra và vé gần nó nhất sẽ thắng; nếu hòa, số nhỏ hơn thắng. Với roulette, người chơi đặt số tiền tùy chọn vào các số từ 0 đến 99, và nhiều người chơi có thể cược vào cùng một số; một số ngẫu nhiên từ 0 đến 99 được quay ra và số có cược gần nó nhất quanh bánh xe sẽ thắng, trên bánh xe đó 99 nằm cạnh 0; nếu hòa, số nằm trước số được quay ra thắng. Trên số thắng, mức cược cao nhất thắng, và các mức cược cao nhất bằng nhau chia đều giải thưởng. Trong Đoán số, các lượt đoán mới được kiểm tra theo từng lô: một lô chứa con số với tỉ lệ bằng số lượt đoán trong lô chia cho số con số chưa được thử, đúng bằng tỉ lệ đối với một con số được giấu từ khi vòng mở.',
+        draw: 'Khi một vòng xổ số đã kết thúc, hoặc ngay khi có lượt đoán mới đang chờ kiểm tra, bất kỳ ai cũng có thể đóng vòng, quay số và trả thưởng. Chủ sở hữu vé thắng nhận 80% quỹ thưởng, nhà cái giữ phần phí của mình, và phần còn lại ở lại trong chương trình cho vòng tiếp theo của trò chơi được quay số. Với roulette, những người thắng nhận 50% tiền cược của vòng, nhà cái giữ phần phí của mình, và phần còn lại được đưa vào quỹ thưởng tuần của roulette, do chương trình nắm giữ. Vào các ngày thứ Bảy và Chủ nhật (UTC), mỗi lượt quay số roulette trúng quỹ thưởng tuần với một cơ hội trên số phút còn lại của cuối tuần, tính cả phút của vòng đó; những người thắng của vòng trúng quỹ còn nhận 90% quỹ thưởng tuần, và 10% ở lại trong quỹ.',
+        rent: 'Quầy thu ngân nhận lại tiền thuê của các tài khoản trò chơi khi chúng được đóng: vé và cược sau khi vòng của chúng đã được trả thưởng, một vòng roulette một giờ sau khi vòng kết thúc. Tài khoản của một vòng xổ số ở lại trên Solana vĩnh viễn, làm hồ sơ công khai của vòng.',
         queens:
-          'Queens được chơi giữa hai người chơi, không theo vòng. Cả hai đặt cùng một khoản tiền tham gia, do tài khoản riêng của ván đấu trên Solana giữ. Chương trình chia cho mỗi người chơi một vua, một đến ba hậu và một quân phụ ngẫu nhiên từ hash của một khối mà không ai biết khi người chơi thứ hai tham gia, kiểm tra từng nước đi và cả hai đồng hồ, rồi trả thưởng: người thắng nhận cả hai khoản tiền tham gia trừ phí nhà cái, còn hòa thì mỗi người được trả lại tiền tham gia, không mất phí. Người chơi có đồng hồ hết giờ sẽ thua, trừ khi người chơi kia không còn hậu, xe hay tốt, khi đó là hòa. Ván không ai tham gia sẽ trả lại tiền tham gia cho người chơi đã mở ván.',
+          'Queens được chơi giữa hai người chơi, không theo vòng. Cả hai đặt cùng một khoản tiền tham gia bằng chip, do tài khoản riêng của ván đấu trên Solana giữ. Chương trình chia cho mỗi người chơi một vua, một đến ba hậu và một quân phụ ngẫu nhiên từ hash của một khối mà không ai biết khi người chơi thứ hai tham gia, kiểm tra từng nước đi và cả hai đồng hồ, rồi trả thưởng: người thắng nhận cả hai khoản tiền tham gia trừ phí nhà cái, còn hòa thì mỗi người được trả lại tiền tham gia, không mất phí. Người chơi có đồng hồ hết giờ sẽ thua, trừ khi người chơi kia không còn hậu, xe hay tốt, khi đó là hòa. Ván không ai tham gia sẽ trả lại tiền tham gia cho người chơi đã mở ván.',
       },
       wallet: {
         title: 'Ví và giao dịch của bạn',
-        own: 'Bạn chơi bằng ví của chính mình. Chúng tôi không bao giờ giữ khóa, SOL hay vé của bạn, và chúng tôi không thể di chuyển chúng.',
-        sign: 'Bạn tự ký mọi giao dịch và tự trả phí mạng của Solana. Giao dịch đã được xác nhận là chung cuộc: chúng tôi không thể hủy, đảo ngược hay hoàn tiền.',
+        own: 'Bạn chơi bằng ví của chính mình. Chúng tôi không bao giờ giữ khóa của bạn. Chip của bạn được chương trình giữ cho ví của bạn: chỉ ví của bạn mới có thể mua hoặc bán chúng, và chúng tôi không thể di chuyển chúng.',
+        sign: 'Bạn tự ký mọi giao dịch, hoặc ký bằng khóa mà ví của bạn cho phép trình duyệt giữ, và tự trả phí mạng của Solana. Giao dịch đã được xác nhận là chung cuộc: chúng tôi không thể hủy, đảo ngược hay hoàn tiền.',
         public:
           'Con số của vé, địa chỉ của chủ sở hữu và lá cờ quốc gia bạn chọn cho vé sẽ công khai vĩnh viễn trên Solana. {privacy} giải thích điều đó có nghĩa là gì.',
         keys: 'Hãy giữ an toàn khóa ví của bạn. Không ai, kể cả chúng tôi, có thể khôi phục chúng cho bạn.',
@@ -1717,19 +1669,22 @@ const vi: Dict = {
         title: 'Những gì bên vận hành có thể và không thể làm',
         intro: 'Cấu hình của chương trình có một quản trị viên, có thể:',
         price:
-          'thay đổi giá vé (ít nhất ◎0.002) và phí nhà cái (tối đa 20%) của từng trò chơi, có hiệu lực từ vòng tiếp theo được mở của trò chơi đó;',
+          'thay đổi giá vé (ít nhất 10 chip) và phí nhà cái (tối đa 20%) của từng trò chơi, có hiệu lực từ vòng tiếp theo được mở của trò chơi đó;',
         pause:
-          'tạm dừng và tiếp tục mở vòng mới. Việc tạm dừng chỉ ngăn mở vòng mới: một vòng đang bán vẫn tiếp tục bán đến khi kết thúc, và mọi vòng vẫn có thể được quay số và trả thưởng;',
+          'tạm dừng và tiếp tục việc mở vòng mới và bán rương. Việc tạm dừng ngăn mở vòng mới và bán rương: một vòng đang bán vẫn tiếp tục bán đến khi kết thúc, mọi vòng vẫn có thể được quay số và trả thưởng, và chip vẫn có thể được bán lại;',
         other: 'thay đổi kho bạc, số lớn nhất, và chính quản trị viên.',
         cannot:
-          'Mã của chương trình không cho phép quản trị viên, hay bất kỳ ai khác, lấy quỹ thưởng của một vòng hoặc gửi nó đến bất kỳ đâu ngoài chủ sở hữu vé thắng, khoản phí của kho bạc và vòng tiếp theo của trò chơi, lấy nhiều hơn khoản phí, hoặc thu của người mua nhiều hơn mức giá đã được hiển thị cho họ.',
+          'Mã của chương trình không cho phép quản trị viên, hay bất kỳ ai khác, lấy chip ra khỏi quỹ thưởng của một vòng hoặc ghi có chúng vào bất kỳ đâu ngoài những người thắng, phí nhà cái và vòng tiếp theo hoặc quỹ thưởng tuần của trò chơi, lấy nhiều hơn khoản phí, di chuyển chip của người chơi, hoặc thu của người mua nhiều hơn mức giá đã được hiển thị cho họ.',
         upgrade:
           'Chương trình có thể nâng cấp: người nắm giữ quyền nâng cấp của nó có thể triển khai mã khác, vì vậy bạn đang tin tưởng họ cho đến khi chương trình được đặt thành bất biến hoặc được chuyển giao cho một ví đa chữ ký. Mã nguồn của mọi phiên bản đều công khai, và một chương trình đã triển khai có thể được đối chiếu với mã nguồn như mục “Verifiable builds” trong README giải thích.',
+
+        cashier:
+          'chọn các rương được bán, và chuyển SOL từ quầy thu ngân sang kho bạc. Không có gì trên chuỗi giới hạn việc này ở phần SOL mà số chip đang lưu hành không cần đến, nên việc bán lại chip phụ thuộc vào việc bên vận hành duy trì đủ tiền cho quầy thu ngân;',
       },
       risks: {
         title: 'Rủi ro',
         intro: 'Khi chơi, bạn chấp nhận rằng:',
-        bugs: 'phần mềm có thể có lỗi, kể cả chương trình, ứng dụng và ví của bạn, và một lỗi có thể khiến bạn mất vé hoặc SOL;',
+        bugs: 'phần mềm có thể có lỗi, kể cả chương trình, ứng dụng và ví của bạn, và một lỗi có thể khiến bạn mất chip hoặc SOL;',
         network:
           'Solana hoặc endpoint RPC mà trang web sử dụng có thể chậm, tắc nghẽn hoặc ngừng hoạt động, và một giao dịch có thể thất bại hoặc đến sau khi vòng đã đóng;',
         draw: 'việc quay số dùng hash của một slot Solana mà không ai biết khi một vòng đóng hoặc khi một lô lượt đoán được niêm phong. Người chơi không thể đoán trước nó, nhưng validator tạo ra slot đó có thể làm lệch kết quả, và người đóng một vòng có thể trì hoãn một lượt quay số bất lợi cho đến khi slot đó không còn đọc được. Đây không phải một oracle ngẫu nhiên có thể kiểm chứng;',
@@ -1756,6 +1711,17 @@ const vi: Dict = {
         title: 'Liên hệ',
         body: 'Câu hỏi về các điều khoản này: {email}.',
       },
+
+      chips: {
+        title: 'Chip',
+        value:
+          'Mọi trò chơi đều được chơi bằng chip, được ghi nhận trong một tài khoản mà chương trình giữ cho ví của bạn. 100 chip có giá trị một đô la Mỹ: mỗi rương được định giá bằng đô la và thanh toán bằng SOL theo giá SOL/USD của Pyth, lấy ở mức thấp của khoảng tin cậy. Chương trình từ chối giá cũ hơn hai phút hoặc có độ bất định lớn hơn 2%.',
+        bonus:
+          'Các rương lớn hơn đi kèm chip bonus: 10% với rương 1.000, 20% với rương 10.000, 30% với rương 100.000, 40% với rương 1.000.000 và 50% với rương 10.000.000, rương này chỉ được bán khi bên vận hành mở bán. Chip bonus được dùng trước các chip khác của bạn với roulette và trong các trò xổ số, không thể đặt cược tại các bàn hay trong Queens, và không thể bán. Một quỹ thưởng chứa chip bonus sẽ trả cho người thắng chip bonus theo cùng tỉ lệ, làm tròn lên.',
+        sell: 'Bạn có thể bán lại chip bất cứ lúc nào, kể cả khi các trò chơi đang tạm dừng, để lấy SOL theo giá của Pyth lấy ở mức cao của khoảng tin cậy, trừ phí 10% của quầy thu ngân, miễn là quầy thu ngân có đủ SOL để chi trả.',
+        key: 'Ví của bạn có thể cho phép một khóa được giữ trong trình duyệt chơi chip của bạn trong tối đa 30 ngày, để các lượt chơi không cần xác nhận trên ví, và cấp cho khóa đó một ít SOL để trả phí mạng. Khóa này chỉ có thể đặt cược chip của bạn trong các trò chơi: mua và bán chip luôn cần đến ví của bạn.',
+        rent: 'Lần mua đầu tiên của bạn trả tiền thuê cho tài khoản giữ chip của bạn. Quầy thu ngân trả tiền thuê cho mọi tài khoản khác mà các trò chơi mở.',
+      },
     },
 
     privacy: {
@@ -1776,7 +1742,7 @@ const vi: Dict = {
         number: 'con số bạn chọn, vòng và thời điểm mua;',
         flag: 'lá cờ quốc gia bạn chọn cho vé, hoặc không có cờ nếu bạn giữ cờ Cướp biển 🏴‍☠️.',
         ledger:
-          'Khi một vòng được quay số, tài khoản của vòng còn ghi lại địa chỉ người thắng, con số thắng và lá cờ của nó, cùng số tiền thưởng. Solana là một sổ cái công khai: ai cũng có thể đọc dữ liệu này, nhiều người lưu bản sao của nó, và nó ở đó vĩnh viễn. Đóng một vé sẽ xóa tài khoản của vé và hoàn lại tiền thuê, nhưng các giao dịch đã tạo và đóng vé vẫn còn trong sổ cái. Cả chúng tôi lẫn bất kỳ ai khác đều không thể thay đổi hay xóa nó.',
+          'Khi một vòng được quay số, tài khoản của vòng còn ghi lại địa chỉ người thắng, con số thắng và lá cờ của nó, cùng số tiền thưởng. Chip của bạn được ghi nhận trong một tài khoản có địa chỉ được suy ra từ địa chỉ ví của bạn, nên ai cũng có thể thấy bạn có bao nhiêu chip. Solana là một sổ cái công khai: ai cũng có thể đọc dữ liệu này, nhiều người lưu bản sao của nó, và nó ở đó vĩnh viễn. Đóng một vé sẽ xóa tài khoản của vé, nhưng các giao dịch đã tạo và đóng vé vẫn còn trong sổ cái. Cả chúng tôi lẫn bất kỳ ai khác đều không thể thay đổi hay xóa nó.',
         link: 'Địa chỉ ví không phải là tên của bạn, nhưng có thể được liên kết với bạn, chẳng hạn qua một sàn giao dịch bạn đã dùng. Hãy dùng một ví riêng nếu bạn muốn tách việc chơi khỏi các hoạt động khác của mình.',
       },
       servers: {
@@ -1801,7 +1767,7 @@ const vi: Dict = {
           'Nếu bạn báo cáo một dòng trò chuyện, máy chủ của chúng tôi lưu địa chỉ ví của bạn cùng dòng đó, địa chỉ người viết và thời gian, trong 200 báo cáo gần nhất, để nhà vận hành đọc.',
         price: 'Giá SOL',
         priceBody:
-          'Để hiển thị quỹ thưởng bằng đô la, máy chủ của chúng tôi lấy giá SOL từ Coinbase, hoặc từ CoinGecko nếu Coinbase không phản hồi, và lưu vào bộ nhớ đệm trong một phút. Các yêu cầu này xuất phát từ máy chủ của chúng tôi và không mang thông tin gì về bạn.',
+          'Để hiển thị SOL trong ví của bạn bằng đô la, máy chủ của chúng tôi lấy giá SOL từ Coinbase, hoặc từ CoinGecko nếu Coinbase không phản hồi, và lưu vào bộ nhớ đệm trong một phút. Các yêu cầu này xuất phát từ máy chủ của chúng tôi và không mang thông tin gì về bạn. Giá của quầy thu ngân lấy từ tài khoản giá của Pyth trên Solana, mà ứng dụng đọc giống như các trò chơi.',
         push: 'Thông báo kết quả quay số',
         pushBody:
           'Nếu bạn bật thông báo cho một trò chơi, trình duyệt sẽ đưa cho máy chủ của chúng tôi một đăng ký push: một địa chỉ tại dịch vụ push của trình duyệt (do Google, Mozilla, Apple hoặc Microsoft vận hành, tùy trình duyệt) và các khóa để mã hóa tin nhắn gửi đến đó. Chúng tôi lưu nó cùng ngôn ngữ của bạn và các trò chơi bạn chọn, ngoài ra không gì khác: không địa chỉ ví, không địa chỉ IP. Khi có người thắng một vòng của một trong các trò chơi đó, máy chủ của chúng tôi gửi kết quả, đã mã hóa, qua dịch vụ push ấy, và dịch vụ sẽ chuyển nó đến trình duyệt của bạn theo chính sách riêng của mình. Tắt thông báo sẽ xóa đăng ký, và chúng tôi cũng xóa nó khi dịch vụ push cho biết đăng ký không còn tồn tại.',
@@ -1824,7 +1790,7 @@ const vi: Dict = {
       },
       browser: {
         title: 'Những gì lưu lại trong trình duyệt của bạn',
-        body: 'Ứng dụng lưu một vài thiết lập trong bộ nhớ cục bộ của trình duyệt: giao diện, ví dùng gần nhất, phiên đăng nhập, lựa chọn quốc gia, thiết lập âm thanh, ngôn ngữ của bạn, giao diện bàn cờ Queens và những người chơi bạn đã tắt tiếng. Trang {cookies} liệt kê chúng.',
+        body: 'Ứng dụng lưu một vài thiết lập trong bộ nhớ cục bộ của trình duyệt: giao diện, ví dùng gần nhất, phiên đăng nhập, lựa chọn quốc gia, thiết lập âm thanh, ngôn ngữ của bạn, giao diện bàn cờ Queens và những người chơi bạn đã tắt tiếng. Trang {cookies} liệt kê chúng. Nếu bạn mua chip, ứng dụng còn giữ trong IndexedDB của trình duyệt một khóa mà ví của bạn cho phép chơi chip của bạn: trang có thể ký bằng khóa đó, nhưng không bao giờ đọc được nó.',
         cache:
           'Để mở được khi không có kết nối, ứng dụng còn lưu bản sao của các trang bạn truy cập và các tệp của chính nó trong bộ nhớ đệm của trình duyệt. Mỗi phiên bản mới của trang sẽ thay thế chúng.',
       },
@@ -1866,7 +1832,7 @@ const vi: Dict = {
         saved: 'Thời điểm lưu',
         wallet: 'Tiện ích ví của bạn lưu dữ liệu riêng của nó, theo chính sách của nhà phát triển.',
         cache:
-          'Để mở được khi không có kết nối, ứng dụng còn lưu bản sao của các trang bạn truy cập và các tệp của chính nó trong bộ nhớ đệm của trình duyệt; mỗi phiên bản mới của trang sẽ thay thế chúng. Nếu bạn bật thông báo kết quả quay số, trình duyệt cũng giữ đăng ký push cho đến khi bạn tắt. Xóa dữ liệu của trang này sẽ gỡ bỏ tất cả.',
+          'Để mở được khi không có kết nối, ứng dụng còn lưu bản sao của các trang bạn truy cập và các tệp của chính nó trong bộ nhớ đệm của trình duyệt; mỗi phiên bản mới của trang sẽ thay thế chúng. Nếu bạn bật thông báo kết quả quay số, trình duyệt cũng giữ đăng ký push cho đến khi bạn tắt. Nếu bạn mua chip, trình duyệt còn giữ trong IndexedDB khóa mà ví của bạn cho phép chơi số chip đó. Xóa dữ liệu của trang này sẽ gỡ bỏ tất cả.',
       },
       keys: {
         theme: {
@@ -1921,8 +1887,8 @@ const vi: Dict = {
       basics: {
         title: 'Trước khi chơi',
         age: 'S☉Lucky dành cho người từ 18 tuổi trở lên, ở nơi xổ số là hợp pháp.',
-        test: 'Trang web này chạy trên Solana {cluster}: vé được trả bằng SOL thử nghiệm, miễn phí và không có giá trị. Đây là một cách tốt để xem trò chơi hoạt động thế nào mà không tốn gì.',
-        real: 'Trang web này chạy trên Solana Mainnet: vé được trả bằng SOL thật.',
+        test: 'Trang web này chạy trên Solana {cluster}: chip được mua bằng SOL thử nghiệm, miễn phí và không có giá trị. Đây là một cách tốt để xem trò chơi hoạt động thế nào mà không tốn gì.',
+        real: 'Trang web này chạy trên Solana Mainnet: chip được mua bằng SOL thật.',
         fun: 'Chơi để giải trí, không bao giờ để kiếm tiền hay gỡ lại số tiền đã thua.',
       },
       odds: {
@@ -1934,7 +1900,7 @@ const vi: Dict = {
       },
       final: {
         title: 'Vé đã mua là không thể hủy',
-        body: 'Vé không thể bị hủy hay hoàn tiền sau khi đã mua. Thứ duy nhất bạn nhận lại là khoản đặt cọc tiền thuê nhỏ của nó, bằng cách đóng vé sau khi vòng của nó đã được trả thưởng.',
+        body: 'Vé hoặc cược không thể bị hủy hay hoàn tiền sau khi đã đặt. Chip có thể được bán lại, nhưng quầy thu ngân giữ 10%, và chip bonus không thể bán.',
       },
       habits: {
         title: 'Hãy giữ cho nó vui',
@@ -1960,6 +1926,55 @@ const vi: Dict = {
         uk: 'Vương quốc Anh.',
         emergency: 'Nếu bạn hoặc người khác đang gặp nguy hiểm tức thời, hãy gọi số khẩn cấp tại địa phương.',
       },
+    },
+  },
+
+  chips: {
+    n: '{n} chip',
+    noPrompt: 'Trả từ chip của bạn: không cần xác nhận trên ví.',
+    buyMore: 'Mua chip',
+    get: 'Nhận chip',
+    open: 'Chip của bạn: {chips}. Mở quầy thu ngân',
+  },
+  cashier: {
+    kicker: 'Chip S☉Lucky',
+    title: 'Quầy thu ngân',
+    description: 'Mua chip bằng SOL, hoặc bán lại.',
+    close: 'Đóng quầy thu ngân',
+    yours: 'Chip của bạn',
+    chips: 'Chip',
+    bonus: 'Bonus',
+    bonusHint: 'Dùng trong các trò chơi của nhà cái',
+    live: 'Trình duyệt này chơi chip của bạn mà không cần xác nhận trên ví cho đến {date}.',
+    notLive:
+      'Lần mua hoặc lượt chơi tiếp theo của bạn sẽ cho phép trình duyệt này chơi chip của bạn mà không cần xác nhận trên ví, trong 30 ngày.',
+    connect: 'Kết nối ví để mua chip.',
+    sell: 'Bán chip',
+    sellAmount: 'Số chip muốn bán',
+    sellable: 'Bạn có thể bán {n}',
+    all: 'Tất cả',
+    sellNote:
+      'Trả bằng SOL theo mức cao trong khoảng giá của Pyth, trừ 10% của quầy thu ngân. Chip bonus không thể bán.',
+    sellFor: 'Bán {chips}',
+    chests: 'Rương',
+    price: '1 SOL = {usd} (Pyth)',
+    priceIssue: 'Giá SOL của Pyth hiện quá cũ hoặc quá bất định để giao dịch: hãy thử lại sau giây lát.',
+    closed: 'Quầy thu ngân chưa mở.',
+    off: 'Giảm {percent}%',
+    rare: 'Hiếm',
+    mix: '{chips} chip + {bonus} bonus',
+    buy: 'Mua',
+    buyChest: 'Mua rương {chips}',
+    buying: 'Đang mua {chips}',
+    bought: 'Đã mua {chips}.',
+    selling: 'Đang bán {chips}',
+    sold: 'Đã bán {chips}: SOL đã vào ví của bạn.',
+    notes: {
+      value:
+        '100 chip có giá trị {usd}. Rương được định giá bằng đô la và thanh toán bằng SOL theo giá SOL/USD của Pyth, lấy ở mức thấp của khoảng giá.',
+      bonus:
+        'Phần giảm giá của một rương được tặng dưới dạng chip bonus. Bonus dùng được với roulette và trong các trò xổ số, không bao giờ dùng tại các bàn, và không thể bán. Một quỹ thưởng chứa bonus sẽ trả cho người thắng bonus theo cùng tỉ lệ.',
+      first: 'Lần mua đầu tiên của bạn còn trả ◎{rent} tiền thuê cho tài khoản giữ chip của bạn.',
     },
   },
 };

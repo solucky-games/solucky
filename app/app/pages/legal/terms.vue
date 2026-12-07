@@ -9,6 +9,7 @@ const sections = computed(() =>
     'agreement',
     'eligibility',
     'money',
+    'chips',
     'rounds',
     'wallet',
     'operator',
@@ -50,6 +51,15 @@ const sections = computed(() =>
       </template>
     </i18n-t>
 
+    <h2 id="chips">{{ t('legal.terms.chips.title') }}</h2>
+    <ul>
+      <li>{{ t('legal.terms.chips.value') }}</li>
+      <li>{{ t('legal.terms.chips.bonus') }}</li>
+      <li>{{ t('legal.terms.chips.sell') }}</li>
+      <li>{{ t('legal.terms.chips.key') }}</li>
+      <li>{{ t('legal.terms.chips.rent') }}</li>
+    </ul>
+
     <h2 id="rounds">{{ t('legal.terms.rounds.title') }}</h2>
     <p>{{ t('legal.terms.rounds.intro') }}</p>
     <ul>
@@ -79,6 +89,7 @@ const sections = computed(() =>
     <ul>
       <li>{{ t('legal.terms.operator.price') }}</li>
       <li>{{ t('legal.terms.operator.pause') }}</li>
+      <li>{{ t('legal.terms.operator.cashier') }}</li>
       <li>{{ t('legal.terms.operator.other') }}</li>
     </ul>
     <p>{{ t('legal.terms.operator.cannot') }}</p>

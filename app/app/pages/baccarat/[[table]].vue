@@ -15,6 +15,7 @@ import type { Who } from '~/utils/profile';
  * The cards and the money are the program's: the page only shows them.
  */
 const { t } = useI18n();
+const chipsText = useChipsText();
 const route = useRoute();
 const localePath = useLocalePath();
 const toast = useToast();
@@ -125,7 +126,7 @@ const stopInvites = baccarat.onInvite((invite: BaccaratInvite) => {
     description: t('baccarat.invite.terms', {
       player: invite.sides[0],
       banker: invite.sides[1],
-      amount: formatSol(BigInt(invite.entry)),
+      amount: chipsText(BigInt(invite.entry)),
     }),
     icon: 'i-lucide-mail',
     duration: 20_000,
@@ -223,7 +224,7 @@ onBeforeUnmount(stopInvites);
                     :label="
                       t('baccarat.joinSide', {
                         side: t(at ? 'baccarat.banker' : 'baccarat.player'),
-                        amount: formatSol(BigInt(view.entry)),
+                        amount: chipsText(BigInt(view.entry)),
                       })
                     "
                     icon="i-lucide-armchair"

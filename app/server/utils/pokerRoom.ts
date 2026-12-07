@@ -18,7 +18,6 @@ import { address as toAddress, createClient, createKeyPairSignerFromBytes, creat
 import { solanaRpc } from '@solana/kit-plugin-rpc';
 import { payer } from '@solana/kit-plugin-signer';
 import {
-  chipsOf,
   fetchMaybePokerTable,
   fetchPokerTables,
   getSettlePokerTableInstructionAsync,
@@ -28,7 +27,8 @@ import {
   prizeSplit,
   SOLUCKY_PROGRAM_ADDRESS,
   soluckyProgram,
-  withWallets,
+  withPurses,
+  findPursePda,
 } from '@solucky/client';
 
 import type { PokerChat, PokerHand, PokerMove, PokerNews, PokerSummary } from '../../app/utils/poker';
@@ -177,7 +177,7 @@ async function reconcile(table: Room, data: ChainTable) {
       table.credited[i] = 0;
       continue;
     }
-    const delta = chipsOf(data.paid[i]!) - table.credited[i]! - table.pending[i]!;
+    const delta = Number(data.paid[i]!) - table.credited[i]! - table.pending[i]!;
     if (delta <= 0) continue;
     if (seat && seat.a === owner && table.street !== null && seat.cards.length && !seat.folded)
       table.pending[i]! += delta;
@@ -310,9 +310,9 @@ export function syncPoker(id: string) {
       if (data.status === PokerStatus.Settled) return;
       const terms = {
         seats: data.terms.seats,
-        minBuy: chipsOf(data.terms.minBuyIn),
-        maxBuy: chipsOf(data.terms.maxBuyIn),
-        smallBlind: chipsOf(data.terms.smallBlind),
+        minBuy: Number(data.terms.minBuyIn),
+        maxBuy: Number(data.terms.maxBuyIn),
+        smallBlind: Number(data.terms.smallBlind),
         levelSeconds: data.terms.levelSeconds,
         lateSeconds: data.terms.lateSeconds,
         royaltyBps: data.terms.royaltyBps,
@@ -386,11 +386,12 @@ async function settle(table: Room, now: number) {
       if (!client) throw new Error('no dealer key (NUXT_DEALER_KEYPAIR)');
       const places = Uint8Array.from([0, 1, 2], (i) => (i < count ? data.seats.indexOf(winners[i]!) : NO_SEAT));
       const { programAddress } = chain();
+      const [creatorPurse] = await findPursePda({ owner: data.creator }, { programAddress });
       const instruction = await getSettlePokerTableInstructionAsync(
-        { signer: client.payer, pokerTable: toAddress(table.id), creator: data.creator, places },
+        { signer: client.payer, pokerTable: toAddress(table.id), creatorPurse, places },
         { programAddress },
       );
-      await client.sendTransaction([withWallets(instruction, winners)]);
+      await client.sendTransaction([await withPurses(instruction, winners, { programAddress })]);
     } catch (error) {
       console.warn(`poker ${table.id}: settle failed: ${error instanceof Error ? error.message : String(error)}`);
       table.retryAt = now + RETRY_MS;

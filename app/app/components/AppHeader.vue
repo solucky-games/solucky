@@ -96,6 +96,9 @@ const section = usePageSection();
       </ClientOnly>
       <AppSettings />
       <ClientOnly>
+        <ChipsPill />
+      </ClientOnly>
+      <ClientOnly>
         <LazyWalletButton />
         <template #fallback>
           <USkeleton class="h-8 w-36" />

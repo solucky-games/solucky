@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { isAddress } from '@solana/kit';
-import { lamportsOfChips } from '@solucky/client';
 
 import type { PokerNews, PokerTerms } from '~/utils/poker';
 
@@ -11,6 +10,7 @@ import type { PokerNews, PokerTerms } from '~/utils/poker';
  * chips to sit. What happens at the table comes as toasts too.
  */
 const { t } = useI18n();
+const chipsText = useChipsText();
 const route = useRoute();
 const localePath = useLocalePath();
 const toast = useToast();
@@ -56,10 +56,10 @@ async function openTable(terms: PokerTerms) {
   await navigateTo(localePath(`/poker/${table}`));
 }
 
-async function buyChips(lamports: bigint) {
+async function buyChips(chips: bigint) {
   const at = buying.value;
   if (at === null) return;
-  if (await poker.buy(at, lamports)) buying.value = null;
+  if (await poker.buy(at, chips)) buying.value = null;
 }
 
 async function cancelTable() {
@@ -85,7 +85,7 @@ const facts = computed(() => {
         ? t('poker.lateEntry', { time: time(poker.lateMs.value) })
         : t('poker.lateClosed')
       : null,
-    t('poker.lobby.prize', { pot: formatSol(lamportsOfChips(tables.value?.find((s) => s.id === table.id)?.pot ?? 0)) }),
+    t('poker.lobby.prize', { pot: chipsText(tables.value?.find((s) => s.id === table.id)?.pot ?? 0) }),
   ].filter((fact): fact is string => !!fact);
 });
 
@@ -115,7 +115,7 @@ const stopNews = poker.onNews((news: PokerNews) => {
   } else if (news.k === 'over') toast.add({ title: t('poker.news.over'), icon: 'i-lucide-flag', color: 'neutral', ui });
   else if (news.k === 'paid')
     for (const place of news.places) {
-      const amount = formatSol(BigInt(place.amount));
+      const amount = chipsText(BigInt(place.amount));
       const won = place.a === wallet.value;
       if (won) sound.play('pot');
       toast.add({

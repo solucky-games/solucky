@@ -46,9 +46,9 @@ describe('roulette', () => {
   });
 
   it('racks chips around the minimum bet and stacks taps into a slip', () => {
-    expect(chipRack(100_000_000n)).toEqual([2_000_000n, 10_000_000n, 50_000_000n, 100_000_000n, 500_000_000n]);
-    // A minimum too small to divide leaves no zero chip.
-    expect(chipRack(5n)).toEqual([2n, 5n, 25n]);
+    expect(chipRack(10n)).toEqual([10n, 50n, 100n, 500n, 1_000n]);
+    // A minimum between denominations starts at the next one up.
+    expect(chipRack(60n)).toEqual([100n, 500n, 1_000n, 10_000n, 50_000n]);
     const slip = slipOf([
       { numbers: [7], stake: 10n },
       { numbers: [7, 8], stake: 5n },
@@ -61,12 +61,11 @@ describe('roulette', () => {
 
   it('writes a stake short enough for a chip', () => {
     expect(chipLabel(0n)).toBe('');
-    expect(chipLabel(50_000_000n)).toBe('.05');
-    expect(chipLabel(100_000_000n)).toBe('.1');
-    expect(chipLabel(1_500_000_000n)).toBe('1.5');
-    expect(chipLabel(12_000_000_000n)).toBe('12');
-    expect(chipLabel(250_000_000_000n)).toBe('250');
-    expect(chipLabel(1_000n)).toBe('<.001');
+    expect(chipLabel(50n)).toBe('50');
+    expect(chipLabel(1_500n)).toBe('1.5K');
+    expect(chipLabel(12_000n)).toBe('12K');
+    expect(chipLabel(250_000n)).toBe('250K');
+    expect(chipLabel(1_250_000n)).toBe('1.25M');
   });
 
   it('stops the ball in the drawn pocket, after a full turn at least', () => {

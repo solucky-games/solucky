@@ -2,14 +2,19 @@ import {
   BACCARAT,
   findConfigPda,
   findGamePda,
+  findPursePda,
   findTablePda,
   type Game,
   getCancelTableInstructionAsync,
   getDealTableInstruction,
+  getJoinTableInstructionAsync,
+  getLeaveTableInstruction,
+  getOpenTableInstructionAsync,
+  getStartTableInstruction,
   Side,
-  withWallets,
+  withPurses,
 } from '@solucky/client';
-import { type Address, address as toAddress } from '@solana/kit';
+import { type Address, type Instruction, type TransactionSigner, address as toAddress } from '@solana/kit';
 
 import type { BaccaratChat, BaccaratHand, BaccaratInvite, BaccaratView } from '~/utils/baccarat';
 import { sideAt } from '~/utils/baccarat';
@@ -33,7 +38,8 @@ const SIDES = [Side.Player, Side.Banker] as const;
  * hands it played, all over the live socket (server/utils/baccaratRoom.ts).
  * The room only relays what it reads on-chain: every move here is a
  * transaction to the program (open a table, take a seat, leave, start, end
- * it), and after each the server is told to read the table again.
+ * it), paid in chips from the purse (never bonus), and after each the
+ * server is told to read the table again.
  *
  * Anyone watches. Signing in with the profile (`signedIn`) puts the player
  * among the room's people and lets them write and invite.
@@ -43,9 +49,9 @@ export function useBaccarat(id: Ref<string | null>) {
   const { status, onEvent } = useLive();
   const { isMuted } = useMuted();
   const { client, programAddress } = useSolana();
-  const { address: wallet, refreshBalance } = useWallet();
+  const { address: wallet } = useWallet();
   const { signedIn, logIn } = useProfile();
-  const { run } = useTransaction();
+  const chips = useChips();
 
   const tables = ref<BaccaratView[] | null>(null);
   const people = ref<Who[]>([]);
@@ -56,7 +62,6 @@ export function useBaccarat(id: Ref<string | null>) {
   /** The hands the table played, oldest first. */
   const hands = ref<BaccaratHand[]>([]);
   const game = ref<Game | null>(null);
-  const treasury = ref<Address | null>(null);
   const notSetUp = ref(false);
   const paused = ref(false);
   /** Why the game's settings could not be read; tried again every few seconds. */
@@ -116,7 +121,6 @@ export function useBaccarat(id: Ref<string | null>) {
     game.value = found.exists ? found.data : null;
     notSetUp.value = !found.exists;
     paused.value = config.exists && config.data.paused;
-    treasury.value = config.exists ? config.data.treasury : null;
   }
 
   // Null once the page is gone: a read failing after that tries no more.
@@ -142,16 +146,20 @@ export function useBaccarat(id: Ref<string | null>) {
     send({ a: 'leave' });
   });
 
-  /** Sends one transaction, then has the server read the table from the chain. */
-  async function transact(table: string, label: string, sendIt: Parameters<typeof run>[1], success: string) {
-    if (busy.value || !wallet.value) return null;
+  /** Sends one play, then has the server read the table from the chain. */
+  async function transact(
+    table: string,
+    label: string,
+    build: (signer: TransactionSigner, purse: Address) => Promise<Instruction>,
+    success: string,
+  ) {
+    const owner = wallet.value;
+    if (busy.value || !owner) return null;
     busy.value = true;
     try {
-      const signature = await run(label, sendIt, success);
-      if (signature) {
-        send({ a: 'sync', m: table });
-        void refreshBalance();
-      }
+      const [purse] = await findPursePda({ owner }, { programAddress });
+      const signature = await chips.send(label, async (signer) => [[await build(signer, purse)]], success);
+      if (signature) send({ a: 'sync', m: table });
       return signature;
     } finally {
       busy.value = false;
@@ -170,10 +178,11 @@ export function useBaccarat(id: Ref<string | null>) {
     const signature = await transact(
       table,
       t('baccarat.tx.opening'),
-      (config) =>
-        client.solucky.instructions
-          .openTable({
-            creator: client.payer,
+      (signer, purse) =>
+        getOpenTableInstructionAsync(
+          {
+            signer,
+            purse,
             game: gameAddress,
             table,
             nonce,
@@ -181,8 +190,9 @@ export function useBaccarat(id: Ref<string | null>) {
             sides: Uint8Array.from(terms.sides),
             rounds: terms.rounds,
             side: terms.side === null ? null : SIDES[terms.side],
-          })
-          .sendTransaction(config),
+          },
+          { programAddress },
+        ),
       t('baccarat.tx.opened'),
     );
     return signature ? table : null;
@@ -193,16 +203,18 @@ export function useBaccarat(id: Ref<string | null>) {
     const signature = await transact(
       table.id,
       t('baccarat.tx.joining'),
-      (config) =>
-        client.solucky.instructions
-          .joinTable({
-            player: client.payer,
+      (signer, purse) =>
+        getJoinTableInstructionAsync(
+          {
+            signer,
+            purse,
             table: toAddress(table.id),
             side: SIDES[at],
             entry: BigInt(table.entry),
             feeBps: table.feeBps,
-          })
-          .sendTransaction(config),
+          },
+          { programAddress },
+        ),
       t('baccarat.tx.joined'),
     );
     return signature;
@@ -215,10 +227,8 @@ export function useBaccarat(id: Ref<string | null>) {
     return transact(
       table.id,
       t('baccarat.tx.leaving'),
-      (config) =>
-        client.solucky.instructions
-          .leaveTable({ player: client.payer, table: toAddress(table.id) })
-          .sendTransaction(config),
+      async (signer, purse) =>
+        getLeaveTableInstruction({ signer, purse, table: toAddress(table.id) }, { programAddress }),
       t('baccarat.tx.left'),
     );
   }
@@ -230,33 +240,29 @@ export function useBaccarat(id: Ref<string | null>) {
     return transact(
       table.id,
       t('baccarat.tx.starting'),
-      (config) =>
-        client.solucky.instructions
-          .startTable({ creator: client.payer, table: toAddress(table.id) })
-          .sendTransaction(config),
+      async (signer, purse) =>
+        getStartTableInstruction({ signer, purse, table: toAddress(table.id) }, { programAddress }),
       t('baccarat.tx.started'),
     );
   }
 
-  /** The wallets a table's deal or cancel pays: its seated players, in seat order. */
+  /** The players a table's deal or cancel pays: its seated wallets, in seat order. */
   const seated = (table: BaccaratView) => table.seats.flat().flatMap((seat) => (seat ? [toAddress(seat.a)] : []));
 
   /** The creator ends the table between hands: whoever is seated gets the entry back. */
   function cancel() {
     const table = view.value;
-    const to = treasury.value;
-    if (!table || !to) return null;
+    if (!table) return null;
     return transact(
       table.id,
       t('baccarat.tx.cancelling'),
-      async (config) => {
-        const instruction = await getCancelTableInstructionAsync(
-          { creator: client.payer, table: toAddress(table.id), treasury: to },
+      async (signer, purse) =>
+        withPurses(
+          await getCancelTableInstructionAsync({ signer, purse, table: toAddress(table.id) }, { programAddress }),
+          // After a deal the seats are that hand's players, already paid.
+          table.status === 'open' ? seated(table) : [],
           { programAddress },
-        );
-        // After a deal the seats are that hand's players, already paid.
-        return client.sendTransaction([withWallets(instruction, table.status === 'open' ? seated(table) : [])], config);
-      },
+        ),
       t('baccarat.tx.cancelled'),
     );
   }
@@ -268,18 +274,17 @@ export function useBaccarat(id: Ref<string | null>) {
     return transact(
       table.id,
       t('baccarat.tx.dealing'),
-      (config) =>
-        client.sendTransaction(
-          [
-            withWallets(
-              getDealTableInstruction(
-                { table: toAddress(table.id), creator: toAddress(table.creator.a) },
-                { programAddress },
-              ),
-              seated(table),
-            ),
-          ],
-          config,
+      async () =>
+        withPurses(
+          getDealTableInstruction(
+            {
+              table: toAddress(table.id),
+              creatorPurse: (await findPursePda({ owner: toAddress(table.creator.a) }, { programAddress }))[0],
+            },
+            { programAddress },
+          ),
+          seated(table),
+          { programAddress },
         ),
       t('baccarat.tx.dealt'),
     );
