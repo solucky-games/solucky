@@ -113,16 +113,15 @@ let leftAt = 0;
         :actions="[{ label: t('play.retry'), color: 'error', variant: 'outline', loading: retrying, onClick: retry }]"
       />
 
-      <RouletteStage v-if="roulette" class="enter" style="--i: 1" />
-      <LotteryStage v-else class="enter" style="--i: 1" />
+      <LotteryStage v-if="!roulette" class="enter" style="--i: 1" />
 
       <!--
         The game takes two thirds, on the left (the roulette at its casino
-        table, the others at the number line), with the past draws under it;
-        the right third, beside both, is the table's life: who is here and the
-        tickets in play, the list growing to keep the column as tall as the
-        left one. The roulette's column stops at its table, with the spins in
-        numbers under its bets, and its past draws take the whole width. Phones
+        table, pots and all, the others at the number line), with the past
+        draws under it; the right third, beside both, is the table's life: who
+        is here and the tickets in play, the list growing to keep the column
+        as tall as the left one. The roulette's column stops at its table, its
+        bets and spins in tabs, and its past draws take the whole width. Phones
         stack them: the game, the table's life, the past draws.
       -->
       <div class="grid grid-cols-1 gap-7 lg:grid-cols-3">
@@ -130,10 +129,7 @@ let leftAt = 0;
         <LotteryPlayPanel v-else class="enter lg:col-span-2" style="--i: 2" />
         <div class="flex min-w-0 flex-col gap-7 lg:col-start-3 lg:row-start-1" :class="{ 'lg:row-span-2': !roulette }">
           <LotteryLiveBar class="enter" style="--i: 3" :feed="feed" />
-          <template v-if="roulette">
-            <RouletteBetsPanel class="enter lg:flex-1" style="--i: 4" />
-            <RouletteSpins class="enter" style="--i: 5" />
-          </template>
+          <RouletteBetsPanel v-if="roulette" class="enter lg:flex-1" style="--i: 4" />
           <LotteryTicketsPanel v-else class="enter lg:flex-1" style="--i: 4" />
         </div>
         <LotteryHistoryPanel class="enter" :class="roulette ? 'lg:col-span-3' : 'lg:col-span-2'" style="--i: 6" />

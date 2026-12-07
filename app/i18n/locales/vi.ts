@@ -675,7 +675,6 @@ const vi: Dict = {
     tied: 'Số {number}, ◎{stake} của bạn đang đồng dẫn đầu',
     outbid: 'Số {number}, ◎{mine} của bạn đang xếp sau ◎{stake}',
     selected: 'Số {number}, ◎{stake} trong chip của bạn',
-    slip: 'Chip của bạn',
     tapHint: 'Chọn một chip, rồi chạm vào bàn.',
     hint: 'Chọn một chip, rồi chạm vào các số, một khu vực hoặc một màu: mỗi lần chạm thêm chip đó vào mọi số được bao phủ. Số có cược gần viên bi nhất, tính quanh bánh xe, sẽ thắng. Trên số đó, mức cược cao nhất nhận giải thưởng, và các mức cược cao nhất bằng nhau thì chia đều.',
     place: 'Đặt ◎{price}',
@@ -685,10 +684,20 @@ const vi: Dict = {
     placed: '◎{amount} của bạn đã ở trên bàn.',
     clear: 'Xóa',
     undo: 'Hoàn tác',
+    lost: 'Cược gần nhất: số {number}, không phải của bạn. Cơ hội của bạn là {chance}.',
+    takes: 'Cược gần nhất: số {number}. {who} nhận ◎{prize}',
+    repeat: 'Lặp lại cược trước',
+    double: 'Gấp đôi',
+    best: 'Vị trí tốt nhất',
+    bestHint:
+      'Đặt chip của bạn vào nơi nó thắng phần lớn nhất của bánh xe lúc này; các cược đến sau có thể thay đổi điều đó.',
+    preview: 'Số {number}: cơ hội {chance}',
+    territory:
+      'Mỗi số được tô màu theo cược thắng nếu bóng dừng ở đó: vàng nếu là của bạn, ngà nếu là của người chơi khác.',
+    watch: 'Xem vòng quay',
     chips: 'Chip',
     chip: 'Chip ◎{amount}',
     custom: 'Số tiền khác (SOL)',
-    onNumbers: '◎{total} trên {n} số',
     deposit: 'Bao gồm khoản đặt cọc ◎{rent} cho cược của bạn, được trả lại sau lượt quay số.',
     leading: 'Đang dẫn đầu',
     sharing: 'Đồng dẫn đầu',
@@ -706,6 +715,7 @@ const vi: Dict = {
     everyMinute: 'Mỗi phút',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     stats: {
+      tab: 'Vòng quay',
       title: 'Các lượt quay qua con số',
       from: 'Từ {n} lượt quay gần nhất',
       empty: 'Các con số sẽ hiện ở đây sau khi viên bi dừng vài lần.',

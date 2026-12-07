@@ -683,7 +683,6 @@ const it: Dict = {
     tied: '{number}, i tuoi ◎{stake} sono in testa a pari merito',
     outbid: '{number}, i tuoi ◎{mine} sono dietro a ◎{stake}',
     selected: '{number}, ◎{stake} tra le tue fiche',
-    slip: 'Le tue fiche',
     tapHint: 'Scegli una fiche, poi tocca il tappeto.',
     hint: 'Scegli una fiche, poi tocca numeri, un settore o un colore: ogni tocco aggiunge la fiche a ogni numero coperto. Vince il numero con una puntata più vicino alla pallina, lungo la ruota. Su quel numero, la puntata più alta si aggiudica il premio, e le puntate più alte di pari importo se lo dividono.',
     place: 'Punta ◎{price}',
@@ -693,10 +692,20 @@ const it: Dict = {
     placed: 'I tuoi ◎{amount} sono sul tavolo.',
     clear: 'Cancella',
     undo: 'Annulla',
+    lost: 'Puntata più vicina: il numero {number}, non tua. La tua probabilità era del {chance}.',
+    takes: 'Puntata più vicina: il numero {number}. {who} si aggiudica ◎{prize}',
+    repeat: 'Ripeti l’ultima puntata',
+    double: 'Raddoppia',
+    best: 'Posto migliore',
+    bestHint:
+      'Mette la tua fiche dove vince la parte più grande della ruota in questo momento; le puntate successive possono cambiarlo.',
+    preview: '{number}: {chance} di probabilità',
+    territory:
+      'Ogni numero è colorato secondo la puntata che vince se la pallina si ferma lì: oro se è tua, avorio se è di un altro giocatore.',
+    watch: 'Guarda il giro',
     chips: 'Fiche',
     chip: 'Fiche da ◎{amount}',
     custom: 'Altro importo (SOL)',
-    onNumbers: '◎{total} su {n} numero | ◎{total} su {n} numeri',
     deposit: 'Include un deposito di ◎{rent} per la tua puntata, restituito dopo l’estrazione.',
     leading: 'In testa',
     sharing: 'In testa a pari merito',
@@ -714,6 +723,7 @@ const it: Dict = {
     everyMinute: 'Ogni minuto',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     stats: {
+      tab: 'Giri',
       title: 'I giri in cifre',
       from: 'Dall’ultimo giro | Dagli ultimi {n} giri',
       empty: 'Le cifre compaiono qui dopo che la pallina si è fermata qualche volta.',
