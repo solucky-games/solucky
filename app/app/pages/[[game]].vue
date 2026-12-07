@@ -112,7 +112,8 @@ let leftAt = 0;
         :actions="[{ label: t('play.retry'), color: 'error', variant: 'outline', loading: retrying, onClick: retry }]"
       />
 
-      <LotteryStage class="enter" style="--i: 1" />
+      <RouletteStage v-if="game === GameKind.Roulette" class="enter" style="--i: 1" />
+      <LotteryStage v-else class="enter" style="--i: 1" />
 
       <!--
         The game takes two thirds, on the left (the roulette at its casino

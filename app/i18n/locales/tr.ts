@@ -675,6 +675,7 @@ const tr: Dict = {
     outbid: '{number}, ◎{mine} tutarındaki bahsiniz ◎{stake} tutarının gerisinde',
     selected: '{number}, jetonlarınızda ◎{stake}',
     slip: 'Jetonlarınız',
+    tapHint: 'Bir fiş seçin, sonra masaya dokunun.',
     hint: 'Bir jeton seçin, ardından sayılara, bir bölüme ya da bir renge dokunun: her dokunuş, jetonu kapsanan her sayıya ekler. Çarkın çevresinde topa en yakın, üzerinde bahis bulunan sayı kazanır. O sayıda en yüksek bahis ödülü alır; eşit en yüksek bahisler ödülü paylaşır.',
     place: '◎{price} koyun',
     minimum: 'Minimum bahis: ◎{price}',
@@ -699,6 +700,7 @@ const tr: Dict = {
     black: 'Siyah',
     even: 'Çift',
     odd: 'Tek',
+    recent: 'Son dönüşler',
     everyMinute: 'Her dakika',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     weekly: {

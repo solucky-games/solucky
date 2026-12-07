@@ -681,6 +681,7 @@ const nl: Dict = {
     outbid: '{number}, jouw ◎{mine} ligt achter op ◎{stake}',
     selected: '{number}, ◎{stake} bij je fiches',
     slip: 'Je fiches',
+    tapHint: 'Kies een fiche en tik dan op de tafel.',
     hint: 'Kies een fiche en tik dan op getallen, een sectie of een kleur: elke tik legt het fiche op elk getal dat erbij hoort. Het getal met een inzet dat rond het rad het dichtst bij het balletje ligt, wint. Daarop krijgt de hoogste inzet de prijs, en gelijke hoogste inzetten delen die.',
     place: 'Zet ◎{price} in',
     minimum: 'Minimale inzet: ◎{price}',
@@ -705,6 +706,7 @@ const nl: Dict = {
     black: 'Zwart',
     even: 'Even',
     odd: 'Oneven',
+    recent: 'Laatste draaien',
     everyMinute: 'Elke minuut',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     weekly: {

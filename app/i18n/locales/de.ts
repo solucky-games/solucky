@@ -684,6 +684,7 @@ const de: Dict = {
     outbid: '{number}, deine ◎{mine} liegen hinter ◎{stake}',
     selected: '{number}, ◎{stake} unter deinen Chips',
     slip: 'Deine Chips',
+    tapHint: 'Wähle einen Chip und tippe dann auf den Tisch.',
     hint: 'Wähle einen Chip und tippe dann auf Zahlen, einen Abschnitt oder eine Farbe: Jedes Tippen legt den Chip auf jede abgedeckte Zahl. Die Zahl mit einem Einsatz, die der Kugel rund um das Rad am nächsten liegt, gewinnt. Auf ihr erhält der höchste Einsatz den Gewinn, und gleich hohe Höchsteinsätze teilen ihn sich.',
     place: '◎{price} setzen',
     minimum: 'Mindesteinsatz: ◎{price}',
@@ -708,6 +709,7 @@ const de: Dict = {
     black: 'Schwarz',
     even: 'Gerade',
     odd: 'Ungerade',
+    recent: 'Letzte Drehungen',
     everyMinute: 'Jede Minute',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     weekly: {

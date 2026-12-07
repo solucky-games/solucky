@@ -650,6 +650,7 @@ const zhcn: Dict = {
     outbid: '{number}，你的 ◎{mine} 落后于 ◎{stake}',
     selected: '{number}，你的筹码中有 ◎{stake}',
     slip: '你的筹码',
+    tapHint: '选一枚筹码，然后点按台面。',
     hint: '选一枚筹码，然后点按号码、一个区域或一种颜色：每次点按都会把这枚筹码加到它覆盖的每个号码上。沿轮盘计算，离小球最近的有注号码获胜。在该号码上，最高注额拿走奖金，相同的最高注额平分。',
     place: '下注 ◎{price}',
     minimum: '最低下注额：◎{price}',
@@ -674,6 +675,7 @@ const zhcn: Dict = {
     black: '黑',
     even: '双',
     odd: '单',
+    recent: '最近开出',
     everyMinute: '每分钟',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     weekly: {

@@ -678,6 +678,7 @@ const id: Dict = {
     outbid: '{number}, ◎{mine} milikmu tertinggal dari ◎{stake}',
     selected: '{number}, ◎{stake} di chip-mu',
     slip: 'Chip-mu',
+    tapHint: 'Pilih chip, lalu ketuk meja.',
     hint: 'Pilih chip, lalu ketuk angka, satu bagian, atau satu warna: setiap ketukan menambahkan chip itu ke setiap angka yang dicakupnya. Angka yang dipasangi taruhan dan paling dekat dengan bola, mengelilingi roda, yang menang. Di angka itu, taruhan tertinggi mendapat hadiahnya, dan taruhan tertinggi yang sama besar membaginya.',
     place: 'Pasang ◎{price}',
     minimum: 'Taruhan minimum: ◎{price}',
@@ -702,6 +703,7 @@ const id: Dict = {
     black: 'Hitam',
     even: 'Genap',
     odd: 'Ganjil',
+    recent: 'Putaran terakhir',
     everyMinute: 'Setiap menit',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     weekly: {

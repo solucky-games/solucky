@@ -690,6 +690,7 @@ const en = {
     outbid: '{number}, your ◎{mine} is behind ◎{stake}',
     selected: '{number}, ◎{stake} in your chips',
     slip: 'Your chips',
+    tapHint: 'Pick a chip, then tap the felt.',
     hint: 'Pick a chip, then tap numbers, a section or a colour: each tap adds the chip to every number it covers. The number with a bet closest to the ball, around the wheel, wins. On it, the highest stake takes the prize, and equal highest stakes split it.',
     place: 'Place ◎{price}',
     minimum: 'Minimum bet: ◎{price}',
@@ -714,6 +715,8 @@ const en = {
     black: 'Black',
     even: 'Even',
     odd: 'Odd',
+    /** The numbers the ball stopped on, spin after spin, under the wheel. */
+    recent: 'Last spins',
     everyMinute: 'Every minute',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     weekly: {

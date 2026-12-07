@@ -675,6 +675,7 @@ const ar: Dict = {
     outbid: '{number}، رهانك ◎{mine} خلف ◎{stake}',
     selected: '{number}، ◎{stake} ضمن رقائقك',
     slip: 'رقائقك',
+    tapHint: 'اختر فيشة، ثم انقر على الطاولة.',
     hint: 'اختر رقاقة، ثم اضغط على أرقام أو قسم أو لون: كل ضغطة تضيف الرقاقة إلى كل رقم تغطيه. يفوز الرقم الذي عليه رهان والأقرب إلى الكرة حول العجلة. وعليه، يحصل أعلى رهان على الجائزة، وتتقاسمها الرهانات العليا المتساوية.',
     place: 'راهن بـ◎{price}',
     minimum: 'الحد الأدنى للرهان: ◎{price}',
@@ -700,6 +701,7 @@ const ar: Dict = {
     black: 'أسود',
     even: 'زوجي',
     odd: 'فردي',
+    recent: 'آخر الدورات',
     everyMinute: 'كل دقيقة',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     weekly: {

@@ -3,7 +3,6 @@ import {
   countryFromBytes,
   flagEmoji,
   GAME_SLUGS,
-  GameKind,
   type LotteryKind,
   msUntilClose,
   periodEnd,
@@ -11,10 +10,11 @@ import {
 } from '@solucky/client';
 
 /**
- * The top of the play page, where the eye lands first: the game and its
- * round, the pot in lights (a chip floats off it each time it grows), the
- * clock to the close or, in Guess, the numbers still in the hunt, then the
- * table's counters and the last draw.
+ * The top of the lotteries' play page, where the eye lands first: the game
+ * and its round, the pot in lights (a chip floats off it each time it grows),
+ * the clock to the close or, in Guess, the numbers still in the hunt, then
+ * the table's counters and the last draw. The roulette has its own
+ * (components/roulette/Stage.vue).
  */
 const { t } = useI18n();
 const intl = useIntlLocale();
@@ -26,7 +26,6 @@ const {
   pot,
   prize,
   carry,
-  round,
   feeBps,
   tickets,
   players,
@@ -128,8 +127,7 @@ watch(pot, (to, from) => {
           <span class="text-dimmed" aria-hidden="true">·</span>
           <span class="text-muted">{{ t('stage.winnerTakes', { prize: formatSol(prize, 3) }) }}</span>
         </p>
-        <!-- The roulette's carry is its weekly pot, shown at its table. -->
-        <p v-if="carry > 0n && kind !== GameKind.Roulette" class="mt-1 text-xs text-muted">
+        <p v-if="carry > 0n" class="mt-1 text-xs text-muted">
           {{ t('pot.carried', { carry: formatSol(carry, 3) }) }}
         </p>
       </div>
@@ -139,7 +137,7 @@ watch(pot, (to, from) => {
         <template v-if="lottery && period !== null">
           <p class="kicker">{{ t('stage.closesIn') }}</p>
           <div class="stage-clock mt-3">
-            <LotteryCountdown :ms="left" size="lg" :final="kind === GameKind.Roulette ? 10 : undefined" />
+            <LotteryCountdown :ms="left" size="lg" />
           </div>
           <div
             class="gauge mt-5 w-full max-w-64"
@@ -163,14 +161,13 @@ watch(pot, (to, from) => {
       class="mx-3 mb-3 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 rounded-[1.5rem] px-4 py-3 shadow-(--neu-in-sm) sm:mx-6 sm:mb-6 sm:px-5 lg:justify-between"
     >
       <div class="flex flex-wrap justify-center gap-x-6 gap-y-3 sm:gap-8">
-        <LotteryStat v-if="kind === GameKind.Roulette" :label="t('stat.bets')" :value="round?.data.ticketCount ?? 0" />
-        <LotteryStat v-else :label="t('stat.tickets')" :value="tickets.length" />
+        <LotteryStat :label="t('stat.tickets')" :value="tickets.length" />
         <LotteryStat :label="t('stat.players')" :value="players" />
         <LotteryStat :label="t('stat.countries')" :value="countries" />
         <LotteryStat v-if="!lottery" :label="t('stat.waiting')" :value="formatNumber(unchecked)" />
       </div>
       <p class="hidden text-center text-xs text-muted xl:block">
-        {{ t(kind === GameKind.Roulette ? 'pot.splitRoulette' : 'pot.split', { fee }) }}
+        {{ t('pot.split', { fee }) }}
       </p>
       <NuxtLink
         v-if="drawing"

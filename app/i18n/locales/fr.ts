@@ -682,6 +682,7 @@ const fr: Dict = {
     outbid: '{number}, tes ◎{mine} sont derrière ◎{stake}',
     selected: '{number}, ◎{stake} dans tes jetons',
     slip: 'Tes jetons',
+    tapHint: 'Choisissez un jeton, puis touchez le tapis.',
     hint: 'Choisis un jeton, puis touche des numéros, une section ou une couleur : chaque touche ajoute le jeton à chaque numéro couvert. Le numéro misé le plus proche de la bille, autour de la roue, gagne. Sur ce numéro, la mise la plus élevée remporte le lot, et les mises les plus élevées à égalité se le partagent.',
     place: 'Miser ◎{price}',
     minimum: 'Mise minimale : ◎{price}',
@@ -706,6 +707,7 @@ const fr: Dict = {
     black: 'Noir',
     even: 'Pair',
     odd: 'Impair',
+    recent: 'Derniers tours',
     everyMinute: 'Chaque minute',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     weekly: {

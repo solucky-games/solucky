@@ -674,6 +674,7 @@ const vi: Dict = {
     outbid: 'Số {number}, ◎{mine} của bạn đang xếp sau ◎{stake}',
     selected: 'Số {number}, ◎{stake} trong chip của bạn',
     slip: 'Chip của bạn',
+    tapHint: 'Chọn một chip, rồi chạm vào bàn.',
     hint: 'Chọn một chip, rồi chạm vào các số, một khu vực hoặc một màu: mỗi lần chạm thêm chip đó vào mọi số được bao phủ. Số có cược gần viên bi nhất, tính quanh bánh xe, sẽ thắng. Trên số đó, mức cược cao nhất nhận giải thưởng, và các mức cược cao nhất bằng nhau thì chia đều.',
     place: 'Đặt ◎{price}',
     minimum: 'Cược tối thiểu: ◎{price}',
@@ -698,6 +699,7 @@ const vi: Dict = {
     black: 'Đen',
     even: 'Chẵn',
     odd: 'Lẻ',
+    recent: 'Các lượt quay gần đây',
     everyMinute: 'Mỗi phút',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     weekly: {

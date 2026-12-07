@@ -671,6 +671,7 @@ const ko: Dict = {
     outbid: '{number}, 내 베팅 ◎{mine}, 최고 ◎{stake}에 뒤짐',
     selected: '{number}, 내 칩에 ◎{stake}',
     slip: '내 칩',
+    tapHint: '칩을 고른 뒤 테이블을 탭하세요.',
     hint: '칩을 고른 다음 번호, 구역, 색을 탭하세요. 탭할 때마다 거기에 속한 모든 번호에 칩이 더해져요. 휠을 따라 재서, 베팅이 있는 번호 중 공에 가장 가까운 번호가 이겨요. 그 번호에서는 가장 높은 베팅액이 상금을 가져가고, 가장 높은 베팅액이 같으면 나눠 가져요.',
     place: '◎{price} 걸기',
     minimum: '최소 베팅액: ◎{price}',
@@ -695,6 +696,7 @@ const ko: Dict = {
     black: '블랙',
     even: '짝수',
     odd: '홀수',
+    recent: '최근 스핀',
     everyMinute: '매분',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     weekly: {

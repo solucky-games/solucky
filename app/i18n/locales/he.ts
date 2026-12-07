@@ -663,6 +663,7 @@ const he: Dict = {
     outbid: '{number}, ה־◎{mine} שלכם מאחורי ◎{stake}',
     selected: '{number}, ◎{stake} בצ׳יפים שלכם',
     slip: 'הצ׳יפים שלכם',
+    tapHint: 'בחרו צ׳יפ, ואז הקישו על השולחן.',
     hint: 'בחרו צ׳יפ, ואז הקישו על מספרים, על אזור או על צבע: כל הקשה מוסיפה את הצ׳יפ לכל מספר שהיא מכסה. המספר עם הימור שהכי קרוב לכדור, סביב הגלגל, זוכה. עליו, ההימור הגבוה ביותר לוקח את הפרס, והימורים גבוהים שווים מתחלקים בו.',
     place: 'להמר ◎{price}',
     minimum: 'הימור מינימלי: ◎{price}',
@@ -687,6 +688,7 @@ const he: Dict = {
     black: 'שחור',
     even: 'זוגי',
     odd: 'אי-זוגי',
+    recent: 'הסיבובים האחרונים',
     everyMinute: 'כל דקה',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     weekly: {

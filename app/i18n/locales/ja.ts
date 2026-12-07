@@ -673,6 +673,7 @@ const ja: Dict = {
     outbid: '{number}、あなたの◎{mine}は◎{stake}に届いていません',
     selected: '{number}、あなたのチップに◎{stake}',
     slip: 'あなたのチップ',
+    tapHint: 'チップを選んで、テーブルをタップ。',
     hint: 'チップを選び、番号、セクション、色をタップしましょう。タップするたびに、その範囲のすべての番号にチップが加わります。ホイールに沿って測って、ベットのある番号のうちボールに最も近い番号が勝ちます。その番号では最高額のベットが賞金を獲得し、最高額が同額の場合は分け合います。',
     place: '◎{price}をベット',
     minimum: '最低ベット額：◎{price}',
@@ -697,6 +698,7 @@ const ja: Dict = {
     black: '黒',
     even: '偶数',
     odd: '奇数',
+    recent: '直近のスピン',
     everyMinute: '毎分',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     weekly: {

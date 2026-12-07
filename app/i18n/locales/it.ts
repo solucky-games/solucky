@@ -682,6 +682,7 @@ const it: Dict = {
     outbid: '{number}, i tuoi ◎{mine} sono dietro a ◎{stake}',
     selected: '{number}, ◎{stake} tra le tue fiche',
     slip: 'Le tue fiche',
+    tapHint: 'Scegli una fiche, poi tocca il tappeto.',
     hint: 'Scegli una fiche, poi tocca numeri, un settore o un colore: ogni tocco aggiunge la fiche a ogni numero coperto. Vince il numero con una puntata più vicino alla pallina, lungo la ruota. Su quel numero, la puntata più alta si aggiudica il premio, e le puntate più alte di pari importo se lo dividono.',
     place: 'Punta ◎{price}',
     minimum: 'Puntata minima: ◎{price}',
@@ -706,6 +707,7 @@ const it: Dict = {
     black: 'Nero',
     even: 'Pari',
     odd: 'Dispari',
+    recent: 'Ultimi giri',
     everyMinute: 'Ogni minuto',
     /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
     weekly: {
