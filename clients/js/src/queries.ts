@@ -4,6 +4,7 @@ import {
   type Base58EncodedBytes,
   type Commitment,
   type EncodedAccount,
+  getAddressDecoder,
   getBase58Decoder,
   type GetAccountInfoApi,
   type GetProgramAccountsApi,
@@ -21,6 +22,7 @@ import {
   decodeBlackjackTable,
   decodeMatch,
   decodePokerTable,
+  decodePurse,
   decodeRound,
   decodeTable,
   decodeTicket,
@@ -28,6 +30,8 @@ import {
   getBlackjackTableDiscriminatorBytes,
   getMatchDiscriminatorBytes,
   getPokerTableDiscriminatorBytes,
+  getPurseDiscriminatorBytes,
+  getPurseSize,
   getRoundDiscriminatorBytes,
   getRoundSize,
   getTableDiscriminatorBytes,
@@ -36,7 +40,9 @@ import {
   getTicketSize,
   type PokerStatus,
   type PokerTable,
+  type Purse,
   type Round,
+  RoundStatus,
   SOLUCKY_PROGRAM_ADDRESS,
   type Table,
   type TableStatus,
@@ -53,8 +59,8 @@ export const TICKET_OFFSETS = { round: 8, owner: 40, number: 72, index: 76 } as 
 /** Byte offsets of `Bet` fields, after the 8-byte discriminator. */
 export const BET_OFFSETS = { round: 8, owner: 40 } as const;
 
-/** Byte offsets of `Round` fields: `fee_collected` is the last one before the bump. */
-export const ROUND_OFFSETS = { kind: 8, winner: 172, feeCollected: 222 } as const;
+/** Byte offsets of `Round` fields, after the 8-byte discriminator. */
+export const ROUND_OFFSETS = { kind: 8, status: 13, winner: 172 } as const;
 
 /** Byte offsets of `Table` fields, after the 8-byte discriminator. */
 export const TABLE_OFFSETS = { status: 8, creator: 9 } as const;
@@ -106,7 +112,29 @@ export async function fetchRoundTickets(
   return tickets.sort((a, b) => a.data.index - b.data.index);
 }
 
-/** Every ticket a wallet still holds, across rounds. */
+/**
+ * Every ticket still open on-chain, as its round and address only: what the
+ * crank closes once their round is settled.
+ */
+export async function fetchOpenTickets(
+  rpc: ProgramAccountsRpc,
+  programAddress: Address = SOLUCKY_PROGRAM_ADDRESS,
+): Promise<{ address: Address; round: Address }[]> {
+  const accounts = await rpc
+    .getProgramAccounts(programAddress, {
+      encoding: 'base64',
+      filters: ticketFilters(),
+      dataSlice: { offset: TICKET_OFFSETS.round, length: 32 },
+      withContext: false,
+    })
+    .send();
+  return accounts.map(({ pubkey, account }) => ({
+    address: pubkey,
+    round: getAddressDecoder().decode(parseBase64RpcAccount(pubkey, account).data),
+  }));
+}
+
+/** Every ticket a wallet still holds, across rounds: those of rounds not settled yet. */
 export async function fetchOwnerTickets(
   rpc: ProgramAccountsRpc,
   owner: Address,
@@ -162,18 +190,26 @@ export async function fetchWins(
 }
 
 /**
- * The rounds that still need a step: every round whose fee is not collected
- * yet. That covers the rounds on sale, closed, drawn, and settled with the
- * fee waiting (a round with no fee is marked collected when it is paid).
- * Newest first, like `fetchRounds`, without downloading the settled history.
+ * The rounds that still need a step: on sale, closed or drawn, never the
+ * settled history. Newest first, like `fetchRounds`.
  */
 export async function fetchPendingRounds(
   rpc: ProgramAccountsRpc,
   programAddress: Address = SOLUCKY_PROGRAM_ADDRESS,
 ): Promise<Account<Round>[]> {
-  const filters = [memcmp(0, getRoundDiscriminatorBytes()), memcmp(ROUND_OFFSETS.feeCollected, Uint8Array.of(0))];
-  const rounds = await programAccounts(rpc, filters, decodeRound, programAddress, getRoundSize());
-  return rounds.sort((a, b) => b.data.period - a.data.period);
+  const pending = [RoundStatus.Open, RoundStatus.Closed, RoundStatus.Drawn];
+  const lists = await Promise.all(
+    pending.map((status) =>
+      programAccounts(
+        rpc,
+        [memcmp(0, getRoundDiscriminatorBytes()), memcmp(ROUND_OFFSETS.status, Uint8Array.of(status))],
+        decodeRound,
+        programAddress,
+        getRoundSize(),
+      ),
+    ),
+  );
+  return lists.flat().sort((a, b) => b.data.period - a.data.period);
 }
 
 /**
@@ -211,6 +247,15 @@ export async function fetchBets(
   if (round) filters.push(memcmp(BET_OFFSETS.round, round));
   if (owner) filters.push(memcmp(BET_OFFSETS.owner, owner));
   return programAccounts(rpc, filters, decodeBet, programAddress);
+}
+
+/** Every player's purse: what the cashier owes, for the operator. */
+export async function fetchPurses(
+  rpc: ProgramAccountsRpc,
+  programAddress: Address = SOLUCKY_PROGRAM_ADDRESS,
+): Promise<Account<Purse>[]> {
+  const filters = [{ dataSize: BigInt(getPurseSize()) }, memcmp(0, getPurseDiscriminatorBytes())];
+  return programAccounts(rpc, filters, decodePurse, programAddress);
 }
 
 /** A roulette round's board, or `null` when the round does not exist or has none. */

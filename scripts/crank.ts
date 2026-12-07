@@ -1,8 +1,9 @@
 /**
- * Settles finished lottery rounds (close → draw → pay the winner → collect the
- * fee), checks new Guess guesses (seal → draw → pay a winner), and prunes the
- * roulette rounds settled over an hour ago; deals and closes the baccarat
- * tables.
+ * Settles finished lottery rounds (close → draw → pay the winner's purse),
+ * checks new Guess guesses (seal → draw → pay a winner), closes the settled
+ * rounds' tickets and prunes the roulette rounds settled over an hour ago;
+ * deals and closes the baccarat tables, and backs up the other tables and
+ * matches.
  *
  *   bun run crank            settle everything due, then exit (for cron)
  *   bun run crank --watch    keep running, checking every --interval seconds
@@ -11,6 +12,7 @@ import { parseArgs } from 'node:util';
 
 import { createSoluckyClient, log, PROGRAM_ADDRESS, RPC_ORIGIN } from './lib';
 import {
+  closeTickets,
   pruneRounds,
   settleBlackjackTables,
   settleMatches,
@@ -44,6 +46,7 @@ for (;;) {
     log(`pass failed: ${error instanceof Error ? error.message : String(error)}`);
     return null;
   });
+  await closeTickets(client).catch((error: unknown) => log(`closing tickets failed: ${String(error)}`));
   if (!args.watch && (pending === 0 || Date.now() > deadline)) {
     log(pending === 0 ? 'every finished round is settled' : 'rounds still pending, giving up');
     process.exit(pending === 0 ? 0 : 1);

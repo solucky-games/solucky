@@ -69,7 +69,7 @@ export type Table = {
   discriminator: ReadonlyUint8Array;
   status: TableStatus;
   creator: Address;
-  /** What a seat costs each hand, in lamports. */
+  /** What a seat costs each hand, in chips. */
   entry: bigint;
   /** The creator's own number for the table's address. */
   nonce: bigint;
@@ -106,10 +106,8 @@ export type Table = {
   pot: bigint;
   /** What each winner of the last hand got, or the entry back on a tie. */
   payout: bigint;
-  /** The house's take of every hand, waiting for the close. */
+  /** The house's take of every hand. */
   fee: bigint;
-  /** Royalties that could not open the creator's wallet: the close sends them. */
-  royalty: bigint;
   dealtAt: bigint;
   bump: number;
 };
@@ -117,7 +115,7 @@ export type Table = {
 export type TableArgs = {
   status: TableStatusArgs;
   creator: Address | HasAddress;
-  /** What a seat costs each hand, in lamports. */
+  /** What a seat costs each hand, in chips. */
   entry: number | bigint;
   /** The creator's own number for the table's address. */
   nonce: number | bigint;
@@ -154,10 +152,8 @@ export type TableArgs = {
   pot: number | bigint;
   /** What each winner of the last hand got, or the entry back on a tie. */
   payout: number | bigint;
-  /** The house's take of every hand, waiting for the close. */
+  /** The house's take of every hand. */
   fee: number | bigint;
-  /** Royalties that could not open the creator's wallet: the close sends them. */
-  royalty: number | bigint;
   dealtAt: number | bigint;
   bump: number;
 };
@@ -186,7 +182,6 @@ export function getTableEncoder(): FixedSizeEncoder<TableArgs> {
       ['pot', getU64Encoder()],
       ['payout', getU64Encoder()],
       ['fee', getU64Encoder()],
-      ['royalty', getU64Encoder()],
       ['dealtAt', getI64Encoder()],
       ['bump', getU8Encoder()],
     ]),
@@ -217,7 +212,6 @@ export function getTableDecoder(): FixedSizeDecoder<Table> {
     ['pot', getU64Decoder()],
     ['payout', getU64Decoder()],
     ['fee', getU64Decoder()],
-    ['royalty', getU64Decoder()],
     ['dealtAt', getI64Decoder()],
     ['bump', getU8Decoder()],
   ]);
@@ -287,5 +281,5 @@ export async function fetchAllMaybeTable(
 }
 
 export function getTableSize(): number {
-  return 449;
+  return 441;
 }

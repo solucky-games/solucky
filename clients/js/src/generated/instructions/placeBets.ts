@@ -43,7 +43,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from '@solana/kit/program-client-core';
-import { findConfigPda } from '../pdas';
+import { findCashierPda, findConfigPda } from '../pdas';
 import { SOLUCKY_PROGRAM_ADDRESS } from '../programs';
 import { getStakeDecoder, getStakeEncoder, type Stake, type StakeArgs } from '../types';
 
@@ -56,7 +56,8 @@ export function getPlaceBetsDiscriminatorBytes(): ReadonlyUint8Array {
 export type PlaceBetsInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
   TAccountBuyer extends string | AccountMeta<string> = string,
-  TAccountSession extends string | AccountMeta<string> = string,
+  TAccountPurse extends string | AccountMeta<string> = string,
+  TAccountCashier extends string | AccountMeta<string> = string,
   TAccountConfig extends string | AccountMeta<string> = string,
   TAccountGame extends string | AccountMeta<string> = string,
   TAccountRound extends string | AccountMeta<string> = string,
@@ -70,9 +71,10 @@ export type PlaceBetsInstruction<
       TAccountBuyer extends string
         ? WritableSignerAccount<TAccountBuyer> & AccountSignerMeta<TAccountBuyer>
         : TAccountBuyer,
-      TAccountSession extends string ? WritableAccount<TAccountSession> : TAccountSession,
+      TAccountPurse extends string ? WritableAccount<TAccountPurse> : TAccountPurse,
+      TAccountCashier extends string ? WritableAccount<TAccountCashier> : TAccountCashier,
       TAccountConfig extends string ? ReadonlyAccount<TAccountConfig> : TAccountConfig,
-      TAccountGame extends string ? WritableAccount<TAccountGame> : TAccountGame,
+      TAccountGame extends string ? ReadonlyAccount<TAccountGame> : TAccountGame,
       TAccountRound extends string ? WritableAccount<TAccountRound> : TAccountRound,
       TAccountBet extends string ? WritableAccount<TAccountBet> : TAccountBet,
       TAccountSystemProgram extends string ? ReadonlyAccount<TAccountSystemProgram> : TAccountSystemProgram,
@@ -116,7 +118,8 @@ export function getPlaceBetsInstructionDataCodec(): Codec<PlaceBetsInstructionDa
 
 export type PlaceBetsAsyncInput<
   TAccountBuyer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSession extends InstructionAccountInput = InstructionAccountInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountGame extends InstructionAccountInput = InstructionAccountInput,
   TAccountRound extends InstructionAccountInput = InstructionAccountInput,
@@ -124,24 +127,19 @@ export type PlaceBetsAsyncInput<
   TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
   /**
-   * Pays the network fee and opens the round if needed. Without a session
-   * it pays for the bets and owns them.
+   * The purse's owner or its browser key. It fronts the rent of a round
+   * it opens, which the cashier pays back, so it only spends network fees.
    */
   buyer: TAccountBuyer;
-  /**
-   * A quick-buy session whose key is `buyer`: the bets are paid from it
-   * and belong to its owner.
-   */
-  session?: TAccountSession;
+  /** Pays for the bets, bonus chips first; the bet is its owner's. */
+  purse: TAccountPurse;
+  /** Pays the rent of the bet and of a new round's board. */
+  cashier?: TAccountCashier;
   config?: TAccountConfig;
-  /**
-   * Its weekly pot pays the rent of a round the buyer opens, when it holds
-   * that much; `prune_round` gives it back.
-   */
   game: TAccountGame;
   /** Opened by the round's first bet, which also adds its board. */
   round: TAccountRound;
-  /** checked and opened by hand because its owner may be the session's. */
+  /** checked and opened by hand because its owner is the purse's. */
   bet: TAccountBet;
   systemProgram?: TAccountSystemProgram;
   period: PlaceBetsInstructionDataArgs['period'];
@@ -151,7 +149,8 @@ export type PlaceBetsAsyncInput<
 
 export async function getPlaceBetsInstructionAsync<
   TAccountBuyer extends InstructionSignerInput,
-  TAccountSession extends InstructionAccountInput,
+  TAccountPurse extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountGame extends InstructionAccountInput,
   TAccountRound extends InstructionAccountInput,
@@ -161,7 +160,8 @@ export async function getPlaceBetsInstructionAsync<
 >(
   input: PlaceBetsAsyncInput<
     TAccountBuyer,
-    TAccountSession,
+    TAccountPurse,
+    TAccountCashier,
     TAccountConfig,
     TAccountGame,
     TAccountRound,
@@ -173,7 +173,8 @@ export async function getPlaceBetsInstructionAsync<
   PlaceBetsInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountBuyer, InstructionAccountInputAddress<TAccountBuyer>>,
-    ResolvedInstructionAccountMeta<TAccountSession, InstructionAccountInputAddress<TAccountSession>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
@@ -191,9 +192,10 @@ export async function getPlaceBetsInstructionAsync<
   // Original accounts.
   const originalAccounts = {
     buyer: { value: input.buyer ?? null, isSigner: true, isWritable: true },
-    session: { value: input.session ?? null, isSigner: false, isWritable: true },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
-    game: { value: input.game ?? null, isSigner: false, isWritable: true },
+    game: { value: input.game ?? null, isSigner: false, isWritable: false },
     round: { value: input.round ?? null, isSigner: false, isWritable: true },
     bet: { value: input.bet ?? null, isSigner: false, isWritable: true },
     systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
@@ -204,6 +206,9 @@ export async function getPlaceBetsInstructionAsync<
   const args = { ...input };
 
   // Resolve default values.
+  if (!accounts.cashier.value) {
+    accounts.cashier.value = await findCashierPda({ programAddress });
+  }
   if (!accounts.config.value) {
     accounts.config.value = await findConfigPda({ programAddress });
   }
@@ -214,7 +219,8 @@ export async function getPlaceBetsInstructionAsync<
   return Object.freeze({
     accounts: [
       getAccountMeta('buyer', accounts.buyer),
-      getAccountMeta('session', accounts.session),
+      getAccountMeta('purse', accounts.purse),
+      getAccountMeta('cashier', accounts.cashier),
       getAccountMeta('config', accounts.config),
       getAccountMeta('game', accounts.game),
       getAccountMeta('round', accounts.round),
@@ -226,7 +232,8 @@ export async function getPlaceBetsInstructionAsync<
   } as PlaceBetsInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountBuyer, InstructionAccountInputAddress<TAccountBuyer>>,
-    ResolvedInstructionAccountMeta<TAccountSession, InstructionAccountInputAddress<TAccountSession>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
@@ -237,7 +244,8 @@ export async function getPlaceBetsInstructionAsync<
 
 export type PlaceBetsInput<
   TAccountBuyer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountSession extends InstructionAccountInput = InstructionAccountInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountGame extends InstructionAccountInput = InstructionAccountInput,
   TAccountRound extends InstructionAccountInput = InstructionAccountInput,
@@ -245,24 +253,19 @@ export type PlaceBetsInput<
   TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
   /**
-   * Pays the network fee and opens the round if needed. Without a session
-   * it pays for the bets and owns them.
+   * The purse's owner or its browser key. It fronts the rent of a round
+   * it opens, which the cashier pays back, so it only spends network fees.
    */
   buyer: TAccountBuyer;
-  /**
-   * A quick-buy session whose key is `buyer`: the bets are paid from it
-   * and belong to its owner.
-   */
-  session?: TAccountSession;
+  /** Pays for the bets, bonus chips first; the bet is its owner's. */
+  purse: TAccountPurse;
+  /** Pays the rent of the bet and of a new round's board. */
+  cashier: TAccountCashier;
   config: TAccountConfig;
-  /**
-   * Its weekly pot pays the rent of a round the buyer opens, when it holds
-   * that much; `prune_round` gives it back.
-   */
   game: TAccountGame;
   /** Opened by the round's first bet, which also adds its board. */
   round: TAccountRound;
-  /** checked and opened by hand because its owner may be the session's. */
+  /** checked and opened by hand because its owner is the purse's. */
   bet: TAccountBet;
   systemProgram?: TAccountSystemProgram;
   period: PlaceBetsInstructionDataArgs['period'];
@@ -272,7 +275,8 @@ export type PlaceBetsInput<
 
 export function getPlaceBetsInstruction<
   TAccountBuyer extends InstructionSignerInput,
-  TAccountSession extends InstructionAccountInput,
+  TAccountPurse extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountGame extends InstructionAccountInput,
   TAccountRound extends InstructionAccountInput,
@@ -282,7 +286,8 @@ export function getPlaceBetsInstruction<
 >(
   input: PlaceBetsInput<
     TAccountBuyer,
-    TAccountSession,
+    TAccountPurse,
+    TAccountCashier,
     TAccountConfig,
     TAccountGame,
     TAccountRound,
@@ -293,7 +298,8 @@ export function getPlaceBetsInstruction<
 ): PlaceBetsInstruction<
   TProgramAddress,
   ResolvedInstructionAccountMeta<TAccountBuyer, InstructionAccountInputAddress<TAccountBuyer>>,
-  ResolvedInstructionAccountMeta<TAccountSession, InstructionAccountInputAddress<TAccountSession>>,
+  ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
+  ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
   ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
   ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
   ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
@@ -310,9 +316,10 @@ export function getPlaceBetsInstruction<
   // Original accounts.
   const originalAccounts = {
     buyer: { value: input.buyer ?? null, isSigner: true, isWritable: true },
-    session: { value: input.session ?? null, isSigner: false, isWritable: true },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
-    game: { value: input.game ?? null, isSigner: false, isWritable: true },
+    game: { value: input.game ?? null, isSigner: false, isWritable: false },
     round: { value: input.round ?? null, isSigner: false, isWritable: true },
     bet: { value: input.bet ?? null, isSigner: false, isWritable: true },
     systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
@@ -330,7 +337,8 @@ export function getPlaceBetsInstruction<
   return Object.freeze({
     accounts: [
       getAccountMeta('buyer', accounts.buyer),
-      getAccountMeta('session', accounts.session),
+      getAccountMeta('purse', accounts.purse),
+      getAccountMeta('cashier', accounts.cashier),
       getAccountMeta('config', accounts.config),
       getAccountMeta('game', accounts.game),
       getAccountMeta('round', accounts.round),
@@ -342,7 +350,8 @@ export function getPlaceBetsInstruction<
   } as PlaceBetsInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountBuyer, InstructionAccountInputAddress<TAccountBuyer>>,
-    ResolvedInstructionAccountMeta<TAccountSession, InstructionAccountInputAddress<TAccountSession>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
@@ -358,26 +367,21 @@ export type ParsedPlaceBetsInstruction<
   programAddress: Address<TProgram>;
   accounts: {
     /**
-     * Pays the network fee and opens the round if needed. Without a session
-     * it pays for the bets and owns them.
+     * The purse's owner or its browser key. It fronts the rent of a round
+     * it opens, which the cashier pays back, so it only spends network fees.
      */
     buyer: TAccountMetas[0];
-    /**
-     * A quick-buy session whose key is `buyer`: the bets are paid from it
-     * and belong to its owner.
-     */
-    session?: TAccountMetas[1] | undefined;
-    config: TAccountMetas[2];
-    /**
-     * Its weekly pot pays the rent of a round the buyer opens, when it holds
-     * that much; `prune_round` gives it back.
-     */
-    game: TAccountMetas[3];
+    /** Pays for the bets, bonus chips first; the bet is its owner's. */
+    purse: TAccountMetas[1];
+    /** Pays the rent of the bet and of a new round's board. */
+    cashier: TAccountMetas[2];
+    config: TAccountMetas[3];
+    game: TAccountMetas[4];
     /** Opened by the round's first bet, which also adds its board. */
-    round: TAccountMetas[4];
-    /** checked and opened by hand because its owner may be the session's. */
-    bet: TAccountMetas[5];
-    systemProgram: TAccountMetas[6];
+    round: TAccountMetas[5];
+    /** checked and opened by hand because its owner is the purse's. */
+    bet: TAccountMetas[6];
+    systemProgram: TAccountMetas[7];
   };
   data: PlaceBetsInstructionData;
 };
@@ -385,10 +389,10 @@ export type ParsedPlaceBetsInstruction<
 export function parsePlaceBetsInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
   instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedPlaceBetsInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 7) {
+  if (instruction.accounts.length < 8) {
     throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, {
       actualAccountMetas: instruction.accounts.length,
-      expectedAccountMetas: 7,
+      expectedAccountMetas: 8,
     });
   }
   let accountIndex = 0;
@@ -397,15 +401,12 @@ export function parsePlaceBetsInstruction<TProgram extends string, TAccountMetas
     accountIndex += 1;
     return accountMeta;
   };
-  const getNextOptionalAccount = () => {
-    const accountMeta = getNextAccount();
-    return accountMeta.address === SOLUCKY_PROGRAM_ADDRESS ? undefined : accountMeta;
-  };
   return {
     programAddress: instruction.programAddress,
     accounts: {
       buyer: getNextAccount(),
-      session: getNextOptionalAccount(),
+      purse: getNextAccount(),
+      cashier: getNextAccount(),
       config: getNextAccount(),
       game: getNextAccount(),
       round: getNextAccount(),

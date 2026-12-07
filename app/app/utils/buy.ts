@@ -17,6 +17,7 @@ export type BuyBlock =
   /** The round on sale is drawn or settled (a Guess round whose number was found). */
   | 'over'
   | 'full'
+  /** The purse holds too few chips: the button opens the cashier. */
   | 'notEnough'
   | 'busy'
   | 'spinning';
@@ -40,9 +41,9 @@ export interface BuyState {
   /** Whether the round on sale still takes tickets; `true` while nobody opened it yet. */
   open: boolean;
   full: boolean;
-  /** The wallet's balance, or `null` while unknown. */
+  /** The chips the purse can stake (bonus included), or `null` while unknown. */
   balance: bigint | null;
-  /** What the purchase costs in all (price, rent and fees), or `null` while unknown. */
+  /** What the purchase costs in chips, or `null` while unknown. */
   cost: bigint | null;
   busy: boolean;
   spinning: boolean;
@@ -61,91 +62,4 @@ export function buyBlock(s: BuyState): BuyBlock | null {
   if (s.spinning) return 'spinning';
   if (s.busy) return 'busy';
   return null;
-}
-
-/** Lamports a transaction fee can take: the base fee plus a wallet's priority fee. */
-export const FEE_ALLOWANCE = 100_000n;
-
-/**
- * What buying a ticket takes from the wallet: the price, the ticket's rent,
- * the rent of the 4 bytes a lottery round grows by, the round's rent for its
- * first buyer, and a fee allowance. The rent comes back when the ticket is
- * closed. `rentPerByte` is the rent of one byte, `overhead` the bytes every
- * account is charged for on top of its data.
- */
-export function purchaseCost(args: {
-  price: bigint;
-  lottery: boolean;
-  roundExists: boolean;
-  ticketSize: number;
-  roundSize: number;
-  rentPerByte: bigint;
-  overhead?: bigint;
-}): bigint {
-  return batchCost({ ...args, count: 1, transactions: 1 });
-}
-
-/**
- * What buying `count` tickets in `transactions` transactions takes, counted
- * like `purchaseCost`. With `transactions: 0` it leaves out the fees: what a
- * quick-buy session pays, while its key pays the fees.
- */
-export function batchCost({
-  price,
-  count,
-  transactions,
-  lottery,
-  roundExists,
-  ticketSize,
-  roundSize,
-  rentPerByte,
-  overhead = 128n,
-}: {
-  price: bigint;
-  count: number;
-  transactions: number;
-  lottery: boolean;
-  roundExists: boolean;
-  ticketSize: number;
-  roundSize: number;
-  rentPerByte: bigint;
-  overhead?: bigint;
-}): bigint {
-  const rent = (bytes: number) => (overhead + BigInt(bytes)) * rentPerByte;
-  const each = price + rent(ticketSize) + (lottery ? 4n * rentPerByte : 0n);
-  return BigInt(count) * each + (roundExists ? 0n : rent(roundSize)) + BigInt(transactions) * FEE_ALLOWANCE;
-}
-
-/**
- * What staking `staked` lamports at the roulette takes from the wallet: the
- * stakes, the rent of the player's bet if this opens it, the round's rent
- * for its first player, and a fee allowance for each transaction. The bet's
- * rent comes back once the round is drawn.
- */
-export function betCost({
-  staked,
-  transactions,
-  betExists,
-  roundExists,
-  betSize,
-  roundSize,
-  rentPerByte,
-  overhead = 128n,
-}: {
-  staked: bigint;
-  transactions: number;
-  betExists: boolean;
-  roundExists: boolean;
-  betSize: number;
-  roundSize: number;
-  rentPerByte: bigint;
-  overhead?: bigint;
-}): bigint {
-  const rent = (bytes: number) => (overhead + BigInt(bytes)) * rentPerByte;
-  return (
-    staked +
-    (betExists ? 0n : rent(betSize)) +
-    (roundExists ? 0n : rent(roundSize)) +
-    BigInt(transactions) * FEE_ALLOWANCE
-  );
 }

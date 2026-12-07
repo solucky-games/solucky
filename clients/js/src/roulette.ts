@@ -8,6 +8,7 @@ import type { Address, Instruction, ReadonlyUint8Array, TransactionSigner } from
 import {
   findBetPda,
   findGamePda,
+  findPursePda,
   findRoundPda,
   getPlaceBetsInstructionAsync,
   getRoundSize,
@@ -141,15 +142,14 @@ export function hitsWeekly(randomness: ReadonlyUint8Array, period: number): bool
 }
 
 /**
- * A `place_bets` instruction with its game, round and bet accounts. With
- * `session`, `buyer` must be the session's key and `owner` its owner: the
- * session pays and the bet is the owner's.
+ * A `place_bets` instruction with its game, round, purse and bet accounts.
+ * `owner`'s purse pays and the bet is theirs; `buyer` signs: the owner, or
+ * the browser key their purse lets play.
  */
 export async function getPlaceBetsWithAccountsInstruction(
   input: {
     buyer: TransactionSigner;
-    session?: Address;
-    /** Whose bet it is: the buyer, unless a session pays. */
+    /** Whose purse pays and whose bet it is: the buyer's, unless the buyer is its browser key. */
     owner?: Address;
     period: number;
     bets: StakeArgs[];
@@ -157,11 +157,13 @@ export async function getPlaceBetsWithAccountsInstruction(
   },
   { programAddress = SOLUCKY_PROGRAM_ADDRESS }: { programAddress?: Address } = {},
 ): Promise<Instruction> {
-  const { buyer, session, period, bets, country } = input;
-  const [[game], [round]] = await Promise.all([
+  const { buyer, period, bets, country } = input;
+  const owner = input.owner ?? buyer.address;
+  const [[game], [round], [purse]] = await Promise.all([
     findGamePda({ kind: GameKind.Roulette }, { programAddress }),
     findRoundPda({ kind: GameKind.Roulette, period }, { programAddress }),
+    findPursePda({ owner }, { programAddress }),
   ]);
-  const [bet] = await findBetPda({ round, owner: input.owner ?? buyer.address }, { programAddress });
-  return getPlaceBetsInstructionAsync({ buyer, session, game, round, bet, period, bets, country }, { programAddress });
+  const [bet] = await findBetPda({ round, owner }, { programAddress });
+  return getPlaceBetsInstructionAsync({ buyer, purse, game, round, bet, period, bets, country }, { programAddress });
 }

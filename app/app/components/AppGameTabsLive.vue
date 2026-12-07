@@ -34,7 +34,9 @@ const clock = computed(() => {
 
 <template>
   <span class="block truncate font-mono text-[0.65rem] text-muted tabular-nums" aria-hidden="true" dir="ltr">
-    <span :class="{ 'text-primary': props.live }">◎{{ pot === null ? '…' : formatSol(pot, 2) }}</span>
+    <span :class="{ 'text-primary': props.live }"
+      ><ChipsGlyph class="me-0.5" />{{ pot === null ? '…' : chipFace(pot) }}</span
+    >
     <span v-if="clock" class="max-sm:hidden"> · {{ clock }}</span>
   </span>
 </template>

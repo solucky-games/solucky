@@ -1,39 +1,41 @@
-use anchor_lang::{
-    prelude::*,
-    system_program::{transfer, Transfer},
-};
+use anchor_lang::prelude::*;
 
 use crate::{
     constants::{
         BLACKJACK, BLACKJACK_CREATOR_BPS, BLACKJACK_MAX_SIDE, BLACKJACK_SEED, BLACKJACK_TARGETS,
-        CONFIG_SEED, DEALER_SEED, GAME_SEED, PRUNE_DELAY_SECONDS,
+        CASHIER_SEED, CONFIG_SEED, DEALER_SEED, GAME_SEED, PRUNE_DELAY_SECONDS,
     },
     error::SoluckyError,
     events::{
         BlackjackJoined, BlackjackLeft, BlackjackOpened, BlackjackRefunded, BlackjackSettled,
         BlackjackStarted,
     },
-    state::{BlackjackStatus, BlackjackTable, Config, Dealer, Game},
-    utils::prize_of,
+    state::{BlackjackStatus, BlackjackTable, Cashier, Config, Dealer, Game, Purse},
+    utils::{credit_purse, pay_from_cashier, prize_of},
 };
 
 /// Anyone opens a blackjack table: two sides of 1 to 3 seats, the entry every
-/// seat pays, and the hands a side must win. Its creator pays its rent and
-/// gets it back when the table closes.
+/// seat pays, and the hands a side must win. The signer fronts its rent,
+/// which the cashier pays back and gets back when the table closes.
 #[derive(Accounts)]
 #[instruction(nonce: u64)]
 pub struct OpenBlackjackTable<'info> {
+    /// The purse's owner or its browser key.
     #[account(mut)]
-    pub creator: Signer<'info>,
+    pub signer: Signer<'info>,
+    /// The creator's purse: who the table is.
+    pub purse: Account<'info, Purse>,
+    #[account(mut, seeds = [CASHIER_SEED], bump = cashier.bump)]
+    pub cashier: Account<'info, Cashier>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Account<'info, Config>,
     #[account(seeds = [GAME_SEED, &[BLACKJACK]], bump = game.bump)]
     pub game: Account<'info, Game>,
     #[account(
         init,
-        payer = creator,
+        payer = signer,
         space = 8 + BlackjackTable::INIT_SPACE,
-        seeds = [BLACKJACK_SEED, creator.key().as_ref(), &nonce.to_le_bytes()],
+        seeds = [BLACKJACK_SEED, purse.owner.as_ref(), &nonce.to_le_bytes()],
         bump
     )]
     pub blackjack_table: Account<'info, BlackjackTable>,
@@ -48,9 +50,11 @@ pub fn handle_open_blackjack_table(
     target: u8,
 ) -> Result<()> {
     require!(!ctx.accounts.config.paused, SoluckyError::Paused);
+    let now = Clock::get()?.unix_timestamp;
+    ctx.accounts
+        .purse
+        .check_player(ctx.accounts.signer.key, now)?;
     let game = &ctx.accounts.game;
-    // The entry is at least the game's price, itself above what an empty
-    // wallet needs: the smallest winner's share (3 against 1) is paid whole.
     require!(
         entry >= game.ticket_price
             && sides
@@ -60,7 +64,7 @@ pub fn handle_open_blackjack_table(
         SoluckyError::InvalidTerms
     );
 
-    let creator = ctx.accounts.creator.key();
+    let creator = ctx.accounts.purse.owner;
     let fee_bps = game.fee_bps;
     ctx.accounts.blackjack_table.set_inner(BlackjackTable {
         status: BlackjackStatus::Open,
@@ -73,7 +77,7 @@ pub fn handle_open_blackjack_table(
         seated: 0,
         seats: [Pubkey::default(); 6],
         pot: 0,
-        opened_at: Clock::get()?.unix_timestamp,
+        opened_at: now,
         started_at: 0,
         winner: 0,
         payout: 0,
@@ -90,16 +94,22 @@ pub fn handle_open_blackjack_table(
         target,
         fee_bps,
     });
-    Ok(())
+    pay_from_cashier(
+        &ctx.accounts.cashier.to_account_info(),
+        &ctx.accounts.signer.to_account_info(),
+        Rent::get()?.minimum_balance(8 + BlackjackTable::INIT_SPACE),
+    )
 }
 
-/// A player takes a free seat and pays the entry. `entry` is what the player
-/// saw: a table closed and opened again at the same address with another
-/// entry is refused.
+/// A player takes a free seat and pays the entry from their purse. `entry`
+/// is what the player saw: a table closed and opened again at the same
+/// address with another entry is refused.
 #[derive(Accounts)]
 pub struct JoinBlackjackTable<'info> {
-    #[account(mut)]
+    /// The purse's owner or its browser key.
     pub player: Signer<'info>,
+    #[account(mut)]
+    pub purse: Account<'info, Purse>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Account<'info, Config>,
     #[account(
@@ -109,7 +119,6 @@ pub struct JoinBlackjackTable<'info> {
         constraint = blackjack_table.status == BlackjackStatus::Open @ SoluckyError::PokerNotOpen
     )]
     pub blackjack_table: Account<'info, BlackjackTable>,
-    pub system_program: Program<'info, System>,
 }
 
 pub fn handle_join_blackjack_table(
@@ -118,7 +127,9 @@ pub fn handle_join_blackjack_table(
     entry: u64,
 ) -> Result<()> {
     require!(!ctx.accounts.config.paused, SoluckyError::Paused);
-    let player = ctx.accounts.player.key();
+    let purse = &mut ctx.accounts.purse;
+    purse.check_player(ctx.accounts.player.key, Clock::get()?.unix_timestamp)?;
+    let player = purse.owner;
     let table = &mut ctx.accounts.blackjack_table;
     require!(entry == table.entry, SoluckyError::PokerChanged);
     let at = usize::from(seat);
@@ -131,17 +142,7 @@ pub fn handle_join_blackjack_table(
     table.seated += 1;
     table.pot = table.pot.checked_add(entry).ok_or(SoluckyError::Overflow)?;
     let pot = table.pot;
-
-    transfer(
-        CpiContext::new(
-            System::id(),
-            Transfer {
-                from: ctx.accounts.player.to_account_info(),
-                to: ctx.accounts.blackjack_table.to_account_info(),
-            },
-        ),
-        entry,
-    )?;
+    purse.spend(entry, false)?;
     emit!(BlackjackJoined {
         table: ctx.accounts.blackjack_table.key(),
         player,
@@ -151,12 +152,14 @@ pub fn handle_join_blackjack_table(
     Ok(())
 }
 
-/// A seated player takes the entry back before the first hand. Open during a
-/// pause too.
+/// A seated player takes the entry back to their purse before the first
+/// hand. Open during a pause too.
 #[derive(Accounts)]
 pub struct LeaveBlackjackTable<'info> {
-    #[account(mut)]
+    /// The purse's owner or its browser key.
     pub player: Signer<'info>,
+    #[account(mut)]
+    pub purse: Account<'info, Purse>,
     #[account(
         mut,
         seeds = [BLACKJACK_SEED, blackjack_table.creator.as_ref(), &blackjack_table.nonce.to_le_bytes()],
@@ -167,7 +170,9 @@ pub struct LeaveBlackjackTable<'info> {
 }
 
 pub fn handle_leave_blackjack_table(ctx: Context<LeaveBlackjackTable>) -> Result<()> {
-    let player = ctx.accounts.player.key();
+    let purse = &mut ctx.accounts.purse;
+    purse.check_player(ctx.accounts.player.key, Clock::get()?.unix_timestamp)?;
+    let player = purse.owner;
     let table = &mut ctx.accounts.blackjack_table;
     let at = table
         .seats
@@ -178,8 +183,10 @@ pub fn handle_leave_blackjack_table(ctx: Context<LeaveBlackjackTable>) -> Result
     table.seats[at] = Pubkey::default();
     table.seated -= 1;
     table.pot -= entry;
-    ctx.accounts.blackjack_table.sub_lamports(entry)?;
-    ctx.accounts.player.add_lamports(entry)?;
+    purse.chips = purse
+        .chips
+        .checked_add(entry)
+        .ok_or(SoluckyError::Overflow)?;
     emit!(BlackjackLeft {
         table: ctx.accounts.blackjack_table.key(),
         player,
@@ -188,25 +195,31 @@ pub fn handle_leave_blackjack_table(ctx: Context<LeaveBlackjackTable>) -> Result
     Ok(())
 }
 
-/// The creator closes a table nobody sits at and takes its rent back.
+/// The creator (or their browser key) closes a table nobody sits at; its
+/// rent goes back to the cashier.
 #[derive(Accounts)]
 pub struct CancelBlackjackTable<'info> {
-    #[account(mut)]
-    pub creator: Signer<'info>,
+    pub signer: Signer<'info>,
+    /// The creator's purse: who may act for them.
+    #[account(constraint = purse.owner == blackjack_table.creator @ SoluckyError::Unauthorized)]
+    pub purse: Account<'info, Purse>,
     #[account(
         mut,
-        close = creator,
-        has_one = creator,
+        close = cashier,
         seeds = [BLACKJACK_SEED, blackjack_table.creator.as_ref(), &blackjack_table.nonce.to_le_bytes()],
         bump = blackjack_table.bump,
         constraint = blackjack_table.status == BlackjackStatus::Open @ SoluckyError::PokerNotOpen,
         constraint = blackjack_table.seated == 0 @ SoluckyError::PokerNotEmpty
     )]
     pub blackjack_table: Account<'info, BlackjackTable>,
+    #[account(mut, seeds = [CASHIER_SEED], bump = cashier.bump)]
+    pub cashier: Account<'info, Cashier>,
 }
 
-pub fn handle_cancel_blackjack_table(_ctx: Context<CancelBlackjackTable>) -> Result<()> {
-    Ok(())
+pub fn handle_cancel_blackjack_table(ctx: Context<CancelBlackjackTable>) -> Result<()> {
+    ctx.accounts
+        .purse
+        .check_player(ctx.accounts.signer.key, Clock::get()?.unix_timestamp)
 }
 
 /// The dealer's key, checked against the one the config's authority set.
@@ -245,7 +258,7 @@ pub fn handle_start_blackjack_table(ctx: Context<StartBlackjackTable>) -> Result
 }
 
 /// The dealer reports the side that won. The remaining accounts are that
-/// side's wallets, in seat order.
+/// side's purses, in seat order.
 #[derive(Accounts)]
 pub struct SettleBlackjackTable<'info> {
     pub signer: Signer<'info>,
@@ -262,20 +275,20 @@ pub struct SettleBlackjackTable<'info> {
         constraint = blackjack_table.status == BlackjackStatus::Playing @ SoluckyError::PokerNotPlaying
     )]
     pub blackjack_table: Account<'info, BlackjackTable>,
-    /// CHECK: the table's creator, who takes a tenth of the pot.
-    #[account(mut, address = blackjack_table.creator)]
-    pub creator: UncheckedAccount<'info>,
+    /// CHECK: the table's creator's purse, which takes a tenth of the pot;
+    /// checked when it is paid.
+    #[account(mut)]
+    pub creator_purse: UncheckedAccount<'info>,
 }
 
-/// Pays the table: the house's fee and the creator's tenth come off the pot,
-/// and the winning side's players share the rest equally (what rounding
-/// leaves goes to the side's first seat). Amounts come from the entries
-/// counted, never the balance: anyone can send lamports here.
+/// Pays the table into purses: the house's fee and the creator's tenth come
+/// off the pot, and the winning side's players share the rest equally (what
+/// rounding leaves goes to the side's first seat).
 pub fn handle_settle_blackjack_table<'info>(
     ctx: Context<'info, SettleBlackjackTable<'info>>,
     side: u8,
 ) -> Result<()> {
-    let wallets = ctx.remaining_accounts;
+    let purses = ctx.remaining_accounts;
     let table = &mut ctx.accounts.blackjack_table;
     require!(side < 2, SoluckyError::InvalidPlaces);
     let first = if side == 0 {
@@ -284,10 +297,7 @@ pub fn handle_settle_blackjack_table<'info>(
         usize::from(table.sides[0])
     };
     let count = usize::from(table.sides[usize::from(side)]);
-    require!(wallets.len() == count, SoluckyError::InvalidPlaces);
-    for (wallet, seat) in wallets.iter().zip(&table.seats[first..first + count]) {
-        require_keys_eq!(wallet.key(), *seat, SoluckyError::InvalidPlaces);
-    }
+    require!(purses.len() == count, SoluckyError::InvalidPlaces);
 
     let (prize, royalty, fee) = prize_of(table.pot, table.fee_bps, BLACKJACK_CREATOR_BPS);
     let payout = prize / count as u64;
@@ -299,19 +309,14 @@ pub fn handle_settle_blackjack_table<'info>(
     table.royalty = royalty;
     table.fee = fee;
     table.settled_at = Clock::get()?.unix_timestamp;
-    // A share too small to open an empty wallet waits for the close, which
-    // sends the creator everything left but the fee.
-    let creator = &ctx.accounts.creator;
-    let pays_now = creator.lamports() + royalty >= Rent::get()?.minimum_balance(0);
 
-    for (i, wallet) in wallets.iter().enumerate() {
+    let winners = &table.seats[first..first + count];
+    for (i, (purse, seat)) in purses.iter().zip(winners).enumerate() {
         let amount = if i == 0 { payout + dust } else { payout };
-        ctx.accounts.blackjack_table.sub_lamports(amount)?;
-        wallet.add_lamports(amount)?;
+        credit_purse(purse, seat, amount, 0)?;
     }
-    if pays_now {
-        ctx.accounts.blackjack_table.sub_lamports(royalty)?;
-        ctx.accounts.creator.add_lamports(royalty)?;
+    if royalty > 0 {
+        credit_purse(&ctx.accounts.creator_purse, &table.creator, royalty, 0)?;
     }
     emit!(BlackjackSettled {
         table: ctx.accounts.blackjack_table.key(),
@@ -325,7 +330,7 @@ pub fn handle_settle_blackjack_table<'info>(
 
 /// Anyone refunds a table the dealer did not settle in an hour: every entry
 /// goes back in full, with no fee and nothing for the creator. The remaining
-/// accounts are the wallets of the taken seats, in seat order.
+/// accounts are the purses of the taken seats, in seat order.
 #[derive(Accounts)]
 pub struct RefundBlackjackTable<'info> {
     #[account(
@@ -347,9 +352,9 @@ pub fn handle_refund_blackjack_table<'info>(
         now >= table.refundable_at(),
         SoluckyError::BlackjackRefundTooEarly
     );
-    let wallets = ctx.remaining_accounts;
+    let purses = ctx.remaining_accounts;
     require!(
-        wallets.len() == usize::from(table.seated),
+        purses.len() == usize::from(table.seated),
         SoluckyError::InvalidPlaces
     );
     let seats = table.seats;
@@ -359,10 +364,8 @@ pub fn handle_refund_blackjack_table<'info>(
     table.settled_at = now;
 
     let taken = seats.iter().filter(|seat| **seat != Pubkey::default());
-    for (wallet, seat) in wallets.iter().zip(taken) {
-        require_keys_eq!(wallet.key(), *seat, SoluckyError::InvalidPlaces);
-        ctx.accounts.blackjack_table.sub_lamports(entry)?;
-        wallet.add_lamports(entry)?;
+    for (purse, seat) in purses.iter().zip(taken) {
+        credit_purse(purse, seat, entry, 0)?;
     }
     emit!(BlackjackRefunded {
         table: ctx.accounts.blackjack_table.key(),
@@ -371,28 +374,21 @@ pub fn handle_refund_blackjack_table<'info>(
     Ok(())
 }
 
-/// Anyone closes a paid or refunded table an hour later: the house's take
-/// goes to the treasury in the config, and the rent to the creator, with a
-/// share that was too small to pay on its own.
+/// Anyone closes a paid or refunded table an hour later: its rent goes back
+/// to the cashier.
 #[derive(Accounts)]
 pub struct CloseBlackjackTable<'info> {
-    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
-    pub config: Account<'info, Config>,
     #[account(
         mut,
-        close = creator,
+        close = cashier,
         seeds = [BLACKJACK_SEED, blackjack_table.creator.as_ref(), &blackjack_table.nonce.to_le_bytes()],
         bump = blackjack_table.bump,
         constraint = matches!(blackjack_table.status, BlackjackStatus::Settled | BlackjackStatus::Refunded)
             @ SoluckyError::PokerNotOver
     )]
     pub blackjack_table: Account<'info, BlackjackTable>,
-    /// CHECK: the table's creator, who paid its rent.
-    #[account(mut, address = blackjack_table.creator)]
-    pub creator: UncheckedAccount<'info>,
-    /// CHECK: must be the treasury in the config.
-    #[account(mut, address = config.treasury)]
-    pub treasury: UncheckedAccount<'info>,
+    #[account(mut, seeds = [CASHIER_SEED], bump = cashier.bump)]
+    pub cashier: Account<'info, Cashier>,
 }
 
 pub fn handle_close_blackjack_table(ctx: Context<CloseBlackjackTable>) -> Result<()> {
@@ -401,10 +397,5 @@ pub fn handle_close_blackjack_table(ctx: Context<CloseBlackjackTable>) -> Result
         Clock::get()?.unix_timestamp >= table.settled_at.saturating_add(PRUNE_DELAY_SECONDS),
         SoluckyError::PokerCloseTooEarly
     );
-    let fee = table.fee;
-    if fee > 0 {
-        ctx.accounts.blackjack_table.sub_lamports(fee)?;
-        ctx.accounts.treasury.add_lamports(fee)?;
-    }
     Ok(())
 }

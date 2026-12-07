@@ -88,7 +88,7 @@ export type Match = {
   delegates: Array<Address>;
   /** The opener's own number for the match's address. */
   nonce: bigint;
-  /** Each player's stake, in lamports, and the game's fee when the match opened. */
+  /** Each player's stake, in chips, and the game's fee when the match opened. */
   stake: bigint;
   feeBps: number;
   /** While waiting: the last slot a second player can join at. */
@@ -141,7 +141,7 @@ export type MatchArgs = {
   delegates: Array<Address | HasAddress>;
   /** The opener's own number for the match's address. */
   nonce: number | bigint;
-  /** Each player's stake, in lamports, and the game's fee when the match opened. */
+  /** Each player's stake, in chips, and the game's fee when the match opened. */
   stake: number | bigint;
   feeBps: number;
   /** While waiting: the last slot a second player can join at. */

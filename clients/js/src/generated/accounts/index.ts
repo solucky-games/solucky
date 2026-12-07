@@ -8,13 +8,14 @@
 
 export * from './bet';
 export * from './blackjackTable';
+export * from './cashier';
 export * from './config';
 export * from './dealer';
 export * from './game';
 export * from './match';
 export * from './pokerTable';
+export * from './purse';
 export * from './round';
-export * from './session';
 export * from './table';
 export * from './ticket';
 export * from './username';

@@ -1,37 +1,37 @@
 use anchor_lang::{
     prelude::*,
-    system_program::{allocate, assign, transfer, Allocate, Assign, Transfer},
+    system_program::{allocate, assign, Allocate, Assign},
 };
 use solana_sha256_hasher::hashv;
 
 use crate::{
-    constants::{BET_SEED, CONFIG_SEED, GAME_SEED, MAX_BET_ENTRIES, POCKETS, ROULETTE, ROUND_SEED},
+    constants::{
+        BET_SEED, CASHIER_SEED, CONFIG_SEED, GAME_SEED, MAX_BET_ENTRIES, POCKETS, ROULETTE,
+        ROUND_SEED,
+    },
     error::SoluckyError,
     events::BetPlaced,
-    instructions::buy_ticket::prepare_round,
-    state::{Bet, Config, Game, Round, Session, Stake},
-    utils::{is_valid_country, Board, BOARD_LEN},
+    instructions::buy_tickets::prepare_round,
+    state::{Bet, Cashier, Config, Game, Purse, Round, Stake},
+    utils::{is_valid_country, pay_from_cashier, Board, BOARD_LEN},
 };
 
 #[derive(Accounts)]
 #[instruction(period: u32)]
 pub struct PlaceBets<'info> {
-    /// Pays the network fee and opens the round if needed. Without a session
-    /// it pays for the bets and owns them.
+    /// The purse's owner or its browser key. It fronts the rent of a round
+    /// it opens, which the cashier pays back, so it only spends network fees.
     #[account(mut)]
     pub buyer: Signer<'info>,
-    /// A quick-buy session whose key is `buyer`: the bets are paid from it
-    /// and belong to its owner.
-    #[account(
-        mut,
-        constraint = session.delegate == buyer.key() @ SoluckyError::NotSessionKey
-    )]
-    pub session: Option<Account<'info, Session>>,
+    /// Pays for the bets, bonus chips first; the bet is its owner's.
+    #[account(mut)]
+    pub purse: Account<'info, Purse>,
+    /// Pays the rent of the bet and of a new round's board.
+    #[account(mut, seeds = [CASHIER_SEED], bump = cashier.bump)]
+    pub cashier: Account<'info, Cashier>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Account<'info, Config>,
-    /// Its weekly pot pays the rent of a round the buyer opens, when it holds
-    /// that much; `prune_round` gives it back.
-    #[account(mut, seeds = [GAME_SEED, &[ROULETTE]], bump = game.bump)]
+    #[account(seeds = [GAME_SEED, &[ROULETTE]], bump = game.bump)]
     pub game: Account<'info, Game>,
     /// Opened by the round's first bet, which also adds its board.
     #[account(
@@ -43,13 +43,13 @@ pub struct PlaceBets<'info> {
     )]
     pub round: Account<'info, Round>,
     /// CHECK: the owner's bet in this round (`["bet", round, owner]`),
-    /// checked and opened by hand because its owner may be the session's.
+    /// checked and opened by hand because its owner is the purse's.
     #[account(mut)]
     pub bet: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
 }
 
-/// Stakes lamports on numbers of the roulette's round on sale: each entry
+/// Stakes chips on numbers of the roulette's round on sale: each entry
 /// puts its stake on every number of its mask, on top of what the player
 /// already has there. The whole call must reach the round's minimum bet.
 pub fn handle_place_bets(
@@ -66,14 +66,10 @@ pub fn handle_place_bets(
     let clock = Clock::get()?;
     let program_id = ctx.program_id;
     let accounts = &mut *ctx.accounts;
-    let session = accounts.session.as_ref();
-    if let Some(session) = session {
-        require!(
-            clock.unix_timestamp < session.expires_at,
-            SoluckyError::SessionExpired
-        );
-    }
-    let owner = session.map_or(accounts.buyer.key(), |session| session.owner);
+    accounts
+        .purse
+        .check_player(accounts.buyer.key, clock.unix_timestamp)?;
+    let owner = accounts.purse.owner;
 
     let opened = prepare_round(
         &mut accounts.round,
@@ -87,28 +83,18 @@ pub fn handle_place_bets(
     let round = &mut accounts.round;
     let round_key = round.key();
     let round_info = round.to_account_info();
-    let buyer_info = accounts.buyer.to_account_info();
     let rent = Rent::get()?;
 
-    // A new round gets its board. The weekly pot pays the round's rent when
-    // it holds that much; otherwise whoever pays for the bets does.
+    // A new round gets its board.
     let round_len = 8 + Round::INIT_SPACE + BOARD_LEN;
     let base_rent = rent.minimum_balance(8 + Round::INIT_SPACE);
-    let round_rent = rent.minimum_balance(round_len);
     if opened {
         round_info.resize(round_len)?;
     }
-    // A round opened before the roulette had a board cannot take bets.
     require!(
         round_info.data_len() == round_len,
         SoluckyError::RoundNotOpen
     );
-    let fronted = opened && accounts.game.carry >= round_rent;
-    let board_rent = if opened && !fronted {
-        round_rent - base_rent
-    } else {
-        0
-    };
 
     // The player's bet in this round, opened by their first stake.
     let bet_info = accounts.bet.to_account_info();
@@ -120,24 +106,12 @@ pub fn handle_place_bets(
         Box::new(Bet::try_deserialize(&mut &bet_info.try_borrow_data()?[..])?)
     } else {
         let space = 8 + Bet::INIT_SPACE;
-        // Less what someone may have sent to the address first.
+        // Less what someone may have sent to the address first. The cashier
+        // pays it at the end: lamports moved by hand before a system call
+        // would unbalance that call.
         bet_rent = rent
             .minimum_balance(space)
             .saturating_sub(bet_info.lamports());
-        // A session pays it at the end: lamports moved by hand before a
-        // system call would unbalance that call.
-        if session.is_none() && bet_rent > 0 {
-            transfer(
-                CpiContext::new(
-                    System::id(),
-                    Transfer {
-                        from: buyer_info.clone(),
-                        to: bet_info.clone(),
-                    },
-                ),
-                bet_rent,
-            )?;
-        }
         let seeds: &[&[u8]] = &[BET_SEED, round_key.as_ref(), owner.as_ref(), &[bump]];
         allocate(
             CpiContext::new_with_signer(
@@ -211,45 +185,21 @@ pub fn handle_place_bets(
         &clock.slot.to_le_bytes(),
     ])
     .to_bytes();
+    let bonus = accounts.purse.spend(staked, true)?;
+    round.bonus += bonus;
     let pot = round.pot;
 
-    let cost = staked + board_rent;
-    match session {
-        None => transfer(
-            CpiContext::new(
-                System::id(),
-                Transfer {
-                    from: buyer_info.clone(),
-                    to: round_info.clone(),
-                },
-            ),
-            cost,
-        )?,
-        Some(session) => {
-            // The key paid the rent of the new round's fields; the session
-            // pays it back unless the weekly pot does, so the key only ever
-            // spends network fees.
-            let refund = if opened && !fronted { base_rent } else { 0 };
-            let total = cost + bet_rent + refund;
-            let floor = rent.minimum_balance(session.to_account_info().data_len());
-            require!(
-                session.get_lamports() >= floor.saturating_add(total),
-                SoluckyError::SessionBudgetLow
-            );
-            session.sub_lamports(total)?;
-            round_info.add_lamports(cost)?;
-            bet_info.add_lamports(bet_rent)?;
-            buyer_info.add_lamports(refund)?;
-        }
-    }
-    // After the last system call: the weekly pot pays the board's rent to
-    // the round, and gives back what the opener paid for the round's fields.
-    if fronted {
-        let game = &mut accounts.game;
-        game.carry -= round_rent;
-        game.sub_lamports(round_rent)?;
-        round_info.add_lamports(round_rent - base_rent)?;
-        buyer_info.add_lamports(base_rent)?;
+    // After the last system call: the cashier pays the bet's rent and a new
+    // round's board, and gives back what the buyer paid for its fields.
+    let cashier = accounts.cashier.to_account_info();
+    pay_from_cashier(&cashier, &bet_info, bet_rent)?;
+    if opened {
+        pay_from_cashier(
+            &cashier,
+            &round_info,
+            rent.minimum_balance(round_len) - base_rent,
+        )?;
+        pay_from_cashier(&cashier, &accounts.buyer.to_account_info(), base_rent)?;
     }
 
     emit!(BetPlaced {

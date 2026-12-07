@@ -4,7 +4,7 @@ use anchor_lang::prelude::*;
 pub enum SoluckyError {
     #[msg("Only the authority can do this")]
     Unauthorized,
-    #[msg("The ticket price must be at least 0.002 SOL")]
+    #[msg("The price must be at least 10 chips")]
     InvalidTicketPrice,
     #[msg("The fee is above the 20% cap")]
     FeeTooHigh,
@@ -42,8 +42,6 @@ pub enum SoluckyError {
     Overflow,
     #[msg("The ticket price is higher than the price you accepted")]
     PriceChanged,
-    #[msg("The fee of this round was already collected")]
-    FeeAlreadyCollected,
     #[msg("This round has sold all the tickets it can hold")]
     RoundFull,
     #[msg("There are no new guesses to check")]
@@ -58,18 +56,14 @@ pub enum SoluckyError {
     WrongTicketAccount,
     #[msg("Every number was already taken")]
     AllTaken,
-    #[msg("This key cannot spend from this session")]
+    #[msg("This key cannot play these chips")]
     NotSessionKey,
-    #[msg("The quick-buy session has ended")]
+    #[msg("This browser's key has expired: approve it again")]
     SessionExpired,
-    #[msg("The quick-buy session has too little left for these tickets")]
-    SessionBudgetLow,
-    #[msg("A quick-buy session must end in the future, within 30 days")]
+    #[msg("A browser key can be approved for 30 days at most")]
     InvalidSessionExpiry,
     #[msg("Only roulette rounds can be pruned")]
     NotPrunable,
-    #[msg("The fee of this round has not been collected yet")]
-    FeeNotCollected,
     #[msg("A round stays on-chain for an hour after it ends")]
     PruneTooEarly,
     #[msg("The entry is below the game's minimum")]
@@ -134,13 +128,11 @@ pub enum SoluckyError {
     BetWon,
     #[msg("These table terms are not allowed")]
     InvalidTerms,
-    #[msg("The prizes of the smallest table would be too small to pay: raise the buy-in")]
-    PrizeTooSmall,
     #[msg("The table changed: its terms are not the ones you accepted")]
     PokerChanged,
     #[msg("The table no longer sells chips")]
     PokerBuyClosed,
-    #[msg("The buy-in is outside the table's range, or not whole chips")]
+    #[msg("The buy-in is outside the table's range")]
     InvalidBuyIn,
     #[msg("That seat is taken")]
     SeatTaken,
@@ -176,4 +168,18 @@ pub enum SoluckyError {
     TableNotReady,
     #[msg("The accounts must be the table's seated players, in seat order")]
     WrongSeats,
+    #[msg("Not enough chips")]
+    NotEnoughChips,
+    #[msg("A chip account does not belong to its player")]
+    WrongPurse,
+    #[msg("The cashier cannot pay this right now")]
+    CashierLow,
+    #[msg("That chest is not on sale")]
+    ChestNotOnSale,
+    #[msg("This is not Pyth's SOL/USD price")]
+    BadPrice,
+    #[msg("The SOL price is too old: try again in a few seconds")]
+    PriceStale,
+    #[msg("The SOL price is too uncertain right now: try again shortly")]
+    PriceUncertain,
 }

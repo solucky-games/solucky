@@ -200,7 +200,7 @@ function step(id: string) {
         const client = await dealerClient();
         if (!client) throw new Error('no key to send it (NUXT_CRANK_KEYPAIR)');
         const { programAddress } = chain();
-        await client.sendTransaction([dealTableInstruction(toAddress(id), data, { programAddress })]);
+        await client.sendTransaction([await dealTableInstruction(toAddress(id), data, { programAddress })]);
       } catch (error) {
         // The slot not passed yet, or a player's page dealt first: the next read says which.
         console.warn(`baccarat ${id}: deal failed: ${error instanceof Error ? error.message : String(error)}`);

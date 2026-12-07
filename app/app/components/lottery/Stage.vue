@@ -17,6 +17,7 @@ import {
  * (components/roulette/Stage.vue).
  */
 const { t } = useI18n();
+const chipsText = useChipsText();
 const intl = useIntlLocale();
 const localePath = useLocalePath();
 const {
@@ -38,7 +39,6 @@ const {
   pending,
   loading,
 } = useLottery();
-const price = useSolPrice();
 const now = useNow();
 
 const slug = computed(() => GAME_SLUGS[kind.value]);
@@ -116,19 +116,19 @@ watch(pot, (to, from) => {
         <p class="kicker">{{ t('pot.title') }}</p>
         <div class="relative mx-auto mt-3 w-fit max-w-full rounded-[1.75rem] px-5 py-4 shadow-(--neu-in) sm:px-9">
           <p class="readout text-[2.75rem] leading-none min-[24rem]:text-5xl sm:text-6xl" dir="ltr">
-            ◎{{ formatSol(Math.round(potShown), 3) }}
+            <ChipsGlyph class="me-0.5" />{{ formatNumber(Math.round(potShown)) }}
           </p>
           <span v-for="g in gains" :key="g.id" class="gain font-mono text-sm text-secondary" aria-hidden="true">
-            +◎{{ formatSol(g.amount, 3) }}
+            +<ChipsGlyph class="me-0.5" />{{ formatNumber(g.amount) }}
           </span>
         </div>
         <p class="mt-3 flex flex-wrap items-baseline justify-center gap-x-2 text-sm">
-          <span class="font-mono text-toned tabular-nums">{{ formatUsd(pot, price, intl) }}</span>
+          <span class="font-mono text-toned tabular-nums">{{ formatChipsUsd(pot, intl) }}</span>
           <span class="text-dimmed" aria-hidden="true">·</span>
-          <span class="text-muted">{{ t('stage.winnerTakes', { prize: formatSol(prize, 3) }) }}</span>
+          <span class="text-muted">{{ t('stage.winnerTakes', { prize: chipsText(prize) }) }}</span>
         </p>
         <p v-if="carry > 0n" class="mt-1 text-xs text-muted">
-          {{ t('pot.carried', { carry: formatSol(carry, 3) }) }}
+          {{ t('pot.carried', { carry: chipsText(carry) }) }}
         </p>
       </div>
 
@@ -178,7 +178,9 @@ watch(pot, (to, from) => {
         <span class="min-w-0 truncate font-mono text-xs text-toned" dir="ltr">{{
           roundTitle(drawing.data.kind, drawing.data.period)
         }}</span>
-        <span class="font-mono text-warning tabular-nums" dir="ltr">◎{{ formatSol(drawing.data.pot, 3) }}</span>
+        <span class="font-mono text-warning tabular-nums" dir="ltr"
+          ><ChipsGlyph class="me-0.5" />{{ formatNumber(drawing.data.pot) }}</span
+        >
         <LotteryStatusBadge :status="drawing.data.status" :lottery="lottery" />
       </NuxtLink>
       <NuxtLink
@@ -188,7 +190,9 @@ watch(pot, (to, from) => {
       >
         <span class="kicker text-[0.6rem]">{{ t('stage.lastDraw') }}</span>
         <span class="ball font-mono text-xs tabular-nums" dir="ltr">{{ formatNumber(last.data.winningNumber) }}</span>
-        <span class="font-mono text-secondary tabular-nums" dir="ltr">◎{{ formatSol(last.data.payout, 3) }}</span>
+        <span class="font-mono text-secondary tabular-nums" dir="ltr"
+          ><ChipsGlyph class="me-0.5" />{{ formatNumber(last.data.payout) }}</span
+        >
         <span aria-hidden="true">{{ flagEmoji(countryFromBytes(last.data.winnerCountry)) }}</span>
         <UIcon
           name="i-lucide-arrow-right"

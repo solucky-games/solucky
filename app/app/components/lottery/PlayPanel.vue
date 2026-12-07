@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import {
   GAME_SLUGS,
-  getRoundSize,
-  getTicketSize,
   type LotteryKind,
   MAX_LOTTERY_TICKETS,
   msUntilClose,
@@ -37,7 +35,9 @@ const {
   loading,
   error,
 } = lottery;
-const { connected, balance } = useWallet();
+const { connected } = useWallet();
+const chips = useChips();
+const chipsText = useChipsText();
 const { country } = useCountry();
 const live = useLive();
 const sound = useSound();
@@ -69,24 +69,6 @@ const preview = computed(() => {
 });
 const shareShown = useTween(() => preview.value?.share ?? 0, 500);
 
-// Each ticket is its own account; its rent comes back when it is closed.
-const { rentPerByte } = useRent();
-const ticketRent = computed(() =>
-  rentPerByte.value === null ? null : (128n + BigInt(getTicketSize())) * rentPerByte.value,
-);
-const cost = computed(() =>
-  ticketPrice.value === null || rentPerByte.value === null
-    ? null
-    : purchaseCost({
-        price: ticketPrice.value,
-        lottery: isLottery.value,
-        roundExists: !!round.value,
-        ticketSize: getTicketSize(),
-        roundSize: getRoundSize(),
-        rentPerByte: rentPerByte.value,
-      }),
-);
-
 const spinning = ref(false);
 
 /** One number on the reels, or many picked from a range. */
@@ -95,10 +77,6 @@ const modes = computed(() => [
   { label: t('batch.one'), value: 'one', icon: 'i-lucide-ticket' },
   { label: t('batch.many'), value: 'many', icon: 'i-lucide-layers' },
 ]);
-
-// Quick buy pays when it is on and covers this ticket: the wallet's balance doesn't matter then.
-const quick = useQuickBuy();
-const quickPays = computed(() => quick.covers(lottery.sessionCost(1)));
 
 // A Guess round takes guesses while its last batch waits for the check (the
 // program refuses them once the check's slot is out); a found number ends it.
@@ -121,8 +99,8 @@ const block = computed(() =>
     msLeft: left.value,
     open: roundOpen.value,
     full: isLottery.value && (round.value?.data.ticketCount ?? 0) >= MAX_LOTTERY_TICKETS,
-    balance: quickPays.value ? null : balance.value,
-    cost: cost.value,
+    balance: chips.spendable(true),
+    cost: ticketPrice.value,
     busy: busy.value,
     spinning: spinning.value,
   }),
@@ -135,7 +113,7 @@ const buyLabel = computed(() => {
     case 'outOfRange':
       return t('pick.outOfRange');
     case 'notEnough':
-      return t('pick.notEnough');
+      return t('chips.buyMore');
     case 'loading':
       return t('pick.loading');
     case 'unavailable':
@@ -147,7 +125,7 @@ const buyLabel = computed(() => {
     case 'full':
       return t('pick.full');
   }
-  const price = ticketPrice.value === null ? '…' : formatSol(ticketPrice.value);
+  const price = ticketPrice.value === null ? '…' : chipsText(ticketPrice.value);
   return t('pick.buy', { number: formatNumber(number.value), price });
 });
 
@@ -221,6 +199,7 @@ const burstBar = useTemplateRef<{ fire: () => void }>('burstBar');
 
 /** Buys the number; `fromBar` when the phone buy bar was pressed, so the celebration starts there. */
 async function buy(fromBar = false) {
+  if (block.value === 'notEnough') return chips.openCashier();
   if (block.value !== null) {
     sound.play('wrong');
     return;
@@ -287,7 +266,7 @@ const KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
         <p class="ms-auto text-end leading-none">
           <span class="kicker block">{{ t('pick.win') }}</span>
           <span class="readout mt-1.5 block text-2xl sm:text-3xl" dir="ltr">
-            ◎{{ formatSol(Math.round(prizeShown), 3) }}
+            <ChipsGlyph class="me-1" />{{ formatNumber(Math.round(prizeShown)) }}
           </span>
         </p>
       </header>
@@ -471,7 +450,7 @@ const KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
               size="xl"
               block
               :loading="busy"
-              :disabled="block !== null && block !== 'busy'"
+              :disabled="block !== null && block !== 'busy' && block !== 'notEnough'"
               class="bg-lucky buy rounded-2xl py-4 text-base font-medium text-white shadow-(--neu-accent) hover:opacity-95 active:shadow-(--neu-in-sm) disabled:opacity-50"
               icon="i-lucide-rocket"
               @click="buy()"
@@ -496,7 +475,7 @@ const KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
                       size="lg"
                       block
                       :loading="busy"
-                      :disabled="block !== null && block !== 'busy'"
+                      :disabled="block !== null && block !== 'busy' && block !== 'notEnough'"
                       class="bg-lucky buy truncate rounded-xl font-medium text-white shadow-(--neu-accent) disabled:opacity-50"
                       icon="i-lucide-rocket"
                       @click="buy(true)"
@@ -510,13 +489,9 @@ const KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
               </div>
             </Transition>
           </Teleport>
-          <LotteryQuickBuy v-if="connected" />
         </ClientOnly>
         <p v-if="mode === 'one'" class="text-center text-xs text-muted">
           {{ t('pick.keys') }}
-          <template v-if="ticketRent !== null">
-            {{ t('pick.rent', { rent: formatSol(ticketRent, 5) }) }}
-          </template>
         </p>
       </div>
     </div>

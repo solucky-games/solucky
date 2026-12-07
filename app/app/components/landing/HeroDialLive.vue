@@ -19,7 +19,6 @@ const intl = useIntlLocale();
 const kind = computed(() => props.kind as GameKind);
 const { period, tickets, pot, maxNumber, checked, numbersLeft, loading } = useLottery(kind);
 const { address } = useWallet();
-const price = useSolPrice();
 const now = useNow();
 
 const lottery = computed(() => isLottery(kind.value));
@@ -138,9 +137,11 @@ const summary = computed(() => {
     <div class="absolute inset-[28%] flex flex-col items-center justify-center text-center">
       <p class="kicker text-[0.6rem]" data-dial-label>{{ label }}</p>
       <USkeleton v-if="loading" class="mt-2 h-9 w-28 rounded-full" />
-      <p v-else class="readout mt-1 text-[min(3.25rem,10cqw)] leading-none" data-dial-pot>◎{{ formatSol(pot, 3) }}</p>
+      <p v-else class="readout mt-1 text-[min(3.25rem,10cqw)] leading-none" data-dial-pot>
+        <ChipsGlyph class="me-0.5" />{{ formatNumber(pot) }}
+      </p>
       <p class="mt-1 font-mono text-[0.7rem] text-muted tabular-nums" data-dial-usd>
-        {{ formatUsd(pot, price, intl) }}
+        {{ formatChipsUsd(pot, intl) }}
       </p>
       <template v-if="lottery">
         <p

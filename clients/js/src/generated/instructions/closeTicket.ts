@@ -18,7 +18,6 @@ import {
   SolanaError,
   transformEncoder,
   type AccountMeta,
-  type AccountSignerMeta,
   type Address,
   type FixedSizeCodec,
   type FixedSizeDecoder,
@@ -29,16 +28,15 @@ import {
   type ReadonlyAccount,
   type ReadonlyUint8Array,
   type WritableAccount,
-  type WritableSignerAccount,
 } from '@solana/kit';
 import {
   getAccountMetaFactory,
   type InstructionAccountInput,
   type InstructionAccountInputAddress,
-  type InstructionSignerInput,
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from '@solana/kit/program-client-core';
+import { findCashierPda } from '../pdas';
 import { SOLUCKY_PROGRAM_ADDRESS } from '../programs';
 
 export const CLOSE_TICKET_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([66, 209, 114, 197, 75, 27, 182, 117]);
@@ -49,19 +47,17 @@ export function getCloseTicketDiscriminatorBytes(): ReadonlyUint8Array {
 
 export type CloseTicketInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
-  TAccountOwner extends string | AccountMeta<string> = string,
   TAccountRound extends string | AccountMeta<string> = string,
   TAccountTicket extends string | AccountMeta<string> = string,
+  TAccountCashier extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
-      TAccountOwner extends string
-        ? WritableSignerAccount<TAccountOwner> & AccountSignerMeta<TAccountOwner>
-        : TAccountOwner,
       TAccountRound extends string ? ReadonlyAccount<TAccountRound> : TAccountRound,
       TAccountTicket extends string ? WritableAccount<TAccountTicket> : TAccountTicket,
+      TAccountCashier extends string ? WritableAccount<TAccountCashier> : TAccountCashier,
       ...TRemainingAccounts,
     ]
   >;
@@ -88,33 +84,35 @@ export function getCloseTicketInstructionDataCodec(): FixedSizeCodec<
   return combineCodec(getCloseTicketInstructionDataEncoder(), getCloseTicketInstructionDataDecoder());
 }
 
-export type CloseTicketInput<
-  TAccountOwner extends InstructionSignerInput = InstructionSignerInput,
+export type CloseTicketAsyncInput<
   TAccountRound extends InstructionAccountInput = InstructionAccountInput,
   TAccountTicket extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  owner: TAccountOwner;
   /**
    * ticket's seeds: a settled round, or no data once it was pruned (only
    * settled rounds are, and only this program can give the address data).
    */
   round: TAccountRound;
   ticket: TAccountTicket;
+  cashier?: TAccountCashier;
 };
 
-export function getCloseTicketInstruction<
-  TAccountOwner extends InstructionSignerInput,
+export async function getCloseTicketInstructionAsync<
   TAccountRound extends InstructionAccountInput,
   TAccountTicket extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: CloseTicketInput<TAccountOwner, TAccountRound, TAccountTicket>,
+  input: CloseTicketAsyncInput<TAccountRound, TAccountTicket, TAccountCashier>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
-): CloseTicketInstruction<
-  TProgramAddress,
-  ResolvedInstructionAccountMeta<TAccountOwner, InstructionAccountInputAddress<TAccountOwner>>,
-  ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
-  ResolvedInstructionAccountMeta<TAccountTicket, InstructionAccountInputAddress<TAccountTicket>>
+): Promise<
+  CloseTicketInstruction<
+    TProgramAddress,
+    ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
+    ResolvedInstructionAccountMeta<TAccountTicket, InstructionAccountInputAddress<TAccountTicket>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
+  >
 > {
   // Program address.
   const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
@@ -125,25 +123,89 @@ export function getCloseTicketInstruction<
 
   // Original accounts.
   const originalAccounts = {
-    owner: { value: input.owner ?? null, isSigner: true, isWritable: true },
     round: { value: input.round ?? null, isSigner: false, isWritable: false },
     ticket: { value: input.ticket ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
+  // Resolve default values.
+  if (!accounts.cashier.value) {
+    accounts.cashier.value = await findCashierPda({ programAddress });
+  }
+
   return Object.freeze({
     accounts: [
-      getAccountMeta('owner', accounts.owner),
       getAccountMeta('round', accounts.round),
       getAccountMeta('ticket', accounts.ticket),
+      getAccountMeta('cashier', accounts.cashier),
     ],
     data: getCloseTicketInstructionDataEncoder().encode({}),
     programAddress,
   } as CloseTicketInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountOwner, InstructionAccountInputAddress<TAccountOwner>>,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
-    ResolvedInstructionAccountMeta<TAccountTicket, InstructionAccountInputAddress<TAccountTicket>>
+    ResolvedInstructionAccountMeta<TAccountTicket, InstructionAccountInputAddress<TAccountTicket>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
+  >);
+}
+
+export type CloseTicketInput<
+  TAccountRound extends InstructionAccountInput = InstructionAccountInput,
+  TAccountTicket extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
+> = {
+  /**
+   * ticket's seeds: a settled round, or no data once it was pruned (only
+   * settled rounds are, and only this program can give the address data).
+   */
+  round: TAccountRound;
+  ticket: TAccountTicket;
+  cashier: TAccountCashier;
+};
+
+export function getCloseTicketInstruction<
+  TAccountRound extends InstructionAccountInput,
+  TAccountTicket extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
+  TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
+>(
+  input: CloseTicketInput<TAccountRound, TAccountTicket, TAccountCashier>,
+  config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
+): CloseTicketInstruction<
+  TProgramAddress,
+  ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
+  ResolvedInstructionAccountMeta<TAccountTicket, InstructionAccountInputAddress<TAccountTicket>>,
+  ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
+> {
+  // Program address.
+  const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
+  const programAddress = typeof programAddressInput === 'string' ? programAddressInput : programAddressInput.address;
+
+  // Account meta helper.
+  const getAccountMeta = getAccountMetaFactory(programAddress, 'programId');
+
+  // Original accounts.
+  const originalAccounts = {
+    round: { value: input.round ?? null, isSigner: false, isWritable: false },
+    ticket: { value: input.ticket ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
+  };
+  const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
+
+  return Object.freeze({
+    accounts: [
+      getAccountMeta('round', accounts.round),
+      getAccountMeta('ticket', accounts.ticket),
+      getAccountMeta('cashier', accounts.cashier),
+    ],
+    data: getCloseTicketInstructionDataEncoder().encode({}),
+    programAddress,
+  } as CloseTicketInstruction<
+    TProgramAddress,
+    ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
+    ResolvedInstructionAccountMeta<TAccountTicket, InstructionAccountInputAddress<TAccountTicket>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
   >);
 }
 
@@ -153,13 +215,13 @@ export type ParsedCloseTicketInstruction<
 > = {
   programAddress: Address<TProgram>;
   accounts: {
-    owner: TAccountMetas[0];
     /**
      * ticket's seeds: a settled round, or no data once it was pruned (only
      * settled rounds are, and only this program can give the address data).
      */
-    round: TAccountMetas[1];
-    ticket: TAccountMetas[2];
+    round: TAccountMetas[0];
+    ticket: TAccountMetas[1];
+    cashier: TAccountMetas[2];
   };
   data: CloseTicketInstructionData;
 };
@@ -181,7 +243,7 @@ export function parseCloseTicketInstruction<TProgram extends string, TAccountMet
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: { owner: getNextAccount(), round: getNextAccount(), ticket: getNextAccount() },
+    accounts: { round: getNextAccount(), ticket: getNextAccount(), cashier: getNextAccount() },
     data: getCloseTicketInstructionDataDecoder().decode(instruction.data),
   };
 }

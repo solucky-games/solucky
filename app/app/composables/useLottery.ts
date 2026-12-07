@@ -10,33 +10,29 @@ import {
   emptyBoard,
   fetchBets,
   fetchBoard,
-  fetchOwnerTickets,
   fetchRoundHeader,
   fetchRounds,
   fetchRoundTickets,
   fetchTicketByIndex,
+  findCashierPda,
   findConfigPda,
   findGamePda,
+  findPursePda,
   findRoundPda,
   findTicketPda,
   type Game,
   gameFromSlug,
   GameKind,
-  getBetSize,
   getBuyTicketsWithTicketsInstruction,
   getClaimBetInstruction,
   getCloseBetInstruction,
-  getCloseTicketInstruction,
   getPlaceBetsWithAccountsInstruction,
-  getRoundSize,
-  getTicketSize,
   isLottery,
   isPinnedSlotExpired,
   leadShare,
   maxNumberFor,
   periodOf,
   prizeFor,
-  ROULETTE_ROUND_SIZE,
   type Round,
   RoundStatus,
   stakeEntries,
@@ -46,9 +42,6 @@ import {
   weeklyFor,
   winShare,
 } from '@solucky/client';
-
-import { batchCost, betCost } from '../utils/buy';
-import { canSignOnly, sendInstructionSets } from '../utils/walletSend';
 
 /** One game's live state, shared by every component that shows that game. */
 function createState() {
@@ -104,10 +97,10 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
   const { client, programAddress, subscriptions } = useSolana();
   const { address: wallet, refreshBalance } = useWallet();
   const { run } = useTransaction();
-  const quick = useQuickBuy();
-  const { rentPerByte } = useRent();
+  const chips = useChips();
   const toast = useToast();
   const { t } = useI18n();
+  const chipsText = useChipsText();
   const now = useNow();
   const fallbackMax = Number(useRuntimeConfig().public.maxNumber);
 
@@ -377,57 +370,8 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
   }
 
   /**
-   * What quick buy would spend on `count` tickets in the round on sale (the
-   * key pays the fees), or `null` while unknown.
-   */
-  function sessionCost(count: number): bigint | null {
-    const price = ticketPrice.value;
-    if (price === null || rentPerByte.value === null) return null;
-    return batchCost({
-      price,
-      count,
-      transactions: 0,
-      lottery: lottery.value,
-      roundExists: !!round.value,
-      ticketSize: getTicketSize(),
-      roundSize: getRoundSize(),
-      rentPerByte: rentPerByte.value,
-    });
-  }
-
-  /**
-   * Whether the roulette's weekly pot pays the rent of the round on sale for
-   * whoever opens it: it holds that much, and nobody opened the round yet.
-   */
-  const potFronts = computed(() => {
-    if (kind.value !== GameKind.Roulette || round.value || rentPerByte.value === null) return false;
-    return carry.value >= (128n + BigInt(ROULETTE_ROUND_SIZE)) * rentPerByte.value;
-  });
-
-  /**
-   * What staking `staked` lamports at the roulette takes: the stakes, the
-   * rent of the wallet's bet if this opens it (it comes back after the
-   * draw), the round's rent for its first player unless the weekly pot pays
-   * it, and the fees of `transactions` (0 for quick buy, whose key pays
-   * them). `null` while unknown.
-   */
-  function stakeCost(staked: bigint, transactions = 1): bigint | null {
-    if (rentPerByte.value === null) return null;
-    return betCost({
-      staked,
-      transactions,
-      betExists: !!myBet.value,
-      roundExists: !!round.value || potFronts.value,
-      betSize: getBetSize(),
-      roundSize: ROULETTE_ROUND_SIZE,
-      rentPerByte: rentPerByte.value,
-    });
-  }
-
-  /**
-   * Stakes a slip (lamports by number) in the roulette's round on sale, in
-   * one transaction. Quick buy pays when it is on and its budget covers it;
-   * otherwise the wallet approves.
+   * Stakes a slip (chips by number) in the roulette's round on sale, in one
+   * transaction, from the purse: bonus chips first.
    */
   async function placeBets(slip: ReadonlyMap<number, bigint>, country: string | null) {
     const period = s.value.period.value;
@@ -437,37 +381,22 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
     busy.value = true;
     try {
       const staked = [...slip.values()].reduce((a, b) => a + b, 0n);
-      const viaSession = quick.covers(stakeCost(staked, 0));
-      const signer = viaSession ? quick.key.value! : client.payer;
-      const instruction = await getPlaceBetsWithAccountsInstruction(
-        {
-          buyer: signer,
-          session: viaSession ? quick.session.value!.address : undefined,
-          owner,
-          period,
-          bets,
-          country: countryToBytes(country),
-        },
-        { programAddress },
-      );
-      const amount = formatSol(staked, 4);
-      const signature = await run(
+      const amount = chipsText(staked);
+      const signature = await chips.send(
         t('roulette.placing', { amount }),
-        async (config) => {
-          const [signature] = await sendInstructionSets(client.rpc, signer, [[instruction]], {
-            abortSignal: config.abortSignal,
-            route: viaSession ? 'app' : undefined,
-          });
-          return { context: { signature: signature! } };
-        },
+        async (buyer) => [
+          [
+            await getPlaceBetsWithAccountsInstruction(
+              { buyer, owner, period, bets, country: countryToBytes(country) },
+              { programAddress },
+            ),
+          ],
+        ],
         t('roulette.placed', { amount }),
-        undefined,
-        viaSession ? t('quick.noPrompt') : undefined,
       );
       // The others read the round now, and the server tells the site from the transaction.
       if (signature) announceBet(GameKind.Roulette, period, [], signature);
       await after(GameKind.Roulette);
-      if (viaSession) await quick.refresh().catch(() => {});
       return signature;
     } finally {
       busy.value = false;
@@ -499,10 +428,9 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
   }
 
   /**
-   * Buys `numbers` in the round on sale, 20 per transaction, never paying
-   * more than the price shown. Quick buy pays when it is on and its budget
-   * covers them; otherwise the wallet approves every transaction at once.
-   * The program skips numbers someone took meanwhile.
+   * Buys `numbers` in the round on sale, 20 per transaction, from the purse
+   * (bonus chips first), never paying more than the price shown. The program
+   * skips numbers someone took meanwhile.
    */
   async function buyMany(numbers: readonly number[], country: string | null) {
     const k = kind.value;
@@ -512,53 +440,29 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
     if (busy.value || !owner || price === null || period === null || numbers.length === 0) return null;
     busy.value = true;
     try {
-      const viaSession = quick.covers(sessionCost(numbers.length));
-      const signer = viaSession ? quick.key.value! : client.payer;
-      const sets = await Promise.all(
-        chunk(numbers).map(async (run) => [
-          await getBuyTicketsWithTicketsInstruction(
-            {
-              buyer: signer,
-              session: viaSession ? quick.session.value!.address : undefined,
-              kind: k,
-              period,
-              numbers: run,
-              country: countryToBytes(country),
-              maxPrice: price,
-            },
-            { programAddress },
-          ),
-        ]),
-      );
       const count = numbers.length;
       const single = count === 1 ? formatNumber(numbers[0]!) : null;
       let held = count;
-      const signature = await run(
+      const signature = await chips.send(
         single === null ? t('batch.buying', { n: count }, count) : t('tx.buying', { number: single }),
-        async (config) => {
-          const signatures = await sendInstructionSets(client.rpc, signer, sets, {
-            abortSignal: config.abortSignal,
-            route: viaSession ? 'app' : undefined,
-          });
-          held = await countHeld(k, period, numbers, owner).catch(() => count);
-          return { context: { signature: signatures[0]! } };
-        },
+        async (buyer) =>
+          Promise.all(
+            chunk(numbers).map(async (run) => [
+              await getBuyTicketsWithTicketsInstruction(
+                { buyer, owner, kind: k, period, numbers: run, country: countryToBytes(country), maxPrice: price },
+                { programAddress },
+              ),
+            ]),
+          ),
         () => {
           if (held < count) return t('batch.boughtSome', { n: held, count });
           if (single !== null) return t(isLottery(k) ? 'tx.bought' : 'guess.bought', { number: single });
           return t('batch.bought', { n: count }, count);
         },
-        // Several transactions: the wallet only signs them, all in one prompt.
-        !viaSession && sets.length > 1 && canSignOnly(client.payer) ? 'app' : undefined,
-        viaSession
-          ? t('quick.noPrompt')
-          : sets.length > 1
-            ? t('batch.oneApproval', { n: sets.length }, sets.length)
-            : undefined,
+        async () => (held = await countHeld(k, period, numbers, owner).catch(() => count)),
       );
       if (signature) announceBet(k, period, numbers);
       await after(k);
-      if (viaSession) await quick.refresh().catch(() => {});
       return signature;
     } finally {
       busy.value = false;
@@ -566,36 +470,8 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
   }
 
   /** Buys `number` in the round on sale, never paying more than the price shown. */
-  async function buy(number: number, country: string | null) {
-    const k = kind.value;
-    const period = s.value.period.value;
-    const price = ticketPrice.value;
-    // One transaction at a time: a second click or Enter must not start another.
-    if (busy.value || !wallet.value || price === null || period === null) return null;
-    if (quick.covers(sessionCost(1))) return buyMany([number], country);
-    busy.value = true;
-    try {
-      const signature = await run(
-        t('tx.buying', { number: formatNumber(number) }),
-        (config) =>
-          client.solucky.instructions
-            .buyTicket({
-              buyer: client.payer,
-              kind: k,
-              period,
-              number,
-              country: countryToBytes(country),
-              maxPrice: price,
-            })
-            .sendTransaction(config),
-        t(isLottery(k) ? 'tx.bought' : 'guess.bought', { number: formatNumber(number) }),
-      );
-      if (signature) announceBet(k, period, [number]);
-      await after(k);
-      return signature;
-    } finally {
-      busy.value = false;
-    }
+  function buy(number: number, country: string | null) {
+    return buyMany([number], country);
   }
 
   /** Waits until the cluster is past `slot` (the draw needs it), up to ~40 s. */
@@ -672,30 +548,40 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
         ]);
         const number = current.data.winningNumber;
         const won = (bet: Account<Bet>) => bet.data.stakes[number] === drawn?.top[number];
-        const steps = [...all.filter((bet) => !won(bet)), ...all.filter(won)].map((bet) =>
-          (won(bet) ? getClaimBetInstruction : getCloseBetInstruction)(
-            { round: current.address, bet: bet.address, owner: bet.data.owner },
-            { programAddress },
+        const steps = await Promise.all(
+          [...all.filter((bet) => !won(bet)), ...all.filter(won)].map(async (bet) =>
+            won(bet)
+              ? getClaimBetInstruction(
+                  {
+                    round: current.address,
+                    bet: bet.address,
+                    purse: (await findPursePda({ owner: bet.data.owner }, { programAddress }))[0],
+                    cashier: (await findCashierPda({ programAddress }))[0],
+                  },
+                  { programAddress },
+                )
+              : getCloseBetInstruction(
+                  { round: current.address, bet: bet.address, cashier: (await findCashierPda({ programAddress }))[0] },
+                  { programAddress },
+                ),
           ),
         );
         for (const batch of chunk(steps, 8)) {
           const paid = await run(
             t('tx.paying', { day: label }),
             (config) => client.sendTransaction(batch, config),
-            t('tx.paid', { amount: formatSol(current.data.payout), day: label }),
+            t('tx.paid', { amount: chipsText(current.data.payout), day: label }),
           );
           if (!paid) break;
         }
       } else if (current.data.status === RoundStatus.Drawn) {
         const winner = await winningTicket(current);
         if (!winner) throw new Error(t('tx.noWinner'));
+        const [purse] = await findPursePda({ owner: winner.data.owner }, { programAddress });
         await run(
           t('tx.paying', { day: label }),
-          (config) =>
-            ix
-              .claimPrize({ round: current.address, ticket: winner.address, owner: winner.data.owner })
-              .sendTransaction(config),
-          t('tx.paid', { amount: formatSol(current.data.payout), day: label }),
+          (config) => ix.claimPrize({ round: current.address, ticket: winner.address, purse }).sendTransaction(config),
+          t('tx.paid', { amount: chipsText(current.data.payout), day: label }),
         );
       }
     } catch (cause) {
@@ -703,59 +589,6 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
     } finally {
       busy.value = false;
       await after(k);
-    }
-  }
-
-  /**
-   * The connected wallet's tickets from this game's settled rounds, whose
-   * rent can be returned. On the roulette, its bets instead (and the tickets
-   * of rounds played before it took stakes), also those whose round was
-   * pruned an hour after it ended: only settled rounds are.
-   */
-  async function reclaimable(): Promise<Account<Ticket | Bet>[]> {
-    if (!wallet.value) return [];
-    const done = new Set<Address>(settled.value.map((r) => r.address));
-    const roulette = kind.value === GameKind.Roulette;
-    const mine: Account<Ticket | Bet>[] = (
-      await Promise.all([
-        fetchOwnerTickets(client.rpc, wallet.value, programAddress),
-        roulette ? fetchBets(client.rpc, { owner: wallet.value }, programAddress) : [],
-      ])
-    ).flat();
-    if (roulette) {
-      const known = new Set<Address>(s.value.rounds.value.map((r) => r.address));
-      const unknown = [...new Set(mine.map((t) => t.data.round))].filter((round) => !known.has(round));
-      for (const run of chunk(unknown, 100)) {
-        const { value } = await client.rpc
-          .getMultipleAccounts(run, { encoding: 'base64', dataSlice: { offset: 0, length: 0 } })
-          .send();
-        value.forEach((account, i) => {
-          if (!account) done.add(run[i]!);
-        });
-      }
-    }
-    return mine.filter((t) => done.has(t.data.round));
-  }
-
-  /** Closes settled tickets and bets, eight per transaction, and returns their rent. */
-  async function reclaim(list: Account<Ticket | Bet>[]) {
-    if (!wallet.value || list.length === 0) return;
-    busy.value = true;
-    try {
-      for (const run8 of chunk(list, 8)) {
-        const batch = run8.map((t) =>
-          'stakes' in t.data
-            ? getCloseBetInstruction({ round: t.data.round, bet: t.address, owner: t.data.owner }, { programAddress })
-            : getCloseTicketInstruction(
-                { owner: client.payer, round: t.data.round, ticket: t.address },
-                { programAddress },
-              ),
-        );
-        if (!(await run(t('tx.reclaiming'), (config) => client.sendTransaction(batch, config)))) break;
-      }
-    } finally {
-      busy.value = false;
-      await after(kind.value);
     }
   }
 
@@ -798,13 +631,9 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
     refresh: () => refreshGame(kind.value),
     /** Reads the round on sale and its tickets again, now. */
     reloadRound: () => loadRound(kind.value),
-    sessionCost,
-    stakeCost,
     buy,
     buyMany,
     placeBets,
     settle,
-    reclaimable,
-    reclaim,
   };
 }

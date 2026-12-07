@@ -55,7 +55,7 @@ export type SettlePokerTableInstruction<
   TAccountSigner extends string | AccountMeta<string> = string,
   TAccountDealer extends string | AccountMeta<string> = string,
   TAccountPokerTable extends string | AccountMeta<string> = string,
-  TAccountCreator extends string | AccountMeta<string> = string,
+  TAccountCreatorPurse extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
@@ -66,7 +66,7 @@ export type SettlePokerTableInstruction<
         : TAccountSigner,
       TAccountDealer extends string ? ReadonlyAccount<TAccountDealer> : TAccountDealer,
       TAccountPokerTable extends string ? WritableAccount<TAccountPokerTable> : TAccountPokerTable,
-      TAccountCreator extends string ? WritableAccount<TAccountCreator> : TAccountCreator,
+      TAccountCreatorPurse extends string ? WritableAccount<TAccountCreatorPurse> : TAccountCreatorPurse,
       ...TRemainingAccounts,
     ]
   >;
@@ -103,12 +103,13 @@ export type SettlePokerTableAsyncInput<
   TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
   TAccountDealer extends InstructionAccountInput = InstructionAccountInput,
   TAccountPokerTable extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCreator extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCreatorPurse extends InstructionAccountInput = InstructionAccountInput,
 > = {
   signer: TAccountSigner;
   dealer?: TAccountDealer;
   pokerTable: TAccountPokerTable;
-  creator: TAccountCreator;
+  /** when it is paid. */
+  creatorPurse: TAccountCreatorPurse;
   places: SettlePokerTableInstructionDataArgs['places'];
 };
 
@@ -116,10 +117,10 @@ export async function getSettlePokerTableInstructionAsync<
   TAccountSigner extends InstructionSignerInput,
   TAccountDealer extends InstructionAccountInput,
   TAccountPokerTable extends InstructionAccountInput,
-  TAccountCreator extends InstructionAccountInput,
+  TAccountCreatorPurse extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: SettlePokerTableAsyncInput<TAccountSigner, TAccountDealer, TAccountPokerTable, TAccountCreator>,
+  input: SettlePokerTableAsyncInput<TAccountSigner, TAccountDealer, TAccountPokerTable, TAccountCreatorPurse>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): Promise<
   SettlePokerTableInstruction<
@@ -127,7 +128,7 @@ export async function getSettlePokerTableInstructionAsync<
     ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
     ResolvedInstructionAccountMeta<TAccountDealer, InstructionAccountInputAddress<TAccountDealer>>,
     ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>,
-    ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>
+    ResolvedInstructionAccountMeta<TAccountCreatorPurse, InstructionAccountInputAddress<TAccountCreatorPurse>>
   >
 > {
   // Program address.
@@ -142,7 +143,7 @@ export async function getSettlePokerTableInstructionAsync<
     signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
     dealer: { value: input.dealer ?? null, isSigner: false, isWritable: false },
     pokerTable: { value: input.pokerTable ?? null, isSigner: false, isWritable: true },
-    creator: { value: input.creator ?? null, isSigner: false, isWritable: true },
+    creatorPurse: { value: input.creatorPurse ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
@@ -159,7 +160,7 @@ export async function getSettlePokerTableInstructionAsync<
       getAccountMeta('signer', accounts.signer),
       getAccountMeta('dealer', accounts.dealer),
       getAccountMeta('pokerTable', accounts.pokerTable),
-      getAccountMeta('creator', accounts.creator),
+      getAccountMeta('creatorPurse', accounts.creatorPurse),
     ],
     data: getSettlePokerTableInstructionDataEncoder().encode(args as SettlePokerTableInstructionDataArgs),
     programAddress,
@@ -168,7 +169,7 @@ export async function getSettlePokerTableInstructionAsync<
     ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
     ResolvedInstructionAccountMeta<TAccountDealer, InstructionAccountInputAddress<TAccountDealer>>,
     ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>,
-    ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>
+    ResolvedInstructionAccountMeta<TAccountCreatorPurse, InstructionAccountInputAddress<TAccountCreatorPurse>>
   >);
 }
 
@@ -176,12 +177,13 @@ export type SettlePokerTableInput<
   TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
   TAccountDealer extends InstructionAccountInput = InstructionAccountInput,
   TAccountPokerTable extends InstructionAccountInput = InstructionAccountInput,
-  TAccountCreator extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCreatorPurse extends InstructionAccountInput = InstructionAccountInput,
 > = {
   signer: TAccountSigner;
   dealer: TAccountDealer;
   pokerTable: TAccountPokerTable;
-  creator: TAccountCreator;
+  /** when it is paid. */
+  creatorPurse: TAccountCreatorPurse;
   places: SettlePokerTableInstructionDataArgs['places'];
 };
 
@@ -189,17 +191,17 @@ export function getSettlePokerTableInstruction<
   TAccountSigner extends InstructionSignerInput,
   TAccountDealer extends InstructionAccountInput,
   TAccountPokerTable extends InstructionAccountInput,
-  TAccountCreator extends InstructionAccountInput,
+  TAccountCreatorPurse extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: SettlePokerTableInput<TAccountSigner, TAccountDealer, TAccountPokerTable, TAccountCreator>,
+  input: SettlePokerTableInput<TAccountSigner, TAccountDealer, TAccountPokerTable, TAccountCreatorPurse>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): SettlePokerTableInstruction<
   TProgramAddress,
   ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
   ResolvedInstructionAccountMeta<TAccountDealer, InstructionAccountInputAddress<TAccountDealer>>,
   ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>,
-  ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>
+  ResolvedInstructionAccountMeta<TAccountCreatorPurse, InstructionAccountInputAddress<TAccountCreatorPurse>>
 > {
   // Program address.
   const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
@@ -213,7 +215,7 @@ export function getSettlePokerTableInstruction<
     signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
     dealer: { value: input.dealer ?? null, isSigner: false, isWritable: false },
     pokerTable: { value: input.pokerTable ?? null, isSigner: false, isWritable: true },
-    creator: { value: input.creator ?? null, isSigner: false, isWritable: true },
+    creatorPurse: { value: input.creatorPurse ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
@@ -225,7 +227,7 @@ export function getSettlePokerTableInstruction<
       getAccountMeta('signer', accounts.signer),
       getAccountMeta('dealer', accounts.dealer),
       getAccountMeta('pokerTable', accounts.pokerTable),
-      getAccountMeta('creator', accounts.creator),
+      getAccountMeta('creatorPurse', accounts.creatorPurse),
     ],
     data: getSettlePokerTableInstructionDataEncoder().encode(args as SettlePokerTableInstructionDataArgs),
     programAddress,
@@ -234,7 +236,7 @@ export function getSettlePokerTableInstruction<
     ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
     ResolvedInstructionAccountMeta<TAccountDealer, InstructionAccountInputAddress<TAccountDealer>>,
     ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>,
-    ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>
+    ResolvedInstructionAccountMeta<TAccountCreatorPurse, InstructionAccountInputAddress<TAccountCreatorPurse>>
   >);
 }
 
@@ -247,7 +249,8 @@ export type ParsedSettlePokerTableInstruction<
     signer: TAccountMetas[0];
     dealer: TAccountMetas[1];
     pokerTable: TAccountMetas[2];
-    creator: TAccountMetas[3];
+    /** when it is paid. */
+    creatorPurse: TAccountMetas[3];
   };
   data: SettlePokerTableInstructionData;
 };
@@ -273,7 +276,7 @@ export function parseSettlePokerTableInstruction<TProgram extends string, TAccou
       signer: getNextAccount(),
       dealer: getNextAccount(),
       pokerTable: getNextAccount(),
-      creator: getNextAccount(),
+      creatorPurse: getNextAccount(),
     },
     data: getSettlePokerTableInstructionDataDecoder().decode(instruction.data),
   };

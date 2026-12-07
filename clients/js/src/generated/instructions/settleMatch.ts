@@ -46,16 +46,16 @@ export function getSettleMatchDiscriminatorBytes(): ReadonlyUint8Array {
 export type SettleMatchInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
   TAccountQueensMatch extends string | AccountMeta<string> = string,
-  TAccountOpener extends string | AccountMeta<string> = string,
-  TAccountJoiner extends string | AccountMeta<string> = string,
+  TAccountOpenerPurse extends string | AccountMeta<string> = string,
+  TAccountJoinerPurse extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
       TAccountQueensMatch extends string ? WritableAccount<TAccountQueensMatch> : TAccountQueensMatch,
-      TAccountOpener extends string ? WritableAccount<TAccountOpener> : TAccountOpener,
-      TAccountJoiner extends string ? WritableAccount<TAccountJoiner> : TAccountJoiner,
+      TAccountOpenerPurse extends string ? WritableAccount<TAccountOpenerPurse> : TAccountOpenerPurse,
+      TAccountJoinerPurse extends string ? WritableAccount<TAccountJoinerPurse> : TAccountJoinerPurse,
       ...TRemainingAccounts,
     ]
   >;
@@ -84,27 +84,27 @@ export function getSettleMatchInstructionDataCodec(): FixedSizeCodec<
 
 export type SettleMatchInput<
   TAccountQueensMatch extends InstructionAccountInput = InstructionAccountInput,
-  TAccountOpener extends InstructionAccountInput = InstructionAccountInput,
-  TAccountJoiner extends InstructionAccountInput = InstructionAccountInput,
+  TAccountOpenerPurse extends InstructionAccountInput = InstructionAccountInput,
+  TAccountJoinerPurse extends InstructionAccountInput = InstructionAccountInput,
 > = {
   queensMatch: TAccountQueensMatch;
-  opener: TAccountOpener;
-  joiner: TAccountJoiner;
+  openerPurse: TAccountOpenerPurse;
+  joinerPurse: TAccountJoinerPurse;
 };
 
 export function getSettleMatchInstruction<
   TAccountQueensMatch extends InstructionAccountInput,
-  TAccountOpener extends InstructionAccountInput,
-  TAccountJoiner extends InstructionAccountInput,
+  TAccountOpenerPurse extends InstructionAccountInput,
+  TAccountJoinerPurse extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: SettleMatchInput<TAccountQueensMatch, TAccountOpener, TAccountJoiner>,
+  input: SettleMatchInput<TAccountQueensMatch, TAccountOpenerPurse, TAccountJoinerPurse>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): SettleMatchInstruction<
   TProgramAddress,
   ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>,
-  ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
-  ResolvedInstructionAccountMeta<TAccountJoiner, InstructionAccountInputAddress<TAccountJoiner>>
+  ResolvedInstructionAccountMeta<TAccountOpenerPurse, InstructionAccountInputAddress<TAccountOpenerPurse>>,
+  ResolvedInstructionAccountMeta<TAccountJoinerPurse, InstructionAccountInputAddress<TAccountJoinerPurse>>
 > {
   // Program address.
   const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
@@ -116,24 +116,24 @@ export function getSettleMatchInstruction<
   // Original accounts.
   const originalAccounts = {
     queensMatch: { value: input.queensMatch ?? null, isSigner: false, isWritable: true },
-    opener: { value: input.opener ?? null, isSigner: false, isWritable: true },
-    joiner: { value: input.joiner ?? null, isSigner: false, isWritable: true },
+    openerPurse: { value: input.openerPurse ?? null, isSigner: false, isWritable: true },
+    joinerPurse: { value: input.joinerPurse ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
   return Object.freeze({
     accounts: [
       getAccountMeta('queensMatch', accounts.queensMatch),
-      getAccountMeta('opener', accounts.opener),
-      getAccountMeta('joiner', accounts.joiner),
+      getAccountMeta('openerPurse', accounts.openerPurse),
+      getAccountMeta('joinerPurse', accounts.joinerPurse),
     ],
     data: getSettleMatchInstructionDataEncoder().encode({}),
     programAddress,
   } as SettleMatchInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>,
-    ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
-    ResolvedInstructionAccountMeta<TAccountJoiner, InstructionAccountInputAddress<TAccountJoiner>>
+    ResolvedInstructionAccountMeta<TAccountOpenerPurse, InstructionAccountInputAddress<TAccountOpenerPurse>>,
+    ResolvedInstructionAccountMeta<TAccountJoinerPurse, InstructionAccountInputAddress<TAccountJoinerPurse>>
   >);
 }
 
@@ -144,8 +144,8 @@ export type ParsedSettleMatchInstruction<
   programAddress: Address<TProgram>;
   accounts: {
     queensMatch: TAccountMetas[0];
-    opener: TAccountMetas[1];
-    joiner: TAccountMetas[2];
+    openerPurse: TAccountMetas[1];
+    joinerPurse: TAccountMetas[2];
   };
   data: SettleMatchInstructionData;
 };
@@ -167,7 +167,7 @@ export function parseSettleMatchInstruction<TProgram extends string, TAccountMet
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: { queensMatch: getNextAccount(), opener: getNextAccount(), joiner: getNextAccount() },
+    accounts: { queensMatch: getNextAccount(), openerPurse: getNextAccount(), joinerPurse: getNextAccount() },
     data: getSettleMatchInstructionDataDecoder().decode(instruction.data),
   };
 }

@@ -125,9 +125,9 @@ export type ServerMessage =
   | { t: 'login'; id: string; cc: string | null; online: number; who: Who }
   /** A new player made their profile. */
   | { t: 'signup'; who: Who }
-  /** Tickets confirmed on-chain: game, numbers, the pot after them (lamports) and the round's ticket count. */
+  /** Tickets confirmed on-chain: game, numbers, the pot after them (chips) and the round's ticket count. */
   | { t: 'play'; who: Who; g: number; n: number[]; pot: string; count: number }
-  /** A prize was just paid (lamports). */
+  /** A prize was just paid (chips). */
   | { t: 'win'; who: Who; g: number; number: number; payout: string }
   /**
    * Blackjack: every table as a spectator sees it, the people in the room,

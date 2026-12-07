@@ -31,6 +31,7 @@ definePageMeta({ validate: (route) => gameFromSlug(String(route.params.game)) !=
 
 const route = useRoute();
 const { t } = useI18n();
+const chipsText = useChipsText();
 const { named } = useWho();
 const localePath = useLocalePath();
 const intl = useIntlLocale();
@@ -46,7 +47,6 @@ useSeoMeta({ title: () => `${t('round.title', { day: title.value })} · S☉Luck
 const { client, programAddress, explorer } = useSolana();
 const { settle, busy, period: onSale } = useLottery();
 const { connected } = useWallet();
-const price = useSolPrice();
 
 const round = shallowRef<Account<Round> | null>(null);
 /** A lottery round's sorted numbers, stored after its fields. */
@@ -140,7 +140,7 @@ const facts = computed(() => {
   if (!r) return [];
   return [
     { label: t('round.sold'), value: formatNumber(r.ticketCount) },
-    { label: t(r.kind === GameKind.Roulette ? 'round.minBet' : 'round.price'), value: `◎${formatSol(r.ticketPrice)}` },
+    { label: t(r.kind === GameKind.Roulette ? 'round.minBet' : 'round.price'), value: chipsText(r.ticketPrice) },
     {
       label: t('round.fee'),
       value: new Intl.NumberFormat(intl.value, { style: 'percent', maximumFractionDigits: 2 }).format(
@@ -211,9 +211,9 @@ const facts = computed(() => {
           <div class="grid gap-6 sm:grid-cols-2">
             <div>
               <p class="kicker">{{ t('round.pot') }}</p>
-              <p class="readout mt-1 text-4xl">◎{{ formatSol(round.data.pot, 4) }}</p>
+              <p class="readout mt-1 text-4xl"><ChipsGlyph class="me-0.5" />{{ formatNumber(round.data.pot) }}</p>
               <p class="text-sm text-muted tabular-nums">
-                {{ t('round.usd', { usd: formatUsd(round.data.pot, price, intl) }) }}
+                {{ t('round.usd', { usd: formatChipsUsd(round.data.pot, intl) }) }}
               </p>
             </div>
             <div v-if="round.data.status === RoundStatus.Settled">
@@ -230,7 +230,7 @@ const facts = computed(() => {
                 {{ named(round.data.winner, 6) }}
               </ULink>
               <p class="text-sm text-muted">
-                {{ t('round.won', { payout: formatSol(round.data.payout), fee: formatSol(round.data.fee) }) }}
+                {{ t('round.won', { payout: chipsText(round.data.payout), fee: chipsText(round.data.fee) }) }}
               </p>
             </div>
             <div v-else-if="!isCurrent" class="flex flex-col items-start gap-2">

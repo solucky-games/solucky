@@ -2,21 +2,23 @@ import {
   type Account,
   type Address,
   address as toAddress,
-  createSignerFromKeyPair,
-  generateKeyPair,
   type Instruction,
   type KeyPairSigner,
+  type TransactionSigner,
 } from '@solana/kit';
 import {
   applyMove,
   fetchMatches,
   fetchMaybeMatch,
+  findCashierPda,
   findConfigPda,
   findGamePda,
+  findPursePda,
   findQueensMatchPda,
   flagFell,
   type Game,
   getCancelMatchInstruction,
+  getCancelMatchInstructionAsync,
   getClaimTimeoutInstruction,
   getDealMatchInstruction,
   getJoinMatchInstructionAsync,
@@ -26,7 +28,6 @@ import {
   getPlayMoveInstruction,
   getResignMatchInstruction,
   getSettleMatchInstruction,
-  getTransferSolInstruction,
   isJoinable,
   legalMoves,
   type Match,
@@ -41,17 +42,11 @@ import {
   slotsLeft,
 } from '@solucky/client';
 
-import { loadSessionKey, saveSessionKey, sessionKeyId } from '../utils/keyStore';
 import { sendQuick } from '../utils/walletSend';
 
 /** How often the lobby reads the matches, and a match's page its match, while visible. */
 const LOBBY_MS = 4_000;
 const MATCH_MS = 1_000;
-/** What the move key holds for network fees: ◎0.005, a thousand moves. Topped up when it falls under ◎0.0015. */
-const KEY_FLOAT = 5_000_000n;
-const KEY_LOW = 1_500_000n;
-/** The network fee of a transaction with one signature and no priority fee. */
-const BASE_FEE = 5_000n;
 /** The compute limit of a move, about twice the most a mate among many pieces took in the program's tests. */
 const MOVE_UNITS = 120_000;
 const NOBODY = toAddress('11111111111111111111111111111111');
@@ -98,55 +93,6 @@ export interface QueensMode {
   time: number;
 }
 
-const key = shallowRef<KeyPairSigner | null>(null);
-let keyOf: string | null = null;
-
-/**
- * The key this browser keeps to make a wallet's moves in Queens without a
- * prompt each time: the match names it, and the program lets it move, offer
- * a draw, resign and keep a match waiting, nothing else. It pays its moves'
- * network fees from a small float the wallet tops up when it joins a match.
- */
-function useMoveKey() {
-  const { client, cluster, programAddress } = useSolana();
-  const { address: wallet } = useWallet();
-  const id = (owner: string) => `queens:${sessionKeyId(cluster, programAddress, owner)}`;
-
-  /** The wallet's key in this browser, or null if it has none (or cannot keep one). */
-  async function load(): Promise<KeyPairSigner | null> {
-    const owner = wallet.value;
-    if (!owner) return null;
-    if (keyOf !== owner) {
-      const pair = await loadSessionKey(id(owner)).catch(() => null);
-      if (wallet.value !== owner) return null;
-      keyOf = owner;
-      key.value = pair ? await createSignerFromKeyPair(pair) : null;
-    }
-    return key.value;
-  }
-
-  async function ensure(): Promise<KeyPairSigner> {
-    const found = await load();
-    if (found) return found;
-    // Non-extractable: the page can sign with it, never read it.
-    const pair = await generateKeyPair();
-    await saveSessionKey(id(wallet.value!), pair);
-    key.value = await createSignerFromKeyPair(pair);
-    return key.value;
-  }
-
-  /** The transfer that refills the key's float from the wallet, if it runs low. */
-  async function topUp(signer: KeyPairSigner): Promise<Instruction[]> {
-    const { value: balance } = await client.rpc.getBalance(signer.address, { commitment: 'confirmed' }).send();
-    if (balance >= KEY_LOW) return [];
-    return [
-      getTransferSolInstruction({ source: client.payer, destination: signer.address, amount: KEY_FLOAT - balance }),
-    ];
-  }
-
-  return { key, load, ensure, topUp };
-}
-
 /**
  * Queens' lobby, for the page that calls it: the game's entry and fee, the
  * matches (waiting, being played, lately over) and the ways in: play a mode
@@ -158,10 +104,9 @@ function useMoveKey() {
 // ponytail: each viewer scans every match on its own; a lobby fed by the `_live` socket if that load bites.
 export function useQueens({ watching = true } = {}) {
   const { t } = useI18n();
-  const { client, programAddress } = useSolana();
-  const { address: wallet, refreshBalance } = useWallet();
-  const { run } = useTransaction();
-  const moveKey = useMoveKey();
+  const { programAddress, client } = useSolana();
+  const { address: wallet } = useWallet();
+  const chips = useChips();
 
   const game = ref<Game | null>(null);
   /** The program has no Queens game on this network yet. */
@@ -224,14 +169,29 @@ export function useQueens({ watching = true } = {}) {
   const waitingIn = (mode: QueensMode) =>
     open.value.find(({ data }) => data.stakeTier === mode.stake && data.timeTier === mode.time) ?? null;
 
-  /** Sends one wallet transaction, then reads the matches again. Returns whether it landed. */
-  async function act(label: string, send: Parameters<typeof run>[1], success: string) {
-    if (busy.value || !wallet.value) return false;
+  /**
+   * Sends one play from the purse, then reads the matches again; returns
+   * whether it landed. `build` gets the purse and the key that makes the
+   * moves (this browser's, or the wallet if it can't keep one).
+   */
+  async function act(
+    label: string,
+    build: (signer: TransactionSigner, purse: Address, mover: Address) => Promise<Instruction[]>,
+    success: string,
+  ) {
+    const owner = wallet.value;
+    if (busy.value || !owner) return false;
     busy.value = true;
     try {
-      const signature = await run(label, send, success);
+      const [[purse], mover] = await Promise.all([
+        findPursePda({ owner }, { programAddress }),
+        chips.ensureKey(owner).then(
+          (key) => key.address,
+          () => owner,
+        ),
+      ]);
+      const signature = await chips.send(label, async (signer) => [await build(signer, purse, mover)], success);
       if (watching) await refresh();
-      void refreshBalance();
       return !!signature;
     } finally {
       busy.value = false;
@@ -241,7 +201,6 @@ export function useQueens({ watching = true } = {}) {
   /** Opens a match in `mode` and waits in it: for anyone, or for `invited` alone (a rematch). */
   async function openMatch(mode: QueensMode, invited: Address = NOBODY): Promise<Address | null> {
     if (!wallet.value) return null;
-    const signer = await moveKey.ensure();
     // Any unused number: the match's address comes from it and the opener.
     const nonce = BigInt.asUintN(64, BigInt(Date.now()) * 1_000n + BigInt(Math.floor(Math.random() * 1_000)));
     const [[queensMatch], [gameAddress]] = await Promise.all([
@@ -250,26 +209,22 @@ export function useQueens({ watching = true } = {}) {
     ]);
     const landed = await act(
       t('queens.tx.opening'),
-      async (config) =>
-        client.sendTransaction(
-          [
-            await getOpenMatchInstructionAsync(
-              {
-                opener: client.payer,
-                game: gameAddress,
-                queensMatch,
-                nonce,
-                stakeTier: mode.stake,
-                timeTier: mode.time,
-                delegate: signer.address,
-                invited,
-              },
-              { programAddress },
-            ),
-            ...(await moveKey.topUp(signer)),
-          ],
-          config,
+      async (signer, purse, mover) => [
+        await getOpenMatchInstructionAsync(
+          {
+            signer,
+            purse,
+            game: gameAddress,
+            queensMatch,
+            nonce,
+            stakeTier: mode.stake,
+            timeTier: mode.time,
+            delegate: mover,
+            invited,
+          },
+          { programAddress },
         ),
+      ],
       t('queens.tx.opened'),
     );
     // The server reads it and tells the invited player.
@@ -284,34 +239,22 @@ export function useQueens({ watching = true } = {}) {
    */
   async function joinMatch({ address, data }: Account<Match>, leaving?: Address): Promise<Address | null> {
     if (!wallet.value) return null;
-    const signer = await moveKey.ensure();
     const landed = await act(
       t('queens.tx.joining'),
-      async (config) =>
-        client.sendTransaction(
-          [
-            ...(leaving
-              ? [
-                  getCancelMatchInstruction(
-                    { signer: client.payer, queensMatch: leaving, opener: client.payer.address },
-                    { programAddress },
-                  ),
-                ]
-              : []),
-            await getJoinMatchInstructionAsync(
-              {
-                joiner: client.payer,
-                queensMatch: address,
-                delegate: signer.address,
-                stake: data.stake,
-                feeBps: data.feeBps,
-              },
-              { programAddress },
-            ),
-            ...(await moveKey.topUp(signer)),
-          ],
-          config,
+      async (signer, purse, mover) => [
+        ...(leaving
+          ? [
+              await getCancelMatchInstructionAsync(
+                { signer, queensMatch: leaving, openerPurse: purse },
+                { programAddress },
+              ),
+            ]
+          : []),
+        await getJoinMatchInstructionAsync(
+          { signer, purse, queensMatch: address, delegate: mover, stake: data.stake, feeBps: data.feeBps },
+          { programAddress },
         ),
+      ],
       t('queens.tx.joined'),
     );
     if (landed) sendLive({ t: 'qm', m: address });
@@ -361,11 +304,11 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
   const { t } = useI18n();
   const toast = useToast();
   const { client, programAddress } = useSolana();
-  const { address: wallet, refreshBalance } = useWallet();
+  const { address: wallet } = useWallet();
   const { run } = useTransaction();
   const { status: live, onEvent } = useLive();
   const { signedIn } = useProfile();
-  const moveKey = useMoveKey();
+  const chips = useChips();
 
   const match = ref<Match | null>(null);
   /** The address holds no match: never opened, cancelled, or closed an hour after it ended. */
@@ -458,9 +401,9 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
     return data && playing.value && data.plies === 0 ? Math.max(0, Number(data.turnSlot - slot.value) * SLOT_MS) : 0;
   });
 
-  /** Sends instructions signed and paid by the move key, without waiting. Null if this browser has no key. */
+  /** Sends instructions signed and paid by this browser's key, without waiting. Null if it has none. */
   async function quick(build: (signer: KeyPairSigner) => Instruction[], units = MOVE_UNITS) {
-    const signer = await moveKey.load();
+    const signer = chips.key.value;
     if (!signer) return null;
     return sendQuick(client.rpc, signer, build(signer), units);
   }
@@ -550,17 +493,21 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
     );
   }
 
-  /** Takes a waiting match back: the stake and the rent return to the wallet. */
+  /** Takes a waiting match back: the stake returns to the purse, the rent to the cashier. */
   async function cancel() {
     const data = match.value;
     const queensMatch = matchAddress.value;
     if (!data || !queensMatch) return false;
+    const [[openerPurse], [cashier]] = await Promise.all([
+      findPursePda({ owner: data.players[0]! }, { programAddress }),
+      findCashierPda({ programAddress }),
+    ]);
     const landed = await seatAction(
       t('queens.tx.cancelling'),
-      (signer) => getCancelMatchInstruction({ signer, queensMatch, opener: data.players[0]! }, { programAddress }),
+      (signer) => getCancelMatchInstruction({ signer, queensMatch, openerPurse, cashier }, { programAddress }),
       () => missing.value,
     );
-    void refreshBalance();
+    void chips.refresh().catch(() => {});
     return landed;
   }
 
@@ -582,7 +529,13 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
     } else if (flagFell(data, slot.value - 1n)) {
       build = getClaimTimeoutInstruction({ queensMatch }, { programAddress });
     } else if (status === MatchStatus.Over) {
-      build = getSettleMatchInstruction({ queensMatch, opener, joiner }, { programAddress });
+      const [openerPurse, joinerPurse] = await Promise.all(
+        [opener, joiner].map(async (owner) => (await findPursePda({ owner }, { programAddress }))[0]),
+      );
+      build = getSettleMatchInstruction(
+        { queensMatch, openerPurse: openerPurse!, joinerPurse: joinerPurse! },
+        { programAddress },
+      );
     } else if (
       status === MatchStatus.Waiting &&
       seat.value === 0 &&
@@ -602,7 +555,7 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
       const sent = await quick(() => [instruction], 200_000);
       if (sent && (await settled(sent, done))) {
         nudge();
-        if (status === MatchStatus.Over) void refreshBalance();
+        if (status === MatchStatus.Over) void chips.refresh().catch(() => {});
       }
     } catch {
       // The other seat's page or the crank does it too.
@@ -677,8 +630,5 @@ export function useQueensMatch(matchAddress: Ref<Address | null>) {
     cancel,
     refresh,
     rematch,
-    /** Whether this browser can move without asking the wallet. */
-    hasKey: computed(() => !!moveKey.key.value),
-    keyFee: BASE_FEE,
   };
 }

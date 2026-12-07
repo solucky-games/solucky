@@ -24,6 +24,10 @@ export const BLACKJACK_SEED: ReadonlyUint8Array = new Uint8Array([98, 108, 97, 9
 
 export const BLACKJACK_TARGETS: string = '[1, 3, 5]';
 
+export const CASHIER_SEED: ReadonlyUint8Array = new Uint8Array([99, 97, 115, 104, 105, 101, 114]);
+
+export const CHIPS_PER_USD: bigint = 100n;
+
 export const CONFIG_SEED: ReadonlyUint8Array = new Uint8Array([99, 111, 110, 102, 105, 103]);
 
 export const D_A_I_L_Y: number = 0;
@@ -31,6 +35,8 @@ export const D_A_I_L_Y: number = 0;
 export const DAY_SECONDS: bigint = 86400n;
 
 export const DEALER_SEED: ReadonlyUint8Array = new Uint8Array([100, 101, 97, 108, 101, 114]);
+
+export const DEFAULT_CHESTS: number = 63;
 
 export const DRAW_DELAY_SLOTS: bigint = 8n;
 
@@ -58,7 +64,7 @@ export const MAX_SESSION_SECONDS: bigint = 2592000n;
 
 export const MAX_USERNAME_LEN: number = 15;
 
-export const MIN_TICKET_PRICE: bigint = 2000000n;
+export const MIN_TICKET_PRICE: bigint = 10n;
 
 export const MIN_USERNAME_LEN: number = 3;
 
@@ -70,19 +76,21 @@ export const NO_SEAT: number = 255;
 
 export const P_O_K_E_R: number = 6;
 
-export const POKER_CHIP: bigint = 100000n;
-
 export const POKER_LIFE_SECONDS: bigint = 86400n;
 
 export const POKER_MAX_LATE_SECONDS: number = 21600;
 
 export const POKER_MAX_SEATS: number = 9;
 
-export const POKER_MIN_PRIZE: bigint = 1000000n;
-
 export const POKER_SEED: ReadonlyUint8Array = new Uint8Array([112, 111, 107, 101, 114]);
 
+export const PRICE_MAX_AGE_SECONDS: bigint = 120n;
+
+export const PRICE_MAX_CONF_BPS: number = 200;
+
 export const PRUNE_DELAY_SECONDS: bigint = 3600n;
+
+export const PURSE_SEED: ReadonlyUint8Array = new Uint8Array([112, 117, 114, 115, 101]);
 
 export const Q_U_E_E_N_S: number = 5;
 
@@ -102,7 +110,7 @@ export const ROULETTE_WINNER_SHARE_BPS: number = 5000;
 
 export const ROUND_SEED: ReadonlyUint8Array = new Uint8Array([114, 111, 117, 110, 100]);
 
-export const SESSION_SEED: ReadonlyUint8Array = new Uint8Array([115, 101, 115, 115, 105, 111, 110]);
+export const SELL_FEE_BPS: number = 1000;
 
 export const TABLE_MAX_SIDE: number = 4;
 

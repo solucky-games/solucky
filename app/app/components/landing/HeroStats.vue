@@ -6,11 +6,12 @@ import type { GameKind } from '@solucky/client';
 const props = defineProps<{ kind: number }>();
 
 const { t } = useI18n();
+const chipsText = useChipsText();
 const { tickets, players, ticketPrice } = useLottery(() => props.kind as GameKind);
 </script>
 
 <template>
   <LotteryStat :label="t('stat.tickets')" :value="tickets.length" />
   <LotteryStat :label="t('stat.players')" :value="players" />
-  <LotteryStat :label="t('stat.ticket')" :value="ticketPrice === null ? '—' : `◎${formatSol(ticketPrice)}`" />
+  <LotteryStat :label="t('stat.ticket')" :value="ticketPrice === null ? '—' : chipsText(ticketPrice)" />
 </template>

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { countBetween, freeIn, MAX_BATCH, pickNumbers } from '../app/utils/batch';
-import { batchCost, FEE_ALLOWANCE, purchaseCost } from '../app/utils/buy';
 
 /** A seeded generator, so a failure replays. */
 function seeded(seed = 1) {
@@ -55,32 +54,5 @@ describe('pickNumbers', () => {
     expect(countBetween([1, 5, 9, 12], 5, 11)).toBe(2);
     expect(freeIn(0, 9, [1, 5, 9, 12])).toBe(7);
     expect(freeIn(2, 4, [2, 3, 4])).toBe(0);
-  });
-});
-
-describe('batchCost', () => {
-  const base = {
-    price: 100_000_000n,
-    ticketSize: 91,
-    roundSize: 224,
-    rentPerByte: 6_960n,
-  };
-
-  it('is one purchase per ticket, plus a fee allowance per transaction', () => {
-    const one = purchaseCost({ ...base, lottery: true, roundExists: true });
-    const thirty = batchCost({ ...base, count: 30, transactions: 2, lottery: true, roundExists: true });
-    expect(thirty).toBe(30n * (one - FEE_ALLOWANCE) + 2n * FEE_ALLOWANCE);
-  });
-
-  it('charges the round’s rent once, to its first buyer', () => {
-    const open = batchCost({ ...base, count: 5, transactions: 1, lottery: false, roundExists: false });
-    const shut = batchCost({ ...base, count: 5, transactions: 1, lottery: false, roundExists: true });
-    expect(open - shut).toBe(2_449_920n);
-  });
-
-  it('leaves the fees out for a session', () => {
-    expect(batchCost({ ...base, count: 1, transactions: 0, lottery: false, roundExists: true })).toBe(
-      100_000_000n + 1_524_240n,
-    );
   });
 });

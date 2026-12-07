@@ -26,9 +26,10 @@ import {
   type Instruction,
   type InstructionWithAccounts,
   type InstructionWithData,
+  type ReadonlyAccount,
+  type ReadonlySignerAccount,
   type ReadonlyUint8Array,
   type WritableAccount,
-  type WritableSignerAccount,
 } from '@solana/kit';
 import {
   getAccountMetaFactory,
@@ -38,6 +39,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from '@solana/kit/program-client-core';
+import { findCashierPda } from '../pdas';
 import { SOLUCKY_PROGRAM_ADDRESS } from '../programs';
 
 export const CANCEL_POKER_TABLE_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
@@ -50,17 +52,21 @@ export function getCancelPokerTableDiscriminatorBytes(): ReadonlyUint8Array {
 
 export type CancelPokerTableInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
-  TAccountCreator extends string | AccountMeta<string> = string,
+  TAccountSigner extends string | AccountMeta<string> = string,
+  TAccountPurse extends string | AccountMeta<string> = string,
   TAccountPokerTable extends string | AccountMeta<string> = string,
+  TAccountCashier extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
-      TAccountCreator extends string
-        ? WritableSignerAccount<TAccountCreator> & AccountSignerMeta<TAccountCreator>
-        : TAccountCreator,
+      TAccountSigner extends string
+        ? ReadonlySignerAccount<TAccountSigner> & AccountSignerMeta<TAccountSigner>
+        : TAccountSigner,
+      TAccountPurse extends string ? ReadonlyAccount<TAccountPurse> : TAccountPurse,
       TAccountPokerTable extends string ? WritableAccount<TAccountPokerTable> : TAccountPokerTable,
+      TAccountCashier extends string ? WritableAccount<TAccountCashier> : TAccountCashier,
       ...TRemainingAccounts,
     ]
   >;
@@ -87,25 +93,36 @@ export function getCancelPokerTableInstructionDataCodec(): FixedSizeCodec<
   return combineCodec(getCancelPokerTableInstructionDataEncoder(), getCancelPokerTableInstructionDataDecoder());
 }
 
-export type CancelPokerTableInput<
-  TAccountCreator extends InstructionSignerInput = InstructionSignerInput,
+export type CancelPokerTableAsyncInput<
+  TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
   TAccountPokerTable extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  creator: TAccountCreator;
+  signer: TAccountSigner;
+  /** The creator's purse: who may act for them. */
+  purse: TAccountPurse;
   pokerTable: TAccountPokerTable;
+  cashier?: TAccountCashier;
 };
 
-export function getCancelPokerTableInstruction<
-  TAccountCreator extends InstructionSignerInput,
+export async function getCancelPokerTableInstructionAsync<
+  TAccountSigner extends InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput,
   TAccountPokerTable extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: CancelPokerTableInput<TAccountCreator, TAccountPokerTable>,
+  input: CancelPokerTableAsyncInput<TAccountSigner, TAccountPurse, TAccountPokerTable, TAccountCashier>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
-): CancelPokerTableInstruction<
-  TProgramAddress,
-  ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
-  ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>
+): Promise<
+  CancelPokerTableInstruction<
+    TProgramAddress,
+    ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
+    ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
+  >
 > {
   // Program address.
   const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
@@ -116,19 +133,96 @@ export function getCancelPokerTableInstruction<
 
   // Original accounts.
   const originalAccounts = {
-    creator: { value: input.creator ?? null, isSigner: true, isWritable: true },
+    signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: false },
     pokerTable: { value: input.pokerTable ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
+  // Resolve default values.
+  if (!accounts.cashier.value) {
+    accounts.cashier.value = await findCashierPda({ programAddress });
+  }
+
   return Object.freeze({
-    accounts: [getAccountMeta('creator', accounts.creator), getAccountMeta('pokerTable', accounts.pokerTable)],
+    accounts: [
+      getAccountMeta('signer', accounts.signer),
+      getAccountMeta('purse', accounts.purse),
+      getAccountMeta('pokerTable', accounts.pokerTable),
+      getAccountMeta('cashier', accounts.cashier),
+    ],
     data: getCancelPokerTableInstructionDataEncoder().encode({}),
     programAddress,
   } as CancelPokerTableInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountCreator, InstructionAccountInputAddress<TAccountCreator>>,
-    ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>
+    ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
+    ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
+  >);
+}
+
+export type CancelPokerTableInput<
+  TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
+  TAccountPokerTable extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
+> = {
+  signer: TAccountSigner;
+  /** The creator's purse: who may act for them. */
+  purse: TAccountPurse;
+  pokerTable: TAccountPokerTable;
+  cashier: TAccountCashier;
+};
+
+export function getCancelPokerTableInstruction<
+  TAccountSigner extends InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput,
+  TAccountPokerTable extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
+  TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
+>(
+  input: CancelPokerTableInput<TAccountSigner, TAccountPurse, TAccountPokerTable, TAccountCashier>,
+  config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
+): CancelPokerTableInstruction<
+  TProgramAddress,
+  ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+  ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
+  ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>,
+  ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
+> {
+  // Program address.
+  const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
+  const programAddress = typeof programAddressInput === 'string' ? programAddressInput : programAddressInput.address;
+
+  // Account meta helper.
+  const getAccountMeta = getAccountMetaFactory(programAddress, 'programId');
+
+  // Original accounts.
+  const originalAccounts = {
+    signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: false },
+    pokerTable: { value: input.pokerTable ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
+  };
+  const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
+
+  return Object.freeze({
+    accounts: [
+      getAccountMeta('signer', accounts.signer),
+      getAccountMeta('purse', accounts.purse),
+      getAccountMeta('pokerTable', accounts.pokerTable),
+      getAccountMeta('cashier', accounts.cashier),
+    ],
+    data: getCancelPokerTableInstructionDataEncoder().encode({}),
+    programAddress,
+  } as CancelPokerTableInstruction<
+    TProgramAddress,
+    ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
+    ResolvedInstructionAccountMeta<TAccountPokerTable, InstructionAccountInputAddress<TAccountPokerTable>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
   >);
 }
 
@@ -138,8 +232,11 @@ export type ParsedCancelPokerTableInstruction<
 > = {
   programAddress: Address<TProgram>;
   accounts: {
-    creator: TAccountMetas[0];
-    pokerTable: TAccountMetas[1];
+    signer: TAccountMetas[0];
+    /** The creator's purse: who may act for them. */
+    purse: TAccountMetas[1];
+    pokerTable: TAccountMetas[2];
+    cashier: TAccountMetas[3];
   };
   data: CancelPokerTableInstructionData;
 };
@@ -147,10 +244,10 @@ export type ParsedCancelPokerTableInstruction<
 export function parseCancelPokerTableInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
   instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedCancelPokerTableInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 2) {
+  if (instruction.accounts.length < 4) {
     throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, {
       actualAccountMetas: instruction.accounts.length,
-      expectedAccountMetas: 2,
+      expectedAccountMetas: 4,
     });
   }
   let accountIndex = 0;
@@ -161,7 +258,12 @@ export function parseCancelPokerTableInstruction<TProgram extends string, TAccou
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: { creator: getNextAccount(), pokerTable: getNextAccount() },
+    accounts: {
+      signer: getNextAccount(),
+      purse: getNextAccount(),
+      pokerTable: getNextAccount(),
+      cashier: getNextAccount(),
+    },
     data: getCancelPokerTableInstructionDataDecoder().decode(instruction.data),
   };
 }

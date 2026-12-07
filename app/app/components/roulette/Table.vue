@@ -5,7 +5,6 @@ import {
   type Board,
   fetchBoard,
   GameKind,
-  getBetSize,
   leadShare,
   type LotteryKind,
   MAX_BET_ENTRIES,
@@ -31,7 +30,7 @@ import {
  * wheel. A mouse over a number shows what you would own with the chip in
  * hand there. While the minute runs, pick a chip and tap numbers, sections
  * or colors to stack your stakes, then place them all at once from your
- * wallet (or quick buy). Every wallet's stakes show on the felt as they
+ * chips. Every wallet's stakes show on the felt as they
  * confirm, read from the chain, with a nudge over the live socket so they
  * show at once. In the minute's last seconds bets close and the ball is
  * launched; seconds after the minute, once the round is drawn on-chain, it
@@ -39,6 +38,7 @@ import {
  * to it takes half of the bets.
  */
 const { t } = useI18n();
+const chipsText = useChipsText();
 const lottery = useLottery();
 const {
   kind,
@@ -48,7 +48,6 @@ const {
   rounds,
   board,
   bets,
-  myBet,
   myStakes,
   ticketPrice,
   feeBps,
@@ -58,7 +57,8 @@ const {
   loading,
   error,
 } = lottery;
-const { connected, balance, address } = useWallet();
+const { connected, address } = useWallet();
+const chips = useChips();
 const { client } = useSolana();
 const { country } = useCountry();
 const { named } = useWho();
@@ -66,8 +66,6 @@ const live = useLive();
 const sound = useSound();
 const now = useNow();
 const toast = useToast();
-const quick = useQuickBuy();
-const { rentPerByte } = useRent();
 const localePath = useLocalePath();
 const intl = useIntlLocale();
 const fee = computed(() =>
@@ -96,16 +94,18 @@ const rack = computed(() => (ticketPrice.value === null ? [] : chipRack(ticketPr
 const picked = ref<bigint | null>(null);
 const typed = ref<number | null>(null);
 const chip = computed(() => picked.value ?? ticketPrice.value ?? 0n);
-/** A chip's color by its place in the rack, the table's minimum always red; and its face, with no leading zero. */
-const tone = (i: number) => `tone-${5 - rack.value.length + i}`;
-const face = (amount: bigint) => formatSol(amount).replace(/^0\./, '.');
+/** A chip in its denomination's colours. */
+const tone = (amount: bigint) => {
+  const look = lookOf(Number(amount));
+  return { '--tone': look.body, '--spot': look.insert, color: look.ink };
+};
 function pick(amount: bigint) {
   picked.value = amount;
   typed.value = null;
   sound.play('click');
 }
-watch(typed, (sol) => {
-  if (sol !== null && sol > 0) picked.value = BigInt(Math.round(sol * 1e9));
+watch(typed, (amount) => {
+  if (amount !== null && amount > 0) picked.value = BigInt(Math.round(amount));
 });
 
 // Your chips, before they are placed: each tap adds the chip in hand to its numbers. They go with the minute.
@@ -148,8 +148,6 @@ const after = computed(() => myStakes.value.map((stake, n) => stake + (slip.valu
 const boardAfter = computed(() => raised(board.value, myStakes.value, after.value));
 const tooMany = computed(() => stakeEntries(slip.value).length > MAX_BET_ENTRIES);
 const tooLow = computed(() => ticketPrice.value !== null && total.value > 0n && total.value < ticketPrice.value);
-const cost = computed(() => (total.value === 0n ? null : lottery.stakeCost(total.value)));
-const quickPays = computed(() => total.value > 0n && quick.covers(lottery.stakeCost(total.value, 0)));
 const block = computed(() =>
   buyBlock({
     price: ticketPrice.value,
@@ -164,24 +162,28 @@ const block = computed(() =>
     msLeft: left.value,
     open: roundOpen.value,
     full: false,
-    balance: quickPays.value ? null : balance.value,
-    cost: cost.value,
+    balance: chips.spendable(true),
+    cost: total.value === 0n ? null : total.value,
     busy: busy.value,
     spinning: false,
   }),
 );
 const placeLabel = computed(() => {
   if (block.value === 'closing') return t('roulette.noMoreBets');
-  if (block.value === 'notEnough') return t('pick.notEnough');
+  if (block.value === 'notEnough') return t('chips.buyMore');
   if (block.value === 'loading') return t('pick.loading');
   if (block.value === 'over') return t('pick.over');
   if (tooMany.value) return t('roulette.tooMany');
   if (ticketPrice.value === null) return t('pick.loading');
-  if (tooLow.value || total.value === 0n) return t('roulette.minimum', { price: formatSol(ticketPrice.value) });
-  return t('roulette.place', { price: formatSol(total.value) });
+  if (tooLow.value || total.value === 0n) return t('roulette.minimum', { price: chipsText(ticketPrice.value) });
+  return t('roulette.place', { price: chipsText(total.value) });
 });
 const canPlace = computed(
-  () => total.value > 0n && !tooMany.value && !tooLow.value && (block.value === null || block.value === 'busy'),
+  () =>
+    total.value > 0n &&
+    !tooMany.value &&
+    !tooLow.value &&
+    (block.value === null || block.value === 'busy' || block.value === 'notEnough'),
 );
 /** The share of the wheel closest to the numbers you lead, with the chips about to be placed. */
 const chance = computed(() =>
@@ -245,6 +247,7 @@ const actions = computed(() => [
 const burst = useTemplateRef<{ fire: (count?: number, fly?: boolean) => void }>('burst');
 
 async function place() {
+  if (block.value === 'notEnough') return chips.openCashier();
   if (!canPlace.value || block.value !== null) {
     sound.play('wrong');
     return;
@@ -353,8 +356,8 @@ watch([shown, outcome], ([r, result]) => {
   sound.play('pot');
   burst.value?.fire(40, false);
   toast.add({
-    title: t('reveal.youWon', { amount: formatSol(r.data.payout, 3) }),
-    description: result.weekly > 0n ? t('roulette.weeklyWon', { amount: formatSol(result.weekly, 3) }) : undefined,
+    title: t('reveal.youWon', { amount: chipsText(r.data.payout) }),
+    description: result.weekly > 0n ? t('roulette.weeklyWon', { amount: chipsText(result.weekly) }) : undefined,
     icon: 'i-lucide-trophy',
     color: 'success',
   });
@@ -453,7 +456,7 @@ function watchSpin() {
             <p class="flex items-center justify-center gap-2">
               <UIcon name="i-lucide-trophy" class="size-6 shrink-0 text-secondary" />
               <span class="text-lucky text-2xl font-medium">
-                {{ t('reveal.youWon', { amount: formatSol(shown.data.payout, 3) }) }}
+                {{ t('reveal.youWon', { amount: chipsText(shown.data.payout) }) }}
               </span>
             </p>
             <p class="text-sm text-pretty text-muted">
@@ -461,11 +464,11 @@ function watchSpin() {
               {{ t(shown.data.status === RoundStatus.Settled ? 'roulette.paid' : 'roulette.paying') }}
             </p>
             <p v-if="outcome && outcome.weekly > 0n" class="text-sm text-secondary">
-              {{ t('roulette.weeklyWon', { amount: formatSol(outcome.weekly, 3) }) }}
+              {{ t('roulette.weeklyWon', { amount: chipsText(outcome.weekly) }) }}
             </p>
             <ShareButton
               :path="localePath(roundPath(shown.data.kind, shown.data.period))"
-              :text="t('reveal.youWon', { amount: formatSol(shown.data.payout, 3) })"
+              :text="t('reveal.youWon', { amount: chipsText(shown.data.payout) })"
               :label="t('share.label')"
               size="sm"
               color="secondary"
@@ -491,7 +494,7 @@ function watchSpin() {
                   t('roulette.takes', {
                     number: formatNumber(shown.data.winningNumber),
                     who: winner,
-                    prize: formatSol(shown.data.payout, 3),
+                    prize: chipsText(shown.data.payout),
                   })
                 }}
               </template>
@@ -501,7 +504,7 @@ function watchSpin() {
                     'roulette.closestWins',
                     {
                       number: formatNumber(shown.data.winningNumber),
-                      prize: formatSol(shown.data.payout, 3),
+                      prize: chipsText(shown.data.payout),
                       n: outcome?.winners ?? 1,
                     },
                     outcome?.winners ?? 1,
@@ -510,7 +513,7 @@ function watchSpin() {
               </template>
             </p>
             <p v-if="outcome && outcome.weekly > 0n" class="text-sm text-secondary">
-              {{ t('roulette.weeklyWon', { amount: formatSol(outcome.weekly, 3) }) }}
+              {{ t('roulette.weeklyWon', { amount: chipsText(outcome.weekly) }) }}
             </p>
           </template>
         </div>
@@ -588,7 +591,7 @@ function watchSpin() {
               <span class="text-highlighted">
                 {{
                   won === shown.address
-                    ? t('reveal.youWon', { amount: formatSol(shown.data.payout, 3) })
+                    ? t('reveal.youWon', { amount: chipsText(shown.data.payout) })
                     : t('roulette.landed', { number: formatNumber(shown.data.drawnNumber) })
                 }}
               </span>
@@ -602,23 +605,24 @@ function watchSpin() {
             :aria-label="t('roulette.chips')"
           >
             <button
-              v-for="(amount, i) in rack"
+              v-for="amount in rack"
               :key="String(amount)"
               type="button"
               class="rack-chip font-mono"
-              :class="[tone(i), { on: chip === amount && typed === null }]"
-              :aria-label="t('roulette.chip', { amount: formatSol(amount) })"
+              :class="{ on: chip === amount && typed === null }"
+              :style="tone(amount)"
+              :aria-label="t('roulette.chip', { amount: formatNumber(amount) })"
               :aria-pressed="chip === amount && typed === null"
               dir="ltr"
               @click="pick(amount)"
             >
-              {{ face(amount) }}
+              {{ chipFace(amount) }}
             </button>
             <UInputNumber
               v-model="typed"
               :min="0"
-              :step="0.01"
-              :format-options="{ maximumFractionDigits: 6 }"
+              :step="10"
+              :format-options="{ maximumFractionDigits: 0 }"
               size="sm"
               orientation="vertical"
               class="w-36 shrink-0 lg:w-auto lg:min-w-24 lg:flex-1"
@@ -657,7 +661,9 @@ function watchSpin() {
             </p>
             <p class="flex shrink-0 items-baseline gap-2">
               <span class="kicker text-[0.6rem]">{{ t('pick.win') }}</span>
-              <span class="readout text-base" dir="ltr">◎{{ formatSol(Math.round(prizeShown), 3) }}</span>
+              <span class="readout text-base" dir="ltr"
+                ><ChipsGlyph class="me-0.5" />{{ formatNumber(Math.round(prizeShown)) }}</span
+              >
             </p>
           </div>
 
@@ -697,15 +703,7 @@ function watchSpin() {
           </div>
         </div>
 
-        <ClientOnly><LotteryQuickBuy v-if="connected" /></ClientOnly>
         <p class="text-center text-xs text-pretty text-muted">
-          <template v-if="cost !== null && rentPerByte !== null">
-            {{ t('batch.total', { sol: formatSol(cost, 4) }) }}
-            <template v-if="!myBet">
-              {{ t('roulette.deposit', { rent: formatSol((128n + BigInt(getBetSize())) * rentPerByte, 4) }) }}
-            </template>
-            <br />
-          </template>
           {{ t('pot.splitRoulette', { fee }) }}
         </p>
       </div>
@@ -756,13 +754,12 @@ function watchSpin() {
   height: 2.75rem;
   place-items: center;
   border-radius: 9999px;
-  color: var(--casino-ivory);
   font-size: 0.62rem;
   font-weight: 600;
   text-shadow: 0 1px 1px oklch(0% 0 0 / 0.5);
   background:
     radial-gradient(circle, var(--tone) 0 56%, transparent 57%),
-    repeating-conic-gradient(var(--tone) 0 30deg, var(--casino-ivory) 30deg 45deg);
+    repeating-conic-gradient(var(--tone) 0 30deg, var(--spot) 30deg 45deg);
   box-shadow:
     0 3px 0 color-mix(in oklab, var(--tone) 55%, black),
     0 6px 10px -4px oklch(0% 0 0 / 0.55);
@@ -776,7 +773,7 @@ function watchSpin() {
   position: absolute;
   inset: 20%;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--casino-ivory) 55%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--spot) 55%, transparent);
   pointer-events: none;
 }
 
@@ -796,26 +793,6 @@ function watchSpin() {
     0 3px 0 color-mix(in oklab, var(--tone) 55%, black),
     0 12px 14px -6px oklch(0% 0 0 / 0.6),
     0 0 0 2px var(--casino-brass);
-}
-
-.tone-0 {
-  --tone: var(--casino-black);
-}
-
-.tone-1 {
-  --tone: var(--casino-green);
-}
-
-.tone-2 {
-  --tone: var(--casino-wood);
-}
-
-.tone-3 {
-  --tone: var(--casino-red);
-}
-
-.tone-4 {
-  --tone: var(--casino-brass-deep);
 }
 
 /* The spins: balls in their pocket's color. */

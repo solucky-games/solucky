@@ -68,12 +68,12 @@ const en = {
     disabled: 'Notifications off',
     blocked: 'Notifications are blocked for this site. Allow them in your browser’s settings, then try again.',
     failed: 'Could not change notifications. Try again.',
-    lottery: 'Round {round}: {drawn} was drawn. The closest ticket, {winning}, wins ◎{prize}.',
-    guess: 'Round {round}: {winning} was the number. The guess that found it wins ◎{prize}.',
+    lottery: 'Round {round}: {drawn} was drawn. The closest ticket, {winning}, wins {prize} chips.',
+    guess: 'Round {round}: {winning} was the number. The guess that found it wins {prize} chips.',
     tablesSignIn: 'Sign in with your wallet first, so we know which tables are yours.',
     turn: 'It is your move.',
     start: 'Your table is starting: the first hand is being dealt.',
-    won: 'The table is over: ◎{prize} is in your wallet.',
+    won: 'The table is over: you won {prize} chips.',
     tablesOn: 'Notify me of my tables and matches',
     tablesOff: 'Stop notifications for my tables and matches',
     tablesEnabledHint:
@@ -92,8 +92,8 @@ const en = {
     label: 'Network',
     test: 'Testnet',
     main: 'Mainnet',
-    testHere: 'Solana {cluster}: tickets cost test SOL with no real value',
-    mainHere: 'Solana Mainnet: tickets cost real SOL',
+    testHere: 'Solana {cluster}: chips cost test SOL with no real value',
+    mainHere: 'Solana Mainnet: chips cost real SOL',
     goTest: 'Play with free test SOL',
     goMain: 'Play with real SOL on Solana Mainnet',
     soon: 'Coming soon',
@@ -120,7 +120,7 @@ const en = {
   },
 
   home: {
-    lead: 'A roulette that spins every minute, a draw every day, a draw every hour, and a hidden number to hunt down. Lottery winners take 80% of the pot, and the rest carries over to the next round; the roulette pays half of each round’s bets and fills a weekly pot. Every ticket, every lamport and every draw lives on Solana, where anyone can check it.',
+    lead: 'A roulette that spins every minute, a draw every day, a draw every hour, and a hidden number to hunt down. Lottery winners take 80% of the pot, and the rest carries over to the next round; the roulette pays half of each round’s bets and fills a weekly pot. Every chip, every ticket and every draw lives on Solana, where anyone can check it.',
     playNow: 'Play now',
     howItWorks: 'How it works',
 
@@ -137,7 +137,7 @@ const en = {
         locked: {
           title: 'The pot is locked in the program',
           description:
-            'Ticket and bet money goes straight to the round’s account. The program only ever pays the winners their share of it (80% in the lotteries, 50% on the roulette), the fee to the treasury, and the rest to the game’s next round or, on the roulette, to its weekly pot. The operator cannot withdraw it.',
+            'Staked chips go into the round’s pot, counted in the round’s own account. The program only ever pays the winners their share of it (80% in the lotteries, 50% on the roulette), takes the house fee, and puts the rest in the game’s next round or, on the roulette, its weekly pot. Nobody can take chips out of a pot.',
         },
         draw: {
           title: 'A draw nobody can predict',
@@ -188,7 +188,7 @@ const en = {
         },
         roulette: {
           q: 'How does the roulette work?',
-          a: 'A new round opens every minute (UTC), on a wheel of the numbers 0 to 99 in order, where 99 sits next to 0. You choose how much to stake on each number; a bet on a section or a colour puts the same stake on every number it covers, and several players can bet on the same number. Seconds after the minute ends, a number is drawn at random, and the number with a bet closest to it around the wheel wins; a tie goes to the number before the drawn one. On the winning number, the highest stake takes 50% of the round’s bets, and equal highest stakes split it. The house fee comes out of the other half, and what is left goes to the weekly pot. On Saturday and Sunday (UTC), each draw has one chance in the minutes the weekend has left to hit the weekly pot, so the last round of Sunday always does: that round’s winners also take 90% of it, and 10% stays for the next week. When the weekly pot holds enough, it pays the rent of the round’s account for the player who opens the round; an hour after the round ends, that account is closed and its rent returns to the weekly pot.',
+          a: 'A new round opens every minute (UTC), on a wheel of the numbers 0 to 99 in order, where 99 sits next to 0. You choose how much to stake on each number; a bet on a section or a colour puts the same stake on every number it covers, and several players can bet on the same number. Seconds after the minute ends, a number is drawn at random, and the number with a bet closest to it around the wheel wins; a tie goes to the number before the drawn one. On the winning number, the highest stake takes 50% of the round’s bets, and equal highest stakes split it. The house fee comes out of the other half, and what is left goes to the weekly pot. On Saturday and Sunday (UTC), each draw has one chance in the minutes the weekend has left to hit the weekly pot, so the last round of Sunday always does: that round’s winners also take 90% of it, and 10% stays for the next week. An hour after the round ends, its account is closed.',
         },
         guess: {
           q: 'How does Guess the number work?',
@@ -196,12 +196,12 @@ const en = {
         },
         real: {
           q: 'Is this real money?',
-          a: 'Yes. This site runs on Solana Mainnet: tickets cost real SOL, and prizes are paid in real SOL. To try the games first with free test SOL, choose the test network in the settings menu. Play only with money you can afford to lose, and only where online lotteries are legal for you.',
+          a: 'Yes. This site runs on Solana Mainnet: chips are bought with real SOL and sell back for real SOL. To try the games first with free test SOL, choose the test network in the settings menu. Play only with money you can afford to lose, and only where online lotteries are legal for you.',
           test: 'No. This site runs on Solana {cluster}, where SOL is free test money from the faucet and has no value, so you can learn the games without spending anything. The same games run with real SOL on Solana Mainnet: choose it in the settings menu.',
         },
         price: {
           q: 'How much does a ticket cost?',
-          a: 'Each game’s price is set on-chain and shown on its Play page; on the roulette it is the minimum bet, and you choose your stakes above it. Besides the price, a ticket account holds a small rent deposit that you get back by closing the ticket once the round is paid; a roulette bet’s deposit is returned to you once its round is drawn. The first ticket of a round also pays the rent of the round’s account, which stays on-chain as its public record; on the roulette, the weekly pot pays that rent when it holds enough, and the account is closed an hour after the round ends. In the lotteries, each ticket also pays for the 4 bytes its number takes there.',
+          a: 'Each game’s price is set on-chain in chips and shown on its Play page; on the roulette it is the minimum bet, and you choose your stakes above it. You buy chips with SOL in the cashier: 100 chips are worth one US dollar at Pyth’s SOL/USD price, and the bigger chests add bonus chips, which play on the roulette and in the lotteries but cannot be sold. Selling chips back costs 10%. The cashier pays the rent of the accounts the games open; your first purchase pays the rent of the account that holds your chips.',
         },
         odds: {
           q: 'How are my odds calculated?',
@@ -230,7 +230,7 @@ const en = {
     split: {
       title: 'of every pot goes to the winner',
       rouletteTitle: 'of every round’s bets goes to the winners',
-      lead: 'The program pays it to the winning ticket’s owner when the round is settled. The house fee comes out of the other {rest}, and what is left carries over to the game’s next round.',
+      lead: 'The program credits it in chips to the winning ticket’s owner when the round is settled. The house fee comes out of the other {rest}, and what is left carries over to the game’s next round.',
       rouletteLead:
         'The program pays it to the highest stake on the winning number, shared between equal highest stakes, when the round is settled. The house fee comes out of the other {rest}, and what is left goes to the weekly pot.',
       winner: 'Winner',
@@ -408,7 +408,7 @@ const en = {
         pot: {
           title: 'The weekly pot grows',
           description:
-            'Every stake goes into the round’s pot. Half of it is for the winners; the other half, less the house fee, goes to the weekly pot. When that pot holds enough, it also pays the rent of the round’s account for whoever opens the round.',
+            'Every stake goes into the round’s pot. Half of it is for the winners; the other half, less the house fee, goes to the weekly pot.',
           when: 'All minute',
         },
         win: {
@@ -468,7 +468,7 @@ const en = {
   play: {
     description:
       'Pick a number in the daily or hourly lottery, or hunt down the hidden one, and watch the pot grow live on Solana.',
-    testMoney: 'You are playing on Solana {cluster}: tickets cost test SOL with no real value.',
+    testMoney: 'You are playing on Solana {cluster}: chips cost test SOL with no real value.',
     localFunds: 'Point your wallet at {url}, then fund it with: {command}',
     phantomFunds:
       'In Phantom: Settings → Developer Settings → enable Testnet Mode → select {cluster}. Then get free test SOL from the faucet.',
@@ -492,17 +492,15 @@ const en = {
     searchCountry: 'Search a country',
     notSetUp: 'This game is not set up on this network yet.',
     paused: 'Ticket sales are paused.',
-    buy: 'Buy {number} for ◎{price}',
+    buy: 'Buy {number} for {price}',
     takenToday: '{number} is taken',
     outOfRange: 'Number out of range',
-    notEnough: 'Not enough SOL',
     loading: 'Loading the round…',
     unavailable: 'Round unavailable',
     closing: 'This round is closing',
     over: 'This round is over',
     full: 'This round is full',
     keys: 'Keys 0–9 type, ⌫ deletes, Enter buys.',
-    rent: 'A ticket also holds ◎{rent} of account rent, which you get back after the draw.',
     best: 'Best spot',
     bestHint: 'Picks the free number with the biggest share of the draw right now',
     share: 'Win chance with {number}',
@@ -531,61 +529,17 @@ const en = {
     shareHint: 'Their share of the line right now. Tickets bought nearby later shrink it.',
     chance: 'Chance one of these is the number',
     none: 'No free number to buy',
-    buy: 'Buy {n} ticket for ◎{price} | Buy {n} tickets for ◎{price}',
-    viaQuick: 'Quick buy pays: no wallet prompt.',
+    buy: 'Buy {n} ticket for {price} | Buy {n} tickets for {price}',
     viaWallet: '{n} transaction, approved once in your wallet. | {n} transactions, approved once in your wallet.',
-    total: 'About ◎{sol} in all, with rent and fees.',
     buying: 'Buying {n} ticket | Buying {n} tickets',
     bought: 'Bought {n} ticket | Bought {n} tickets',
     boughtSome: 'Bought {n} of {count} tickets: someone took the other numbers first',
-    oneApproval:
-      'Approve {n} transaction in your wallet, all at once. | Approve {n} transactions in your wallet, all at once.',
-  },
-
-  quick: {
-    title: 'Quick buy',
-    statusOff: 'buy tickets without a wallet prompt each time',
-    statusOn: 'on · ◎{sol} left · ends {when}',
-    statusLow: 'on · ◎{sol} left · add funds to refill its network fees',
-    statusEnded: 'ended · ◎{sol} left to get back',
-    statusElsewhere: 'on in another browser · ◎{sol} left',
-    setUp: 'Set up',
-    manage: 'Manage',
-    explain:
-      'Approve once and set a budget. This browser then keeps a key that buys tickets for your wallet from that budget, with no wallet prompt. The tickets and any prize are yours.',
-    safety:
-      'The program lets the key spend the budget only on tickets for your wallet. Anyone using this browser can spend it that way, so keep the budget small. Turning quick buy off sends what is left back to your wallet.',
-    budget: 'Budget (SOL)',
-    tickets: 'Up to {n} ticket | Up to {n} tickets',
-    lasts: 'Ends after',
-    days: '{n} day | {n} days',
-    float:
-      'The key also gets ◎{sol} for network fees, and the session holds a little rent. Both come back when you turn it off.',
-    turnOn: 'Turn on with ◎{sol}',
-    useHere: 'Use it in this browser',
-    elsewhereHint:
-      'Quick buy is on for a key in another browser. Move it here with one wallet approval, or turn it off to get its budget back.',
-    add: 'Add to the budget (SOL)',
-    addButton: 'Add ◎{sol}',
-    renew: 'Renew',
-    turnOff: 'Turn off',
-    turnOffReturn: 'Turn off and get ◎{sol} back',
-    returnFloat: 'Return ◎{sol} of fees from this browser',
-    unsupported: 'This browser cannot keep a quick-buy key.',
-    opening: 'Turning on quick buy',
-    funding: 'Adding ◎{sol} to quick buy',
-    on: 'Quick buy is on',
-    closing: 'Turning off quick buy',
-    off: 'Quick buy is off. Everything went back to your wallet.',
-    returning: 'Returning the fees',
-    returned: 'The fees are back in your wallet',
-    noPrompt: 'Quick buy signs it: no wallet prompt.',
   },
 
   /** The left panel of the play page: today's pot and tickets. */
   pot: {
     title: 'SOLPOT',
-    carried: 'Includes ◎{carry} carried over from the last round',
+    carried: 'Includes {carry} carried over from the last round',
     split: '80% to the winner · {fee} house fee · the rest to the next round',
     splitRoulette: '50% to the winners · {fee} house fee · the rest to the weekly pot',
     inPlay: 'Numbers in play',
@@ -612,19 +566,19 @@ const en = {
       name: 'Poker',
       short: 'Poker',
       description:
-        'Texas Hold’em tournament tables on Solana: open one with your own buy-in, blinds and prizes, or take a seat. The winners are paid to their wallets.',
+        'Texas Hold’em tournament tables on Solana: open one with your own buy-in, blinds and prizes, or take a seat. The winners are paid in chips.',
     },
     blackjack: {
       name: 'Blackjack',
       short: 'Blackjack',
       description:
-        'Blackjack between two sides of 1 to 3 players, live: open a table or take a seat for its entry in SOL, and the side that wins its hands takes the pot. Anyone can watch.',
+        'Blackjack between two sides of 1 to 3 players, live: open a table or take a seat for its entry in chips, and the side that wins its hands takes the pot. Anyone can watch.',
     },
     baccarat: {
       name: 'Baccarat',
       short: 'Baccarat',
       description:
-        'Baccarat at live tables of 1 to 4 seats a side: pay a table’s entry in SOL to sit with the Player or the Banker, a slot nobody can know deals the cards, and the winning side shares the pot. Anyone can watch.',
+        'Baccarat at live tables of 1 to 4 seats a side: pay a table’s entry in chips to sit with the Player or the Banker, a slot nobody can know deals the cards, and the winning side shares the pot. Anyone can watch.',
     },
     queens: {
       name: 'Queens',
@@ -680,30 +634,30 @@ const en = {
     last: 'Last spin',
     landed: 'The ball stopped on {number}',
     closestWins:
-      'Closest bet: {number}. Its top stake takes ◎{prize} | Closest bet: {number}. {n} top stakes take ◎{prize} each',
-    weeklyWon: 'Including ◎{amount} from the weekly pot',
+      'Closest bet: {number}. Its top stake takes {prize} | Closest bet: {number}. {n} top stakes take {prize} each',
+    weeklyWon: 'Including {amount} from the weekly pot',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
-    paid: 'Paid to your wallet.',
-    paying: 'Paid to your wallet when the round is settled.',
+    paid: 'Added to your chips.',
+    paying: 'Added to your chips when the round is settled.',
     table: 'Roulette table, numbers 0 to {max}',
     free: '{number}, no bets',
-    taken: '{number}, top stake ◎{stake} by {who}',
-    mine: '{number}, your ◎{stake} leads',
-    tied: '{number}, your ◎{stake} shares the lead',
-    outbid: '{number}, your ◎{mine} is behind ◎{stake}',
-    selected: '{number}, ◎{stake} in your chips',
+    taken: '{number}, top stake {stake} by {who}',
+    mine: '{number}, you lead with {stake}',
+    tied: '{number}, you share the lead with {stake}',
+    outbid: '{number}, you are behind with {mine} against {stake}',
+    selected: '{number}, {stake} to place',
     tapHint: 'Pick a chip, then tap the felt.',
     hint: 'Pick a chip, then tap numbers, a section or a colour: each tap adds the chip to every number it covers. The number with a bet closest to the ball, around the wheel, wins. On it, the highest stake takes the prize, and equal highest stakes split it.',
-    place: 'Place ◎{price}',
-    minimum: 'Minimum bet: ◎{price}',
+    place: 'Place {price}',
+    minimum: 'Minimum bet: {price}',
     tooMany: 'Too many different stakes: use fewer chip sizes',
-    placing: 'Placing ◎{amount} at the roulette',
-    placed: 'Your ◎{amount} is on the table.',
+    placing: 'Placing {amount} at the roulette',
+    placed: 'Bet placed: {amount}.',
     clear: 'Clear',
     undo: 'Undo',
     /** Under the wheel, after a spin you had bets on and did not win. */
     lost: 'Closest bet: {number}, not yours. Your chance was {chance}.',
-    takes: 'Closest bet: {number}. {who} takes ◎{prize}',
+    takes: 'Closest bet: {number}. {who} takes {prize}',
     repeat: 'Repeat last bet',
     double: 'Double',
     best: 'Best spot',
@@ -714,9 +668,8 @@ const en = {
       'Each number is tinted by the bet that wins if the ball stops there: gold where it is yours, ivory where it is another player’s.',
     watch: 'Watch the spin',
     chips: 'Chip',
-    chip: '◎{amount} chip',
-    custom: 'Other amount (SOL)',
-    deposit: 'Includes a ◎{rent} deposit for your bet, returned after the draw.',
+    chip: '{amount} chip',
+    custom: 'Other amount (chips)',
     leading: 'Leading',
     sharing: 'Sharing the lead',
     behind: 'Behind',
@@ -749,8 +702,8 @@ const en = {
       title: 'Weekly pot',
       grows: 'Half of every round, less the house fee, goes in. A draw on Saturday or Sunday (UTC) pays 90% of it.',
       opens: 'The weekend starts in',
-      live: 'This round: 1 chance in {n} to pay ◎{prize} on top',
-      sure: 'The weekend’s last round: its winners take ◎{prize} on top',
+      live: 'This round: 1 chance in {n} to pay {prize} on top',
+      sure: 'The weekend’s last round: its winners take {prize} on top',
       split: '90% to that round’s winners · 10% stays for next week',
     },
   },
@@ -787,7 +740,7 @@ const en = {
     table: 'Poker table, Texas Hold’em',
     tag: 'Texas Hold’em · tournament tables',
     intro:
-      'Open a table with your own terms, or take a seat at one. Chips are bought with SOL; the chips sold are the prize, paid to the winners’ wallets when the table ends.',
+      'Open a table with your own terms, or take a seat at one. The buy-ins are the prize, paid in chips to the winners when the table ends.',
     you: 'You',
     dealer: 'Dealer',
     board: 'Board',
@@ -835,7 +788,7 @@ const en = {
     },
     over: 'The table is over',
     place: '{n}. {name}',
-    paying: 'The prizes are on their way to the winners’ wallets…',
+    paying: 'The prizes are on their way to the winners…',
     back: 'All tables',
     gone: 'This table is closed, or was never opened.',
     loading: 'Reading the table…',
@@ -855,9 +808,9 @@ const en = {
       empty: 'No tables yet. Open the first one.',
       open: 'Open a table',
       players: '{n}/{seats} players',
-      buyIn: '◎{min} – ◎{max}',
-      buyInOne: '◎{min}',
-      prize: '◎{pot} in chips sold',
+      buyIn: '{min} to {max}',
+      buyInOne: '{min}',
+      prize: 'Prize {pot}',
       by: 'by {name}',
       statusOpen: 'Open',
       statusLate: 'Late entry',
@@ -866,11 +819,11 @@ const en = {
     },
     terms: {
       title: 'Open a table',
-      hint: 'Your terms are fixed once the table opens. You pay the rent of its account, back when it closes.',
+      hint: 'Your terms are fixed once the table opens.',
       seats: 'Seats',
-      minBuy: 'Lowest buy-in (SOL)',
-      maxBuy: 'Highest buy-in (SOL)',
-      buyHint: 'At least ◎{min}. One chip is ◎0.0001.',
+      minBuy: 'Lowest buy-in (chips)',
+      maxBuy: 'Highest buy-in (chips)',
+      buyHint: 'At least {min}.',
       smallBlind: 'Small blind (chips)',
       smallBlindHint: 'The big blind is twice it: {bb} chips.',
       level: 'Blinds double every (minutes)',
@@ -879,24 +832,21 @@ const en = {
       lateHint:
         'After the first hand, players can still sit or buy more chips for this long. Then a player out of chips is out.',
       royalty: 'Your royalty',
-      royaltyHint: '{percent}% of the chips sold goes to your wallet when the table is paid. At most 30%.',
+      royaltyHint: '{percent}% of the chips sold goes to you when the table is paid. At most 30%.',
       winners: 'Paid places',
       share: 'Place {n} (%)',
       sum: 'The shares must add up to 100%, first place the highest.',
-      tooSmall:
-        'With two players at the lowest buy-in, the last prize would be too small to pay. Raise the buy-in or pay fewer places.',
       blindTooBig: 'The big blind cannot be more than the lowest buy-in.',
       split: 'Of the chips sold: {fee}% house, {royalty}% you, {prize}% prizes.',
       submit: 'Open the table',
     },
     buy: {
       title: 'Buy chips',
-      amount: 'Buy-in (SOL)',
-      range: 'Between ◎{min} and ◎{max}.',
-      gets: 'You get {chips} chips.',
+      amount: 'Buy-in (chips)',
+      range: 'Between {min} and {max}.',
       split: 'The chips sold are the prize: {places}. The house keeps {fee}%, the table’s creator {royalty}%.',
       placeShare: 'place {n} {percent}%',
-      submit: 'Buy in for ◎{amount}',
+      submit: 'Buy in for {amount}',
       closed: 'This table no longer sells chips.',
     },
     chat: {
@@ -926,8 +876,8 @@ const en = {
       bust: '{name} is out',
       blinds: 'Blinds are now {sb}/{bb}',
       over: 'The table is over',
-      paid: '{name} wins ◎{amount}',
-      youPaid: 'You won ◎{amount}: it is in your wallet',
+      paid: '{name} wins {amount}',
+      youPaid: 'You won {amount}',
       yourTurn: 'Your move at the poker table',
     },
     tx: {
@@ -938,7 +888,7 @@ const en = {
       leaving: 'Leaving the table',
       left: 'You left, your buy-in is back',
       cancelling: 'Closing the table',
-      cancelled: 'Table closed, its rent is back',
+      cancelled: 'Table closed',
     },
   },
 
@@ -962,14 +912,14 @@ const en = {
     versus: '{a} v {b}',
     hand: 'Hand {n}',
     firstTo: 'First to {n}',
-    pot: 'Pot ◎{sol}',
-    entry: 'Entry ◎{sol}',
+    pot: 'Pot {sol}',
+    entry: 'Entry {sol}',
     /** Under a seat. */
     stood: 'Stands',
     bust: 'Bust',
     empty: 'Free seat',
     sit: 'Sit',
-    sitAt: 'Sit at seat {n} for ◎{sol}',
+    sitAt: 'Sit at seat {n} for {sol}',
     /** What is happening at the table. */
     waiting: 'Waiting for players: {n} of {seats}',
     starting: 'Every seat is taken: dealing…',
@@ -979,7 +929,7 @@ const en = {
     push: 'Push: the hand is played again',
     over: '{side} wins the table',
     paying: 'Paying the winners…',
-    paid: '◎{sol} to each winner',
+    paid: '{sol} to each winner',
     hit: 'Hit',
     stand: 'Stand',
     rematch: 'Rematch',
@@ -1023,23 +973,23 @@ const en = {
       /** The title when it is opened to challenge a player. */
       challenge: 'Challenge {name}',
       hint: 'You take the first seat and pay the entry with it. Until the first hand you can leave with it.',
-      entry: 'Entry (SOL)',
-      entryHint: 'At least ◎{min}. Every seat pays it.',
+      entry: 'Entry (chips)',
+      entryHint: 'At least {min}. Every seat pays it.',
       format: 'Players',
       target: 'Hands to win',
       split:
-        'With every seat taken the pot is ◎{pot}: ◎{each} to each winner on your side, ◎{other} on the other, ◎{creator} to you for the table and ◎{house} to the house.',
-      submit: 'Open and sit for ◎{sol}',
+        'With every seat taken the pot is {pot}: {each} to each winner on your side, {other} on the other, {creator} to you for the table and {house} to the house.',
+      submit: 'Open and sit for {sol}',
     },
     invite: {
-      toast: '{name} invites you to a table: {format}, entry ◎{sol}',
+      toast: '{name} invites you to a table: {format}, entry {sol}',
       join: 'See the table',
       sent: 'Invitation sent to {name}',
     },
     news: {
       sat: '{name} sat down',
       left: '{name} left the table',
-      youWon: 'You won ◎{sol}',
+      youWon: 'You won {sol}',
       yourTurn: 'Your move at the blackjack table',
     },
     tx: {
@@ -1050,7 +1000,7 @@ const en = {
       leaving: 'Leaving the table',
       left: 'You left, your entry is back',
       cancelling: 'Closing the table',
-      cancelled: 'Table closed, its rent is back',
+      cancelled: 'Table closed',
     },
   },
 
@@ -1086,7 +1036,7 @@ const en = {
     yours: 'Your matches',
     modes: 'Pick an entry and a clock',
     /** A match’s mode: its entry and each player’s time. */
-    mode: '◎{amount} · {minutes} min',
+    mode: '{amount} · {minutes} min',
     minutes: '{n} min each',
     someoneWaits: 'A player is waiting',
     openOne: 'Open a match',
@@ -1115,7 +1065,7 @@ const en = {
     dealing: 'Dealing…',
     inPlay: 'Move {n}',
     drawn: 'Draw',
-    wonBy: '{player} won ◎{amount}',
+    wonBy: '{player} won {amount}',
     reasons: {
       pending: 'Not over',
       checkmate: 'Checkmate',
@@ -1131,7 +1081,7 @@ const en = {
     viewFlat: 'Flat board',
     gone: 'There is no match here. A match closes an hour after it ends, and a cancelled one is gone at once.',
     /** Over the board: each player’s entry and what the match holds. */
-    stakes: '◎{amount} each · ◎{pot} in the match',
+    stakes: '{amount} each · {pot} in the match',
     startsIn: 'The clock starts in {n} s',
     yourMove: 'Your move',
     theirMove: 'Their move',
@@ -1149,10 +1099,10 @@ const en = {
       wood: 'Wood',
       felt: 'Felt',
     },
-    youWon: 'You won ◎{amount}',
-    youLost: 'You lost ◎{amount}',
+    youWon: 'You won {amount}',
+    youLost: 'You lost {amount}',
     cancel: 'Cancel and take the entry back',
-    join: 'Join for ◎{amount}',
+    join: 'Join for {amount}',
     offerDraw: 'Offer a draw',
     acceptDraw: 'Accept the draw',
     drawOffered: 'Draw offered',
@@ -1187,8 +1137,8 @@ const en = {
     natural: 'Natural',
     you: 'You',
     /** What a seat costs each hand. */
-    entry: '◎{amount} a seat',
-    pot: 'Pot ◎{amount}',
+    entry: '{amount} a seat',
+    pot: 'Pot {amount}',
     /** Which hand a table is at: of the hands it plays, or with no limit. */
     round: 'Hand {n} of {of}',
     roundOpen: 'Hand {n}',
@@ -1198,16 +1148,16 @@ const en = {
     playerWins: 'Player wins',
     bankerWins: 'Banker wins',
     tie: 'Tie',
-    youWon: 'You won ◎{amount}',
-    youLost: 'You lost ◎{amount}',
-    push: 'A tie: your ◎{amount} is back',
+    youWon: 'You won {amount}',
+    youLost: 'You lost {amount}',
+    push: 'A tie: {amount} back to you',
     waiting: 'Waiting for players',
     dealing: 'The seats are paid. The cards come in a few seconds.',
     deal: 'Deal the cards',
     /** A player’s own card, face down, waiting to be turned. */
     tapToTurn: 'Tap your card to turn it',
     /** A free seat’s button: the side and the entry. */
-    joinSide: 'Sit with {side} for ◎{amount}',
+    joinSide: 'Sit with {side} for {amount}',
     freeSeat: 'Free seat',
     /** The creator’s button to deal before every seat is taken, and why it is not there yet. */
     start: 'Deal now',
@@ -1242,8 +1192,8 @@ const en = {
     /** The form of a new table. */
     terms: {
       title: 'Open a table',
-      entry: 'Entry of a seat (SOL)',
-      minEntry: 'At least ◎{amount}',
+      entry: 'Entry of a seat (chips)',
+      minEntry: 'At least {amount}',
       format: 'Seats: Player vs Banker',
       playerSeats: 'Player’s seats',
       bankerSeats: 'Banker’s seats',
@@ -1254,7 +1204,7 @@ const en = {
       seat: 'Your seat',
       hostOnly: 'Only host',
       submit: 'Open the table',
-      submitFor: 'Open and sit for ◎{amount}',
+      submitFor: 'Open and sit for {amount}',
     },
     /** The signed-in players in the room. */
     people: {
@@ -1267,7 +1217,7 @@ const en = {
     /** An invitation to a table, as a toast. */
     invite: {
       title: '{name} invites you to a table',
-      terms: '{player} vs {banker}, ◎{amount} a seat',
+      terms: '{player} vs {banker}, {amount} a seat',
       go: 'See the table',
     },
     /** The hands a table played, a bead each. */
@@ -1343,7 +1293,7 @@ const en = {
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Round {round}',
-    winnerTakes: 'Winner takes ◎{prize}',
+    winnerTakes: 'Winner takes {prize}',
     lastDraw: 'Last draw',
     closesIn: 'Closes in',
   },
@@ -1360,8 +1310,8 @@ const en = {
   reveal: {
     title: 'Round {round} is drawn',
     number: 'Winning number',
-    youWon: 'You won ◎{amount}!',
-    winner: 'The winner takes ◎{amount}',
+    youWon: 'You won {amount}!',
+    winner: 'The winner takes {amount}',
     see: 'See the draw',
     close: 'Close',
   },
@@ -1377,10 +1327,6 @@ const en = {
     settleDay: 'Settle {day}',
     anyone:
       'Anyone can close, draw and pay a finished round. It only costs network fees; the prize always goes to the winner.',
-    rent: '{n} old ticket holds ◎{sol} of rent | {n} old tickets hold ◎{sol} of rent',
-    rentBets: '{n} old bet holds ◎{sol} of rent | {n} old bets hold ◎{sol} of rent',
-    rentHint: 'Close them to get that SOL back. The round keeps its results.',
-    getBack: 'Get it back',
     winners: 'Winners',
     noWinners: 'No winners yet',
     firstDraw: 'The first winner shows up here.',
@@ -1419,13 +1365,13 @@ const en = {
     hereNow: '{n} here now',
     locked: '{who} locked in {number}',
     lockedMany: '{who} locked in {n} numbers',
-    potNow: 'The pot is now ◎{pot} with {n} ticket | The pot is now ◎{pot} with {n} tickets',
+    potNow: 'The pot is now {pot} with {n} ticket | The pot is now {pot} with {n} tickets',
     /** The same for a roulette bet: its round counts bets, not tickets. */
-    potBets: 'The pot is now ◎{pot} with {n} bet | The pot is now ◎{pot} with {n} bets',
+    potBets: 'The pot is now {pot} with {n} bet | The pot is now {pot} with {n} bets',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} logged in',
     signup: '{who} just joined S☉Lucky',
-    won: '{who} won ◎{amount}',
+    won: '{who} won {amount}',
     wonWith: '{game}, with number {number}',
   },
 
@@ -1445,9 +1391,8 @@ const en = {
     closing: 'Closing {day}',
     drawing: 'Drawing {day}',
     paying: 'Paying the {day} winner',
-    paid: 'Paid ◎{amount} to the {day} winner',
+    paid: 'Paid {amount} to the {day} winner',
     settleFailed: 'Could not settle {day}',
-    reclaiming: 'Returning ticket rent',
     slowSlot: 'The cluster is slow to reach the draw slot. Try again in a minute.',
     noWinner: 'The winning ticket could not be found.',
   },
@@ -1519,7 +1464,7 @@ const en = {
       'This is not a round of this game. Daily rounds are named YYYY-MM-DD, hourly rounds YYYY-MM-DDTHH, roulette rounds YYYY-MM-DDTHH:MM, and Guess rounds by their number.',
     pruned: 'This round is no longer on-chain',
     prunedHint:
-      'A roulette round’s account is closed an hour after the round ends, and its rent goes to the weekly pot; a round nobody played never had one. Its draw stays in the program’s transaction history.',
+      'A roulette round’s account is closed an hour after the round ends, and its rent goes back to the cashier; a round nobody played never had one. Its draw stays in the program’s transaction history.',
     kicker: 'Round',
     nobody: 'Nobody played this round',
     beFirst: 'Be the first to buy a ticket in this round.',
@@ -1527,7 +1472,7 @@ const en = {
     pot: 'Pot',
     usd: "{usd} at today's price",
     winner: 'Winner',
-    won: 'Won ◎{payout} · fee ◎{fee}',
+    won: 'Won {payout} · fee {fee}',
     unpaid: 'Not paid yet',
     anyone: 'Anyone can finish this round. It only costs network fees.',
     settle: 'Settle this round',
@@ -1600,7 +1545,7 @@ const en = {
     /** The program's own errors, in the order of programs/solucky/src/error.rs (codes 6000 and up). */
     program: {
       unauthorized: 'Only the authority can do this.',
-      invalidTicketPrice: 'The ticket price must be at least 0.002 SOL.',
+      invalidTicketPrice: 'The ticket price must be at least 10 chips.',
       feeTooHigh: 'The fee is above the 20% cap.',
       invalidMaxNumber: 'The highest number must be greater than zero.',
       paused: 'Ticket sales are paused.',
@@ -1620,7 +1565,6 @@ const en = {
       roundNotSettled: 'The round has not been settled.',
       overflow: 'Arithmetic overflow.',
       priceChanged: 'The ticket price is higher than the price you accepted.',
-      feeAlreadyCollected: 'The fee of this round was already collected.',
       roundFull: 'This round has sold all the tickets it can hold.',
       nothingToCheck: 'There are no new guesses to check.',
       batchSealed: 'The latest guesses are being checked; try again in a few seconds.',
@@ -1628,12 +1572,11 @@ const en = {
       ticketsMismatch: 'Give one ticket account for each number, and at least one number.',
       wrongTicketAccount: 'A ticket account does not match its number.',
       allTaken: 'Every number was already taken. Pick others.',
-      notSessionKey: 'This key cannot spend from this quick-buy session.',
-      sessionExpired: 'Quick buy has ended. Renew it or turn it off.',
-      sessionBudgetLow: 'Quick buy has too little left for these tickets. Add funds, or buy with your wallet.',
-      invalidSessionExpiry: 'Quick buy must end in the future, within 30 days.',
+      notSessionKey: 'This browser’s key cannot play these chips: approve it again with your wallet.',
+      sessionExpired:
+        'This browser’s permission to play your chips has ended: your wallet renews it with your next play.',
+      invalidSessionExpiry: 'A browser can play your chips for 30 days at most.',
       notPrunable: 'Only roulette rounds can be pruned.',
-      feeNotCollected: 'The fee of this round has not been collected yet.',
       pruneTooEarly: 'A round stays on-chain for an hour after it ends.',
       invalidBet: 'A bet needs numbers from 0 to 99 and a stake on each.',
       betTooLow: 'The bet is below the table’s minimum.',
@@ -1667,6 +1610,14 @@ const en = {
       matchNotOver: 'This match is not over.',
       matchNotSettled: 'This match has not been paid yet.',
       matchCloseTooEarly: 'A match stays on-chain for an hour after it ends.',
+
+      notEnoughChips: 'Not enough chips: buy more in the cashier.',
+      wrongPurse: 'These chips belong to another player.',
+      cashierLow: 'The cashier cannot pay this right now. Try a smaller amount, or try again later.',
+      chestNotOnSale: 'That chest is not on sale right now.',
+      badPrice: 'That is not Pyth’s SOL/USD price.',
+      priceStale: 'The SOL price is too old: try again in a few seconds.',
+      priceUncertain: 'The SOL price is too uncertain right now: try again shortly.',
     },
   },
 
@@ -1714,7 +1665,7 @@ const en = {
         program:
           '{name}, a Solana program that sells the tickets, holds each day’s pot and pays the winner. This site uses the program at {address} on Solana {cluster}. Anyone can use it directly, without this site.',
         programName: 'The program',
-        site: '{name}, which shows the program’s public data and helps you send transactions from your own wallet. It never holds your keys or your SOL.',
+        site: '{name}, which shows the program’s public data and helps you send transactions from your own wallet, or from the key your wallet lets it keep in your browser to play your chips. Our servers never hold your keys or your SOL.',
         siteName: 'This site',
       },
       documents: {
@@ -1747,8 +1698,8 @@ const en = {
       },
       money: {
         title: 'Test SOL and real SOL',
-        test: 'This site runs on {cluster}. Tickets cost test SOL, which is free from a faucet and has no value: it cannot be exchanged for real money, and neither can anything you win with it.',
-        real: 'This site runs on {cluster}. Tickets cost real SOL, and pots are paid in real SOL.',
+        test: 'This site runs on {cluster}. Chips cost test SOL, which is free from a faucet and has no value: it cannot be exchanged for real money, and neither can chips or anything you win with them.',
+        real: 'This site runs on {cluster}. Chips cost real SOL and sell back for real SOL.',
       },
       rounds: {
         title: 'How a round works',
@@ -1758,16 +1709,16 @@ const en = {
           'A ticket is one number, from 0 to the highest number set in the program’s configuration, or from 0 to 99 on the roulette. Each number can be held by one ticket per round.',
         price:
           'Each game has its own ticket price and house fee. They are copied, with the highest number, when a round opens, and stay fixed for that round. The fee can never be more than 20% of the pot. When you buy, you never pay more than the price you were shown.',
-        pot: 'Every ticket’s price goes into the round’s pot, held by the round’s own account on Solana. In the lotteries, a random number from 0 to the highest number is drawn and the ticket closest to it wins; a tie goes to the lower number. On the roulette, players stake the amounts they choose on the numbers 0 to 99, and several players can bet on the same number; a random number from 0 to 99 is drawn and the number with a bet closest to it around the wheel wins, where 99 is next to 0; a tie goes to the number before the drawn one. On the winning number the highest stake wins, and equal highest stakes share the prize equally. In Guess the number, new guesses are checked in batches: a batch holds the number with odds of its guesses over the numbers not tried yet, the same odds as for a number hidden when the round opened.',
-        draw: 'Once a lottery round has ended, or as soon as new guesses wait for a check, anyone can close the round, draw it and pay it. The winning ticket’s owner receives 80% of the pot, the house fee goes to the treasury, and the rest stays in the program for the game’s next round to be drawn. On the roulette, the winners receive 50% of the round’s bets, the house fee goes to the treasury, and the rest goes to the roulette’s weekly pot, held by the program. On Saturdays and Sundays (UTC), each roulette draw hits the weekly pot with one chance in the number of minutes left in the weekend, that round’s minute included; the winners of a round that hits it also receive 90% of the weekly pot, and 10% stays in it.',
-        rent: 'A ticket account also holds a small rent deposit, which you get back by closing the ticket once its round is paid. The first ticket of a round also pays the rent of the round’s account, which stays on Solana as the round’s public record. On the roulette, a player’s bet account holds a rent deposit that is returned to the player once the round is drawn; the weekly pot pays the rent of the round’s account when it holds enough (otherwise the round’s first player pays it, and it is not returned), and once the round is paid, its account can be closed an hour after it ends, its rent going to the weekly pot. In the lotteries, each ticket also pays the rent of the 4 bytes its number takes in that account, which is not returned to the buyer.',
+        pot: 'Every ticket’s price goes into the round’s pot, counted in chips in the round’s own account on Solana. In the lotteries, a random number from 0 to the highest number is drawn and the ticket closest to it wins; a tie goes to the lower number. On the roulette, players stake the amounts they choose on the numbers 0 to 99, and several players can bet on the same number; a random number from 0 to 99 is drawn and the number with a bet closest to it around the wheel wins, where 99 is next to 0; a tie goes to the number before the drawn one. On the winning number the highest stake wins, and equal highest stakes share the prize equally. In Guess the number, new guesses are checked in batches: a batch holds the number with odds of its guesses over the numbers not tried yet, the same odds as for a number hidden when the round opened.',
+        draw: 'Once a lottery round has ended, or as soon as new guesses wait for a check, anyone can close the round, draw it and pay it. The winning ticket’s owner receives 80% of the pot, the house keeps its fee, and the rest stays in the program for the game’s next round to be drawn. On the roulette, the winners receive 50% of the round’s bets, the house keeps its fee, and the rest goes to the roulette’s weekly pot, held by the program. On Saturdays and Sundays (UTC), each roulette draw hits the weekly pot with one chance in the number of minutes left in the weekend, that round’s minute included; the winners of a round that hits it also receive 90% of the weekly pot, and 10% stays in it.',
+        rent: 'The cashier gets the rent of the games’ accounts back when they close: tickets and bets once their round is paid, a roulette round an hour after it ends. A lottery round’s account stays on Solana for good, as the round’s public record.',
         queens:
-          'Queens is played between two players, not in rounds. Both stake the same entry, held by the match’s own account on Solana. The program deals each player a king, one to three queens and a wildcard from a block hash nobody knows when the second player joins, checks every move and both clocks, and pays: the winner receives both entries minus the house fee, and a draw returns each entry with no fee. A player whose clock runs out loses, unless the other player has no queen, rook or pawn left, which is a draw. A match nobody joined returns its entry to the player who opened it.',
+          'Queens is played between two players, not in rounds. Both stake the same entry in chips, held by the match’s own account on Solana. The program deals each player a king, one to three queens and a wildcard from a block hash nobody knows when the second player joins, checks every move and both clocks, and pays: the winner receives both entries minus the house fee, and a draw returns each entry with no fee. A player whose clock runs out loses, unless the other player has no queen, rook or pawn left, which is a draw. A match nobody joined returns its entry to the player who opened it.',
       },
       wallet: {
         title: 'Your wallet and transactions',
-        own: 'You play with your own wallet. We never hold your keys, your SOL or your tickets, and we cannot move them.',
-        sign: 'You sign every transaction yourself, and you pay Solana’s network fees. Confirmed transactions are final: we cannot cancel, reverse or refund them.',
+        own: 'You play with your own wallet. We never hold your keys. Your chips are held by the program for your wallet: only your wallet can buy or sell them, and we cannot move them.',
+        sign: 'You sign every transaction yourself, or with the key your wallet lets your browser keep, and you pay Solana’s network fees. Confirmed transactions are final: we cannot cancel, reverse or refund them.',
         public:
           'A ticket’s number, its owner’s address and the country flag you choose for it are public on Solana for good. The {privacy} explains what that means.',
         keys: 'Keep your wallet’s keys safe. Nobody, including us, can recover them for you.',
@@ -1776,19 +1727,22 @@ const en = {
         title: 'What the operator can and cannot do',
         intro: 'The program’s configuration has an authority, which can:',
         price:
-          'change each game’s ticket price (at least ◎0.002) and house fee (at most 20%), effective from that game’s next round to open;',
+          'change each game’s ticket price (at least 10 chips) and house fee (at most 20%), effective from that game’s next round to open;',
         pause:
-          'pause and resume new rounds. A pause stops new rounds from opening: a round already on sale keeps selling until it ends, and every round can still be drawn and paid;',
+          'pause and resume new rounds and chest sales. A pause stops new rounds from opening and chests from selling: a round already on sale keeps selling until it ends, every round can still be drawn and paid, and chips can still be sold back;',
         other: 'change the treasury, the highest number, and the authority itself.',
         cannot:
-          'The program’s code does not let the authority, or anyone else, take a round’s pot or send it anywhere but to the winning ticket’s owner, the treasury’s fee and the game’s next round, take more than the fee, or charge a buyer more than the price they were shown.',
+          'The program’s code does not let the authority, or anyone else, take chips out of a round’s pot or credit them anywhere but to its winners, the house fee and the game’s next round or weekly pot, take more than the fee, move a player’s chips, or charge a buyer more than the price they were shown.',
         upgrade:
           'The program is upgradeable: whoever holds its upgrade authority could deploy different code, so you are trusting them until the program is made immutable or handed to a multisig. The source of every version is public, and a deployed program can be checked against it as the README’s “Verifiable builds” section explains.',
+
+        cashier:
+          'choose the chests on sale, and move SOL from the cashier to the treasury. Nothing on-chain limits this to the SOL the chips in play do not need, so selling chips back relies on the operator keeping the cashier funded;',
       },
       risks: {
         title: 'Risks',
         intro: 'By playing, you accept that:',
-        bugs: 'software can have bugs, including the program, the app and your wallet, and a bug could cost you your tickets or your SOL;',
+        bugs: 'software can have bugs, including the program, the app and your wallet, and a bug could cost you your chips or your SOL;',
         network:
           'Solana or the RPC endpoint the site uses can be slow, congested or down, and a transaction can fail or arrive after a round closes;',
         draw: 'the draw uses the hash of a Solana slot that nobody knows when a round closes or a batch of guesses is sealed. Players cannot predict it, but the validator that produces that slot could bias it, and whoever closes a round could hold back an unfavourable draw until that slot can no longer be read. It is not a verifiable randomness oracle;',
@@ -1815,6 +1769,17 @@ const en = {
         title: 'Contact',
         body: 'Questions about these terms: {email}.',
       },
+
+      chips: {
+        title: 'Chips',
+        value:
+          'Every game is played in chips, counted in an account the program keeps for your wallet. 100 chips are worth one US dollar: a chest is priced in dollars and paid in SOL at Pyth’s SOL/USD price, taken at the low end of its confidence range. The program refuses a price older than two minutes or less certain than 2%.',
+        bonus:
+          'The bigger chests come with bonus chips: 10% of the 1,000 chest, 20% of the 10,000, 30% of the 100,000, 40% of the 1,000,000 and 50% of the 10,000,000, which is on sale only when the operator opens it. Bonus chips are spent before your other chips on the roulette and in the lotteries, cannot be staked at the tables or in Queens, and cannot be sold. A pot holding bonus chips pays its winners bonus in the same proportion, rounded up.',
+        sell: 'You can sell chips back at any time, even while the games are paused, for SOL at Pyth’s price taken at the high end of its confidence range, less the cashier’s 10% fee, as long as the cashier holds enough SOL to pay.',
+        key: 'Your wallet can let a key kept in your browser play your chips for up to 30 days, so plays need no wallet prompt, and gives that key a little SOL for network fees. The key can only stake your chips in the games: buying and selling chips always takes your wallet.',
+        rent: 'Your first purchase pays the rent of the account that holds your chips. The cashier pays the rent of every other account the games open.',
+      },
     },
 
     privacy: {
@@ -1834,7 +1799,7 @@ const en = {
         number: 'the number you picked, the round and the time of purchase;',
         flag: 'the country flag you chose for the ticket, or none if you keep the 🏴‍☠️ Pirate flag.',
         ledger:
-          'When a round is drawn, its account also records the winner’s address, the winning number and its flag, and the payout. Solana is a public ledger: anyone can read this data, many people keep copies of it, and it stays there for good. Closing a ticket deletes its account and returns its rent, but the transactions that created and closed it remain in the ledger. Neither we nor anyone else can change or delete it.',
+          'When a round is drawn, its account also records the winner’s address, the winning number and its flag, and the payout. Your chips are counted in an account whose address comes from your wallet’s, so anyone can see how many you hold. Solana is a public ledger: anyone can read this data, many people keep copies of it, and it stays there for good. Closing a ticket deletes its account, but the transactions that created and closed it remain in the ledger. Neither we nor anyone else can change or delete it.',
         link: 'A wallet address is not your name, but it can be linked to you, for example through an exchange you used. Use a separate wallet if you want to keep your play apart from the rest of your activity.',
       },
       servers: {
@@ -1859,7 +1824,7 @@ const en = {
           'If you report a line of chat, our server keeps your wallet address with the line, its author’s address and the time, among the last 200 reports, for the operator to read.',
         price: 'The SOL price',
         priceBody:
-          'To show pots in dollars, our server fetches the SOL price from Coinbase, or from CoinGecko if Coinbase does not answer, and caches it for a minute. These requests come from our server and carry nothing about you.',
+          'To show your wallet’s SOL in dollars, our server fetches the SOL price from Coinbase, or from CoinGecko if Coinbase does not answer, and caches it for a minute. These requests come from our server and carry nothing about you. The cashier’s prices come from Pyth’s price account on Solana, which the app reads like the games.',
         push: 'Draw notifications',
         pushBody:
           'If you turn on notifications for a game, your browser gives our server a push subscription: an address at your browser’s push service (run by Google, Mozilla, Apple or Microsoft, depending on the browser) and the keys to encrypt messages for it. We store it with your language and the games you chose, and nothing else: no wallet address, no IP address. When a round of one of those games is won, our server sends the result, encrypted, through that push service, which delivers it to your browser under its own policy. Turning notifications off deletes the subscription, and we delete it too when the push service tells us it no longer exists.',
@@ -1882,7 +1847,7 @@ const en = {
       },
       browser: {
         title: 'What stays in your browser',
-        body: 'The app keeps a few settings in your browser’s local storage: your theme, your last wallet, your sign-in, your country choice, the sound setting, your language, the look of the Queens board and the players you muted. The {cookies} page lists them.',
+        body: 'The app keeps a few settings in your browser’s local storage: your theme, your last wallet, your sign-in, your country choice, the sound setting, your language, the look of the Queens board and the players you muted. The {cookies} page lists them. If you buy chips, the app also keeps a key in your browser’s IndexedDB that your wallet lets play your chips: the page can sign with it, never read it.',
         cache:
           'So that it opens without a connection, the app also keeps copies of the pages you visit and of its own files in your browser’s cache storage. Each new version of the site replaces them.',
       },
@@ -1923,7 +1888,7 @@ const en = {
         saved: 'Saved',
         wallet: 'Your wallet extension keeps its own data, under its maker’s policy.',
         cache:
-          'So that it opens without a connection, the app also keeps copies of the pages you visit and of its own files in your browser’s cache storage; each new version of the site replaces them. If you turn on draw notifications, your browser also keeps the push subscription until you turn them off. Clearing this site’s data removes all of it.',
+          'So that it opens without a connection, the app also keeps copies of the pages you visit and of its own files in your browser’s cache storage; each new version of the site replaces them. If you turn on draw notifications, your browser also keeps the push subscription until you turn them off. If you buy chips, it also keeps in IndexedDB the key your wallet lets play them. Clearing this site’s data removes all of it.',
       },
       keys: {
         theme: {
@@ -1978,8 +1943,8 @@ const en = {
       basics: {
         title: 'Before you play',
         age: 'S☉Lucky is for people aged 18 and over, where lotteries are legal.',
-        test: 'This site runs on Solana {cluster}: tickets cost test SOL, which is free and has no value. It is a good way to see how the game works without spending anything.',
-        real: 'This site runs on Solana Mainnet: tickets cost real SOL.',
+        test: 'This site runs on Solana {cluster}: chips cost test SOL, which is free and has no value. It is a good way to see how the game works without spending anything.',
+        real: 'This site runs on Solana Mainnet: chips cost real SOL.',
         fun: 'Play for fun, never to make money or to win back money you lost.',
       },
       odds: {
@@ -1991,7 +1956,7 @@ const en = {
       },
       final: {
         title: 'Tickets are final',
-        body: 'A ticket cannot be cancelled or refunded once it is bought. The only thing you get back is its small rent deposit, by closing the ticket after its round is paid.',
+        body: 'A ticket or a bet cannot be cancelled or refunded once it is placed. Chips can be sold back, but the cashier keeps 10%, and bonus chips cannot be sold.',
       },
       habits: {
         title: 'Keep it fun',
@@ -2016,6 +1981,53 @@ const en = {
         uk: 'United Kingdom.',
         emergency: 'If you or someone else is in immediate danger, call your local emergency number.',
       },
+    },
+  },
+
+  chips: {
+    n: '{n} chip | {n} chips',
+    noPrompt: 'Paid from your chips: no wallet prompt.',
+    buyMore: 'Buy chips',
+    get: 'Get chips',
+    open: 'Your chips: {chips}. Open the cashier',
+  },
+  cashier: {
+    kicker: 'S☉Lucky chips',
+    title: 'Cashier',
+    description: 'Buy chips with SOL, or sell them back.',
+    close: 'Close the cashier',
+    yours: 'Your chips',
+    chips: 'Chips',
+    bonus: 'Bonus',
+    bonusHint: 'Plays in the house games',
+    live: 'This browser plays your chips without a wallet prompt until {date}.',
+    notLive: 'Your next purchase or play lets this browser play your chips without a wallet prompt, for 30 days.',
+    connect: 'Connect a wallet to buy chips.',
+    sell: 'Sell chips',
+    sellAmount: 'Chips to sell',
+    sellable: 'You can sell {n}',
+    all: 'All',
+    sellNote: 'Paid in SOL at the high end of Pyth’s price range, less the cashier’s 10%. Bonus chips cannot be sold.',
+    sellFor: 'Sell {chips}',
+    chests: 'Chests',
+    price: '1 SOL = {usd} (Pyth)',
+    priceIssue: 'Pyth’s SOL price is too old or too uncertain to trade right now: try again in a moment.',
+    closed: 'The cashier is not open yet.',
+    off: '-{percent}%',
+    rare: 'Rare',
+    mix: '{chips} chips + {bonus} bonus',
+    buy: 'Buy',
+    buyChest: 'Buy a chest of {chips}',
+    buying: 'Buying {chips}',
+    bought: 'Bought {chips}.',
+    selling: 'Selling {chips}',
+    sold: 'Sold {chips}: the SOL is in your wallet.',
+    notes: {
+      value:
+        '100 chips are worth {usd}. Chests are priced in dollars and paid in SOL at Pyth’s SOL/USD price, taken at the low end of its range.',
+      bonus:
+        'A chest’s discount comes as bonus chips. Bonus plays on the roulette and in the lotteries, never at the tables, and cannot be sold. A pot holding bonus pays its winners bonus in the same proportion.',
+      first: 'Your first purchase also pays ◎{rent} of rent for the account that holds your chips.',
     },
   },
 };

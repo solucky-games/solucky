@@ -9,10 +9,10 @@ import { GAME_SLUGS } from '@solucky/client';
  * are beside it (LiveBar.vue, BetsPanel.vue).
  */
 const { t } = useI18n();
+const chipsText = useChipsText();
 const intl = useIntlLocale();
 const localePath = useLocalePath();
 const { kind, period, pot, prize, loading } = useLottery();
-const price = useSolPrice();
 
 const slug = computed(() => GAME_SLUGS[kind.value]);
 const potShown = useTween(() => Number(pot.value), 1_600);
@@ -60,15 +60,17 @@ watch(pot, (to, from) => {
     <div class="min-w-0 lg:shrink-0">
       <p class="kicker">{{ t('pot.title') }}</p>
       <div class="relative">
-        <p class="readout mt-1 text-3xl leading-none" dir="ltr">◎{{ formatSol(Math.round(potShown), 3) }}</p>
+        <p class="readout mt-1 text-3xl leading-none" dir="ltr">
+          <ChipsGlyph class="me-0.5" />{{ formatNumber(Math.round(potShown)) }}
+        </p>
         <span v-for="g in gains" :key="g.id" class="gain font-mono text-sm text-secondary" aria-hidden="true">
-          +◎{{ formatSol(g.amount, 3) }}
+          +<ChipsGlyph class="me-0.5" />{{ formatNumber(g.amount) }}
         </span>
       </div>
       <p class="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-xs">
-        <span class="font-mono text-toned tabular-nums">{{ formatUsd(pot, price, intl) }}</span>
+        <span class="font-mono text-toned tabular-nums">{{ formatChipsUsd(pot, intl) }}</span>
         <span class="text-dimmed" aria-hidden="true">·</span>
-        <span class="text-muted">{{ t('stage.winnerTakes', { prize: formatSol(prize, 3) }) }}</span>
+        <span class="text-muted">{{ t('stage.winnerTakes', { prize: chipsText(prize) }) }}</span>
       </p>
     </div>
 

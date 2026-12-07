@@ -24,6 +24,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ join: [side: 0 | 1]; deal: [] }>();
 const { t } = useI18n();
+const chipsText = useChipsText();
 const sound = useSound();
 
 const NAMES = ['baccarat.player', 'baccarat.banker'] as const;
@@ -129,7 +130,7 @@ const sides = computed(() =>
       seats: props.view.seats[side],
       joinable,
       label: joinable
-        ? t('baccarat.joinSide', { side: t(NAMES[side]), amount: formatSol(BigInt(props.view.entry)) })
+        ? t('baccarat.joinSide', { side: t(NAMES[side]), amount: chipsText(BigInt(props.view.entry)) })
         : undefined,
     };
   }),
@@ -149,10 +150,10 @@ const outcome = computed(() => {
 const result = computed(() => {
   if (!hand.value || !settled.value || mySide.value === null) return null;
   const { outcome: o, payout } = hand.value;
-  if (o === 'tie') return { tone: 'text-muted', text: t('baccarat.push', { amount: formatSol(BigInt(payout)) }) };
+  if (o === 'tie') return { tone: 'text-muted', text: t('baccarat.push', { amount: chipsText(BigInt(payout)) }) };
   return o === (mySide.value ? 'banker' : 'player')
-    ? { tone: 'text-success', text: t('baccarat.youWon', { amount: formatSol(BigInt(payout)) }) }
-    : { tone: 'text-muted', text: t('baccarat.youLost', { amount: formatSol(BigInt(props.view.entry)) }) };
+    ? { tone: 'text-success', text: t('baccarat.youWon', { amount: chipsText(BigInt(payout)) }) }
+    : { tone: 'text-muted', text: t('baccarat.youLost', { amount: chipsText(BigInt(props.view.entry)) }) };
 });
 const roundLabel = computed(() => {
   const n = Math.min(props.view.round + (hand.value ? 0 : 1), props.view.rounds || Infinity);
@@ -174,7 +175,7 @@ const phase = computed(() =>
       <div class="shoe" :class="{ busy: view.status === 'dealing' }" aria-hidden="true" />
 
       <p class="kicker text-[0.65rem] text-(--casino-ivory) opacity-80">
-        {{ roundLabel }} · {{ t('baccarat.entry', { amount: formatSol(BigInt(view.entry)) }) }}
+        {{ roundLabel }} · {{ t('baccarat.entry', { amount: chipsText(BigInt(view.entry)) }) }}
       </p>
 
       <div class="flex w-full flex-col items-stretch gap-3 @xl:flex-row @xl:gap-4">
@@ -270,7 +271,7 @@ const phase = computed(() =>
               <span v-for="n in chips" :key="n" class="chip" :style="{ '--n': n }" />
             </div>
             <span class="font-mono text-sm whitespace-nowrap text-(--casino-ivory)">{{
-              t('baccarat.pot', { amount: formatSol(pot) })
+              t('baccarat.pot', { amount: chipsText(pot) })
             }}</span>
           </div>
         </template>

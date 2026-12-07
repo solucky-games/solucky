@@ -1,18 +1,12 @@
 <script setup lang="ts">
-import type { Account } from '@solana/kit';
-import { type Bet, countryFromBytes, flagEmoji, GameKind, type Ticket } from '@solucky/client';
+import { countryFromBytes, flagEmoji, GameKind } from '@solucky/client';
 
 const { t } = useI18n();
+const chipsText = useChipsText();
 const { named } = useWho();
 const localePath = useLocalePath();
-const { kind, lottery, settled, pending, totals, busy, settle, reclaimable, reclaim, loading } = useLottery();
+const { kind, lottery, settled, pending, totals, busy, settle, loading } = useLottery();
 const { connected, address } = useWallet();
-
-const leftovers = ref<Account<Ticket | Bet>[]>([]);
-async function loadLeftovers() {
-  leftovers.value = connected.value ? await reclaimable().catch(() => []) : [];
-}
-watch([address, () => settled.value.length], loadLeftovers, { immediate: true });
 
 /** A round's name, short enough for the winners list: `26-10-21`, `10-21 14:00`, `#3`; the roulette's `14:05`. */
 function shortTitle(kind: number, period: number) {
@@ -24,11 +18,6 @@ function shortTitle(kind: number, period: number) {
 
 // The rounds counter counts up to its value.
 const roundsShown = useTween(() => totals.value.rounds, 1_400);
-
-async function reclaimAll() {
-  await reclaim(leftovers.value);
-  await loadLeftovers();
-}
 </script>
 
 <template>
@@ -57,8 +46,8 @@ async function reclaimAll() {
             :value="formatNumber(totals.tickets)"
           />
           <LotteryStat :label="t('stat.winners')" :value="totals.winners" />
-          <LotteryStat :label="t('stat.averagePot')" :value="`◎${formatSol(totals.averagePot, 2)}`" />
-          <LotteryStat :label="t('stat.biggestPot')" :value="`◎${formatSol(totals.biggestPot, 2)}`" />
+          <LotteryStat :label="t('stat.averagePot')" :value="chipsText(totals.averagePot)" />
+          <LotteryStat :label="t('stat.biggestPot')" :value="chipsText(totals.biggestPot)" />
         </div>
 
         <LotteryPotChart :rounds="settled" />
@@ -80,7 +69,9 @@ async function reclaimAll() {
               >
                 {{ roundTitle(round.data.kind, round.data.period) }}
               </ULink>
-              <span class="ms-2 font-mono text-muted tabular-nums">◎{{ formatSol(round.data.pot, 3) }}</span>
+              <span class="ms-2 font-mono text-muted tabular-nums"
+                ><ChipsGlyph class="me-0.5" />{{ formatNumber(round.data.pot) }}</span
+              >
               <div class="mt-1"><LotteryStatusBadge :status="round.data.status" :lottery="lottery" /></div>
             </div>
             <UButton
@@ -99,30 +90,6 @@ async function reclaimAll() {
             {{ t('history.anyone') }}
           </p>
         </div>
-
-        <UAlert
-          v-if="leftovers.length"
-          color="info"
-          variant="subtle"
-          icon="i-lucide-coins"
-          :title="
-            t(
-              kind === GameKind.Roulette ? 'history.rentBets' : 'history.rent',
-              {
-                n: leftovers.length,
-                sol: formatSol(
-                  leftovers.reduce((n, ticket) => n + ticket.lamports, 0n),
-                  4,
-                ),
-              },
-              leftovers.length,
-            )
-          "
-          :description="t('history.rentHint')"
-          :actions="[
-            { label: t('history.getBack'), color: 'info', variant: 'solid', loading: busy, onClick: reclaimAll },
-          ]"
-        />
 
         <div>
           <p class="kicker mb-3">{{ t('history.winners') }}</p>
@@ -148,7 +115,9 @@ async function reclaimAll() {
                   <span class="font-mono whitespace-nowrap text-muted" dir="ltr">{{
                     shortTitle(round.data.kind, round.data.period)
                   }}</span>
-                  <span class="truncate font-mono text-secondary">◎{{ formatSol(round.data.pot, 2) }}</span>
+                  <span class="truncate font-mono text-secondary"
+                    ><ChipsGlyph class="me-0.5" />{{ formatNumber(round.data.pot) }}</span
+                  >
                   <span class="truncate font-mono" dir="ltr">{{ named(round.data.winner) }}</span>
                   <span class="text-center">{{ flagEmoji(countryFromBytes(round.data.winnerCountry)) }}</span>
                   <span class="text-end font-mono whitespace-nowrap">{{ formatNumber(round.data.winningNumber) }}</span>

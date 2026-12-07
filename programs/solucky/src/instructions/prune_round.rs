@@ -1,27 +1,27 @@
 use anchor_lang::prelude::*;
 
 use crate::{
-    constants::{GAME_SEED, PRUNE_DELAY_SECONDS, ROULETTE, ROUND_SEED},
+    constants::{CASHIER_SEED, PRUNE_DELAY_SECONDS, ROULETTE, ROUND_SEED},
     error::SoluckyError,
     events::RoundPruned,
-    state::{Game, Round, RoundStatus},
+    state::{Cashier, Round, RoundStatus},
 };
 
 /// Anyone can close a settled roulette round an hour after it ends. A
-/// roulette round opens every minute; its rent, which the weekly pot paid for
-/// whoever opened it, goes back to the weekly pot instead of staying locked
-/// in an old record. Its bets can still be closed afterwards.
+/// roulette round opens every minute; its rent, which the cashier paid, goes
+/// back to the cashier instead of staying locked in an old record. Its bets
+/// can still be closed afterwards.
 #[derive(Accounts)]
 pub struct PruneRound<'info> {
     #[account(
         mut,
-        close = game,
+        close = cashier,
         seeds = [ROUND_SEED, &round.kind.to_le_bytes(), &round.period.to_le_bytes()],
         bump = round.bump
     )]
     pub round: Account<'info, Round>,
-    #[account(mut, seeds = [GAME_SEED, &round.kind.to_le_bytes()], bump = game.bump)]
-    pub game: Account<'info, Game>,
+    #[account(mut, seeds = [CASHIER_SEED], bump = cashier.bump)]
+    pub cashier: Account<'info, Cashier>,
 }
 
 pub fn handle_prune_round(ctx: Context<PruneRound>) -> Result<()> {
@@ -32,7 +32,6 @@ pub fn handle_prune_round(ctx: Context<PruneRound>) -> Result<()> {
         round.status == RoundStatus::Settled,
         SoluckyError::RoundNotSettled
     );
-    require!(round.fee_collected, SoluckyError::FeeNotCollected);
     // Roulette rounds always have an end.
     let ends_at = round.ends_at().ok_or(SoluckyError::NotPrunable)?;
     require!(
@@ -40,11 +39,8 @@ pub fn handle_prune_round(ctx: Context<PruneRound>) -> Result<()> {
         SoluckyError::PruneTooEarly
     );
 
-    // The pot was paid out, so the round holds its rent alone; `close` moves
-    // all of it to the game after this, which counts it in the weekly pot.
+    // The round holds its rent alone; `close` moves it to the cashier.
     let rent = round.get_lamports();
-    let game = &mut ctx.accounts.game;
-    game.carry = game.carry.checked_add(rent).ok_or(SoluckyError::Overflow)?;
 
     emit!(RoundPruned {
         kind: round.kind,

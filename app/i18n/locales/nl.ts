@@ -57,12 +57,12 @@ const nl: Dict = {
     blocked:
       'Meldingen zijn geblokkeerd voor deze site. Sta ze toe in de instellingen van je browser en probeer het opnieuw.',
     failed: 'Meldingen konden niet worden gewijzigd. Probeer het opnieuw.',
-    lottery: 'Ronde {round}: {drawn} is getrokken. Het dichtstbijzijnde lot, {winning}, wint ◎{prize}.',
-    guess: 'Ronde {round}: het getal was {winning}. De poging die het vond, wint ◎{prize}.',
+    lottery: 'Ronde {round}: {drawn} is getrokken. Het dichtstbijzijnde lot, {winning}, wint {prize} chips.',
+    guess: 'Ronde {round}: het getal was {winning}. De poging die het vond, wint {prize} chips.',
     tablesSignIn: 'Log eerst in met je wallet, zodat we weten welke tafels van jou zijn.',
     turn: 'Je bent aan zet.',
     start: 'Je tafel begint: de eerste hand wordt gedeeld.',
-    won: 'De tafel is afgelopen: ◎{prize} staat in je wallet.',
+    won: 'De tafel is afgelopen: je hebt {prize} chips gewonnen.',
     tablesOn: 'Breng me op de hoogte van mijn tafels en partijen',
     tablesOff: 'Meldingen van mijn tafels en partijen uitzetten',
     tablesEnabledHint:
@@ -81,8 +81,8 @@ const nl: Dict = {
     label: 'Netwerk',
     test: 'Testnet',
     main: 'Mainnet',
-    testHere: 'Solana {cluster}: loten kosten test-SOL zonder echte waarde',
-    mainHere: 'Solana Mainnet: loten kosten echte SOL',
+    testHere: 'Solana {cluster}: chips kosten test-SOL zonder echte waarde',
+    mainHere: 'Solana Mainnet: chips kosten echte SOL',
     goTest: 'Speel met gratis test-SOL',
     goMain: 'Speel met echte SOL op Solana Mainnet',
     soon: 'Binnenkort',
@@ -109,7 +109,7 @@ const nl: Dict = {
   },
 
   home: {
-    lead: 'Een roulette die elke minuut draait, elke dag een trekking, elk uur een trekking, en een verborgen getal om op te sporen. Loterijwinnaars krijgen 80% van de pot, en de rest schuift door naar de volgende ronde; de roulette betaalt de helft van de inzetten van elke ronde uit en vult een weekpot. Elk lot, elke lamport en elke trekking staat op Solana, waar iedereen het kan controleren.',
+    lead: 'Een roulette die elke minuut draait, elke dag een trekking, elk uur een trekking, en een verborgen getal om op te sporen. Loterijwinnaars krijgen 80% van de pot, en de rest schuift door naar de volgende ronde; de roulette betaalt de helft van de inzetten van elke ronde uit en vult een weekpot. Elke chip, elk lot en elke trekking staat op Solana, waar iedereen het kan controleren.',
     playNow: 'Nu spelen',
     howItWorks: 'Zo werkt het',
 
@@ -126,7 +126,7 @@ const nl: Dict = {
         locked: {
           title: 'De pot zit vast in het programma',
           description:
-            'Het geld van loten en inzetten gaat rechtstreeks naar het account van de ronde. Het programma betaalt er alleen de winnaars hun deel van uit (80% in de loterijen, 50% bij de roulette), de commissie aan de treasury en de rest aan de volgende ronde van het spel of, bij de roulette, aan de weekpot ervan. De beheerder kan het niet opnemen.',
+            'Ingezette chips gaan naar de pot van de ronde, geteld in het eigen account van de ronde. Het programma betaalt er alleen de winnaars hun deel van uit (80% in de loterijen, 50% bij de roulette), houdt de huiscommissie in en zet de rest in de volgende ronde van het spel of, bij de roulette, in de weekpot ervan. Niemand kan chips uit een pot halen.',
         },
         draw: {
           title: 'Een trekking die niemand kan voorspellen',
@@ -177,7 +177,7 @@ const nl: Dict = {
         },
         roulette: {
           q: 'Hoe werkt de roulette?',
-          a: 'Elke minuut (UTC) opent er een nieuwe ronde, op een rad met de getallen 0 tot 99 op volgorde, waarop 99 naast 0 ligt. Je kiest zelf hoeveel je op elk getal inzet; een inzet op een sectie of een kleur zet hetzelfde bedrag op elk getal dat erbij hoort, en meerdere spelers kunnen op hetzelfde getal inzetten. Enkele seconden na het einde van de minuut wordt er willekeurig een getal getrokken, en het getal met een inzet dat er rond het rad het dichtst bij ligt, wint; bij een gelijkspel wint het getal vóór het getrokken getal. Op het winnende getal krijgt de hoogste inzet 50% van de inzetten van de ronde, en gelijke hoogste inzetten delen dat. De huiscommissie gaat van de andere helft af, en wat overblijft, gaat naar de weekpot. Op zaterdag en zondag (UTC) heeft elke trekking één kans op het aantal minuten dat het weekend nog telt om de weekpot te raken, dus de laatste ronde van zondag doet dat altijd: de winnaars van die ronde krijgen er ook 90% van, en 10% blijft staan voor de volgende week. Als de weekpot genoeg bevat, betaalt hij de rent van het account van de ronde voor de speler die de ronde opent; een uur na het einde van de ronde wordt dat account gesloten en gaat de rent ervan terug naar de weekpot.',
+          a: 'Elke minuut (UTC) opent er een nieuwe ronde, op een rad met de getallen 0 tot 99 op volgorde, waarop 99 naast 0 ligt. Je kiest zelf hoeveel je op elk getal inzet; een inzet op een sectie of een kleur zet hetzelfde bedrag op elk getal dat erbij hoort, en meerdere spelers kunnen op hetzelfde getal inzetten. Enkele seconden na het einde van de minuut wordt er willekeurig een getal getrokken, en het getal met een inzet dat er rond het rad het dichtst bij ligt, wint; bij een gelijkspel wint het getal vóór het getrokken getal. Op het winnende getal krijgt de hoogste inzet 50% van de inzetten van de ronde, en gelijke hoogste inzetten delen dat. De huiscommissie gaat van de andere helft af, en wat overblijft, gaat naar de weekpot. Op zaterdag en zondag (UTC) heeft elke trekking één kans op het aantal minuten dat het weekend nog telt om de weekpot te raken, dus de laatste ronde van zondag doet dat altijd: de winnaars van die ronde krijgen er ook 90% van, en 10% blijft staan voor de volgende week. Een uur na het einde van de ronde wordt het account ervan gesloten.',
         },
         guess: {
           q: 'Hoe werkt Raad het getal?',
@@ -185,12 +185,12 @@ const nl: Dict = {
         },
         real: {
           q: 'Is dit echt geld?',
-          a: 'Ja. Deze site draait op Solana Mainnet: loten kosten echte SOL, en prijzen worden in echte SOL uitbetaald. Wil je de spellen eerst proberen met gratis test-SOL, kies dan het testnetwerk in het instellingenmenu. Speel alleen met geld dat je kunt missen, en alleen waar online loterijen voor jou legaal zijn.',
+          a: 'Ja. Deze site draait op Solana Mainnet: chips koop je met echte SOL en verkoop je terug voor echte SOL. Wil je de spellen eerst proberen met gratis test-SOL, kies dan het testnetwerk in het instellingenmenu. Speel alleen met geld dat je kunt missen, en alleen waar online loterijen voor jou legaal zijn.',
           test: 'Nee. Deze site draait op Solana {cluster}, waar SOL gratis testgeld uit de faucet is zonder waarde, dus je kunt de spellen leren kennen zonder iets uit te geven. Dezelfde spellen draaien met echte SOL op Solana Mainnet: kies het in het instellingenmenu.',
         },
         price: {
           q: 'Wat kost een lot?',
-          a: 'De prijs van elk spel wordt on-chain vastgesteld en staat op de pagina “Spelen” van dat spel; bij de roulette is dat de minimale inzet, en je kiest zelf je inzetten daarboven. Naast de prijs houdt een lotaccount een kleine borg voor rent vast, die je terugkrijgt door het lot te sluiten zodra de ronde is uitbetaald; de borg van een roulette-inzet krijg je terug zodra de ronde ervan is getrokken. Het eerste lot van een ronde betaalt ook de rent van het account van de ronde, dat on-chain blijft als openbare registratie ervan; bij de roulette betaalt de weekpot die rent als hij genoeg bevat, en wordt het account een uur na het einde van de ronde gesloten. In de loterijen betaalt elk lot ook voor de 4 bytes die zijn getal daarin inneemt.',
+          a: 'De prijs van elk spel wordt on-chain in chips vastgesteld en staat op de pagina “Spelen” van dat spel; bij de roulette is dat de minimale inzet, en je kiest zelf je inzetten daarboven. Chips koop je met SOL bij de kassa: 100 chips zijn één Amerikaanse dollar waard tegen de SOL/USD-koers van Pyth, en de grotere kisten geven er bonuschips bij, die op de roulette en in de loterijen spelen maar niet verkocht kunnen worden. Chips terugverkopen kost 10%. De kassa betaalt de rent van de accounts die de spellen openen; je eerste aankoop betaalt de rent van het account dat je chips bevat.',
         },
         odds: {
           q: 'Hoe wordt mijn kans berekend?',
@@ -219,7 +219,7 @@ const nl: Dict = {
     split: {
       title: 'van elke pot gaat naar de winnaar',
       rouletteTitle: 'van de inzetten van elke ronde gaat naar de winnaars',
-      lead: 'Het programma betaalt het uit aan de eigenaar van het winnende lot zodra de ronde is afgewikkeld. De huiscommissie gaat van de overige {rest} af, en wat overblijft schuift door naar de volgende ronde van het spel.',
+      lead: 'Het programma schrijft het in chips bij voor de eigenaar van het winnende lot zodra de ronde is afgewikkeld. De huiscommissie gaat van de overige {rest} af, en wat overblijft schuift door naar de volgende ronde van het spel.',
       rouletteLead:
         'Het programma betaalt het uit aan de hoogste inzet op het winnende getal, verdeeld over gelijke hoogste inzetten, zodra de ronde is afgewikkeld. De huiscommissie gaat van de overige {rest} af, en wat overblijft gaat naar de weekpot.',
       winner: 'Winnaar',
@@ -398,7 +398,7 @@ const nl: Dict = {
         pot: {
           title: 'De weekpot groeit',
           description:
-            'Elke inzet gaat naar de pot van de ronde. De helft daarvan is voor de winnaars; de andere helft, min de huiscommissie, gaat naar de weekpot. Als die pot genoeg bevat, betaalt hij ook de rent van het account van de ronde voor wie de ronde opent.',
+            'Elke inzet gaat naar de pot van de ronde. De helft daarvan is voor de winnaars; de andere helft, min de huiscommissie, gaat naar de weekpot.',
           when: 'De hele minuut',
         },
         win: {
@@ -458,7 +458,7 @@ const nl: Dict = {
   play: {
     description:
       'Kies een getal in de dagelijkse loterij of de uurloterij, of spoor het verborgen getal op, en zie de pot live groeien op Solana.',
-    testMoney: 'Je speelt op Solana {cluster}: loten kosten test-SOL zonder echte waarde.',
+    testMoney: 'Je speelt op Solana {cluster}: chips kosten test-SOL zonder echte waarde.',
     localFunds: 'Richt je wallet op {url} en vul hem daarna met: {command}',
     phantomFunds:
       'In Phantom: Settings → Developer Settings → Testnet Mode inschakelen → {cluster} kiezen. Haal daarna gratis test-SOL uit de faucet.',
@@ -482,17 +482,15 @@ const nl: Dict = {
     searchCountry: 'Zoek een land',
     notSetUp: 'Dit spel is op dit netwerk nog niet ingesteld.',
     paused: 'De verkoop van loten is gepauzeerd.',
-    buy: 'Koop {number} voor ◎{price}',
+    buy: 'Koop {number} voor {price}',
     takenToday: '{number} is bezet',
     outOfRange: 'Getal buiten bereik',
-    notEnough: 'Niet genoeg SOL',
     loading: 'Ronde laden…',
     unavailable: 'Ronde niet beschikbaar',
     closing: 'Deze ronde sluit zo',
     over: 'Deze ronde is voorbij',
     full: 'Deze ronde is vol',
     keys: 'Typ met 0–9, ⌫ wist, Enter koopt.',
-    rent: 'Een lot houdt ook ◎{rent} aan rent voor zijn account vast, die je na de trekking terugkrijgt.',
     best: 'Beste plek',
     bestHint: 'Kiest het vrije getal met het grootste deel van de trekking op dit moment',
     share: 'Winkans met {number}',
@@ -521,61 +519,17 @@ const nl: Dict = {
     shareHint: 'Hun deel van de lijn op dit moment. Loten die later dichtbij worden gekocht, verkleinen dat.',
     chance: 'Kans dat een van deze het getal is',
     none: 'Geen vrij getal om te kopen',
-    buy: 'Koop {n} lot voor ◎{price} | Koop {n} loten voor ◎{price}',
-    viaQuick: 'Snel kopen betaalt: geen verzoek in je wallet.',
+    buy: 'Koop {n} lot voor {price} | Koop {n} loten voor {price}',
     viaWallet: '{n} transactie, met één goedkeuring in je wallet. | {n} transacties, met één goedkeuring in je wallet.',
-    total: 'In totaal ongeveer ◎{sol}, inclusief rent en kosten.',
     buying: 'Aankoop van {n} lot | Aankoop van {n} loten',
     bought: '{n} lot gekocht | {n} loten gekocht',
     boughtSome: '{n} van {count} loten gekocht: iemand was je voor bij de andere getallen',
-    oneApproval:
-      'Keur {n} transactie in één keer goed in je wallet. | Keur {n} transacties in één keer goed in je wallet.',
-  },
-
-  quick: {
-    title: 'Snel kopen',
-    statusOff: 'loten kopen zonder telkens een verzoek in je wallet',
-    statusOn: 'aan · nog ◎{sol} · eindigt {when}',
-    statusLow: 'aan · nog ◎{sol} · voeg geld toe om de netwerkkosten aan te vullen',
-    statusEnded: 'afgelopen · nog ◎{sol} terug te halen',
-    statusElsewhere: 'aan in een andere browser · nog ◎{sol}',
-    setUp: 'Instellen',
-    manage: 'Beheren',
-    explain:
-      'Keur één keer goed en stel een budget in. Deze browser bewaart dan een sleutel die uit dat budget loten voor je wallet koopt, zonder verzoek in je wallet. De loten en een eventuele prijs zijn van jou.',
-    safety:
-      'Het programma laat de sleutel het budget alleen uitgeven aan loten voor je wallet. Iedereen die deze browser gebruikt, kan het zo uitgeven, dus houd het budget klein. Als je snel kopen uitzet, gaat wat over is terug naar je wallet.',
-    budget: 'Budget (SOL)',
-    tickets: 'Tot {n} lot | Tot {n} loten',
-    lasts: 'Eindigt na',
-    days: '{n} dag | {n} dagen',
-    float:
-      'De sleutel krijgt ook ◎{sol} voor netwerkkosten, en de sessie houdt een beetje rent vast. Beide krijg je terug als je snel kopen uitzet.',
-    turnOn: 'Aanzetten met ◎{sol}',
-    useHere: 'In deze browser gebruiken',
-    elsewhereHint:
-      'Snel kopen staat aan voor een sleutel in een andere browser. Verplaats het hierheen met één goedkeuring in je wallet, of zet het uit om het budget terug te krijgen.',
-    add: 'Toevoegen aan het budget (SOL)',
-    addButton: '◎{sol} toevoegen',
-    renew: 'Verlengen',
-    turnOff: 'Uitzetten',
-    turnOffReturn: 'Uitzetten en ◎{sol} terugkrijgen',
-    returnFloat: '◎{sol} voor netwerkkosten terughalen uit deze browser',
-    unsupported: 'Deze browser kan geen sleutel voor snel kopen bewaren.',
-    opening: 'Snel kopen aanzetten',
-    funding: '◎{sol} toevoegen aan snel kopen',
-    on: 'Snel kopen staat aan',
-    closing: 'Snel kopen uitzetten',
-    off: 'Snel kopen staat uit. Alles is teruggegaan naar je wallet.',
-    returning: 'Terughalen van het geld voor netwerkkosten',
-    returned: 'Het geld voor netwerkkosten staat weer in je wallet',
-    noPrompt: 'Snel kopen ondertekent: geen verzoek in je wallet.',
   },
 
   /** The left panel of the play page: today's pot and tickets. */
   pot: {
     title: 'SOLPOT',
-    carried: 'Inclusief ◎{carry} doorgeschoven uit de vorige ronde',
+    carried: 'Inclusief {carry} doorgeschoven uit de vorige ronde',
     split: '80% naar de winnaar · {fee} huiscommissie · de rest naar de volgende ronde',
     splitRoulette: '50% naar de winnaars · {fee} huiscommissie · de rest naar de weekpot',
     inPlay: 'Getallen in het spel',
@@ -600,19 +554,19 @@ const nl: Dict = {
       name: 'Poker',
       short: 'Poker',
       description:
-        'Toernooitafels Texas Hold’em op Solana: open er een met je eigen buy-in, blinds en prijzen, of neem plaats aan een tafel. De winnaars worden in hun wallet uitbetaald.',
+        'Toernooitafels Texas Hold’em op Solana: open er een met je eigen buy-in, blinds en prijzen, of neem plaats aan een tafel. De winnaars worden in chips uitbetaald.',
     },
     blackjack: {
       name: 'Blackjack',
       short: 'Blackjack',
       description:
-        'Blackjack tussen twee kanten van 1 tot 3 spelers, live: open een tafel of neem een stoel voor de inleg in SOL, en de kant die haar handen wint, krijgt de pot. Iedereen kan meekijken.',
+        'Blackjack tussen twee kanten van 1 tot 3 spelers, live: open een tafel of neem een stoel voor de inleg in chips, en de kant die haar handen wint, krijgt de pot. Iedereen kan meekijken.',
     },
     baccarat: {
       name: 'Baccarat',
       short: 'Baccarat',
       description:
-        'Baccarat aan live tafels met 1 tot 4 stoelen per kant: betaal de inleg van een tafel in SOL om bij de Speler of de Bank aan te schuiven, een slot dat niemand kan kennen deelt de kaarten, en de winnende kant deelt de pot. Iedereen kan meekijken.',
+        'Baccarat aan live tafels met 1 tot 4 stoelen per kant: betaal de inleg van een tafel in chips om bij de Speler of de Bank aan te schuiven, een slot dat niemand kan kennen deelt de kaarten, en de winnende kant deelt de pot. Iedereen kan meekijken.',
     },
     queens: {
       name: 'Queens',
@@ -671,28 +625,28 @@ const nl: Dict = {
     last: 'Laatste draai',
     landed: 'Het balletje stopte op {number}',
     closestWins:
-      'Dichtstbijzijnde inzet: {number}. De hoogste inzet erop wint ◎{prize} | Dichtstbijzijnde inzet: {number}. {n} hoogste inzetten winnen elk ◎{prize}',
-    weeklyWon: 'Inclusief ◎{amount} uit de weekpot',
-    paid: 'Uitbetaald naar je wallet.',
-    paying: 'Wordt naar je wallet uitbetaald zodra de ronde is afgewikkeld.',
+      'Dichtstbijzijnde inzet: {number}. De hoogste inzet erop wint {prize} | Dichtstbijzijnde inzet: {number}. {n} hoogste inzetten winnen elk {prize}',
+    weeklyWon: 'Inclusief {amount} uit de weekpot',
+    paid: 'Bij je chips gezet.',
+    paying: 'Wordt bij je chips gezet zodra de ronde is afgewikkeld.',
     table: 'Roulettetafel, getallen 0 tot {max}',
     free: '{number}, geen inzetten',
-    taken: '{number}, hoogste inzet ◎{stake} van {who}',
-    mine: '{number}, jouw ◎{stake} ligt voor',
-    tied: '{number}, jouw ◎{stake} deelt de leiding',
-    outbid: '{number}, jouw ◎{mine} ligt achter op ◎{stake}',
-    selected: '{number}, ◎{stake} bij je fiches',
+    taken: '{number}, hoogste inzet {stake} van {who}',
+    mine: '{number}, je ligt voor met {stake}',
+    tied: '{number}, je deelt de leiding met {stake}',
+    outbid: '{number}, je ligt achter met {mine} tegen {stake}',
+    selected: '{number}, {stake} om in te zetten',
     tapHint: 'Kies een fiche en tik dan op de tafel.',
     hint: 'Kies een fiche en tik dan op getallen, een sectie of een kleur: elke tik legt het fiche op elk getal dat erbij hoort. Het getal met een inzet dat rond het rad het dichtst bij het balletje ligt, wint. Daarop krijgt de hoogste inzet de prijs, en gelijke hoogste inzetten delen die.',
-    place: 'Zet ◎{price} in',
-    minimum: 'Minimale inzet: ◎{price}',
+    place: 'Zet {price} in',
+    minimum: 'Minimale inzet: {price}',
     tooMany: 'Te veel verschillende inzetten: gebruik minder fichewaarden',
-    placing: '◎{amount} inzetten bij de roulette',
-    placed: 'Je ◎{amount} ligt op tafel.',
+    placing: '{amount} inzetten bij de roulette',
+    placed: 'Inzet geplaatst: {amount}.',
     clear: 'Wissen',
     undo: 'Ongedaan maken',
     lost: 'Dichtstbijzijnde inzet: {number}, niet de jouwe. Je kans was {chance}.',
-    takes: 'Dichtstbijzijnde inzet: {number}. {who} wint ◎{prize}',
+    takes: 'Dichtstbijzijnde inzet: {number}. {who} wint {prize}',
     repeat: 'Laatste inzet herhalen',
     double: 'Verdubbelen',
     best: 'Beste plek',
@@ -702,9 +656,8 @@ const nl: Dict = {
       'Elk getal krijgt de kleur van de inzet die wint als de bal daar stopt: goud als die van jou is, ivoor als die van een andere speler is.',
     watch: 'Bekijk de draai',
     chips: 'Fiche',
-    chip: 'Fiche van ◎{amount}',
-    custom: 'Ander bedrag (SOL)',
-    deposit: 'Inclusief een borg van ◎{rent} voor je inzet, die je na de trekking terugkrijgt.',
+    chip: 'Fiche van {amount}',
+    custom: 'Ander bedrag (chips)',
     leading: 'Voorop',
     sharing: 'Gedeelde leiding',
     behind: 'Achter',
@@ -736,8 +689,8 @@ const nl: Dict = {
       grows:
         'De helft van elke ronde, min de huiscommissie, gaat erin. Een trekking op zaterdag of zondag (UTC) betaalt er 90% van uit.',
       opens: 'Het weekend begint over',
-      live: 'Deze ronde: 1 kans op {n} om ◎{prize} extra uit te betalen',
-      sure: 'De laatste ronde van het weekend: de winnaars krijgen ◎{prize} extra',
+      live: 'Deze ronde: 1 kans op {n} om {prize} extra uit te betalen',
+      sure: 'De laatste ronde van het weekend: de winnaars krijgen {prize} extra',
       split: '90% naar de winnaars van die ronde · 10% blijft staan voor volgende week',
     },
   },
@@ -767,7 +720,7 @@ const nl: Dict = {
     table: 'Pokertafel, Texas Hold’em',
     tag: 'Texas Hold’em · toernooitafels',
     intro:
-      'Open een tafel met je eigen voorwaarden, of neem plaats aan een tafel. Chips koop je met SOL; de verkochte chips zijn de prijs, die naar de wallets van de winnaars gaat als de tafel afgelopen is.',
+      'Open een tafel met je eigen voorwaarden, of neem plaats aan een tafel. De buy-ins zijn de prijs, die in chips naar de winnaars gaat als de tafel afgelopen is.',
     you: 'Jij',
     dealer: 'Dealer',
     board: 'Gemeenschappelijke kaarten',
@@ -815,7 +768,7 @@ const nl: Dict = {
     },
     over: 'De tafel is afgelopen',
     place: '{n}. {name}',
-    paying: 'De prijzen zijn onderweg naar de wallets van de winnaars…',
+    paying: 'De prijzen zijn onderweg naar de winnaars…',
     back: 'Alle tafels',
     gone: 'Deze tafel is gesloten, of is nooit geopend.',
     loading: 'Tafel wordt gelezen…',
@@ -835,9 +788,9 @@ const nl: Dict = {
       empty: 'Nog geen tafels. Open de eerste.',
       open: 'Een tafel openen',
       players: '{n}/{seats} spelers',
-      buyIn: '◎{min} – ◎{max}',
-      buyInOne: '◎{min}',
-      prize: '◎{pot} aan verkochte chips',
+      buyIn: '{min} tot {max}',
+      buyInOne: '{min}',
+      prize: 'Prijs: {pot}',
       by: 'door {name}',
       statusOpen: 'Open',
       statusLate: 'Late instap',
@@ -846,11 +799,11 @@ const nl: Dict = {
     },
     terms: {
       title: 'Een tafel openen',
-      hint: 'Je voorwaarden liggen vast zodra de tafel opent. Je betaalt de rent van het account van de tafel en krijgt die terug als de tafel sluit.',
+      hint: 'Je voorwaarden liggen vast zodra de tafel opent.',
       seats: 'Stoelen',
-      minBuy: 'Laagste buy-in (SOL)',
-      maxBuy: 'Hoogste buy-in (SOL)',
-      buyHint: 'Minstens ◎{min}. Eén chip is ◎0.0001 waard.',
+      minBuy: 'Laagste buy-in (chips)',
+      maxBuy: 'Hoogste buy-in (chips)',
+      buyHint: 'Minstens {min}.',
       smallBlind: 'Small blind (chips)',
       smallBlindHint: 'De big blind is het dubbele: {bb} chips.',
       level: 'Blinds verdubbelen om de (minuten)',
@@ -859,25 +812,21 @@ const nl: Dict = {
       lateHint:
         'Na de eerste hand kunnen spelers nog zo lang plaatsnemen of meer chips kopen. Daarna ligt een speler zonder chips eruit.',
       royalty: 'Jouw royalty',
-      royaltyHint:
-        '{percent}% van de verkochte chips gaat naar je wallet als de tafel wordt uitbetaald. Hoogstens 30%.',
+      royaltyHint: '{percent}% van de verkochte chips gaat naar jou als de tafel wordt uitbetaald. Hoogstens 30%.',
       winners: 'Betaalde plaatsen',
       share: 'Plaats {n} (%)',
       sum: 'De aandelen moeten samen 100% zijn, met het hoogste voor de eerste plaats.',
-      tooSmall:
-        'Met twee spelers op de laagste buy-in zou de laatste prijs te klein zijn om uit te betalen. Verhoog de buy-in of betaal minder plaatsen uit.',
       blindTooBig: 'De big blind mag niet hoger zijn dan de laagste buy-in.',
       split: 'Van de verkochte chips: {fee}% huis, {royalty}% jij, {prize}% prijzen.',
       submit: 'De tafel openen',
     },
     buy: {
       title: 'Chips kopen',
-      amount: 'Buy-in (SOL)',
-      range: 'Tussen ◎{min} en ◎{max}.',
-      gets: 'Je krijgt {chips} chips.',
+      amount: 'Buy-in (chips)',
+      range: 'Tussen {min} en {max}.',
       split: 'De verkochte chips zijn de prijs: {places}. Het huis houdt {fee}%, de maker van de tafel {royalty}%.',
       placeShare: 'plaats {n} {percent}%',
-      submit: 'Inkopen voor ◎{amount}',
+      submit: 'Inkopen voor {amount}',
       closed: 'Deze tafel verkoopt geen chips meer.',
     },
     chat: {
@@ -907,8 +856,8 @@ const nl: Dict = {
       bust: '{name} ligt eruit',
       blinds: 'De blinds zijn nu {sb}/{bb}',
       over: 'De tafel is afgelopen',
-      paid: '{name} wint ◎{amount}',
-      youPaid: 'Je hebt ◎{amount} gewonnen: het staat in je wallet',
+      paid: '{name} wint {amount}',
+      youPaid: 'Je hebt {amount} gewonnen',
       yourTurn: 'Je bent aan zet aan de pokertafel',
     },
     tx: {
@@ -919,7 +868,7 @@ const nl: Dict = {
       leaving: 'Tafel verlaten',
       left: 'Je bent weg, je buy-in is terug',
       cancelling: 'Tafel sluiten',
-      cancelled: 'Tafel gesloten, de rent is terug',
+      cancelled: 'Tafel gesloten',
     },
   },
 
@@ -938,13 +887,13 @@ const nl: Dict = {
     versus: '{a} tegen {b}',
     hand: 'Hand {n}',
     firstTo: 'Eerste tot {n}',
-    pot: 'Pot ◎{sol}',
-    entry: 'Inleg ◎{sol}',
+    pot: 'Pot {sol}',
+    entry: 'Inleg {sol}',
     stood: 'Past',
     bust: 'Boven 21',
     empty: 'Vrije stoel',
     sit: 'Plaatsnemen',
-    sitAt: 'Plaatsnemen op stoel {n} voor ◎{sol}',
+    sitAt: 'Plaatsnemen op stoel {n} voor {sol}',
     waiting: 'Wachten op spelers: {n} van {seats}',
     starting: 'Elke stoel is bezet: er wordt gedeeld…',
     yourTurn: 'Jouw beurt',
@@ -953,7 +902,7 @@ const nl: Dict = {
     push: 'Gelijkspel: de hand wordt opnieuw gespeeld',
     over: '{side} wint de tafel',
     paying: 'De winnaars worden uitbetaald…',
-    paid: '◎{sol} voor elke winnaar',
+    paid: '{sol} voor elke winnaar',
     hit: 'Kaart',
     stand: 'Passen',
     rematch: 'Revanche',
@@ -995,23 +944,23 @@ const nl: Dict = {
       title: 'Een tafel openen',
       challenge: '{name} uitdagen',
       hint: 'Je neemt de eerste stoel en betaalt daarmee de inleg. Tot de eerste hand kun je ermee weggaan.',
-      entry: 'Inleg (SOL)',
-      entryHint: 'Minimaal ◎{min}. Elke stoel betaalt de inleg.',
+      entry: 'Inleg (chips)',
+      entryHint: 'Minimaal {min}. Elke stoel betaalt de inleg.',
       format: 'Spelers',
       target: 'Handen om te winnen',
       split:
-        'Als elke stoel bezet is, is de pot ◎{pot}: ◎{each} voor elke winnaar aan jouw kant, ◎{other} aan de andere kant, ◎{creator} voor jou voor de tafel en ◎{house} voor het huis.',
-      submit: 'Openen en plaatsnemen voor ◎{sol}',
+        'Als elke stoel bezet is, is de pot {pot}: {each} voor elke winnaar aan jouw kant, {other} aan de andere kant, {creator} voor jou voor de tafel en {house} voor het huis.',
+      submit: 'Openen en plaatsnemen voor {sol}',
     },
     invite: {
-      toast: '{name} nodigt je uit aan een tafel: {format}, inleg ◎{sol}',
+      toast: '{name} nodigt je uit aan een tafel: {format}, inleg {sol}',
       join: 'De tafel bekijken',
       sent: 'Uitnodiging verstuurd naar {name}',
     },
     news: {
       sat: '{name} heeft plaatsgenomen',
       left: '{name} heeft de tafel verlaten',
-      youWon: 'Je hebt ◎{sol} gewonnen',
+      youWon: 'Je hebt {sol} gewonnen',
       yourTurn: 'Jouw beurt aan de blackjacktafel',
     },
     tx: {
@@ -1022,7 +971,7 @@ const nl: Dict = {
       leaving: 'De tafel verlaten',
       left: 'Je bent weg, je inleg is terug',
       cancelling: 'De tafel sluiten',
-      cancelled: 'Tafel gesloten, de rent is terug',
+      cancelled: 'Tafel gesloten',
     },
   },
 
@@ -1052,7 +1001,7 @@ const nl: Dict = {
     connect: 'Koppel een wallet om te spelen. Iedereen kan meekijken.',
     yours: 'Jouw partijen',
     modes: 'Kies een inzet en een klok',
-    mode: '◎{amount} · {minutes} min',
+    mode: '{amount} · {minutes} min',
     minutes: '{n} min elk',
     someoneWaits: 'Er wacht een speler',
     openOne: 'Partij openen',
@@ -1080,7 +1029,7 @@ const nl: Dict = {
     dealing: 'Aan het delen…',
     inPlay: 'Zet {n}',
     drawn: 'Remise',
-    wonBy: '{player} heeft ◎{amount} gewonnen',
+    wonBy: '{player} heeft {amount} gewonnen',
     reasons: {
       pending: 'Niet afgelopen',
       checkmate: 'Schaakmat',
@@ -1095,7 +1044,7 @@ const nl: Dict = {
     view3d: '3D-bord',
     viewFlat: 'Plat bord',
     gone: 'Hier is geen partij. Een partij sluit een uur na afloop, en een geannuleerde is meteen weg.',
-    stakes: '◎{amount} elk · ◎{pot} in de partij',
+    stakes: '{amount} elk · {pot} in de partij',
     startsIn: 'De klok start over {n} s',
     yourMove: 'Jij bent aan zet',
     theirMove: 'De ander is aan zet',
@@ -1111,10 +1060,10 @@ const nl: Dict = {
       wood: 'Hout',
       felt: 'Vilt',
     },
-    youWon: 'Je hebt ◎{amount} gewonnen',
-    youLost: 'Je hebt ◎{amount} verloren',
+    youWon: 'Je hebt {amount} gewonnen',
+    youLost: 'Je hebt {amount} verloren',
     cancel: 'Annuleren en de inzet terugnemen',
-    join: 'Meedoen voor ◎{amount}',
+    join: 'Meedoen voor {amount}',
     offerDraw: 'Remise aanbieden',
     acceptDraw: 'Remise aannemen',
     drawOffered: 'Remise aangeboden',
@@ -1147,8 +1096,8 @@ const nl: Dict = {
     natural: 'Natural',
     you: 'Jij',
     /** What a seat costs each hand. */
-    entry: '◎{amount} per stoel',
-    pot: 'Pot ◎{amount}',
+    entry: '{amount} per stoel',
+    pot: 'Pot {amount}',
     /** Which hand a table is at: of the hands it plays, or with no limit. */
     round: 'Hand {n} van {of}',
     roundOpen: 'Hand {n}',
@@ -1158,16 +1107,16 @@ const nl: Dict = {
     playerWins: 'Speler wint',
     bankerWins: 'Bank wint',
     tie: 'Gelijkspel',
-    youWon: 'Je hebt ◎{amount} gewonnen',
-    youLost: 'Je hebt ◎{amount} verloren',
-    push: 'Gelijkspel: je ◎{amount} is terug',
+    youWon: 'Je hebt {amount} gewonnen',
+    youLost: 'Je hebt {amount} verloren',
+    push: 'Gelijkspel: je krijgt {amount} terug',
     waiting: 'Wachten op spelers',
     dealing: 'De stoelen zijn betaald. De kaarten komen over een paar seconden.',
     deal: 'Kaarten delen',
     /** A player’s own card, face down, waiting to be turned. */
     tapToTurn: 'Tik op je kaart om hem om te draaien',
     /** A free seat’s button: the side and the entry. */
-    joinSide: 'Schuif aan bij {side} voor ◎{amount}',
+    joinSide: 'Schuif aan bij {side} voor {amount}',
     freeSeat: 'Vrije stoel',
     /** The creator’s button to deal before every seat is taken, and why it is not there yet. */
     start: 'Nu delen',
@@ -1201,8 +1150,8 @@ const nl: Dict = {
     /** The form of a new table. */
     terms: {
       title: 'Tafel openen',
-      entry: 'Inleg per stoel (SOL)',
-      minEntry: 'Minstens ◎{amount}',
+      entry: 'Inleg per stoel (chips)',
+      minEntry: 'Minstens {amount}',
       format: 'Stoelen: Speler tegen Bank',
       playerSeats: 'Stoelen van de Speler',
       bankerSeats: 'Stoelen van de Bank',
@@ -1213,7 +1162,7 @@ const nl: Dict = {
       seat: 'Jouw stoel',
       hostOnly: 'Alleen hosten',
       submit: 'Tafel openen',
-      submitFor: 'Openen en aanschuiven voor ◎{amount}',
+      submitFor: 'Openen en aanschuiven voor {amount}',
     },
     /** The signed-in players in the room. */
     people: {
@@ -1226,7 +1175,7 @@ const nl: Dict = {
     /** An invitation to a table, as a toast. */
     invite: {
       title: '{name} nodigt je uit aan een tafel',
-      terms: '{player} tegen {banker}, ◎{amount} per stoel',
+      terms: '{player} tegen {banker}, {amount} per stoel',
       go: 'Tafel bekijken',
     },
     /** The hands a table played, a bead each. */
@@ -1296,7 +1245,7 @@ const nl: Dict = {
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Ronde {round}',
-    winnerTakes: 'De winnaar krijgt ◎{prize}',
+    winnerTakes: 'De winnaar krijgt {prize}',
     lastDraw: 'Laatste trekking',
     closesIn: 'Sluit over',
   },
@@ -1313,8 +1262,8 @@ const nl: Dict = {
   reveal: {
     title: 'Ronde {round} is getrokken',
     number: 'Winnend getal',
-    youWon: 'Je hebt ◎{amount} gewonnen!',
-    winner: 'De winnaar krijgt ◎{amount}',
+    youWon: 'Je hebt {amount} gewonnen!',
+    winner: 'De winnaar krijgt {amount}',
     see: 'Bekijk de trekking',
     close: 'Sluiten',
   },
@@ -1330,10 +1279,6 @@ const nl: Dict = {
     settleDay: '{day} afwikkelen',
     anyone:
       'Iedereen kan een afgelopen ronde sluiten, trekken en uitbetalen. Het kost alleen netwerkkosten; het prijzengeld gaat altijd naar de winnaar.',
-    rent: '{n} oud lot houdt ◎{sol} aan rent vast | {n} oude loten houden ◎{sol} aan rent vast',
-    rentBets: '{n} oude inzet houdt ◎{sol} aan rent vast | {n} oude inzetten houden ◎{sol} aan rent vast',
-    rentHint: 'Sluit ze om die SOL terug te krijgen. De ronde houdt haar resultaten.',
-    getBack: 'Terughalen',
     winners: 'Winnaars',
     noWinners: 'Nog geen winnaars',
     firstDraw: 'De eerste winnaar verschijnt hier.',
@@ -1371,12 +1316,12 @@ const nl: Dict = {
     hereNow: '{n} nu hier',
     locked: '{who} legt {number} vast',
     lockedMany: '{who} legt {n} getallen vast',
-    potNow: 'De pot staat nu op ◎{pot} met {n} lot | De pot staat nu op ◎{pot} met {n} loten',
-    potBets: 'De pot staat nu op ◎{pot} met {n} inzet | De pot staat nu op ◎{pot} met {n} inzetten',
+    potNow: 'De pot staat nu op {pot} met {n} lot | De pot staat nu op {pot} met {n} loten',
+    potBets: 'De pot staat nu op {pot} met {n} inzet | De pot staat nu op {pot} met {n} inzetten',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} is ingelogd',
     signup: '{who} heeft zich net bij S☉Lucky aangesloten',
-    won: '{who} heeft ◎{amount} gewonnen',
+    won: '{who} heeft {amount} gewonnen',
     wonWith: '{game}, met getal {number}',
   },
 
@@ -1396,9 +1341,8 @@ const nl: Dict = {
     closing: 'Sluiten van {day}',
     drawing: 'Trekking van {day}',
     paying: 'Uitbetaling aan de winnaar van {day}',
-    paid: '◎{amount} uitbetaald aan de winnaar van {day}',
+    paid: '{amount} uitbetaald aan de winnaar van {day}',
     settleFailed: 'Kon {day} niet afwikkelen',
-    reclaiming: 'Terughalen van de rent van loten',
     slowSlot: 'Het cluster bereikt het trekkingsslot traag. Probeer het over een minuut opnieuw.',
     noWinner: 'Het winnende lot kon niet worden gevonden.',
   },
@@ -1467,7 +1411,7 @@ const nl: Dict = {
       'Dit is geen ronde van dit spel. Dagelijkse rondes heten YYYY-MM-DD, uurrondes YYYY-MM-DDTHH, rouletterondes YYYY-MM-DDTHH:MM, en rondes van Raad het getal heten naar hun nummer.',
     pruned: 'Deze ronde staat niet meer on-chain',
     prunedHint:
-      'Het account van een rouletteronde wordt een uur na het einde van de ronde gesloten, en de rent ervan gaat naar de weekpot; een ronde waarin niemand speelde, heeft er nooit een gehad. De trekking ervan blijft in de transactiegeschiedenis van het programma staan.',
+      'Het account van een rouletteronde wordt een uur na het einde van de ronde gesloten, en de rent ervan gaat terug naar de kassa; een ronde waarin niemand speelde, heeft er nooit een gehad. De trekking ervan blijft in de transactiegeschiedenis van het programma staan.',
     kicker: 'Ronde',
     nobody: 'Niemand speelde in deze ronde',
     beFirst: 'Koop in deze ronde als eerste een lot.',
@@ -1475,7 +1419,7 @@ const nl: Dict = {
     pot: 'Pot',
     usd: '{usd} tegen de koers van vandaag',
     winner: 'Winnaar',
-    won: '◎{payout} gewonnen · commissie ◎{fee}',
+    won: '{payout} gewonnen · commissie {fee}',
     unpaid: 'Nog niet uitbetaald',
     anyone: 'Iedereen kan deze ronde afronden. Het kost alleen netwerkkosten.',
     settle: 'Deze ronde afwikkelen',
@@ -1552,7 +1496,7 @@ const nl: Dict = {
     /** The program's own errors, in the order of programs/solucky/src/error.rs (codes 6000 and up). */
     program: {
       unauthorized: 'Alleen de authority kan dit doen.',
-      invalidTicketPrice: 'De lotprijs moet minstens 0,002 SOL zijn.',
+      invalidTicketPrice: 'De lotprijs moet minstens 10 chips zijn.',
       feeTooHigh: 'De commissie ligt boven het maximum van 20%.',
       invalidMaxNumber: 'Het hoogste getal moet groter zijn dan nul.',
       paused: 'De verkoop van loten is gepauzeerd.',
@@ -1572,7 +1516,6 @@ const nl: Dict = {
       roundNotSettled: 'De ronde is nog niet afgewikkeld.',
       overflow: 'Rekenkundige overloop.',
       priceChanged: 'De lotprijs is hoger dan de prijs die je hebt geaccepteerd.',
-      feeAlreadyCollected: 'De commissie van deze ronde is al geïnd.',
       roundFull: 'Deze ronde heeft alle loten verkocht die ze kan bevatten.',
       nothingToCheck: 'Er zijn geen nieuwe pogingen om te controleren.',
       batchSealed: 'De laatste pogingen worden gecontroleerd; probeer het over een paar seconden opnieuw.',
@@ -1580,12 +1523,11 @@ const nl: Dict = {
       ticketsMismatch: 'Geef één lotaccount per getal op, en minstens één getal.',
       wrongTicketAccount: 'Een lotaccount komt niet overeen met zijn getal.',
       allTaken: 'Alle getallen waren al bezet. Kies andere.',
-      notSessionKey: 'Deze sleutel kan niet uitgeven uit deze sessie voor snel kopen.',
-      sessionExpired: 'Snel kopen is afgelopen. Verleng het of zet het uit.',
-      sessionBudgetLow: 'Snel kopen heeft te weinig over voor deze loten. Voeg geld toe, of koop met je wallet.',
-      invalidSessionExpiry: 'Snel kopen moet in de toekomst eindigen, binnen 30 dagen.',
+      notSessionKey: 'De sleutel van deze browser kan niet met deze chips spelen: keur hem opnieuw goed met je wallet.',
+      sessionExpired:
+        'De toestemming van deze browser om met je chips te spelen is afgelopen: je wallet verlengt die bij je volgende inzet.',
+      invalidSessionExpiry: 'Een browser kan hoogstens 30 dagen met je chips spelen.',
       notPrunable: 'Alleen rouletterondes kunnen worden opgeruimd.',
-      feeNotCollected: 'De commissie van deze ronde is nog niet geïnd.',
       pruneTooEarly: 'Een ronde blijft na het einde ervan nog een uur on-chain.',
       invalidBet: 'Een inzet heeft getallen van 0 tot 99 nodig en een bedrag op elk getal.',
       betTooLow: 'De inzet ligt onder het minimum van de tafel.',
@@ -1619,6 +1561,14 @@ const nl: Dict = {
       matchNotOver: 'Deze partij is niet afgelopen.',
       matchNotSettled: 'Deze partij is nog niet uitbetaald.',
       matchCloseTooEarly: 'Een partij blijft na afloop nog een uur on-chain.',
+
+      notEnoughChips: 'Niet genoeg chips: koop er meer bij de kassa.',
+      wrongPurse: 'Deze chips zijn van een andere speler.',
+      cashierLow: 'De kassa kan dit nu niet uitbetalen. Probeer een kleiner bedrag, of probeer het later opnieuw.',
+      chestNotOnSale: 'Die kist is nu niet te koop.',
+      badPrice: 'Dat is niet de SOL/USD-koers van Pyth.',
+      priceStale: 'De SOL-koers is te oud: probeer het over een paar seconden opnieuw.',
+      priceUncertain: 'De SOL-koers is nu te onzeker: probeer het zo opnieuw.',
     },
   },
 
@@ -1667,7 +1617,7 @@ const nl: Dict = {
         program:
           '{name}, een Solana-programma dat de loten verkoopt, de pot van elke dag bewaart en de winnaar uitbetaalt. Deze site gebruikt het programma op {address} op Solana {cluster}. Iedereen kan het rechtstreeks gebruiken, zonder deze site.',
         programName: 'Het programma',
-        site: '{name}, die de openbare gegevens van het programma toont en je helpt transacties te versturen vanuit je eigen wallet. Hij bewaart nooit je sleutels of je SOL.',
+        site: '{name}, die de openbare gegevens van het programma toont en je helpt transacties te versturen vanuit je eigen wallet, of vanuit de sleutel die je wallet hem in je browser laat bewaren om met je chips te spelen. Onze servers bewaren nooit je sleutels of je SOL.',
         siteName: 'Deze site',
       },
       documents: {
@@ -1700,8 +1650,8 @@ const nl: Dict = {
       },
       money: {
         title: 'Test-SOL en echte SOL',
-        test: 'Deze site draait op {cluster}. Loten kosten test-SOL, dat gratis is via een faucet en geen waarde heeft: het kan niet worden ingewisseld voor echt geld, en ook niets wat je ermee wint.',
-        real: 'Deze site draait op {cluster}. Loten kosten echte SOL, en potten worden uitbetaald in echte SOL.',
+        test: 'Deze site draait op {cluster}. Chips kosten test-SOL, dat gratis is via een faucet en geen waarde heeft: het kan niet worden ingewisseld voor echt geld, en chips en alles wat je ermee wint ook niet.',
+        real: 'Deze site draait op {cluster}. Chips kosten echte SOL en je verkoopt ze terug voor echte SOL.',
       },
       rounds: {
         title: 'Hoe een ronde werkt',
@@ -1711,16 +1661,16 @@ const nl: Dict = {
           'Een lot is één getal, van 0 tot het hoogste getal dat in de configuratie van het programma is ingesteld, of van 0 tot 99 bij de roulette. Elk getal kan per ronde door één lot worden bezet.',
         price:
           'Elk spel heeft een eigen lotprijs en huiscommissie. Die worden, samen met het hoogste getal, overgenomen wanneer een ronde opent, en liggen voor die ronde vast. De commissie kan nooit meer zijn dan 20% van de pot. Als je koopt, betaal je nooit meer dan de prijs die je te zien kreeg.',
-        pot: 'De prijs van elk lot gaat naar de pot van de ronde, die wordt bewaard door het eigen account van de ronde op Solana. In de loterijen wordt een willekeurig getal van 0 tot het hoogste getal getrokken en wint het lot dat er het dichtst bij ligt; bij een gelijkspel wint het laagste getal. Bij de roulette zetten spelers de bedragen in die ze zelf kiezen op de getallen 0 tot 99, en meerdere spelers kunnen op hetzelfde getal inzetten; er wordt een willekeurig getal van 0 tot 99 getrokken en het getal met een inzet dat er rond het rad het dichtst bij ligt, wint, waarbij 99 naast 0 ligt; bij een gelijkspel wint het getal vóór het getrokken getal. Op het winnende getal wint de hoogste inzet, en gelijke hoogste inzetten delen de prijs gelijk. Bij Raad het getal worden nieuwe pogingen in groepen gecontroleerd: een groep bevat het getal met een kans van zijn pogingen gedeeld door de getallen die nog niet geprobeerd zijn, dezelfde kans als bij een getal dat bij de opening van de ronde werd verborgen.',
-        draw: 'Zodra een loterijronde is afgelopen, of zodra er nieuwe pogingen op een controle wachten, kan iedereen de ronde sluiten, trekken en uitbetalen. De eigenaar van het winnende lot ontvangt 80% van de pot, de huiscommissie gaat naar de treasury, en de rest blijft in het programma om in de volgende ronde van het spel te worden getrokken. Bij de roulette ontvangen de winnaars 50% van de inzetten van de ronde, gaat de huiscommissie naar de treasury en gaat de rest naar de weekpot van de roulette, die door het programma wordt bewaard. Op zaterdag en zondag (UTC) raakt elke roulettetrekking de weekpot met één kans op het aantal minuten dat het weekend nog telt, de minuut van die ronde inbegrepen; de winnaars van een ronde die hem raakt, ontvangen ook 90% van de weekpot, en 10% blijft erin.',
-        rent: 'Een lotaccount houdt ook een kleine borg voor rent vast, die je terugkrijgt door het lot te sluiten zodra de ronde ervan is uitbetaald. Het eerste lot van een ronde betaalt ook de rent van het account van de ronde, dat op Solana blijft als openbare registratie van de ronde. Bij de roulette houdt het inzetaccount van een speler een borg voor rent vast die de speler terugkrijgt zodra de ronde is getrokken; de weekpot betaalt de rent van het account van de ronde als hij genoeg bevat (anders betaalt de eerste speler van de ronde die, en krijgt hij die niet terug), en zodra de ronde is uitbetaald, kan het account ervan een uur na het einde van de ronde worden gesloten, waarbij de rent naar de weekpot gaat. In de loterijen betaalt elk lot ook de rent van de 4 bytes die zijn getal in dat account inneemt; die krijgt de koper niet terug.',
+        pot: 'De prijs van elk lot gaat naar de pot van de ronde, in chips geteld in het eigen account van de ronde op Solana. In de loterijen wordt een willekeurig getal van 0 tot het hoogste getal getrokken en wint het lot dat er het dichtst bij ligt; bij een gelijkspel wint het laagste getal. Bij de roulette zetten spelers de bedragen in die ze zelf kiezen op de getallen 0 tot 99, en meerdere spelers kunnen op hetzelfde getal inzetten; er wordt een willekeurig getal van 0 tot 99 getrokken en het getal met een inzet dat er rond het rad het dichtst bij ligt, wint, waarbij 99 naast 0 ligt; bij een gelijkspel wint het getal vóór het getrokken getal. Op het winnende getal wint de hoogste inzet, en gelijke hoogste inzetten delen de prijs gelijk. Bij Raad het getal worden nieuwe pogingen in groepen gecontroleerd: een groep bevat het getal met een kans van zijn pogingen gedeeld door de getallen die nog niet geprobeerd zijn, dezelfde kans als bij een getal dat bij de opening van de ronde werd verborgen.',
+        draw: 'Zodra een loterijronde is afgelopen, of zodra er nieuwe pogingen op een controle wachten, kan iedereen de ronde sluiten, trekken en uitbetalen. De eigenaar van het winnende lot ontvangt 80% van de pot, het huis houdt zijn commissie, en de rest blijft in het programma om in de volgende ronde van het spel te worden getrokken. Bij de roulette ontvangen de winnaars 50% van de inzetten van de ronde, houdt het huis zijn commissie en gaat de rest naar de weekpot van de roulette, die door het programma wordt bewaard. Op zaterdag en zondag (UTC) raakt elke roulettetrekking de weekpot met één kans op het aantal minuten dat het weekend nog telt, de minuut van die ronde inbegrepen; de winnaars van een ronde die hem raakt, ontvangen ook 90% van de weekpot, en 10% blijft erin.',
+        rent: 'De kassa krijgt de rent van de accounts van de spellen terug wanneer ze sluiten: loten en inzetten zodra hun ronde is uitbetaald, een rouletteronde een uur na het einde ervan. Het account van een loterijronde blijft voorgoed op Solana staan, als openbare registratie van de ronde.',
         queens:
-          'Queens wordt gespeeld tussen twee spelers, niet in rondes. Beiden zetten hetzelfde in, en die inzet wordt vastgehouden door het eigen account van de partij op Solana. Het programma deelt elke speler een koning, één tot drie dames en een joker uit een blockhash die niemand kent wanneer de tweede speler meedoet, controleert elke zet en beide klokken, en betaalt uit: de winnaar ontvangt beide inzetten min de huiscommissie, en bij remise krijgt elke speler zijn inzet terug, zonder commissie. Een speler van wie de klok afloopt, verliest, tenzij de andere speler geen dame, toren of pion meer heeft; dan is het remise. Een partij waaraan niemand meedeed, geeft de inzet terug aan de speler die haar opende.',
+          'Queens wordt gespeeld tussen twee spelers, niet in rondes. Beiden zetten dezelfde inleg in chips in, en die inzet wordt vastgehouden door het eigen account van de partij op Solana. Het programma deelt elke speler een koning, één tot drie dames en een joker uit een blockhash die niemand kent wanneer de tweede speler meedoet, controleert elke zet en beide klokken, en betaalt uit: de winnaar ontvangt beide inzetten min de huiscommissie, en bij remise krijgt elke speler zijn inzet terug, zonder commissie. Een speler van wie de klok afloopt, verliest, tenzij de andere speler geen dame, toren of pion meer heeft; dan is het remise. Een partij waaraan niemand meedeed, geeft de inzet terug aan de speler die haar opende.',
       },
       wallet: {
         title: 'Je wallet en transacties',
-        own: 'Je speelt met je eigen wallet. Wij bewaren nooit je sleutels, je SOL of je loten, en we kunnen ze niet verplaatsen.',
-        sign: 'Je ondertekent elke transactie zelf en betaalt de netwerkkosten van Solana. Bevestigde transacties zijn definitief: we kunnen ze niet annuleren, terugdraaien of terugbetalen.',
+        own: 'Je speelt met je eigen wallet. Wij bewaren nooit je sleutels. Je chips worden door het programma voor je wallet bewaard: alleen je wallet kan ze kopen of verkopen, en wij kunnen ze niet verplaatsen.',
+        sign: 'Je ondertekent elke transactie zelf, of met de sleutel die je wallet je browser laat bewaren, en betaalt de netwerkkosten van Solana. Bevestigde transacties zijn definitief: we kunnen ze niet annuleren, terugdraaien of terugbetalen.',
         public:
           'Het getal van een lot, het adres van de eigenaar en de landvlag die je ervoor kiest, zijn voorgoed openbaar op Solana. Het {privacy} legt uit wat dat betekent.',
         keys: 'Bewaar de sleutels van je wallet veilig. Niemand, ook wij niet, kan ze voor je herstellen.',
@@ -1729,19 +1679,22 @@ const nl: Dict = {
         title: 'Wat de beheerder wel en niet kan',
         intro: 'De configuratie van het programma heeft een authority, die:',
         price:
-          'per spel de lotprijs (minstens ◎0,002) en de huiscommissie (hoogstens 20%) kan wijzigen, met ingang van de volgende ronde van dat spel die opent;',
+          'per spel de lotprijs (minstens 10 chips) en de huiscommissie (hoogstens 20%) kan wijzigen, met ingang van de volgende ronde van dat spel die opent;',
         pause:
-          'nieuwe rondes kan pauzeren en hervatten. Een pauze voorkomt alleen dat nieuwe rondes openen: een ronde die al loopt, blijft verkopen tot ze afloopt, en elke ronde kan nog steeds worden getrokken en uitbetaald;',
+          'nieuwe rondes en de verkoop van kisten kan pauzeren en hervatten. Een pauze voorkomt dat nieuwe rondes openen en dat kisten worden verkocht: een ronde die al loopt, blijft verkopen tot ze afloopt, elke ronde kan nog steeds worden getrokken en uitbetaald, en chips kunnen nog steeds worden terugverkocht;',
         other: 'de treasury, het hoogste getal en de authority zelf kan wijzigen.',
         cannot:
-          'De code van het programma staat de authority, of wie dan ook, niet toe de pot van een ronde te nemen of hem ergens anders heen te sturen dan naar de eigenaar van het winnende lot, de treasury (voor de commissie) en de volgende ronde van het spel, meer te nemen dan de commissie, of een koper meer te rekenen dan de prijs die hij te zien kreeg.',
+          'De code van het programma staat de authority, of wie dan ook, niet toe chips uit de pot van een ronde te halen of ze ergens anders bij te schrijven dan bij de winnaars ervan, de huiscommissie en de volgende ronde of weekpot van het spel, meer te nemen dan de commissie, de chips van een speler te verplaatsen, of een koper meer te rekenen dan de prijs die hij te zien kreeg.',
         upgrade:
           'Het programma is upgradebaar: wie de upgrade-authority ervan heeft, zou andere code kunnen deployen, dus je vertrouwt die persoon totdat het programma onveranderlijk wordt gemaakt of aan een multisig wordt overgedragen. De broncode van elke versie is openbaar, en een gedeployd programma kan daartegen worden gecontroleerd, zoals de sectie “Verifiable builds” in de README uitlegt.',
+
+        cashier:
+          'de kisten die te koop zijn kan kiezen, en SOL van de kassa naar de treasury kan verplaatsen. Niets on-chain beperkt dit tot de SOL die de chips in het spel niet nodig hebben, dus het terugverkopen van chips hangt ervan af dat de beheerder de kassa gevuld houdt;',
       },
       risks: {
         title: 'Risico’s',
         intro: 'Door te spelen aanvaard je dat:',
-        bugs: 'software bugs kan bevatten, ook het programma, de app en je wallet, en een bug je je loten of je SOL kan kosten;',
+        bugs: 'software bugs kan bevatten, ook het programma, de app en je wallet, en een bug je je chips of je SOL kan kosten;',
         network:
           'Solana of het RPC-endpoint dat de site gebruikt traag, overbelast of offline kan zijn, en een transactie kan mislukken of pas aankomen nadat een ronde is gesloten;',
         draw: 'de trekking de hash gebruikt van een Solana-slot dat niemand kent als een ronde sluit of een groep pogingen wordt verzegeld. Spelers kunnen die niet voorspellen, maar de validator die dat slot produceert, zou hem kunnen beïnvloeden, en wie een ronde sluit, zou een ongunstige trekking kunnen tegenhouden totdat dat slot niet meer kan worden gelezen. Het is geen oracle voor verifieerbare willekeur;',
@@ -1768,6 +1721,17 @@ const nl: Dict = {
         title: 'Contact',
         body: 'Vragen over deze voorwaarden: {email}.',
       },
+
+      chips: {
+        title: 'Chips',
+        value:
+          'Elk spel wordt gespeeld met chips, geteld in een account dat het programma voor je wallet bijhoudt. 100 chips zijn één Amerikaanse dollar waard: een kist is geprijsd in dollars en wordt betaald in SOL tegen de SOL/USD-koers van Pyth, genomen aan de onderkant van het betrouwbaarheidsinterval. Het programma weigert een koers die ouder is dan twee minuten of onzekerder dan 2%.',
+        bonus:
+          'De grotere kisten komen met bonuschips: 10% bij de kist van 1.000, 20% bij die van 10.000, 30% bij die van 100.000, 40% bij die van 1.000.000 en 50% bij die van 10.000.000, die alleen te koop is wanneer de beheerder hem openstelt. Bonuschips worden op de roulette en in de loterijen vóór je andere chips uitgegeven, kunnen niet worden ingezet aan de tafels of in Queens, en kunnen niet worden verkocht. Een pot met bonuschips betaalt zijn winnaars bonus uit in dezelfde verhouding, naar boven afgerond.',
+        sell: 'Je kunt chips op elk moment terugverkopen, ook als de spellen gepauzeerd zijn, voor SOL tegen de koers van Pyth genomen aan de bovenkant van het betrouwbaarheidsinterval, min de commissie van 10% van de kassa, zolang de kassa genoeg SOL heeft om te betalen.',
+        key: 'Je wallet kan een sleutel die in je browser wordt bewaard tot 30 dagen met je chips laten spelen, zodat je bij het spelen niet in je wallet hoeft te bevestigen, en geeft die sleutel een beetje SOL voor netwerkkosten. De sleutel kan je chips alleen inzetten in de spellen: chips kopen en verkopen gaat altijd via je wallet.',
+        rent: 'Je eerste aankoop betaalt de rent van het account dat je chips bevat. De kassa betaalt de rent van elk ander account dat de spellen openen.',
+      },
     },
 
     privacy: {
@@ -1787,7 +1751,7 @@ const nl: Dict = {
         number: 'het getal dat je koos, de ronde en het tijdstip van aankoop;',
         flag: 'de landvlag die je voor het lot koos, of geen als je de 🏴‍☠️ piratenvlag houdt.',
         ledger:
-          'Wanneer een ronde wordt getrokken, legt het account ervan ook het adres van de winnaar vast, het winnende getal en de vlag daarvan, en de uitbetaling. Solana is een openbaar grootboek: iedereen kan deze gegevens lezen, veel mensen bewaren er kopieën van, en ze blijven er voorgoed staan. Een lot sluiten verwijdert het account ervan en geeft de rent terug, maar de transacties die het aanmaakten en sloten, blijven in het grootboek. Wij noch iemand anders kan dat wijzigen of verwijderen.',
+          'Wanneer een ronde wordt getrokken, legt het account ervan ook het adres van de winnaar vast, het winnende getal en de vlag daarvan, en de uitbetaling. Je chips worden geteld in een account waarvan het adres is afgeleid van dat van je wallet, dus iedereen kan zien hoeveel je er hebt. Solana is een openbaar grootboek: iedereen kan deze gegevens lezen, veel mensen bewaren er kopieën van, en ze blijven er voorgoed staan. Een lot sluiten verwijdert het account ervan, maar de transacties die het aanmaakten en sloten, blijven in het grootboek. Wij noch iemand anders kan dat wijzigen of verwijderen.',
         link: 'Een walletadres is niet je naam, maar het kan aan jou worden gekoppeld, bijvoorbeeld via een exchange die je hebt gebruikt. Gebruik een aparte wallet als je je spelen gescheiden wilt houden van de rest van je activiteit.',
       },
       servers: {
@@ -1812,7 +1776,7 @@ const nl: Dict = {
           'Als je een chatregel meldt, bewaart onze server je walletadres met de regel, het adres van de schrijver en de tijd, tussen de laatste 200 meldingen, zodat de beheerder ze leest.',
         price: 'De SOL-koers',
         priceBody:
-          'Om potten in dollars te tonen, haalt onze server de SOL-koers op bij Coinbase, of bij CoinGecko als Coinbase niet antwoordt, en slaat die een minuut in de cache op. Deze verzoeken komen van onze server en bevatten niets over jou.',
+          'Om de SOL in je wallet in dollars te tonen, haalt onze server de SOL-koers op bij Coinbase, of bij CoinGecko als Coinbase niet antwoordt, en slaat die een minuut in de cache op. Deze verzoeken komen van onze server en bevatten niets over jou. De prijzen van de kassa komen uit het koersaccount van Pyth op Solana, dat de app net als de spellen uitleest.',
         push: 'Meldingen van trekkingen',
         pushBody:
           'Als je meldingen voor een spel aanzet, geeft je browser onze server een push-abonnement: een adres bij de pushdienst van je browser (van Google, Mozilla, Apple of Microsoft, afhankelijk van de browser) en de sleutels om berichten ervoor te versleutelen. We bewaren het met je taal en de spellen die je koos, en verder niets: geen walletadres, geen IP-adres. Als een ronde van een van die spellen gewonnen is, stuurt onze server de uitslag versleuteld via die pushdienst, die hem onder zijn eigen beleid bij je browser bezorgt. Meldingen uitzetten verwijdert het abonnement, en we verwijderen het ook als de pushdienst laat weten dat het niet meer bestaat.',
@@ -1835,7 +1799,7 @@ const nl: Dict = {
       },
       browser: {
         title: 'Wat in je browser blijft',
-        body: 'De app bewaart enkele instellingen in de lokale opslag van je browser: je thema, je laatste wallet, je login, je landkeuze, de geluidsinstelling, je taal, het uiterlijk van het Queens-bord en de spelers die je hebt gedempt. De pagina {cookies} somt ze op.',
+        body: 'De app bewaart enkele instellingen in de lokale opslag van je browser: je thema, je laatste wallet, je login, je landkeuze, de geluidsinstelling, je taal, het uiterlijk van het Queens-bord en de spelers die je hebt gedempt. De pagina {cookies} somt ze op. Als je chips koopt, bewaart de app ook een sleutel in de IndexedDB van je browser, die van je wallet met je chips mag spelen: de pagina kan ermee ondertekenen, maar hem nooit lezen.',
         cache:
           'Zodat ze ook zonder verbinding opent, bewaart de app kopieën van de pagina’s die je bezoekt en van haar eigen bestanden in de cacheopslag van je browser. Elke nieuwe versie van de site vervangt ze.',
       },
@@ -1878,7 +1842,7 @@ const nl: Dict = {
         saved: 'Opgeslagen',
         wallet: 'Je walletextensie bewaart haar eigen gegevens, onder het beleid van de maker ervan.',
         cache:
-          'Zodat ze ook zonder verbinding opent, bewaart de app kopieën van de pagina’s die je bezoekt en van haar eigen bestanden in de cacheopslag van je browser; elke nieuwe versie van de site vervangt ze. Als je meldingen van trekkingen aanzet, bewaart je browser ook het push-abonnement tot je ze uitzet. De gegevens van deze site wissen verwijdert dat allemaal.',
+          'Zodat ze ook zonder verbinding opent, bewaart de app kopieën van de pagina’s die je bezoekt en van haar eigen bestanden in de cacheopslag van je browser; elke nieuwe versie van de site vervangt ze. Als je meldingen van trekkingen aanzet, bewaart je browser ook het push-abonnement tot je ze uitzet. Als je chips koopt, bewaart je browser in IndexedDB ook de sleutel die van je wallet met je chips mag spelen. De gegevens van deze site wissen verwijdert dat allemaal.',
       },
       keys: {
         theme: {
@@ -1934,8 +1898,8 @@ const nl: Dict = {
       basics: {
         title: 'Voordat je speelt',
         age: 'S☉Lucky is voor mensen van 18 jaar en ouder, waar loterijen legaal zijn.',
-        test: 'Deze site draait op Solana {cluster}: loten kosten test-SOL, dat gratis is en geen waarde heeft. Zo kun je goed zien hoe het spel werkt zonder iets uit te geven.',
-        real: 'Deze site draait op Solana Mainnet: loten kosten echte SOL.',
+        test: 'Deze site draait op Solana {cluster}: chips kosten test-SOL, dat gratis is en geen waarde heeft. Zo kun je goed zien hoe het spel werkt zonder iets uit te geven.',
+        real: 'Deze site draait op Solana Mainnet: chips kosten echte SOL.',
         fun: 'Speel voor de lol, nooit om geld te verdienen of om verloren geld terug te winnen.',
       },
       odds: {
@@ -1948,7 +1912,7 @@ const nl: Dict = {
       },
       final: {
         title: 'Loten zijn definitief',
-        body: 'Een lot kan na aankoop niet worden geannuleerd of terugbetaald. Het enige wat je terugkrijgt is de kleine borg voor rent, door het lot te sluiten nadat de ronde ervan is uitbetaald.',
+        body: 'Een lot of een inzet kan na plaatsing niet worden geannuleerd of terugbetaald. Chips kun je terugverkopen, maar de kassa houdt 10% in, en bonuschips kunnen niet worden verkocht.',
       },
       habits: {
         title: 'Houd het leuk',
@@ -1975,6 +1939,55 @@ const nl: Dict = {
         uk: 'Verenigd Koninkrijk.',
         emergency: 'Als jij of iemand anders in direct gevaar is, bel dan het lokale alarmnummer.',
       },
+    },
+  },
+
+  chips: {
+    n: '{n} chip | {n} chips',
+    noPrompt: 'Betaald met je chips: geen bevestiging in je wallet.',
+    buyMore: 'Chips kopen',
+    get: 'Chips halen',
+    open: 'Je chips: {chips}. Open de kassa',
+  },
+  cashier: {
+    kicker: 'S☉Lucky-chips',
+    title: 'Kassa',
+    description: 'Koop chips met SOL, of verkoop ze terug.',
+    close: 'Sluit de kassa',
+    yours: 'Je chips',
+    chips: 'Chips',
+    bonus: 'Bonus',
+    bonusHint: 'Speelt in de spellen van het huis',
+    live: 'Deze browser speelt tot {date} met je chips zonder bevestiging in je wallet.',
+    notLive:
+      'Met je volgende aankoop of inzet kan deze browser 30 dagen lang met je chips spelen zonder bevestiging in je wallet.',
+    connect: 'Verbind een wallet om chips te kopen.',
+    sell: 'Chips verkopen',
+    sellAmount: 'Te verkopen chips',
+    sellable: 'Je kunt er {n} verkopen',
+    all: 'Alles',
+    sellNote:
+      'Uitbetaald in SOL aan de bovenkant van de koersmarge van Pyth, min de 10% van de kassa. Bonuschips kunnen niet worden verkocht.',
+    sellFor: 'Verkoop {chips}',
+    chests: 'Kisten',
+    price: '1 SOL = {usd} (Pyth)',
+    priceIssue: 'De SOL-koers van Pyth is nu te oud of te onzeker om te handelen: probeer het zo opnieuw.',
+    closed: 'De kassa is nog niet open.',
+    off: '-{percent}%',
+    rare: 'Zeldzaam',
+    mix: '{chips} chips + {bonus} bonus',
+    buy: 'Kopen',
+    buyChest: 'Koop een kist van {chips}',
+    buying: '{chips} kopen',
+    bought: '{chips} gekocht.',
+    selling: '{chips} verkopen',
+    sold: '{chips} verkocht: de SOL staat in je wallet.',
+    notes: {
+      value:
+        '100 chips zijn {usd} waard. Kisten zijn geprijsd in dollars en worden betaald in SOL tegen de SOL/USD-koers van Pyth, genomen aan de onderkant van de marge.',
+      bonus:
+        'De korting van een kist komt als bonuschips. Bonus speelt op de roulette en in de loterijen, nooit aan de tafels, en kan niet worden verkocht. Een pot met bonus betaalt zijn winnaars bonus uit in dezelfde verhouding.',
+      first: 'Je eerste aankoop betaalt ook ◎{rent} aan rent voor het account dat je chips bevat.',
     },
   },
 };

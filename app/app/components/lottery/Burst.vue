@@ -65,7 +65,7 @@ function flyTicket() {
 
   const ticket = document.createElement('div');
   ticket.setAttribute('aria-hidden', 'true');
-  ticket.textContent = '◎';
+  ticket.textContent = '☉';
   Object.assign(ticket.style, {
     position: 'fixed',
     left: '0',
@@ -146,7 +146,9 @@ defineExpose({ fire });
     <span v-for="w in waves" :key="w" class="wave" />
     <template v-for="p in particles" :key="p.id">
       <span v-if="p.kind === 'confetti'" class="confetti" :style="p.style"><i /></span>
-      <span v-else class="particle" :class="p.kind" :style="p.style">{{ p.kind === 'coin' ? '◎' : '' }}</span>
+      <span v-else class="particle" :class="p.kind" :style="p.style"
+        ><ChipsGlyph v-if="p.kind === 'coin'" class="size-full"
+      /></span>
     </template>
   </div>
 </template>

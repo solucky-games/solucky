@@ -7,7 +7,6 @@
  */
 
 import {
-  getAddressEncoder,
   getBytesEncoder,
   getProgramDerivedAddress,
   type Address,
@@ -15,12 +14,7 @@ import {
   type ProgramDerivedAddress,
 } from '@solana/kit';
 
-export type SessionSeeds = {
-  owner: Address | HasAddress;
-};
-
-export async function findSessionPda(
-  seeds: SessionSeeds,
+export async function findCashierPda(
   config: { programAddress?: Address | HasAddress | undefined } = {},
 ): Promise<ProgramDerivedAddress> {
   const {
@@ -30,9 +24,6 @@ export async function findSessionPda(
   const programAddress = typeof programAddressInput === 'string' ? programAddressInput : programAddressInput.address;
   return await getProgramDerivedAddress({
     programAddress,
-    seeds: [
-      getBytesEncoder().encode(new Uint8Array([115, 101, 115, 115, 105, 111, 110])),
-      getAddressEncoder().encode(seeds.owner),
-    ],
+    seeds: [getBytesEncoder().encode(new Uint8Array([99, 97, 115, 104, 105, 101, 114]))],
   });
 }

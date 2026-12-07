@@ -37,20 +37,15 @@ export function getTableClosedEventDiscriminatorBytes(): ReadonlyUint8Array {
   return fixEncoderSize(getBytesEncoder(), 8).encode(TABLE_CLOSED_EVENT_DISCRIMINATOR);
 }
 
-export type TableClosedEvent = { table: Address; treasury: Address; fee: bigint };
+export type TableClosedEvent = { table: Address; fee: bigint };
 
-export type TableClosedEventArgs = {
-  table: Address | HasAddress;
-  treasury: Address | HasAddress;
-  fee: number | bigint;
-};
+export type TableClosedEventArgs = { table: Address | HasAddress; fee: number | bigint };
 
 /** Gets the encoder for {@link TableClosedEventArgs} event data. */
 export function getTableClosedEventEncoder(): FixedSizeEncoder<TableClosedEventArgs> {
   return getHiddenPrefixEncoder(
     getStructEncoder([
       ['table', getAddressEncoder()],
-      ['treasury', getAddressEncoder()],
       ['fee', getU64Encoder()],
     ]),
     [getConstantEncoder(TABLE_CLOSED_EVENT_DISCRIMINATOR)],
@@ -62,7 +57,6 @@ export function getTableClosedEventDecoder(): FixedSizeDecoder<TableClosedEvent>
   return getHiddenPrefixDecoder(
     getStructDecoder([
       ['table', getAddressDecoder()],
-      ['treasury', getAddressDecoder()],
       ['fee', getU64Decoder()],
     ]),
     [getConstantDecoder(TABLE_CLOSED_EVENT_DISCRIMINATOR)],

@@ -57,12 +57,12 @@ const de: Dict = {
     blocked:
       'Benachrichtigungen sind für diese Website blockiert. Erlaube sie in den Einstellungen deines Browsers und versuch es dann noch einmal.',
     failed: 'Benachrichtigungen konnten nicht geändert werden. Versuch es noch einmal.',
-    lottery: 'Runde {round}: Gezogen wurde {drawn}. Das nächstgelegene Ticket, {winning}, gewinnt ◎{prize}.',
-    guess: 'Runde {round}: Die Zahl war {winning}. Der Tipp, der sie gefunden hat, gewinnt ◎{prize}.',
+    lottery: 'Runde {round}: Gezogen wurde {drawn}. Das nächstgelegene Ticket, {winning}, gewinnt {prize} Chips.',
+    guess: 'Runde {round}: Die Zahl war {winning}. Der Tipp, der sie gefunden hat, gewinnt {prize} Chips.',
     tablesSignIn: 'Melde dich zuerst mit deiner Wallet an, damit wir wissen, welche Tische deine sind.',
     turn: 'Du bist dran.',
     start: 'Dein Tisch startet: Die erste Hand wird ausgeteilt.',
-    won: 'Der Tisch ist beendet: ◎{prize} sind in deiner Wallet.',
+    won: 'Der Tisch ist beendet: Du hast {prize} Chips gewonnen.',
     tablesOn: 'Benachrichtige mich zu meinen Tischen und Partien',
     tablesOff: 'Benachrichtigungen zu meinen Tischen und Partien ausschalten',
     tablesEnabledHint:
@@ -81,8 +81,8 @@ const de: Dict = {
     label: 'Netzwerk',
     test: 'Testnet',
     main: 'Mainnet',
-    testHere: 'Solana {cluster}: Tickets kosten Test-SOL ohne echten Wert',
-    mainHere: 'Solana Mainnet: Tickets kosten echte SOL',
+    testHere: 'Solana {cluster}: Chips kosten Test-SOL ohne echten Wert',
+    mainHere: 'Solana Mainnet: Chips kosten echte SOL',
     goTest: 'Mit kostenlosen Test-SOL spielen',
     goMain: 'Mit echten SOL im Solana Mainnet spielen',
     soon: 'Demnächst',
@@ -110,7 +110,7 @@ const de: Dict = {
   },
 
   home: {
-    lead: 'Ein Roulette, das sich jede Minute dreht, eine Ziehung jeden Tag, eine Ziehung jede Stunde und eine versteckte Zahl zum Aufspüren. In den Lotterien erhält der Gewinner 80 % des Pots, und der Rest geht in die nächste Runde über; das Roulette zahlt die Hälfte der Einsätze jeder Runde aus und füllt einen Wochenpot. Jedes Ticket, jeder Lamport und jede Ziehung liegt auf Solana, wo alle es überprüfen können.',
+    lead: 'Ein Roulette, das sich jede Minute dreht, eine Ziehung jeden Tag, eine Ziehung jede Stunde und eine versteckte Zahl zum Aufspüren. In den Lotterien erhält der Gewinner 80 % des Pots, und der Rest geht in die nächste Runde über; das Roulette zahlt die Hälfte der Einsätze jeder Runde aus und füllt einen Wochenpot. Jeder Chip, jedes Ticket und jede Ziehung liegt auf Solana, wo alle es überprüfen können.',
     playNow: 'Jetzt spielen',
     howItWorks: 'So funktioniert’s',
 
@@ -127,7 +127,7 @@ const de: Dict = {
         locked: {
           title: 'Der Pot ist im Programm eingeschlossen',
           description:
-            'Das Geld für Tickets und Einsätze geht direkt auf das Konto der Runde. Das Programm zahlt davon nur den Gewinnern ihren Anteil (80 % in den Lotterien, 50 % beim Roulette), die Gebühr an die Treasury und den Rest an die nächste Runde des Spiels oder, beim Roulette, an seinen Wochenpot. Der Betreiber kann es nicht abheben.',
+            'Gesetzte Chips gehen in den Pot der Runde und werden im eigenen Konto der Runde gezählt. Das Programm zahlt davon nur den Gewinnern ihren Anteil (80 % in den Lotterien, 50 % beim Roulette), nimmt die Hausgebühr und gibt den Rest an die nächste Runde des Spiels oder, beim Roulette, an seinen Wochenpot. Niemand kann Chips aus einem Pot nehmen.',
         },
         draw: {
           title: 'Eine Ziehung, die niemand vorhersagen kann',
@@ -178,7 +178,7 @@ const de: Dict = {
         },
         roulette: {
           q: 'Wie funktioniert das Roulette?',
-          a: 'Jede Minute (UTC) öffnet eine neue Runde, auf einem Rad mit den Zahlen 0 bis 99 der Reihe nach, auf dem die 99 neben der 0 liegt. Du bestimmst, wie viel du auf jede Zahl setzt; ein Einsatz auf einen Abschnitt oder eine Farbe setzt denselben Betrag auf jede Zahl, die er abdeckt, und mehrere Spieler können auf dieselbe Zahl setzen. Sekunden nach dem Ende der Minute wird eine Zufallszahl gezogen, und die Zahl mit einem Einsatz, die ihr auf dem Rad am nächsten liegt, gewinnt; bei Gleichstand gewinnt die Zahl vor der gezogenen. Auf der Gewinnzahl erhält der höchste Einsatz 50 % der Einsätze der Runde, und gleich hohe Höchsteinsätze teilen sie sich. Die Hausgebühr geht von der anderen Hälfte ab, und was übrig bleibt, geht in den Wochenpot. Am Samstag und Sonntag (UTC) hat jede Ziehung eine Chance von eins zu den Minuten, die vom Wochenende noch bleiben, den Wochenpot zu treffen; die letzte Runde am Sonntag trifft ihn also immer: Die Gewinner dieser Runde erhalten zusätzlich 90 % davon, und 10 % bleiben für die nächste Woche. Wenn der Wochenpot genug enthält, zahlt er für den Spieler, der die Runde eröffnet, die Rent für das Konto der Runde; eine Stunde nach dem Ende der Runde wird dieses Konto geschlossen, und seine Rent geht zurück in den Wochenpot.',
+          a: 'Jede Minute (UTC) öffnet eine neue Runde, auf einem Rad mit den Zahlen 0 bis 99 der Reihe nach, auf dem die 99 neben der 0 liegt. Du bestimmst, wie viel du auf jede Zahl setzt; ein Einsatz auf einen Abschnitt oder eine Farbe setzt denselben Betrag auf jede Zahl, die er abdeckt, und mehrere Spieler können auf dieselbe Zahl setzen. Sekunden nach dem Ende der Minute wird eine Zufallszahl gezogen, und die Zahl mit einem Einsatz, die ihr auf dem Rad am nächsten liegt, gewinnt; bei Gleichstand gewinnt die Zahl vor der gezogenen. Auf der Gewinnzahl erhält der höchste Einsatz 50 % der Einsätze der Runde, und gleich hohe Höchsteinsätze teilen sie sich. Die Hausgebühr geht von der anderen Hälfte ab, und was übrig bleibt, geht in den Wochenpot. Am Samstag und Sonntag (UTC) hat jede Ziehung eine Chance von eins zu den Minuten, die vom Wochenende noch bleiben, den Wochenpot zu treffen; die letzte Runde am Sonntag trifft ihn also immer: Die Gewinner dieser Runde erhalten zusätzlich 90 % davon, und 10 % bleiben für die nächste Woche. Eine Stunde nach dem Ende der Runde wird ihr Konto geschlossen.',
         },
         guess: {
           q: 'Wie funktioniert Errate die Zahl?',
@@ -186,12 +186,12 @@ const de: Dict = {
         },
         real: {
           q: 'Ist das echtes Geld?',
-          a: 'Ja. Diese Website läuft auf Solana Mainnet: Tickets kosten echte SOL, und Gewinne werden in echten SOL ausgezahlt. Um die Spiele erst mit kostenlosen Test-SOL auszuprobieren, wähle im Einstellungsmenü das Testnetz. Spiele nur mit Geld, dessen Verlust du dir leisten kannst, und nur dort, wo Online-Lotterien für dich legal sind.',
+          a: 'Ja. Diese Website läuft auf Solana Mainnet: Chips werden mit echten SOL gekauft und für echte SOL zurückverkauft. Um die Spiele erst mit kostenlosen Test-SOL auszuprobieren, wähle im Einstellungsmenü das Testnetz. Spiele nur mit Geld, dessen Verlust du dir leisten kannst, und nur dort, wo Online-Lotterien für dich legal sind.',
           test: 'Nein. Diese Website läuft auf Solana {cluster}, wo SOL kostenloses Testgeld aus dem Faucet ist und keinen Wert hat. So lernst du die Spiele kennen, ohne etwas auszugeben. Dieselben Spiele laufen mit echten SOL auf Solana Mainnet: Wähle es im Einstellungsmenü.',
         },
         price: {
           q: 'Was kostet ein Ticket?',
-          a: 'Der Preis jedes Spiels wird on-chain festgelegt und auf seiner Seite „Spielen“ angezeigt; beim Roulette ist er der Mindesteinsatz, und du wählst deine Einsätze darüber. Neben dem Preis hält ein Ticketkonto eine kleine Rent-Kaution, die du zurückbekommst, wenn du das Ticket schließt, sobald die Runde ausgezahlt ist; die Kaution eines Roulette-Einsatzes bekommst du zurück, sobald seine Runde gezogen ist. Das erste Ticket einer Runde zahlt außerdem die Rent für das Konto der Runde, das als ihr öffentlicher Nachweis on-chain bleibt; beim Roulette zahlt der Wochenpot diese Rent, wenn er genug enthält, und das Konto wird eine Stunde nach dem Ende der Runde geschlossen. In den Lotterien zahlt jedes Ticket zudem für die 4 Bytes, die seine Zahl dort belegt.',
+          a: 'Der Preis jedes Spiels wird on-chain in Chips festgelegt und auf seiner Seite „Spielen“ angezeigt; beim Roulette ist er der Mindesteinsatz, und du wählst deine Einsätze darüber. Chips kaufst du mit SOL an der Kasse: 100 Chips sind zum SOL/USD-Kurs von Pyth einen US-Dollar wert, und die größeren Truhen enthalten Bonuschips, die beim Roulette und in den Lotterien spielen, aber nicht verkauft werden können. Der Rückverkauf von Chips kostet 10 %. Die Kasse zahlt die Rent der Konten, die die Spiele eröffnen; dein erster Kauf zahlt die Rent des Kontos, das deine Chips verwahrt.',
         },
         odds: {
           q: 'Wie werden meine Chancen berechnet?',
@@ -220,7 +220,7 @@ const de: Dict = {
     split: {
       title: 'jedes Pots gehen an den Gewinner',
       rouletteTitle: 'der Einsätze jeder Runde gehen an die Gewinner',
-      lead: 'Das Programm zahlt sie dem Besitzer des Gewinnertickets aus, sobald die Runde abgewickelt ist. Die Hausgebühr geht von den übrigen {rest} ab, und was übrig bleibt, geht in die nächste Runde des Spiels über.',
+      lead: 'Das Programm schreibt sie dem Besitzer des Gewinnertickets in Chips gut, sobald die Runde abgewickelt ist. Die Hausgebühr geht von den übrigen {rest} ab, und was übrig bleibt, geht in die nächste Runde des Spiels über.',
       rouletteLead:
         'Das Programm zahlt sie dem höchsten Einsatz auf der Gewinnzahl aus, geteilt unter gleich hohen Höchsteinsätzen, sobald die Runde abgewickelt ist. Die Hausgebühr geht von den übrigen {rest} ab, und was übrig bleibt, geht in den Wochenpot.',
       winner: 'Gewinner',
@@ -400,7 +400,7 @@ const de: Dict = {
         pot: {
           title: 'Der Wochenpot wächst',
           description:
-            'Jeder Einsatz geht in den Pot der Runde. Die Hälfte ist für die Gewinner; die andere Hälfte, abzüglich der Hausgebühr, geht in den Wochenpot. Wenn dieser Pot genug enthält, zahlt er außerdem für denjenigen, der die Runde eröffnet, die Rent für das Konto der Runde.',
+            'Jeder Einsatz geht in den Pot der Runde. Die Hälfte ist für die Gewinner; die andere Hälfte, abzüglich der Hausgebühr, geht in den Wochenpot.',
           when: 'Die ganze Minute',
         },
         win: {
@@ -460,7 +460,7 @@ const de: Dict = {
   play: {
     description:
       'Wähle eine Zahl in der täglichen oder stündlichen Lotterie, oder spür die versteckte auf, und sieh live auf Solana zu, wie der Pot wächst.',
-    testMoney: 'Du spielst auf Solana {cluster}: Tickets kosten Test-SOL ohne echten Wert.',
+    testMoney: 'Du spielst auf Solana {cluster}: Chips kosten Test-SOL ohne echten Wert.',
     localFunds: 'Richte deine Wallet auf {url} aus und lade sie dann auf mit: {command}',
     phantomFunds:
       'In Phantom: Settings → Developer Settings → Testnet Mode aktivieren → {cluster} auswählen. Hol dir dann kostenlose Test-SOL vom Faucet.',
@@ -484,17 +484,15 @@ const de: Dict = {
     searchCountry: 'Land suchen',
     notSetUp: 'Dieses Spiel ist in diesem Netzwerk noch nicht eingerichtet.',
     paused: 'Der Ticketverkauf ist pausiert.',
-    buy: '{number} für ◎{price} kaufen',
+    buy: '{number} für {price} kaufen',
     takenToday: '{number} ist vergeben',
     outOfRange: 'Zahl außerhalb des Bereichs',
-    notEnough: 'Nicht genug SOL',
     loading: 'Runde wird geladen…',
     unavailable: 'Runde nicht verfügbar',
     closing: 'Diese Runde schließt gleich',
     over: 'Diese Runde ist vorbei',
     full: 'Diese Runde ist voll',
     keys: 'Mit 0–9 tippen, ⌫ löscht, Enter kauft.',
-    rent: 'Ein Ticket bindet außerdem ◎{rent} an Rent für sein Konto, die du nach der Ziehung zurückbekommst.',
     best: 'Bester Platz',
     bestHint: 'Wählt die freie Zahl mit dem größten Anteil an der Ziehung, Stand jetzt',
     share: 'Gewinnchance mit {number}',
@@ -523,62 +521,18 @@ const de: Dict = {
     shareHint: 'Ihr Anteil an der Linie, Stand jetzt. Später in der Nähe gekaufte Tickets verkleinern ihn.',
     chance: 'Chance, dass eine davon die Zahl ist',
     none: 'Keine freie Zahl zum Kaufen',
-    buy: '{n} Ticket für ◎{price} kaufen | {n} Tickets für ◎{price} kaufen',
-    viaQuick: 'Der Schnellkauf zahlt: keine Wallet-Abfrage.',
+    buy: '{n} Ticket für {price} kaufen | {n} Tickets für {price} kaufen',
     viaWallet:
       '{n} Transaktion, mit einer einzigen Freigabe in deiner Wallet. | {n} Transaktionen, mit einer einzigen Freigabe in deiner Wallet.',
-    total: 'Insgesamt etwa ◎{sol}, mit Rent und Gebühren.',
     buying: 'Kauf von {n} Ticket | Kauf von {n} Tickets',
     bought: '{n} Ticket gekauft | {n} Tickets gekauft',
     boughtSome: '{n} von {count} Tickets gekauft: Jemand war bei den anderen Zahlen schneller',
-    oneApproval:
-      'Gib {n} Transaktion in deiner Wallet frei, in einem Schritt. | Gib {n} Transaktionen in deiner Wallet frei, alle auf einmal.',
-  },
-
-  quick: {
-    title: 'Schnellkauf',
-    statusOff: 'Tickets kaufen ohne Wallet-Abfrage bei jedem Kauf',
-    statusOn: 'aktiv · noch ◎{sol} · endet {when}',
-    statusLow: 'aktiv · noch ◎{sol} · lade Guthaben auf, um seine Netzwerkgebühren aufzufüllen',
-    statusEnded: 'beendet · noch ◎{sol} zurückzuholen',
-    statusElsewhere: 'aktiv in einem anderen Browser · noch ◎{sol}',
-    setUp: 'Einrichten',
-    manage: 'Verwalten',
-    explain:
-      'Gib einmal frei und lege ein Budget fest. Dieser Browser behält dann einen Schlüssel, der aus diesem Budget Tickets für deine Wallet kauft, ohne Wallet-Abfrage. Die Tickets und jeder Gewinn gehören dir.',
-    safety:
-      'Das Programm lässt den Schlüssel das Budget nur für Tickets für deine Wallet ausgeben. Alle, die diesen Browser nutzen, können es so ausgeben, also halte das Budget klein. Wenn du den Schnellkauf ausschaltest, geht der Rest an deine Wallet zurück.',
-    budget: 'Budget (SOL)',
-    tickets: 'Bis zu {n} Ticket | Bis zu {n} Tickets',
-    lasts: 'Laufzeit',
-    days: '{n} Tag | {n} Tage',
-    float:
-      'Der Schlüssel bekommt außerdem ◎{sol} für Netzwerkgebühren, und die Sitzung bindet etwas Rent. Beides kommt zurück, wenn du den Schnellkauf ausschaltest.',
-    turnOn: 'Mit ◎{sol} einschalten',
-    useHere: 'In diesem Browser nutzen',
-    elsewhereHint:
-      'Der Schnellkauf ist für einen Schlüssel in einem anderen Browser aktiv. Hol ihn mit einer einzigen Freigabe in der Wallet hierher, oder schalte ihn aus, um sein Budget zurückzubekommen.',
-    add: 'Zum Budget hinzufügen (SOL)',
-    addButton: '◎{sol} hinzufügen',
-    renew: 'Verlängern',
-    turnOff: 'Ausschalten',
-    turnOffReturn: 'Ausschalten und ◎{sol} zurückholen',
-    returnFloat: '◎{sol} an Gebühren aus diesem Browser zurückholen',
-    unsupported: 'Dieser Browser kann keinen Schnellkauf-Schlüssel behalten.',
-    opening: 'Einschalten des Schnellkaufs',
-    funding: 'Hinzufügen von ◎{sol} zum Schnellkauf',
-    on: 'Der Schnellkauf ist aktiv',
-    closing: 'Ausschalten des Schnellkaufs',
-    off: 'Der Schnellkauf ist aus. Alles ist zurück in deiner Wallet.',
-    returning: 'Rückholung der Gebühren',
-    returned: 'Die Gebühren sind zurück in deiner Wallet',
-    noPrompt: 'Der Schnellkauf signiert: keine Wallet-Abfrage.',
   },
 
   /** The left panel of the play page: today's pot and tickets. */
   pot: {
     title: 'SOLPOT',
-    carried: 'Enthält ◎{carry}, übertragen aus der letzten Runde',
+    carried: 'Enthält {carry}, übertragen aus der letzten Runde',
     split: '80 % an den Gewinner · {fee} Hausgebühr · der Rest an die nächste Runde',
     splitRoulette: '50 % an die Gewinner · {fee} Hausgebühr · der Rest in den Wochenpot',
     inPlay: 'Zahlen im Spiel',
@@ -603,19 +557,19 @@ const de: Dict = {
       name: 'Poker',
       short: 'Poker',
       description:
-        'Texas-Hold’em-Turniertische auf Solana: Eröffne einen mit deinem eigenen Buy-in, deinen Blinds und Preisen, oder nimm Platz. Die Gewinner werden in ihre Wallets ausgezahlt.',
+        'Texas-Hold’em-Turniertische auf Solana: Eröffne einen mit deinem eigenen Buy-in, deinen Blinds und Preisen, oder nimm Platz. Die Gewinner werden in Chips ausgezahlt.',
     },
     blackjack: {
       name: 'Blackjack',
       short: 'Blackjack',
       description:
-        'Blackjack live zwischen zwei Seiten mit 1 bis 3 Spielern: Eröffne einen Tisch oder nimm für seinen Einsatz in SOL Platz, und die Seite, die ihre Hände gewinnt, holt den Pot. Zuschauen kann jeder.',
+        'Blackjack live zwischen zwei Seiten mit 1 bis 3 Spielern: Eröffne einen Tisch oder nimm für seinen Einsatz in Chips Platz, und die Seite, die ihre Hände gewinnt, holt den Pot. Zuschauen kann jeder.',
     },
     baccarat: {
       name: 'Baccarat',
       short: 'Baccarat',
       description:
-        'Baccarat an Live-Tischen mit 1 bis 4 Plätzen pro Seite: Zahl den Einsatz eines Tisches in SOL, um beim Spieler oder bei der Bank Platz zu nehmen, ein Slot, den niemand kennen kann, teilt die Karten aus, und die Gewinnerseite teilt sich den Pot. Zuschauen kann jeder.',
+        'Baccarat an Live-Tischen mit 1 bis 4 Plätzen pro Seite: Zahl den Einsatz eines Tisches in Chips, um beim Spieler oder bei der Bank Platz zu nehmen, ein Slot, den niemand kennen kann, teilt die Karten aus, und die Gewinnerseite teilt sich den Pot. Zuschauen kann jeder.',
     },
     queens: {
       name: 'Queens',
@@ -674,28 +628,28 @@ const de: Dict = {
     last: 'Letzter Dreh',
     landed: 'Die Kugel ist auf {number} liegen geblieben',
     closestWins:
-      'Nächstgelegener Einsatz: {number}. Der höchste Einsatz darauf erhält ◎{prize} | Nächstgelegener Einsatz: {number}. {n} Höchsteinsätze erhalten je ◎{prize}',
-    weeklyWon: 'Davon ◎{amount} aus dem Wochenpot',
-    paid: 'An deine Wallet ausgezahlt.',
-    paying: 'Wird an deine Wallet ausgezahlt, sobald die Runde abgewickelt ist.',
+      'Nächstgelegener Einsatz: {number}. Der höchste Einsatz darauf erhält {prize} | Nächstgelegener Einsatz: {number}. {n} Höchsteinsätze erhalten je {prize}',
+    weeklyWon: 'Davon {amount} aus dem Wochenpot',
+    paid: 'Deinen Chips gutgeschrieben.',
+    paying: 'Wird deinen Chips gutgeschrieben, sobald die Runde abgewickelt ist.',
     table: 'Roulettetisch, Zahlen 0 bis {max}',
     free: '{number}, keine Einsätze',
-    taken: '{number}, höchster Einsatz ◎{stake} von {who}',
-    mine: '{number}, deine ◎{stake} führen',
-    tied: '{number}, deine ◎{stake} teilen sich die Führung',
-    outbid: '{number}, deine ◎{mine} liegen hinter ◎{stake}',
-    selected: '{number}, ◎{stake} unter deinen Chips',
+    taken: '{number}, höchster Einsatz {stake} von {who}',
+    mine: '{number}, du führst mit {stake}',
+    tied: '{number}, du teilst dir die Führung mit {stake}',
+    outbid: '{number}, du liegst mit {mine} hinter {stake}',
+    selected: '{number}, {stake} zum Setzen',
     tapHint: 'Wähle einen Chip und tippe dann auf den Tisch.',
     hint: 'Wähle einen Chip und tippe dann auf Zahlen, einen Abschnitt oder eine Farbe: Jedes Tippen legt den Chip auf jede abgedeckte Zahl. Die Zahl mit einem Einsatz, die der Kugel rund um das Rad am nächsten liegt, gewinnt. Auf ihr erhält der höchste Einsatz den Gewinn, und gleich hohe Höchsteinsätze teilen ihn sich.',
-    place: '◎{price} setzen',
-    minimum: 'Mindesteinsatz: ◎{price}',
+    place: '{price} setzen',
+    minimum: 'Mindesteinsatz: {price}',
     tooMany: 'Zu viele verschiedene Beträge: Nutze weniger Chipgrößen',
-    placing: '◎{amount} werden am Roulette gesetzt',
-    placed: 'Deine ◎{amount} liegen auf dem Tisch.',
+    placing: '{amount} werden am Roulette gesetzt',
+    placed: 'Einsatz platziert: {amount}.',
     clear: 'Leeren',
     undo: 'Rückgängig',
     lost: 'Nächstgelegener Einsatz: {number}, nicht deiner. Deine Chance lag bei {chance}.',
-    takes: 'Nächstgelegener Einsatz: {number}. {who} erhält ◎{prize}',
+    takes: 'Nächstgelegener Einsatz: {number}. {who} erhält {prize}',
     repeat: 'Letzten Einsatz wiederholen',
     double: 'Verdoppeln',
     best: 'Bester Platz',
@@ -706,9 +660,8 @@ const de: Dict = {
       'Jede Zahl ist in der Farbe des Einsatzes getönt, der gewinnt, wenn die Kugel dort liegen bleibt: Gold für deinen, Elfenbein für den eines anderen Spielers.',
     watch: 'Drehung ansehen',
     chips: 'Chip',
-    chip: 'Chip zu ◎{amount}',
-    custom: 'Anderer Betrag (SOL)',
-    deposit: 'Enthält eine Kaution von ◎{rent} für deinen Einsatz, die du nach der Ziehung zurückbekommst.',
+    chip: 'Chip zu {amount}',
+    custom: 'Anderer Betrag (Chips)',
     leading: 'In Führung',
     sharing: 'Geteilte Führung',
     behind: 'Im Rückstand',
@@ -740,8 +693,8 @@ const de: Dict = {
       grows:
         'Die Hälfte jeder Runde, abzüglich der Hausgebühr, fließt hinein. Eine Ziehung am Samstag oder Sonntag (UTC) zahlt 90 % davon aus.',
       opens: 'Das Wochenende beginnt in',
-      live: 'Diese Runde: Chance von 1 zu {n}, zusätzlich ◎{prize} auszuzahlen',
-      sure: 'Die letzte Runde des Wochenendes: Ihre Gewinner erhalten zusätzlich ◎{prize}',
+      live: 'Diese Runde: Chance von 1 zu {n}, zusätzlich {prize} auszuzahlen',
+      sure: 'Die letzte Runde des Wochenendes: Ihre Gewinner erhalten zusätzlich {prize}',
       split: '90 % an die Gewinner dieser Runde · 10 % bleiben für die nächste Woche',
     },
   },
@@ -771,7 +724,7 @@ const de: Dict = {
     table: 'Pokertisch, Texas Hold’em',
     tag: 'Texas Hold’em · Turniertische',
     intro:
-      'Eröffne einen Tisch zu deinen eigenen Bedingungen oder nimm an einem Platz. Chips werden mit SOL gekauft; die verkauften Chips sind der Preis, der an die Wallets der Gewinner ausgezahlt wird, wenn der Tisch endet.',
+      'Eröffne einen Tisch zu deinen eigenen Bedingungen oder nimm an einem Platz. Die Buy-ins sind der Preis, der den Gewinnern in Chips ausgezahlt wird, wenn der Tisch endet.',
     you: 'Du',
     dealer: 'Dealer',
     board: 'Gemeinschaftskarten',
@@ -819,7 +772,7 @@ const de: Dict = {
     },
     over: 'Der Tisch ist beendet',
     place: '{n}. {name}',
-    paying: 'Die Preise sind auf dem Weg in die Wallets der Gewinner…',
+    paying: 'Die Preise sind auf dem Weg zu den Gewinnern…',
     back: 'Alle Tische',
     gone: 'Dieser Tisch ist geschlossen oder wurde nie eröffnet.',
     loading: 'Tisch wird gelesen…',
@@ -839,9 +792,9 @@ const de: Dict = {
       empty: 'Noch keine Tische. Eröffne den ersten.',
       open: 'Tisch eröffnen',
       players: '{n}/{seats} Spieler',
-      buyIn: '◎{min} – ◎{max}',
-      buyInOne: '◎{min}',
-      prize: '◎{pot} in verkauften Chips',
+      buyIn: '{min} bis {max}',
+      buyInOne: '{min}',
+      prize: 'Preis {pot}',
       by: 'von {name}',
       statusOpen: 'Offen',
       statusLate: 'Später Einstieg',
@@ -850,11 +803,11 @@ const de: Dict = {
     },
     terms: {
       title: 'Tisch eröffnen',
-      hint: 'Deine Bedingungen stehen fest, sobald der Tisch öffnet. Du zahlst die Rent seines Kontos und bekommst sie zurück, wenn er schließt.',
+      hint: 'Deine Bedingungen stehen fest, sobald der Tisch öffnet.',
       seats: 'Plätze',
-      minBuy: 'Niedrigstes Buy-in (SOL)',
-      maxBuy: 'Höchstes Buy-in (SOL)',
-      buyHint: 'Mindestens ◎{min}. Ein Chip entspricht ◎0.0001.',
+      minBuy: 'Niedrigstes Buy-in (Chips)',
+      maxBuy: 'Höchstes Buy-in (Chips)',
+      buyHint: 'Mindestens {min}.',
       smallBlind: 'Small Blind (Chips)',
       smallBlindHint: 'Der Big Blind ist das Doppelte: {bb} Chips.',
       level: 'Blinds verdoppeln sich alle (Minuten)',
@@ -863,26 +816,22 @@ const de: Dict = {
       lateHint:
         'Nach der ersten Hand können Spieler so lange noch Platz nehmen oder mehr Chips kaufen. Danach ist ein Spieler ohne Chips ausgeschieden.',
       royalty: 'Deine Provision',
-      royaltyHint:
-        '{percent} % der verkauften Chips gehen an deine Wallet, wenn der Tisch ausgezahlt wird. Höchstens 30 %.',
+      royaltyHint: '{percent} % der verkauften Chips gehen an dich, wenn der Tisch ausgezahlt wird. Höchstens 30 %.',
       winners: 'Bezahlte Plätze',
       share: 'Platz {n} (%)',
       sum: 'Die Anteile müssen zusammen 100 % ergeben, der erste Platz hat den höchsten.',
-      tooSmall:
-        'Bei zwei Spielern mit dem niedrigsten Buy-in wäre der letzte Preis zu klein, um ihn auszuzahlen. Erhöhe das Buy-in oder bezahle weniger Plätze.',
       blindTooBig: 'Der Big Blind darf nicht höher sein als das niedrigste Buy-in.',
       split: 'Von den verkauften Chips: {fee} % Haus, {royalty} % du, {prize} % Preise.',
       submit: 'Tisch eröffnen',
     },
     buy: {
       title: 'Chips kaufen',
-      amount: 'Buy-in (SOL)',
-      range: 'Zwischen ◎{min} und ◎{max}.',
-      gets: 'Du bekommst {chips} Chips.',
+      amount: 'Buy-in (Chips)',
+      range: 'Zwischen {min} und {max}.',
       split:
         'Die verkauften Chips sind der Preis: {places}. Das Haus behält {fee} %, der Ersteller des Tisches {royalty} %.',
       placeShare: 'Platz {n} {percent} %',
-      submit: 'Für ◎{amount} einkaufen',
+      submit: 'Für {amount} einkaufen',
       closed: 'Dieser Tisch verkauft keine Chips mehr.',
     },
     chat: {
@@ -912,8 +861,8 @@ const de: Dict = {
       bust: '{name} ist ausgeschieden',
       blinds: 'Die Blinds sind jetzt {sb}/{bb}',
       over: 'Der Tisch ist beendet',
-      paid: '{name} gewinnt ◎{amount}',
-      youPaid: 'Du hast ◎{amount} gewonnen: Der Gewinn ist in deiner Wallet',
+      paid: '{name} gewinnt {amount}',
+      youPaid: 'Du hast {amount} gewonnen',
       yourTurn: 'Du bist dran am Pokertisch',
     },
     tx: {
@@ -924,7 +873,7 @@ const de: Dict = {
       leaving: 'Verlassen des Tisches',
       left: 'Du bist gegangen, dein Buy-in ist zurück',
       cancelling: 'Schließen des Tisches',
-      cancelled: 'Tisch geschlossen, seine Rent ist zurück',
+      cancelled: 'Tisch geschlossen',
     },
   },
 
@@ -943,13 +892,13 @@ const de: Dict = {
     versus: '{a} gegen {b}',
     hand: 'Hand {n}',
     firstTo: 'Wer zuerst {n} gewinnt',
-    pot: 'Pot ◎{sol}',
-    entry: 'Einsatz ◎{sol}',
+    pot: 'Pot {sol}',
+    entry: 'Einsatz {sol}',
     stood: 'Steht',
     bust: 'Über 21',
     empty: 'Freier Platz',
     sit: 'Platz nehmen',
-    sitAt: 'Platz {n} für ◎{sol} nehmen',
+    sitAt: 'Platz {n} für {sol} nehmen',
     waiting: 'Warte auf Spieler: {n} von {seats}',
     starting: 'Alle Plätze besetzt: Es wird ausgeteilt…',
     yourTurn: 'Du bist dran',
@@ -958,7 +907,7 @@ const de: Dict = {
     push: 'Unentschieden: Die Hand wird neu gespielt',
     over: '{side} gewinnt den Tisch',
     paying: 'Die Gewinner werden ausgezahlt…',
-    paid: '◎{sol} für jeden Gewinner',
+    paid: '{sol} für jeden Gewinner',
     hit: 'Karte',
     stand: 'Stehen',
     rematch: 'Revanche',
@@ -1001,23 +950,23 @@ const de: Dict = {
       title: 'Tisch eröffnen',
       challenge: '{name} herausfordern',
       hint: 'Du nimmst den ersten Platz und zahlst damit den Einsatz. Bis zur ersten Hand kannst du mit ihm wieder gehen.',
-      entry: 'Einsatz (SOL)',
-      entryHint: 'Mindestens ◎{min}. Jeder Platz zahlt ihn.',
+      entry: 'Einsatz (Chips)',
+      entryHint: 'Mindestens {min}. Jeder Platz zahlt ihn.',
       format: 'Spieler',
       target: 'Hände zum Sieg',
       split:
-        'Sind alle Plätze besetzt, liegt der Pot bei ◎{pot}: ◎{each} für jeden Gewinner auf deiner Seite, ◎{other} auf der anderen, ◎{creator} für dich für den Tisch und ◎{house} für das Haus.',
-      submit: 'Eröffnen und für ◎{sol} Platz nehmen',
+        'Sind alle Plätze besetzt, liegt der Pot bei {pot}: {each} für jeden Gewinner auf deiner Seite, {other} auf der anderen, {creator} für dich für den Tisch und {house} für das Haus.',
+      submit: 'Eröffnen und für {sol} Platz nehmen',
     },
     invite: {
-      toast: '{name} lädt dich an einen Tisch ein: {format}, Einsatz ◎{sol}',
+      toast: '{name} lädt dich an einen Tisch ein: {format}, Einsatz {sol}',
       join: 'Tisch ansehen',
       sent: 'Einladung an {name} gesendet',
     },
     news: {
       sat: '{name} hat Platz genommen',
       left: '{name} hat den Tisch verlassen',
-      youWon: 'Du hast ◎{sol} gewonnen',
+      youWon: 'Du hast {sol} gewonnen',
       yourTurn: 'Du bist dran am Blackjack-Tisch',
     },
     tx: {
@@ -1028,7 +977,7 @@ const de: Dict = {
       leaving: 'Verlassen des Tisches',
       left: 'Du bist gegangen, dein Einsatz ist zurück',
       cancelling: 'Schließen des Tisches',
-      cancelled: 'Tisch geschlossen, seine Rent ist zurück',
+      cancelled: 'Tisch geschlossen',
     },
   },
 
@@ -1059,7 +1008,7 @@ const de: Dict = {
     connect: 'Verbinde eine Wallet, um zu spielen. Zuschauen kann jeder.',
     yours: 'Deine Partien',
     modes: 'Wähle einen Einsatz und eine Uhr',
-    mode: '◎{amount} · {minutes} Min.',
+    mode: '{amount} · {minutes} Min.',
     minutes: 'Je {n} Min.',
     someoneWaits: 'Ein Spieler wartet',
     openOne: 'Partie eröffnen',
@@ -1087,7 +1036,7 @@ const de: Dict = {
     dealing: 'Es wird ausgeteilt…',
     inPlay: 'Zug {n}',
     drawn: 'Remis',
-    wonBy: '{player} hat ◎{amount} gewonnen',
+    wonBy: '{player} hat {amount} gewonnen',
     reasons: {
       pending: 'Nicht beendet',
       checkmate: 'Schachmatt',
@@ -1102,7 +1051,7 @@ const de: Dict = {
     view3d: '3D-Brett',
     viewFlat: 'Flaches Brett',
     gone: 'Hier gibt es keine Partie. Eine Partie wird eine Stunde nach ihrem Ende geschlossen, und eine abgebrochene ist sofort weg.',
-    stakes: 'Je ◎{amount} · ◎{pot} in der Partie',
+    stakes: 'Je {amount} · {pot} in der Partie',
     startsIn: 'Die Uhr startet in {n} s',
     yourMove: 'Du bist am Zug',
     theirMove: 'Der Gegner ist am Zug',
@@ -1118,10 +1067,10 @@ const de: Dict = {
       wood: 'Holz',
       felt: 'Filz',
     },
-    youWon: 'Du hast ◎{amount} gewonnen',
-    youLost: 'Du hast ◎{amount} verloren',
+    youWon: 'Du hast {amount} gewonnen',
+    youLost: 'Du hast {amount} verloren',
     cancel: 'Abbrechen und den Einsatz zurückholen',
-    join: 'Für ◎{amount} beitreten',
+    join: 'Für {amount} beitreten',
     offerDraw: 'Remis anbieten',
     acceptDraw: 'Remis annehmen',
     drawOffered: 'Remis angeboten',
@@ -1154,8 +1103,8 @@ const de: Dict = {
     natural: 'Natural',
     you: 'Du',
     /** What a seat costs each hand. */
-    entry: '◎{amount} pro Platz',
-    pot: 'Pot ◎{amount}',
+    entry: '{amount} pro Platz',
+    pot: 'Pot {amount}',
     /** Which hand a table is at: of the hands it plays, or with no limit. */
     round: 'Hand {n} von {of}',
     roundOpen: 'Hand {n}',
@@ -1165,16 +1114,16 @@ const de: Dict = {
     playerWins: 'Spieler gewinnt',
     bankerWins: 'Bank gewinnt',
     tie: 'Unentschieden',
-    youWon: 'Du hast ◎{amount} gewonnen',
-    youLost: 'Du hast ◎{amount} verloren',
-    push: 'Unentschieden: Du bekommst deine ◎{amount} zurück',
+    youWon: 'Du hast {amount} gewonnen',
+    youLost: 'Du hast {amount} verloren',
+    push: 'Unentschieden: Du bekommst {amount} zurück',
     waiting: 'Warte auf Spieler',
     dealing: 'Die Plätze sind bezahlt. Die Karten kommen in wenigen Sekunden.',
     deal: 'Karten austeilen',
     /** A player’s own card, face down, waiting to be turned. */
     tapToTurn: 'Tippe auf deine Karte, um sie umzudrehen',
     /** A free seat’s button: the side and the entry. */
-    joinSide: 'Für ◎{amount} bei {side} Platz nehmen',
+    joinSide: 'Für {amount} bei {side} Platz nehmen',
     freeSeat: 'Freier Platz',
     /** The creator’s button to deal before every seat is taken, and why it is not there yet. */
     start: 'Jetzt austeilen',
@@ -1208,8 +1157,8 @@ const de: Dict = {
     /** The form of a new table. */
     terms: {
       title: 'Tisch eröffnen',
-      entry: 'Einsatz pro Platz (SOL)',
-      minEntry: 'Mindestens ◎{amount}',
+      entry: 'Einsatz pro Platz (Chips)',
+      minEntry: 'Mindestens {amount}',
       format: 'Plätze: Spieler gegen Bank',
       playerSeats: 'Plätze des Spielers',
       bankerSeats: 'Plätze der Bank',
@@ -1220,7 +1169,7 @@ const de: Dict = {
       seat: 'Dein Platz',
       hostOnly: 'Nur Gastgeber',
       submit: 'Tisch eröffnen',
-      submitFor: 'Eröffnen und für ◎{amount} Platz nehmen',
+      submitFor: 'Eröffnen und für {amount} Platz nehmen',
     },
     /** The signed-in players in the room. */
     people: {
@@ -1233,7 +1182,7 @@ const de: Dict = {
     /** An invitation to a table, as a toast. */
     invite: {
       title: '{name} lädt dich an einen Tisch ein',
-      terms: '{player} gegen {banker}, ◎{amount} pro Platz',
+      terms: '{player} gegen {banker}, {amount} pro Platz',
       go: 'Tisch ansehen',
     },
     /** The hands a table played, a bead each. */
@@ -1303,7 +1252,7 @@ const de: Dict = {
   /** The top of the play page: the round, its pot and its clock. */
   stage: {
     round: 'Runde {round}',
-    winnerTakes: 'Der Gewinner erhält ◎{prize}',
+    winnerTakes: 'Der Gewinner erhält {prize}',
     lastDraw: 'Letzte Ziehung',
     closesIn: 'Schließt in',
   },
@@ -1320,8 +1269,8 @@ const de: Dict = {
   reveal: {
     title: 'Runde {round} ist gezogen',
     number: 'Gewinnzahl',
-    youWon: 'Du hast ◎{amount} gewonnen!',
-    winner: 'Der Gewinner erhält ◎{amount}',
+    youWon: 'Du hast {amount} gewonnen!',
+    winner: 'Der Gewinner erhält {amount}',
     see: 'Ziehung ansehen',
     close: 'Schließen',
   },
@@ -1337,10 +1286,6 @@ const de: Dict = {
     settleDay: '{day} abwickeln',
     anyone:
       'Alle können eine beendete Runde schließen, ziehen und auszahlen. Das kostet nur Netzwerkgebühren; der Gewinn geht immer an den Gewinner.',
-    rent: '{n} altes Ticket bindet ◎{sol} an Rent | {n} alte Tickets binden ◎{sol} an Rent',
-    rentBets: '{n} alter Einsatz bindet ◎{sol} an Rent | {n} alte Einsätze binden ◎{sol} an Rent',
-    rentHint: 'Schließe sie, um diese SOL zurückzubekommen. Die Runde behält ihre Ergebnisse.',
-    getBack: 'Zurückholen',
     winners: 'Gewinner',
     noWinners: 'Noch keine Gewinner',
     firstDraw: 'Der erste Gewinner erscheint hier.',
@@ -1378,12 +1323,12 @@ const de: Dict = {
     hereNow: '{n} gerade hier',
     locked: '{who} sichert sich {number}',
     lockedMany: '{who} sichert sich {n} Zahlen',
-    potNow: 'Der Pot liegt jetzt bei ◎{pot} mit {n} Ticket | Der Pot liegt jetzt bei ◎{pot} mit {n} Tickets',
-    potBets: 'Der Pot liegt jetzt bei ◎{pot} mit {n} Einsatz | Der Pot liegt jetzt bei ◎{pot} mit {n} Einsätzen',
+    potNow: 'Der Pot liegt jetzt bei {pot} mit {n} Ticket | Der Pot liegt jetzt bei {pot} mit {n} Tickets',
+    potBets: 'Der Pot liegt jetzt bei {pot} mit {n} Einsatz | Der Pot liegt jetzt bei {pot} mit {n} Einsätzen',
     /** Toasts for the whole site (AppLive.vue); {who} is a flag and a @name or a short address. */
     login: '{who} hat sich angemeldet',
     signup: '{who} ist neu bei S☉Lucky',
-    won: '{who} hat ◎{amount} gewonnen',
+    won: '{who} hat {amount} gewonnen',
     wonWith: '{game}, mit der Zahl {number}',
   },
 
@@ -1404,9 +1349,8 @@ const de: Dict = {
     closing: 'Schließung von {day}',
     drawing: 'Ziehung von {day}',
     paying: 'Auszahlung an den Gewinner von {day}',
-    paid: '◎{amount} an den Gewinner von {day} ausgezahlt',
+    paid: '{amount} an den Gewinner von {day} ausgezahlt',
     settleFailed: '{day} konnte nicht abgewickelt werden',
-    reclaiming: 'Rückholung der Ticket-Rent',
     slowSlot: 'Der Cluster braucht lange, um den Ziehungs-Slot zu erreichen. Versuch es in einer Minute noch einmal.',
     noWinner: 'Das Gewinnerticket wurde nicht gefunden.',
   },
@@ -1476,7 +1420,7 @@ const de: Dict = {
       'Das ist keine Runde dieses Spiels. Tägliche Runden heißen YYYY-MM-DD, stündliche YYYY-MM-DDTHH, Roulette-Runden YYYY-MM-DDTHH:MM und Runden von „Errate die Zahl“ nach ihrer Nummer.',
     pruned: 'Diese Runde ist nicht mehr on-chain',
     prunedHint:
-      'Das Konto einer Roulette-Runde wird eine Stunde nach dem Ende der Runde geschlossen, und seine Rent geht in den Wochenpot; eine Runde, in der niemand gespielt hat, hatte nie eines. Ihre Ziehung bleibt im Transaktionsverlauf des Programms.',
+      'Das Konto einer Roulette-Runde wird eine Stunde nach dem Ende der Runde geschlossen, und seine Rent geht zurück an die Kasse; eine Runde, in der niemand gespielt hat, hatte nie eines. Ihre Ziehung bleibt im Transaktionsverlauf des Programms.',
     kicker: 'Runde',
     nobody: 'In dieser Runde hat niemand gespielt',
     beFirst: 'Sei der Erste, der in dieser Runde ein Ticket kauft.',
@@ -1484,7 +1428,7 @@ const de: Dict = {
     pot: 'Pot',
     usd: '{usd} zum heutigen Kurs',
     winner: 'Gewinner',
-    won: '◎{payout} gewonnen · Gebühr ◎{fee}',
+    won: '{payout} gewonnen · Gebühr {fee}',
     unpaid: 'Noch nicht ausgezahlt',
     anyone: 'Alle können diese Runde zu Ende bringen. Das kostet nur Netzwerkgebühren.',
     settle: 'Diese Runde abwickeln',
@@ -1561,7 +1505,7 @@ const de: Dict = {
     /** The program's own errors, in the order of programs/solucky/src/error.rs (codes 6000 and up). */
     program: {
       unauthorized: 'Nur die Authority kann das tun.',
-      invalidTicketPrice: 'Der Ticketpreis muss mindestens 0,002 SOL betragen.',
+      invalidTicketPrice: 'Der Ticketpreis muss mindestens 10 Chips betragen.',
       feeTooHigh: 'Die Gebühr liegt über der Obergrenze von 20 %.',
       invalidMaxNumber: 'Die höchste Zahl muss größer als null sein.',
       paused: 'Der Ticketverkauf ist pausiert.',
@@ -1581,7 +1525,6 @@ const de: Dict = {
       roundNotSettled: 'Die Runde wurde noch nicht abgewickelt.',
       overflow: 'Arithmetischer Überlauf.',
       priceChanged: 'Der Ticketpreis ist höher als der Preis, den du akzeptiert hast.',
-      feeAlreadyCollected: 'Die Gebühr dieser Runde wurde bereits eingezogen.',
       roundFull: 'Diese Runde hat alle Tickets verkauft, die sie aufnehmen kann.',
       nothingToCheck: 'Es gibt keine neuen Tipps zu prüfen.',
       batchSealed: 'Die letzten Tipps werden gerade geprüft; versuch es in ein paar Sekunden noch einmal.',
@@ -1589,13 +1532,12 @@ const de: Dict = {
       ticketsMismatch: 'Gib mindestens eine Zahl an, und für jede Zahl ein Ticketkonto.',
       wrongTicketAccount: 'Ein Ticketkonto passt nicht zu seiner Zahl.',
       allTaken: 'Alle Zahlen waren schon vergeben. Wähle andere.',
-      notSessionKey: 'Dieser Schlüssel kann nicht aus dieser Schnellkauf-Sitzung ausgeben.',
-      sessionExpired: 'Der Schnellkauf ist beendet. Verlängere ihn oder schalte ihn aus.',
-      sessionBudgetLow:
-        'Im Schnellkauf ist für diese Tickets zu wenig übrig. Lade Guthaben auf oder kaufe mit deiner Wallet.',
-      invalidSessionExpiry: 'Der Schnellkauf muss in der Zukunft enden, innerhalb von 30 Tagen.',
+      notSessionKey:
+        'Der Schlüssel dieses Browsers kann diese Chips nicht spielen: Bestätige ihn erneut mit deiner Wallet.',
+      sessionExpired:
+        'Die Erlaubnis dieses Browsers, deine Chips zu spielen, ist abgelaufen: Deine Wallet erneuert sie bei deinem nächsten Einsatz.',
+      invalidSessionExpiry: 'Ein Browser kann deine Chips höchstens 30 Tage lang spielen.',
       notPrunable: 'Nur Roulette-Runden können entfernt werden.',
-      feeNotCollected: 'Die Gebühr dieser Runde wurde noch nicht eingezogen.',
       pruneTooEarly: 'Eine Runde bleibt nach ihrem Ende eine Stunde lang on-chain.',
       invalidBet: 'Ein Einsatz braucht Zahlen von 0 bis 99 und einen Betrag auf jeder.',
       betTooLow: 'Der Einsatz liegt unter dem Minimum des Tisches.',
@@ -1630,6 +1572,15 @@ const de: Dict = {
       matchNotOver: 'Diese Partie ist nicht zu Ende.',
       matchNotSettled: 'Diese Partie ist noch nicht ausgezahlt.',
       matchCloseTooEarly: 'Eine Partie bleibt nach ihrem Ende eine Stunde lang on-chain.',
+
+      notEnoughChips: 'Nicht genug Chips: Kauf mehr an der Kasse.',
+      wrongPurse: 'Diese Chips gehören einem anderen Spieler.',
+      cashierLow:
+        'Die Kasse kann das gerade nicht auszahlen. Versuche einen kleineren Betrag oder versuche es später erneut.',
+      chestNotOnSale: 'Diese Truhe ist gerade nicht im Verkauf.',
+      badPrice: 'Das ist nicht der SOL/USD-Kurs von Pyth.',
+      priceStale: 'Der SOL-Kurs ist zu alt: Versuche es in ein paar Sekunden erneut.',
+      priceUncertain: 'Der SOL-Kurs ist gerade zu unsicher: Versuche es gleich noch einmal.',
     },
   },
 
@@ -1679,7 +1630,7 @@ const de: Dict = {
         program:
           '{name}, ein Solana-Programm, das die Tickets verkauft, den Pot jedes Tages verwahrt und den Gewinner auszahlt. Diese Website nutzt das Programm unter {address} auf Solana {cluster}. Alle können es direkt nutzen, ohne diese Website.',
         programName: 'Das Programm',
-        site: '{name}, die die öffentlichen Daten des Programms anzeigt und dir hilft, Transaktionen aus deiner eigenen Wallet zu senden. Sie verwahrt nie deine Schlüssel oder deine SOL.',
+        site: '{name}, die die öffentlichen Daten des Programms anzeigt und dir hilft, Transaktionen aus deiner eigenen Wallet zu senden oder mit dem Schlüssel, den sie mit Erlaubnis deiner Wallet in deinem Browser aufbewahrt, um deine Chips zu spielen. Unsere Server verwahren nie deine Schlüssel oder deine SOL.',
         siteName: 'Diese Website',
       },
       documents: {
@@ -1712,8 +1663,8 @@ const de: Dict = {
       },
       money: {
         title: 'Test-SOL und echte SOL',
-        test: 'Diese Website läuft auf {cluster}. Tickets kosten Test-SOL, die kostenlos über einen Faucet erhältlich sind und keinen Wert haben: Sie können nicht in echtes Geld umgetauscht werden, und auch nichts, was du damit gewinnst.',
-        real: 'Diese Website läuft auf {cluster}. Tickets kosten echte SOL, und Pots werden in echten SOL ausgezahlt.',
+        test: 'Diese Website läuft auf {cluster}. Chips kosten Test-SOL, die kostenlos über einen Faucet erhältlich sind und keinen Wert haben: Sie können nicht in echtes Geld umgetauscht werden, und ebenso wenig Chips oder irgendetwas, das du damit gewinnst.',
+        real: 'Diese Website läuft auf {cluster}. Chips kosten echte SOL und werden für echte SOL zurückverkauft.',
       },
       rounds: {
         title: 'Wie eine Runde abläuft',
@@ -1723,16 +1674,16 @@ const de: Dict = {
           'Ein Ticket ist eine Zahl, von 0 bis zur höchsten Zahl, die in der Konfiguration des Programms festgelegt ist, oder beim Roulette von 0 bis 99. Jede Zahl kann pro Runde nur von einem Ticket belegt werden.',
         price:
           'Jedes Spiel hat seinen eigenen Ticketpreis und seine eigene Hausgebühr. Sie werden beim Öffnen einer Runde zusammen mit der höchsten Zahl übernommen und bleiben für diese Runde fest. Die Gebühr kann nie mehr als 20 % des Pots betragen. Beim Kauf zahlst du nie mehr als den Preis, der dir angezeigt wurde.',
-        pot: 'Der Preis jedes Tickets fließt in den Pot der Runde, den das eigene Konto der Runde auf Solana verwahrt. In den Lotterien wird eine Zufallszahl von 0 bis zur höchsten Zahl gezogen, und das Ticket, das ihr am nächsten liegt, gewinnt; bei Gleichstand gewinnt die niedrigere Zahl. Beim Roulette setzen die Spieler die Beträge ihrer Wahl auf die Zahlen 0 bis 99, und mehrere Spieler können auf dieselbe Zahl setzen; es wird eine Zufallszahl von 0 bis 99 gezogen, und die Zahl mit einem Einsatz, die ihr auf dem Rad am nächsten liegt, gewinnt, wobei die 99 neben der 0 liegt; bei Gleichstand gewinnt die Zahl vor der gezogenen. Auf der Gewinnzahl gewinnt der höchste Einsatz, und gleich hohe Höchsteinsätze teilen sich den Gewinn zu gleichen Teilen. Bei „Errate die Zahl“ werden neue Tipps in Stapeln geprüft: Ein Stapel enthält die Zahl mit einer Chance von seinen Tipps geteilt durch die noch nicht probierten Zahlen, dieselbe Chance wie für eine Zahl, die beim Öffnen der Runde versteckt wurde.',
-        draw: 'Sobald eine Lotterierunde beendet ist oder neue Tipps auf eine Prüfung warten, können alle die Runde schließen, ziehen und auszahlen. Der Besitzer des Gewinnertickets erhält 80 % des Pots, die Hausgebühr geht an die Treasury, und der Rest bleibt im Programm für die nächste gezogene Runde des Spiels. Beim Roulette erhalten die Gewinner 50 % der Einsätze der Runde, die Hausgebühr geht an die Treasury, und der Rest geht in den Wochenpot des Roulettes, den das Programm verwahrt. An Samstagen und Sonntagen (UTC) trifft jede Roulette-Ziehung den Wochenpot mit einer Chance von eins zur Zahl der Minuten, die vom Wochenende noch bleiben, die Minute dieser Runde eingeschlossen; die Gewinner einer Runde, die ihn trifft, erhalten zusätzlich 90 % des Wochenpots, und 10 % bleiben darin.',
-        rent: 'Ein Ticketkonto hält außerdem eine kleine Rent-Kaution, die du zurückbekommst, wenn du das Ticket schließt, sobald seine Runde ausgezahlt ist. Das erste Ticket einer Runde zahlt außerdem die Rent für das Konto der Runde, das als öffentlicher Nachweis der Runde auf Solana bleibt. Beim Roulette hält das Einsatzkonto eines Spielers eine Rent-Kaution, die der Spieler zurückbekommt, sobald die Runde gezogen ist; der Wochenpot zahlt die Rent für das Konto der Runde, wenn er genug enthält (sonst zahlt sie der erste Spieler der Runde, und sie wird nicht erstattet), und sobald die Runde ausgezahlt ist, kann ihr Konto eine Stunde nach ihrem Ende geschlossen werden; seine Rent geht dann in den Wochenpot. In den Lotterien zahlt jedes Ticket außerdem die Rent für die 4 Bytes, die seine Zahl in diesem Konto belegt; sie wird dem Käufer nicht erstattet.',
+        pot: 'Der Preis jedes Tickets fließt in den Pot der Runde und wird in Chips im eigenen Konto der Runde auf Solana gezählt. In den Lotterien wird eine Zufallszahl von 0 bis zur höchsten Zahl gezogen, und das Ticket, das ihr am nächsten liegt, gewinnt; bei Gleichstand gewinnt die niedrigere Zahl. Beim Roulette setzen die Spieler die Beträge ihrer Wahl auf die Zahlen 0 bis 99, und mehrere Spieler können auf dieselbe Zahl setzen; es wird eine Zufallszahl von 0 bis 99 gezogen, und die Zahl mit einem Einsatz, die ihr auf dem Rad am nächsten liegt, gewinnt, wobei die 99 neben der 0 liegt; bei Gleichstand gewinnt die Zahl vor der gezogenen. Auf der Gewinnzahl gewinnt der höchste Einsatz, und gleich hohe Höchsteinsätze teilen sich den Gewinn zu gleichen Teilen. Bei „Errate die Zahl“ werden neue Tipps in Stapeln geprüft: Ein Stapel enthält die Zahl mit einer Chance von seinen Tipps geteilt durch die noch nicht probierten Zahlen, dieselbe Chance wie für eine Zahl, die beim Öffnen der Runde versteckt wurde.',
+        draw: 'Sobald eine Lotterierunde beendet ist oder neue Tipps auf eine Prüfung warten, können alle die Runde schließen, ziehen und auszahlen. Der Besitzer des Gewinnertickets erhält 80 % des Pots, das Haus behält seine Gebühr, und der Rest bleibt im Programm für die nächste gezogene Runde des Spiels. Beim Roulette erhalten die Gewinner 50 % der Einsätze der Runde, das Haus behält seine Gebühr, und der Rest geht in den Wochenpot des Roulettes, den das Programm verwahrt. An Samstagen und Sonntagen (UTC) trifft jede Roulette-Ziehung den Wochenpot mit einer Chance von eins zur Zahl der Minuten, die vom Wochenende noch bleiben, die Minute dieser Runde eingeschlossen; die Gewinner einer Runde, die ihn trifft, erhalten zusätzlich 90 % des Wochenpots, und 10 % bleiben darin.',
+        rent: 'Die Kasse bekommt die Rent der Konten der Spiele zurück, wenn sie geschlossen werden: bei Tickets und Einsätzen, sobald ihre Runde ausgezahlt ist, bei einer Roulette-Runde eine Stunde nach ihrem Ende. Das Konto einer Lotterierunde bleibt dauerhaft auf Solana, als öffentlicher Nachweis der Runde.',
         queens:
-          'Queens wird zwischen zwei Spielern gespielt, nicht in Runden. Beide setzen denselben Einsatz, den das eigene Konto der Partie auf Solana hält. Das Programm teilt jedem Spieler einen König, eine bis drei Damen und einen Joker aus einem Blockhash aus, den niemand kennt, wenn der zweite Spieler beitritt, prüft jeden Zug und beide Uhren und zahlt aus: Der Gewinner erhält beide Einsätze abzüglich der Hausgebühr, und bei Remis geht jeder Einsatz ohne Gebühr zurück. Ein Spieler, dessen Uhr abläuft, verliert, es sei denn, der andere Spieler hat keine Dame, keinen Turm und keinen Bauern mehr; dann ist es remis. Eine Partie, der niemand beigetreten ist, gibt ihren Einsatz an den Spieler zurück, der sie eröffnet hat.',
+          'Queens wird zwischen zwei Spielern gespielt, nicht in Runden. Beide setzen denselben Einsatz in Chips, den das eigene Konto der Partie auf Solana hält. Das Programm teilt jedem Spieler einen König, eine bis drei Damen und einen Joker aus einem Blockhash aus, den niemand kennt, wenn der zweite Spieler beitritt, prüft jeden Zug und beide Uhren und zahlt aus: Der Gewinner erhält beide Einsätze abzüglich der Hausgebühr, und bei Remis geht jeder Einsatz ohne Gebühr zurück. Ein Spieler, dessen Uhr abläuft, verliert, es sei denn, der andere Spieler hat keine Dame, keinen Turm und keinen Bauern mehr; dann ist es remis. Eine Partie, der niemand beigetreten ist, gibt ihren Einsatz an den Spieler zurück, der sie eröffnet hat.',
       },
       wallet: {
         title: 'Deine Wallet und Transaktionen',
-        own: 'Du spielst mit deiner eigenen Wallet. Wir verwahren nie deine Schlüssel, deine SOL oder deine Tickets und können sie nicht bewegen.',
-        sign: 'Du signierst jede Transaktion selbst und zahlst die Netzwerkgebühren von Solana. Bestätigte Transaktionen sind endgültig: Wir können sie nicht stornieren, rückgängig machen oder erstatten.',
+        own: 'Du spielst mit deiner eigenen Wallet. Wir verwahren nie deine Schlüssel. Deine Chips verwahrt das Programm für deine Wallet: Nur deine Wallet kann sie kaufen oder verkaufen, und wir können sie nicht bewegen.',
+        sign: 'Du signierst jede Transaktion selbst oder mit dem Schlüssel, den dein Browser mit Erlaubnis deiner Wallet aufbewahrt, und zahlst die Netzwerkgebühren von Solana. Bestätigte Transaktionen sind endgültig: Wir können sie nicht stornieren, rückgängig machen oder erstatten.',
         public:
           'Die Zahl eines Tickets, die Adresse seines Besitzers und die Länderflagge, die du dafür wählst, sind auf Solana dauerhaft öffentlich. Die {privacy} erklärt, was das bedeutet.',
         keys: 'Bewahre die Schlüssel deiner Wallet sicher auf. Niemand, auch wir nicht, kann sie für dich wiederherstellen.',
@@ -1741,19 +1692,22 @@ const de: Dict = {
         title: 'Was der Betreiber tun kann und was nicht',
         intro: 'Die Konfiguration des Programms hat eine Authority, die:',
         price:
-          'den Ticketpreis (mindestens ◎0,002) und die Hausgebühr (höchstens 20 %) jedes Spiels ändern kann, wirksam ab der nächsten Runde dieses Spiels, die öffnet;',
+          'den Ticketpreis (mindestens 10 Chips) und die Hausgebühr (höchstens 20 %) jedes Spiels ändern kann, wirksam ab der nächsten Runde dieses Spiels, die öffnet;',
         pause:
-          'neue Runden pausieren und fortsetzen kann. Eine Pause verhindert nur, dass neue Runden beginnen: Eine Runde, die bereits läuft, verkauft weiter bis zu ihrem Ende, und jede Runde kann weiterhin gezogen und ausgezahlt werden;',
+          'neue Runden und den Verkauf von Truhen pausieren und fortsetzen kann. Eine Pause verhindert, dass neue Runden beginnen und Truhen verkauft werden: Eine Runde, die bereits läuft, verkauft weiter bis zu ihrem Ende, jede Runde kann weiterhin gezogen und ausgezahlt werden, und Chips können weiterhin zurückverkauft werden;',
         other: 'die Treasury, die höchste Zahl und die Authority selbst ändern kann.',
         cannot:
-          'Der Code des Programms erlaubt es weder der Authority noch sonst jemandem, den Pot einer Runde zu nehmen oder ihn anderswohin zu senden als an den Besitzer des Gewinnertickets, als Gebühr an die Treasury und an die nächste Runde des Spiels, mehr als die Gebühr zu nehmen oder einem Käufer mehr als den ihm angezeigten Preis zu berechnen.',
+          'Der Code des Programms erlaubt es weder der Authority noch sonst jemandem, Chips aus dem Pot einer Runde zu nehmen oder sie jemand anderem gutzuschreiben als ihren Gewinnern, der Hausgebühr und der nächsten Runde oder dem Wochenpot des Spiels, mehr als die Gebühr zu nehmen, die Chips eines Spielers zu bewegen oder einem Käufer mehr als den ihm angezeigten Preis zu berechnen.',
         upgrade:
           'Das Programm ist upgradebar: Wer seine Upgrade-Authority hält, könnte anderen Code deployen, du vertraust dieser Person also, bis das Programm unveränderlich gemacht oder an eine Multisig übergeben wird. Der Quellcode jeder Version ist öffentlich, und ein deploytes Programm kann damit abgeglichen werden, wie es der Abschnitt „Verifiable builds“ im README erklärt.',
+
+        cashier:
+          'die angebotenen Truhen auswählen und SOL von der Kasse an die Treasury übertragen kann. Nichts on-chain beschränkt dies auf die SOL, die die Chips im Spiel nicht benötigen; der Rückverkauf von Chips hängt also davon ab, dass der Betreiber die Kasse gedeckt hält;',
       },
       risks: {
         title: 'Risiken',
         intro: 'Mit dem Spielen akzeptierst du, dass:',
-        bugs: 'Software Fehler haben kann, auch das Programm, die App und deine Wallet, und ein Fehler dich deine Tickets oder deine SOL kosten könnte;',
+        bugs: 'Software Fehler haben kann, auch das Programm, die App und deine Wallet, und ein Fehler dich deine Chips oder deine SOL kosten könnte;',
         network:
           'Solana oder der RPC-Endpunkt, den die Website nutzt, langsam, überlastet oder ausgefallen sein können und eine Transaktion fehlschlagen oder erst nach dem Schließen einer Runde ankommen kann;',
         draw: 'die Ziehung den Hash eines Solana-Slots nutzt, den niemand kennt, wenn eine Runde schließt oder ein Stapel von Tipps versiegelt wird. Spieler können ihn nicht vorhersagen, aber der Validator, der diesen Slot produziert, könnte ihn beeinflussen, und wer eine Runde schließt, könnte eine ungünstige Ziehung zurückhalten, bis dieser Slot nicht mehr gelesen werden kann. Sie ist kein verifizierbares Zufallsorakel;',
@@ -1780,6 +1734,17 @@ const de: Dict = {
         title: 'Kontakt',
         body: 'Fragen zu diesen Bedingungen: {email}.',
       },
+
+      chips: {
+        title: 'Chips',
+        value:
+          'Jedes Spiel wird in Chips gespielt, die in einem Konto gezählt werden, das das Programm für deine Wallet führt. 100 Chips sind einen US-Dollar wert: Eine Truhe hat einen Preis in Dollar und wird in SOL zum SOL/USD-Kurs von Pyth bezahlt, genommen am unteren Ende seines Konfidenzbereichs. Das Programm lehnt einen Kurs ab, der älter als zwei Minuten oder unsicherer als 2 % ist.',
+        bonus:
+          'Die größeren Truhen enthalten Bonuschips: 10 % bei der Truhe zu 1.000, 20 % bei der zu 10.000, 30 % bei der zu 100.000, 40 % bei der zu 1.000.000 und 50 % bei der zu 10.000.000, die nur im Verkauf ist, wenn der Betreiber sie freigibt. Bonuschips werden beim Roulette und in den Lotterien vor deinen anderen Chips ausgegeben, können nicht an den Tischen oder bei Queens gesetzt und nicht verkauft werden. Ein Pot mit Bonuschips zahlt seinen Gewinnern Bonus im selben Verhältnis aus, aufgerundet.',
+        sell: 'Du kannst Chips jederzeit zurückverkaufen, auch während die Spiele pausiert sind, für SOL zum Kurs von Pyth, genommen am oberen Ende seines Konfidenzbereichs, abzüglich der Gebühr der Kasse von 10 %, solange die Kasse genug SOL zum Auszahlen hat.',
+        key: 'Deine Wallet kann einem in deinem Browser aufbewahrten Schlüssel erlauben, deine Chips bis zu 30 Tage lang zu spielen, sodass Einsätze keine Wallet-Abfrage brauchen, und gibt diesem Schlüssel etwas SOL für Netzwerkgebühren. Der Schlüssel kann deine Chips nur in den Spielen setzen: Kauf und Verkauf von Chips erfordern immer deine Wallet.',
+        rent: 'Dein erster Kauf zahlt die Rent des Kontos, das deine Chips verwahrt. Die Kasse zahlt die Rent jedes anderen Kontos, das die Spiele eröffnen.',
+      },
     },
 
     privacy: {
@@ -1800,7 +1765,7 @@ const de: Dict = {
         number: 'die Zahl, die du gewählt hast, die Runde und den Zeitpunkt des Kaufs;',
         flag: 'die Länderflagge, die du für das Ticket gewählt hast, oder keine, wenn du bei der 🏴‍☠️ Piratenflagge bleibst.',
         ledger:
-          'Wenn eine Runde gezogen wird, hält ihr Konto außerdem die Adresse des Gewinners, die Gewinnzahl und ihre Flagge sowie die Auszahlung fest. Solana ist ein öffentliches Hauptbuch: Alle können diese Daten lesen, viele bewahren Kopien davon auf, und sie bleiben dauerhaft dort. Das Schließen eines Tickets löscht sein Konto und erstattet seine Rent, aber die Transaktionen, die es erstellt und geschlossen haben, bleiben im Hauptbuch. Weder wir noch sonst jemand kann sie ändern oder löschen.',
+          'Wenn eine Runde gezogen wird, hält ihr Konto außerdem die Adresse des Gewinners, die Gewinnzahl und ihre Flagge sowie die Auszahlung fest. Deine Chips werden in einem Konto gezählt, dessen Adresse von der deiner Wallet abgeleitet ist, sodass alle sehen können, wie viele du hast. Solana ist ein öffentliches Hauptbuch: Alle können diese Daten lesen, viele bewahren Kopien davon auf, und sie bleiben dauerhaft dort. Das Schließen eines Tickets löscht sein Konto, aber die Transaktionen, die es erstellt und geschlossen haben, bleiben im Hauptbuch. Weder wir noch sonst jemand kann sie ändern oder löschen.',
         link: 'Eine Wallet-Adresse ist nicht dein Name, kann aber mit dir in Verbindung gebracht werden, zum Beispiel über eine Börse, die du genutzt hast. Nutze eine separate Wallet, wenn du dein Spielen vom Rest deiner Aktivität getrennt halten willst.',
       },
       servers: {
@@ -1825,7 +1790,7 @@ const de: Dict = {
           'Wenn du eine Chatzeile meldest, speichert unser Server deine Wallet-Adresse mit der Zeile, der Adresse ihres Verfassers und der Uhrzeit, unter den letzten 200 Meldungen, damit der Betreiber sie liest.',
         price: 'Der SOL-Kurs',
         priceBody:
-          'Um Pots in Dollar anzuzeigen, ruft unser Server den SOL-Kurs bei Coinbase ab, oder bei CoinGecko, falls Coinbase nicht antwortet, und speichert ihn eine Minute lang zwischen. Diese Anfragen kommen von unserem Server und enthalten nichts über dich.',
+          'Um die SOL deiner Wallet in Dollar anzuzeigen, ruft unser Server den SOL-Kurs bei Coinbase ab, oder bei CoinGecko, falls Coinbase nicht antwortet, und speichert ihn eine Minute lang zwischen. Diese Anfragen kommen von unserem Server und enthalten nichts über dich. Die Preise der Kasse stammen aus dem Preiskonto von Pyth auf Solana, das die App wie die Spiele ausliest.',
         push: 'Benachrichtigungen zu Ziehungen',
         pushBody:
           'Wenn du Benachrichtigungen für ein Spiel einschaltest, gibt dein Browser unserem Server ein Push-Abonnement: eine Adresse beim Push-Dienst deines Browsers (betrieben von Google, Mozilla, Apple oder Microsoft, je nach Browser) und die Schlüssel, um Nachrichten dafür zu verschlüsseln. Wir speichern es zusammen mit deiner Sprache und den gewählten Spielen, sonst nichts: keine Wallet-Adresse, keine IP-Adresse. Wenn eine Runde eines dieser Spiele gewonnen wird, schickt unser Server das Ergebnis verschlüsselt über diesen Push-Dienst, der es nach seiner eigenen Richtlinie an deinen Browser zustellt. Schaltest du die Benachrichtigungen aus, wird das Abonnement gelöscht; wir löschen es auch, wenn der Push-Dienst meldet, dass es nicht mehr existiert.',
@@ -1848,7 +1813,7 @@ const de: Dict = {
       },
       browser: {
         title: 'Was in deinem Browser bleibt',
-        body: 'Die App speichert einige Einstellungen im lokalen Speicher deines Browsers: dein Farbschema, deine zuletzt genutzte Wallet, deine Anmeldung, deine Länderwahl, die Sound-Einstellung, deine Sprache, das Aussehen des Queens-Bretts und die Spieler, die du stummgeschaltet hast. Die Seite {cookies} listet sie auf.',
+        body: 'Die App speichert einige Einstellungen im lokalen Speicher deines Browsers: dein Farbschema, deine zuletzt genutzte Wallet, deine Anmeldung, deine Länderwahl, die Sound-Einstellung, deine Sprache, das Aussehen des Queens-Bretts und die Spieler, die du stummgeschaltet hast. Die Seite {cookies} listet sie auf. Wenn du Chips kaufst, speichert die App außerdem in der IndexedDB deines Browsers einen Schlüssel, dem deine Wallet erlaubt, deine Chips zu spielen: Die Seite kann damit signieren, ihn aber nie auslesen.',
         cache:
           'Damit sie auch ohne Verbindung startet, speichert die App außerdem Kopien der besuchten Seiten und ihrer eigenen Dateien im Cache-Speicher deines Browsers. Jede neue Version der Website ersetzt sie.',
       },
@@ -1891,7 +1856,7 @@ const de: Dict = {
         saved: 'Gespeichert',
         wallet: 'Deine Wallet-Erweiterung speichert ihre eigenen Daten, gemäß der Richtlinie ihres Herstellers.',
         cache:
-          'Damit sie auch ohne Verbindung startet, speichert die App außerdem Kopien der besuchten Seiten und ihrer eigenen Dateien im Cache-Speicher deines Browsers; jede neue Version der Website ersetzt sie. Wenn du Benachrichtigungen zu Ziehungen einschaltest, speichert dein Browser zusätzlich das Push-Abonnement, bis du sie ausschaltest. Das Löschen der Daten dieser Website entfernt all das.',
+          'Damit sie auch ohne Verbindung startet, speichert die App außerdem Kopien der besuchten Seiten und ihrer eigenen Dateien im Cache-Speicher deines Browsers; jede neue Version der Website ersetzt sie. Wenn du Benachrichtigungen zu Ziehungen einschaltest, speichert dein Browser zusätzlich das Push-Abonnement, bis du sie ausschaltest. Wenn du Chips kaufst, speichert er außerdem in IndexedDB den Schlüssel, dem deine Wallet erlaubt, sie zu spielen. Das Löschen der Daten dieser Website entfernt all das.',
       },
       keys: {
         theme: {
@@ -1947,8 +1912,8 @@ const de: Dict = {
       basics: {
         title: 'Bevor du spielst',
         age: 'S☉Lucky ist für Personen ab 18 Jahren, dort, wo Lotterien legal sind.',
-        test: 'Diese Website läuft auf Solana {cluster}: Tickets kosten Test-SOL, die kostenlos sind und keinen Wert haben. Das ist eine gute Möglichkeit zu sehen, wie das Spiel funktioniert, ohne etwas auszugeben.',
-        real: 'Diese Website läuft auf Solana Mainnet: Tickets kosten echte SOL.',
+        test: 'Diese Website läuft auf Solana {cluster}: Chips kosten Test-SOL, die kostenlos sind und keinen Wert haben. Das ist eine gute Möglichkeit zu sehen, wie das Spiel funktioniert, ohne etwas auszugeben.',
+        real: 'Diese Website läuft auf Solana Mainnet: Chips kosten echte SOL.',
         fun: 'Spiel zum Spaß, nie, um Geld zu verdienen oder verlorenes Geld zurückzugewinnen.',
       },
       odds: {
@@ -1961,7 +1926,7 @@ const de: Dict = {
       },
       final: {
         title: 'Tickets sind endgültig',
-        body: 'Ein Ticket kann nach dem Kauf weder storniert noch erstattet werden. Zurück bekommst du nur seine kleine Rent-Kaution, indem du das Ticket schließt, nachdem seine Runde ausgezahlt ist.',
+        body: 'Ein Ticket oder ein Einsatz kann nach der Platzierung weder storniert noch erstattet werden. Chips können zurückverkauft werden, aber die Kasse behält 10 %, und Bonuschips können nicht verkauft werden.',
       },
       habits: {
         title: 'Damit es Spaß bleibt',
@@ -1987,6 +1952,55 @@ const de: Dict = {
         uk: 'Vereinigtes Königreich.',
         emergency: 'Wenn du oder jemand anderes in unmittelbarer Gefahr ist, ruf deine örtliche Notrufnummer an.',
       },
+    },
+  },
+
+  chips: {
+    n: '{n} Chip | {n} Chips',
+    noPrompt: 'Aus deinen Chips bezahlt: keine Wallet-Abfrage.',
+    buyMore: 'Chips kaufen',
+    get: 'Chips holen',
+    open: 'Deine Chips: {chips}. Kasse öffnen',
+  },
+  cashier: {
+    kicker: 'S☉Lucky-Chips',
+    title: 'Kasse',
+    description: 'Kauf Chips mit SOL oder verkaufe sie zurück.',
+    close: 'Kasse schließen',
+    yours: 'Deine Chips',
+    chips: 'Chips',
+    bonus: 'Bonus',
+    bonusHint: 'Spielt in den Spielen des Hauses',
+    live: 'Dieser Browser spielt deine Chips bis {date} ohne Wallet-Abfrage.',
+    notLive:
+      'Dein nächster Kauf oder Einsatz erlaubt diesem Browser, deine Chips 30 Tage lang ohne Wallet-Abfrage zu spielen.',
+    connect: 'Verbinde eine Wallet, um Chips zu kaufen.',
+    sell: 'Chips verkaufen',
+    sellAmount: 'Zu verkaufende Chips',
+    sellable: 'Du kannst {n} verkaufen',
+    all: 'Alle',
+    sellNote:
+      'Ausgezahlt in SOL am oberen Ende der Kursspanne von Pyth, abzüglich 10 % für die Kasse. Bonuschips können nicht verkauft werden.',
+    sellFor: '{chips} verkaufen',
+    chests: 'Truhen',
+    price: '1 SOL = {usd} (Pyth)',
+    priceIssue: 'Der SOL-Kurs von Pyth ist gerade zu alt oder zu unsicher zum Handeln: Versuche es gleich noch einmal.',
+    closed: 'Die Kasse ist noch nicht geöffnet.',
+    off: '-{percent} %',
+    rare: 'Selten',
+    mix: '{chips} Chips + {bonus} Bonus',
+    buy: 'Kaufen',
+    buyChest: 'Truhe mit {chips} kaufen',
+    buying: '{chips} werden gekauft',
+    bought: '{chips} gekauft.',
+    selling: '{chips} werden verkauft',
+    sold: '{chips} verkauft: Die SOL sind in deiner Wallet.',
+    notes: {
+      value:
+        '100 Chips sind {usd} wert. Truhen haben einen Preis in Dollar und werden in SOL zum SOL/USD-Kurs von Pyth bezahlt, genommen am unteren Ende seiner Spanne.',
+      bonus:
+        'Der Rabatt einer Truhe kommt als Bonuschips. Bonus spielt beim Roulette und in den Lotterien, nie an den Tischen, und kann nicht verkauft werden. Ein Pot mit Bonus zahlt seinen Gewinnern Bonus im selben Verhältnis aus.',
+      first: 'Dein erster Kauf zahlt außerdem ◎{rent} Rent für das Konto, das deine Chips verwahrt.',
     },
   },
 };

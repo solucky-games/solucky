@@ -43,6 +43,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ add: [numbers: number[]]; hover: [n: number | null] }>();
 const { t } = useI18n();
+const chipsText = useChipsText();
 const { named } = useWho();
 const intl = useIntlLocale();
 const percent = computed(() => new Intl.NumberFormat(intl.value, { style: 'percent', maximumFractionDigits: 0 }));
@@ -60,7 +61,7 @@ const cells = computed(() =>
     const state = own === 0n ? null : own < top ? 'outbid' : ties > 1 ? 'tied' : 'leading';
     const who = leader ? `${named(leader.owner)} ${flagEmoji(countryFromBytes(leader.country))}`.trim() : '';
     const number = formatNumber(n);
-    const stake = formatSol(top, 4);
+    const stake = chipsText(top);
     return {
       n,
       color: pocketColor(n),
@@ -74,13 +75,13 @@ const cells = computed(() =>
       tip: props.chances ? `${n} · ${percent.value.format(props.chances[n] ?? 0)}` : String(n),
       tone: leader && state === null ? TONES[chipTone(leader.owner, TONES.length)] : undefined,
       label: pending
-        ? t('roulette.selected', { number, stake: formatSol(pending, 4) })
+        ? t('roulette.selected', { number, stake: chipsText(pending) })
         : state === 'leading'
           ? t('roulette.mine', { number, stake })
           : state === 'tied'
             ? t('roulette.tied', { number, stake })
             : state === 'outbid'
-              ? t('roulette.outbid', { number, stake, mine: formatSol(own, 4) })
+              ? t('roulette.outbid', { number, stake, mine: chipsText(own) })
               : top > 0n
                 ? t('roulette.taken', { number, stake, who })
                 : t('roulette.free', { number }),

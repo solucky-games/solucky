@@ -5,12 +5,12 @@ use crate::{
     error::SoluckyError,
     events::PrizeClaimed,
     state::{Round, RoundStatus, Ticket},
+    utils::credit_purse,
 };
 
-/// Pays a drawn round's winner the payout set by the draw. Anyone can send
-/// it, and the prize can only go to the winning ticket's owner. The fee stays
-/// in the round until `collect_fee`, so nothing the treasury does can hold up
-/// a winner.
+/// Pays a drawn round's winner the payout set by the draw, in the pot's mix
+/// of chips and bonus. Anyone can send it, and the prize can only go to the
+/// winning ticket's owner's purse.
 #[derive(Accounts)]
 pub struct ClaimPrize<'info> {
     #[account(
@@ -22,13 +22,12 @@ pub struct ClaimPrize<'info> {
     #[account(
         seeds = [TICKET_SEED, round.key().as_ref(), &ticket.number.to_le_bytes()],
         bump = ticket.bump,
-        has_one = round,
-        has_one = owner
+        has_one = round
     )]
     pub ticket: Account<'info, Ticket>,
-    /// CHECK: the winning ticket's owner, enforced by `has_one` above.
+    /// CHECK: the winning ticket's owner's purse, checked when it is paid.
     #[account(mut)]
-    pub owner: UncheckedAccount<'info>,
+    pub purse: UncheckedAccount<'info>,
 }
 
 pub fn handle_claim_prize(ctx: Context<ClaimPrize>) -> Result<()> {
@@ -47,9 +46,12 @@ pub fn handle_claim_prize(ctx: Context<ClaimPrize>) -> Result<()> {
 
     let payout = round.payout;
     let fee = round.fee;
-
-    ctx.accounts.round.sub_lamports(payout)?;
-    ctx.accounts.owner.add_lamports(payout)?;
+    credit_purse(
+        &ctx.accounts.purse,
+        &ticket.owner,
+        payout - round.payout_bonus,
+        round.payout_bonus,
+    )?;
 
     let ticket = &ctx.accounts.ticket;
     let round = &mut ctx.accounts.round;
@@ -58,8 +60,6 @@ pub fn handle_claim_prize(ctx: Context<ClaimPrize>) -> Result<()> {
     round.winning_number = ticket.number;
     round.winning_index = ticket.index;
     round.winner_country = ticket.country;
-    // Nothing to collect on a fee-free round.
-    round.fee_collected = fee == 0;
 
     emit!(PrizeClaimed {
         kind: round.kind,

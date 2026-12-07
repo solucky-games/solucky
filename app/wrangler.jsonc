@@ -73,7 +73,7 @@
         "NUXT_CRANK_PRIORITY_FEE": "0",
         // Devnet plays on its own copy of the program, at its own address and
         // with its own upgrade authority (EevaEh…), built from the same code.
-        "NUXT_PUBLIC_PROGRAM_ID": "FitKPRS1TQ6LSHJXGDByQBhGMcuTHz4aTVuuHPBgNXak",
+        "NUXT_PUBLIC_PROGRAM_ID": "6yv7B7w4qEtTJXDtto2U3mYaCgZ1QxEsBZsBn9wFYnqW",
       },
     },
   },

@@ -9,6 +9,7 @@ import {
   spaced,
   type TestWallet,
   watchForPageErrors,
+  giveChips,
 } from './support';
 
 async function connect(page: Page, wallet: TestWallet) {
@@ -27,6 +28,7 @@ test.describe.serial('a day of S☉Lucky', () => {
   test.beforeAll(async () => {
     wallet = createTestWallet();
     await airdrop(wallet.address, 5_000_000_000);
+    await giveChips(wallet.address, 100_000n);
     // A fresh day, so this player's ticket is the only one in the round.
     day = await jumpToNextDay();
   });
@@ -49,7 +51,7 @@ test.describe.serial('a day of S☉Lucky', () => {
     await connect(page, wallet);
 
     await page.keyboard.type(String(number));
-    const buy = page.getByRole('button', { name: `Buy ${spaced(number)} for ◎0.1` });
+    const buy = page.getByRole('button', { name: `Buy ${spaced(number)} for 100 chips` });
     await expect(buy).toBeEnabled();
     await buy.click();
 
@@ -92,13 +94,14 @@ test('a player buys a guess and checks it', async ({ page }) => {
   const errors = watchForPageErrors(page);
   const wallet = createTestWallet();
   await airdrop(wallet.address, 2_000_000_000);
+  await giveChips(wallet.address, 100_000n);
   const guess = 100_000 + Math.floor(Math.random() * 20_000_000);
   await installTestWallet(page, wallet);
   await page.goto('/guess');
   await connect(page, wallet);
 
   await page.keyboard.type(String(guess));
-  await page.getByRole('button', { name: `Buy ${spaced(guess)} for ◎0.1` }).click();
+  await page.getByRole('button', { name: `Buy ${spaced(guess)} for 100 chips` }).click();
   await expect(page.getByText(`Guess ${spaced(guess)} is in.`)).toBeVisible();
 
   await page.getByRole('button', { name: 'Check now' }).click();
@@ -107,12 +110,13 @@ test('a player buys a guess and checks it', async ({ page }) => {
 });
 
 // The home is the roulette's casino table. One player stacks a chip on the
-// felt and places it from their wallet; another player at the table sees
+// felt and places it from their chips; another player at the table sees
 // the chip land on their own felt, live. Early in a minute by the cluster's
 // clock, so bets stay open throughout, without moving the other tests' day.
 test('the home is the roulette: a bet one wallet places lands on every table', async ({ browser }) => {
   const player = createTestWallet();
   await airdrop(player.address, 2_000_000_000);
+  await giveChips(player.address, 100_000n);
   const felt = (page: Page) => page.getByRole('group', { name: 'Roulette table, numbers 0 to 99' });
 
   const watcher = await (await browser.newContext()).newPage();
@@ -132,12 +136,12 @@ test('the home is the roulette: a bet one wallet places lands on every table', a
   await felt(page)
     .getByRole('button', { name: `${number}, no bets` })
     .click();
-  await expect(felt(page).getByRole('button', { name: `${number}, ◎0.1 in your chips` })).toBeVisible();
-  await page.getByRole('button', { name: 'Place ◎0.1' }).click();
+  await expect(felt(page).getByRole('button', { name: `${number}, 10 chips to place` })).toBeVisible();
+  await page.getByRole('button', { name: 'Place 10 chips' }).click();
 
-  await expect(felt(page).getByRole('button', { name: `${number}, your ◎0.1 leads` })).toBeVisible();
+  await expect(felt(page).getByRole('button', { name: `${number}, you lead with 10 chips` })).toBeVisible();
   await expect(
-    felt(watcher).getByRole('button', { name: new RegExp(`^${number}, top stake ◎0\\.1 by `) }),
+    felt(watcher).getByRole('button', { name: new RegExp(`^${number}, top stake 10 chips by `) }),
   ).toBeVisible();
   // The whole site hears of it, read from the bet's transaction.
   await expect(watcher.getByText(`locked in ${number}`).first()).toBeVisible();
@@ -149,6 +153,7 @@ test('the home is the roulette: a bet one wallet places lands on every table', a
 test('a player buys a number in the hourly lottery', async ({ page }) => {
   const wallet = createTestWallet();
   await airdrop(wallet.address, 2_000_000_000);
+  await giveChips(wallet.address, 100_000n);
   const errors = watchForPageErrors(page);
   await installTestWallet(page, wallet);
   await page.goto('/hourly');
@@ -159,7 +164,7 @@ test('a player buys a number in the hourly lottery', async ({ page }) => {
   if (left < 30_000) await page.waitForTimeout(left + 1_500);
   const number = 100_000 + Math.floor(Math.random() * 20_000_000);
   await page.keyboard.type(String(number));
-  await page.getByRole('button', { name: `Buy ${spaced(number)} for ◎0.1` }).click();
+  await page.getByRole('button', { name: `Buy ${spaced(number)} for 100 chips` }).click();
   await expect(page.getByText(`Number ${spaced(number)} is yours. Good luck!`)).toBeVisible();
   await expect(page.getByRole('list').getByText(spaced(number), { exact: true })).toBeVisible();
   expect(errors).toEqual([]);

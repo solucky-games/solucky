@@ -1,33 +1,40 @@
-use anchor_lang::{
-    prelude::*,
-    system_program::{transfer, Transfer},
-};
+use anchor_lang::prelude::*;
 
 use crate::{
-    constants::{BACCARAT, CONFIG_SEED, GAME_SEED, NO_CARD, TABLE_MAX_SIDE, TABLE_SEED},
+    constants::{
+        BACCARAT, CASHIER_SEED, CONFIG_SEED, GAME_SEED, NO_CARD, TABLE_MAX_SIDE, TABLE_SEED,
+    },
     error::SoluckyError,
     events::{TableJoined, TableOpened},
-    state::{Config, Game, Outcome, Side, Table, TableStatus},
+    state::{Cashier, Config, Game, Outcome, Purse, Side, Table, TableStatus},
+    utils::pay_from_cashier,
 };
 
 /// A creator opens a baccarat table with its terms: the entry, the seats of
 /// each side and the hands it plays. With a `side` they take its first seat
-/// and pay the entry; without, they only host. The creator pays the rent and
-/// gets it back when the table closes.
+/// and pay the entry from their purse; without, they only host. The signer
+/// fronts the rent, which the cashier pays back and gets back when the table
+/// closes.
 #[derive(Accounts)]
 #[instruction(nonce: u64)]
 pub struct OpenTable<'info> {
+    /// The purse's owner or its browser key.
     #[account(mut)]
-    pub creator: Signer<'info>,
+    pub signer: Signer<'info>,
+    /// The creator's chips.
+    #[account(mut)]
+    pub purse: Account<'info, Purse>,
+    #[account(mut, seeds = [CASHIER_SEED], bump = cashier.bump)]
+    pub cashier: Account<'info, Cashier>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Account<'info, Config>,
     #[account(seeds = [GAME_SEED, &[BACCARAT]], bump = game.bump)]
     pub game: Account<'info, Game>,
     #[account(
         init,
-        payer = creator,
+        payer = signer,
         space = 8 + Table::INIT_SPACE,
-        seeds = [TABLE_SEED, creator.key().as_ref(), &nonce.to_le_bytes()],
+        seeds = [TABLE_SEED, purse.owner.as_ref(), &nonce.to_le_bytes()],
         bump
     )]
     pub table: Account<'info, Table>,
@@ -43,6 +50,9 @@ pub fn handle_open_table(
     side: Option<Side>,
 ) -> Result<()> {
     require!(!ctx.accounts.config.paused, SoluckyError::Paused);
+    ctx.accounts
+        .purse
+        .check_player(ctx.accounts.signer.key, Clock::get()?.unix_timestamp)?;
     require!(
         entry >= ctx.accounts.game.ticket_price,
         SoluckyError::StakeTooLow
@@ -58,7 +68,7 @@ pub fn handle_open_table(
         .checked_mul(u64::from(TABLE_MAX_SIDE) * 2)
         .ok_or(SoluckyError::Overflow)?;
 
-    let creator = ctx.accounts.creator.key();
+    let creator = ctx.accounts.purse.owner;
     let fee_bps = ctx.accounts.game.fee_bps;
     let mut table = Table {
         status: TableStatus::Open,
@@ -80,7 +90,6 @@ pub fn handle_open_table(
         pot: 0,
         payout: 0,
         fee: 0,
-        royalty: 0,
         dealt_at: 0,
         bump: ctx.bumps.table,
     };
@@ -99,16 +108,7 @@ pub fn handle_open_table(
         fee_bps,
     });
     if let (Some(side), Some(seat)) = (side, seat) {
-        transfer(
-            CpiContext::new(
-                System::id(),
-                Transfer {
-                    from: ctx.accounts.creator.to_account_info(),
-                    to: ctx.accounts.table.to_account_info(),
-                },
-            ),
-            entry,
-        )?;
+        ctx.accounts.purse.spend(entry, false)?;
         emit!(TableJoined {
             table: ctx.accounts.table.key(),
             player: creator,
@@ -116,5 +116,9 @@ pub fn handle_open_table(
             seat: seat as u8,
         });
     }
-    Ok(())
+    pay_from_cashier(
+        &ctx.accounts.cashier.to_account_info(),
+        &ctx.accounts.signer.to_account_info(),
+        Rent::get()?.minimum_balance(8 + Table::INIT_SPACE),
+    )
 }

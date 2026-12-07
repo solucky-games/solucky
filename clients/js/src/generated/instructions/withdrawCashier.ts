@@ -14,10 +14,13 @@ import {
   getBytesEncoder,
   getStructDecoder,
   getStructEncoder,
+  getU64Decoder,
+  getU64Encoder,
   SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
   SolanaError,
   transformEncoder,
   type AccountMeta,
+  type AccountSignerMeta,
   type Address,
   type FixedSizeCodec,
   type FixedSizeDecoder,
@@ -26,6 +29,7 @@ import {
   type InstructionWithAccounts,
   type InstructionWithData,
   type ReadonlyAccount,
+  type ReadonlySignerAccount,
   type ReadonlyUint8Array,
   type WritableAccount,
 } from '@solana/kit';
@@ -33,80 +37,96 @@ import {
   getAccountMetaFactory,
   type InstructionAccountInput,
   type InstructionAccountInputAddress,
+  type InstructionSignerInput,
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from '@solana/kit/program-client-core';
-import { findConfigPda } from '../pdas';
+import { findCashierPda, findConfigPda } from '../pdas';
 import { SOLUCKY_PROGRAM_ADDRESS } from '../programs';
 
-export const COLLECT_FEE_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([60, 173, 247, 103, 4, 93, 130, 48]);
+export const WITHDRAW_CASHIER_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([91, 60, 127, 236, 74, 20, 253, 183]);
 
-export function getCollectFeeDiscriminatorBytes(): ReadonlyUint8Array {
-  return fixEncoderSize(getBytesEncoder(), 8).encode(COLLECT_FEE_DISCRIMINATOR);
+export function getWithdrawCashierDiscriminatorBytes(): ReadonlyUint8Array {
+  return fixEncoderSize(getBytesEncoder(), 8).encode(WITHDRAW_CASHIER_DISCRIMINATOR);
 }
 
-export type CollectFeeInstruction<
+export type WithdrawCashierInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
+  TAccountAuthority extends string | AccountMeta<string> = string,
   TAccountConfig extends string | AccountMeta<string> = string,
-  TAccountRound extends string | AccountMeta<string> = string,
+  TAccountCashier extends string | AccountMeta<string> = string,
   TAccountTreasury extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
+      TAccountAuthority extends string
+        ? ReadonlySignerAccount<TAccountAuthority> & AccountSignerMeta<TAccountAuthority>
+        : TAccountAuthority,
       TAccountConfig extends string ? ReadonlyAccount<TAccountConfig> : TAccountConfig,
-      TAccountRound extends string ? WritableAccount<TAccountRound> : TAccountRound,
+      TAccountCashier extends string ? WritableAccount<TAccountCashier> : TAccountCashier,
       TAccountTreasury extends string ? WritableAccount<TAccountTreasury> : TAccountTreasury,
       ...TRemainingAccounts,
     ]
   >;
 
-export type CollectFeeInstructionData = { discriminator: ReadonlyUint8Array };
+export type WithdrawCashierInstructionData = { discriminator: ReadonlyUint8Array; lamports: bigint };
 
-export type CollectFeeInstructionDataArgs = {};
+export type WithdrawCashierInstructionDataArgs = { lamports: number | bigint };
 
-export function getCollectFeeInstructionDataEncoder(): FixedSizeEncoder<CollectFeeInstructionDataArgs> {
-  return transformEncoder(getStructEncoder([['discriminator', fixEncoderSize(getBytesEncoder(), 8)]]), (value) => ({
-    ...value,
-    discriminator: COLLECT_FEE_DISCRIMINATOR,
-  }));
+export function getWithdrawCashierInstructionDataEncoder(): FixedSizeEncoder<WithdrawCashierInstructionDataArgs> {
+  return transformEncoder(
+    getStructEncoder([
+      ['discriminator', fixEncoderSize(getBytesEncoder(), 8)],
+      ['lamports', getU64Encoder()],
+    ]),
+    (value) => ({ ...value, discriminator: WITHDRAW_CASHIER_DISCRIMINATOR }),
+  );
 }
 
-export function getCollectFeeInstructionDataDecoder(): FixedSizeDecoder<CollectFeeInstructionData> {
-  return getStructDecoder([['discriminator', fixDecoderSize(getBytesDecoder(), 8)]]);
+export function getWithdrawCashierInstructionDataDecoder(): FixedSizeDecoder<WithdrawCashierInstructionData> {
+  return getStructDecoder([
+    ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
+    ['lamports', getU64Decoder()],
+  ]);
 }
 
-export function getCollectFeeInstructionDataCodec(): FixedSizeCodec<
-  CollectFeeInstructionDataArgs,
-  CollectFeeInstructionData
+export function getWithdrawCashierInstructionDataCodec(): FixedSizeCodec<
+  WithdrawCashierInstructionDataArgs,
+  WithdrawCashierInstructionData
 > {
-  return combineCodec(getCollectFeeInstructionDataEncoder(), getCollectFeeInstructionDataDecoder());
+  return combineCodec(getWithdrawCashierInstructionDataEncoder(), getWithdrawCashierInstructionDataDecoder());
 }
 
-export type CollectFeeAsyncInput<
+export type WithdrawCashierAsyncInput<
+  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
-  TAccountRound extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
   TAccountTreasury extends InstructionAccountInput = InstructionAccountInput,
 > = {
+  authority: TAccountAuthority;
   config?: TAccountConfig;
-  round: TAccountRound;
+  cashier?: TAccountCashier;
   treasury: TAccountTreasury;
+  lamports: WithdrawCashierInstructionDataArgs['lamports'];
 };
 
-export async function getCollectFeeInstructionAsync<
+export async function getWithdrawCashierInstructionAsync<
+  TAccountAuthority extends InstructionSignerInput,
   TAccountConfig extends InstructionAccountInput,
-  TAccountRound extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TAccountTreasury extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: CollectFeeAsyncInput<TAccountConfig, TAccountRound, TAccountTreasury>,
+  input: WithdrawCashierAsyncInput<TAccountAuthority, TAccountConfig, TAccountCashier, TAccountTreasury>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): Promise<
-  CollectFeeInstruction<
+  WithdrawCashierInstruction<
     TProgramAddress,
+    ResolvedInstructionAccountMeta<TAccountAuthority, InstructionAccountInputAddress<TAccountAuthority>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-    ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
     ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
   >
 > {
@@ -119,55 +139,69 @@ export async function getCollectFeeInstructionAsync<
 
   // Original accounts.
   const originalAccounts = {
+    authority: { value: input.authority ?? null, isSigner: true, isWritable: false },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
-    round: { value: input.round ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
     treasury: { value: input.treasury ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
+
+  // Original args.
+  const args = { ...input };
 
   // Resolve default values.
   if (!accounts.config.value) {
     accounts.config.value = await findConfigPda({ programAddress });
   }
+  if (!accounts.cashier.value) {
+    accounts.cashier.value = await findCashierPda({ programAddress });
+  }
 
   return Object.freeze({
     accounts: [
+      getAccountMeta('authority', accounts.authority),
       getAccountMeta('config', accounts.config),
-      getAccountMeta('round', accounts.round),
+      getAccountMeta('cashier', accounts.cashier),
       getAccountMeta('treasury', accounts.treasury),
     ],
-    data: getCollectFeeInstructionDataEncoder().encode({}),
+    data: getWithdrawCashierInstructionDataEncoder().encode(args as WithdrawCashierInstructionDataArgs),
     programAddress,
-  } as CollectFeeInstruction<
+  } as WithdrawCashierInstruction<
     TProgramAddress,
+    ResolvedInstructionAccountMeta<TAccountAuthority, InstructionAccountInputAddress<TAccountAuthority>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-    ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
     ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
   >);
 }
 
-export type CollectFeeInput<
+export type WithdrawCashierInput<
+  TAccountAuthority extends InstructionSignerInput = InstructionSignerInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
-  TAccountRound extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
   TAccountTreasury extends InstructionAccountInput = InstructionAccountInput,
 > = {
+  authority: TAccountAuthority;
   config: TAccountConfig;
-  round: TAccountRound;
+  cashier: TAccountCashier;
   treasury: TAccountTreasury;
+  lamports: WithdrawCashierInstructionDataArgs['lamports'];
 };
 
-export function getCollectFeeInstruction<
+export function getWithdrawCashierInstruction<
+  TAccountAuthority extends InstructionSignerInput,
   TAccountConfig extends InstructionAccountInput,
-  TAccountRound extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TAccountTreasury extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: CollectFeeInput<TAccountConfig, TAccountRound, TAccountTreasury>,
+  input: WithdrawCashierInput<TAccountAuthority, TAccountConfig, TAccountCashier, TAccountTreasury>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
-): CollectFeeInstruction<
+): WithdrawCashierInstruction<
   TProgramAddress,
+  ResolvedInstructionAccountMeta<TAccountAuthority, InstructionAccountInputAddress<TAccountAuthority>>,
   ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-  ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
+  ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
   ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
 > {
   // Program address.
@@ -179,48 +213,55 @@ export function getCollectFeeInstruction<
 
   // Original accounts.
   const originalAccounts = {
+    authority: { value: input.authority ?? null, isSigner: true, isWritable: false },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
-    round: { value: input.round ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
     treasury: { value: input.treasury ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
+  // Original args.
+  const args = { ...input };
+
   return Object.freeze({
     accounts: [
+      getAccountMeta('authority', accounts.authority),
       getAccountMeta('config', accounts.config),
-      getAccountMeta('round', accounts.round),
+      getAccountMeta('cashier', accounts.cashier),
       getAccountMeta('treasury', accounts.treasury),
     ],
-    data: getCollectFeeInstructionDataEncoder().encode({}),
+    data: getWithdrawCashierInstructionDataEncoder().encode(args as WithdrawCashierInstructionDataArgs),
     programAddress,
-  } as CollectFeeInstruction<
+  } as WithdrawCashierInstruction<
     TProgramAddress,
+    ResolvedInstructionAccountMeta<TAccountAuthority, InstructionAccountInputAddress<TAccountAuthority>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-    ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
     ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
   >);
 }
 
-export type ParsedCollectFeeInstruction<
+export type ParsedWithdrawCashierInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
   TAccountMetas extends readonly AccountMeta[] = readonly AccountMeta[],
 > = {
   programAddress: Address<TProgram>;
   accounts: {
-    config: TAccountMetas[0];
-    round: TAccountMetas[1];
-    treasury: TAccountMetas[2];
+    authority: TAccountMetas[0];
+    config: TAccountMetas[1];
+    cashier: TAccountMetas[2];
+    treasury: TAccountMetas[3];
   };
-  data: CollectFeeInstructionData;
+  data: WithdrawCashierInstructionData;
 };
 
-export function parseCollectFeeInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
+export function parseWithdrawCashierInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
   instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
-): ParsedCollectFeeInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 3) {
+): ParsedWithdrawCashierInstruction<TProgram, TAccountMetas> {
+  if (instruction.accounts.length < 4) {
     throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, {
       actualAccountMetas: instruction.accounts.length,
-      expectedAccountMetas: 3,
+      expectedAccountMetas: 4,
     });
   }
   let accountIndex = 0;
@@ -231,7 +272,12 @@ export function parseCollectFeeInstruction<TProgram extends string, TAccountMeta
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: { config: getNextAccount(), round: getNextAccount(), treasury: getNextAccount() },
-    data: getCollectFeeInstructionDataDecoder().decode(instruction.data),
+    accounts: {
+      authority: getNextAccount(),
+      config: getNextAccount(),
+      cashier: getNextAccount(),
+      treasury: getNextAccount(),
+    },
+    data: getWithdrawCashierInstructionDataDecoder().decode(instruction.data),
   };
 }

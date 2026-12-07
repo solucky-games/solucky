@@ -243,8 +243,8 @@ async function signAll(
 /**
  * Sends one transaction per instruction set, all paid by `signer`, and waits
  * until every one is confirmed. Signed in one request (one wallet prompt)
- * unless `route` is `wallet` and the wallet sends them itself; a quick-buy
- * key signs without any prompt. Throws the first failure once all are
+ * unless `route` is `wallet` and the wallet sends them itself; the browser's
+ * chips key signs without any prompt. Throws the first failure once all are
  * settled, after the others had their chance to land.
  */
 export async function sendInstructionSets(

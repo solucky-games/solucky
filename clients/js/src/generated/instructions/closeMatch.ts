@@ -25,7 +25,6 @@ import {
   type Instruction,
   type InstructionWithAccounts,
   type InstructionWithData,
-  type ReadonlyAccount,
   type ReadonlyUint8Array,
   type WritableAccount,
 } from '@solana/kit';
@@ -36,7 +35,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from '@solana/kit/program-client-core';
-import { findConfigPda } from '../pdas';
+import { findCashierPda } from '../pdas';
 import { SOLUCKY_PROGRAM_ADDRESS } from '../programs';
 
 export const CLOSE_MATCH_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([79, 174, 36, 80, 233, 185, 176, 239]);
@@ -47,19 +46,15 @@ export function getCloseMatchDiscriminatorBytes(): ReadonlyUint8Array {
 
 export type CloseMatchInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
-  TAccountConfig extends string | AccountMeta<string> = string,
   TAccountQueensMatch extends string | AccountMeta<string> = string,
-  TAccountOpener extends string | AccountMeta<string> = string,
-  TAccountTreasury extends string | AccountMeta<string> = string,
+  TAccountCashier extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
-      TAccountConfig extends string ? ReadonlyAccount<TAccountConfig> : TAccountConfig,
       TAccountQueensMatch extends string ? WritableAccount<TAccountQueensMatch> : TAccountQueensMatch,
-      TAccountOpener extends string ? WritableAccount<TAccountOpener> : TAccountOpener,
-      TAccountTreasury extends string ? WritableAccount<TAccountTreasury> : TAccountTreasury,
+      TAccountCashier extends string ? WritableAccount<TAccountCashier> : TAccountCashier,
       ...TRemainingAccounts,
     ]
   >;
@@ -87,33 +82,25 @@ export function getCloseMatchInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type CloseMatchAsyncInput<
-  TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountQueensMatch extends InstructionAccountInput = InstructionAccountInput,
-  TAccountOpener extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTreasury extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  config?: TAccountConfig;
   queensMatch: TAccountQueensMatch;
-  opener: TAccountOpener;
-  treasury: TAccountTreasury;
+  cashier?: TAccountCashier;
 };
 
 export async function getCloseMatchInstructionAsync<
-  TAccountConfig extends InstructionAccountInput,
   TAccountQueensMatch extends InstructionAccountInput,
-  TAccountOpener extends InstructionAccountInput,
-  TAccountTreasury extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: CloseMatchAsyncInput<TAccountConfig, TAccountQueensMatch, TAccountOpener, TAccountTreasury>,
+  input: CloseMatchAsyncInput<TAccountQueensMatch, TAccountCashier>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): Promise<
   CloseMatchInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>,
-    ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
-    ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
   >
 > {
   // Program address.
@@ -125,63 +112,46 @@ export async function getCloseMatchInstructionAsync<
 
   // Original accounts.
   const originalAccounts = {
-    config: { value: input.config ?? null, isSigner: false, isWritable: false },
     queensMatch: { value: input.queensMatch ?? null, isSigner: false, isWritable: true },
-    opener: { value: input.opener ?? null, isSigner: false, isWritable: true },
-    treasury: { value: input.treasury ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
   // Resolve default values.
-  if (!accounts.config.value) {
-    accounts.config.value = await findConfigPda({ programAddress });
+  if (!accounts.cashier.value) {
+    accounts.cashier.value = await findCashierPda({ programAddress });
   }
 
   return Object.freeze({
-    accounts: [
-      getAccountMeta('config', accounts.config),
-      getAccountMeta('queensMatch', accounts.queensMatch),
-      getAccountMeta('opener', accounts.opener),
-      getAccountMeta('treasury', accounts.treasury),
-    ],
+    accounts: [getAccountMeta('queensMatch', accounts.queensMatch), getAccountMeta('cashier', accounts.cashier)],
     data: getCloseMatchInstructionDataEncoder().encode({}),
     programAddress,
   } as CloseMatchInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>,
-    ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
-    ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
   >);
 }
 
 export type CloseMatchInput<
-  TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountQueensMatch extends InstructionAccountInput = InstructionAccountInput,
-  TAccountOpener extends InstructionAccountInput = InstructionAccountInput,
-  TAccountTreasury extends InstructionAccountInput = InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  config: TAccountConfig;
   queensMatch: TAccountQueensMatch;
-  opener: TAccountOpener;
-  treasury: TAccountTreasury;
+  cashier: TAccountCashier;
 };
 
 export function getCloseMatchInstruction<
-  TAccountConfig extends InstructionAccountInput,
   TAccountQueensMatch extends InstructionAccountInput,
-  TAccountOpener extends InstructionAccountInput,
-  TAccountTreasury extends InstructionAccountInput,
+  TAccountCashier extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: CloseMatchInput<TAccountConfig, TAccountQueensMatch, TAccountOpener, TAccountTreasury>,
+  input: CloseMatchInput<TAccountQueensMatch, TAccountCashier>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): CloseMatchInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
   ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>,
-  ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
-  ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
+  ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
 > {
   // Program address.
   const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
@@ -192,28 +162,19 @@ export function getCloseMatchInstruction<
 
   // Original accounts.
   const originalAccounts = {
-    config: { value: input.config ?? null, isSigner: false, isWritable: false },
     queensMatch: { value: input.queensMatch ?? null, isSigner: false, isWritable: true },
-    opener: { value: input.opener ?? null, isSigner: false, isWritable: true },
-    treasury: { value: input.treasury ?? null, isSigner: false, isWritable: true },
+    cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
   return Object.freeze({
-    accounts: [
-      getAccountMeta('config', accounts.config),
-      getAccountMeta('queensMatch', accounts.queensMatch),
-      getAccountMeta('opener', accounts.opener),
-      getAccountMeta('treasury', accounts.treasury),
-    ],
+    accounts: [getAccountMeta('queensMatch', accounts.queensMatch), getAccountMeta('cashier', accounts.cashier)],
     data: getCloseMatchInstructionDataEncoder().encode({}),
     programAddress,
   } as CloseMatchInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>,
-    ResolvedInstructionAccountMeta<TAccountOpener, InstructionAccountInputAddress<TAccountOpener>>,
-    ResolvedInstructionAccountMeta<TAccountTreasury, InstructionAccountInputAddress<TAccountTreasury>>
+    ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>
   >);
 }
 
@@ -223,10 +184,8 @@ export type ParsedCloseMatchInstruction<
 > = {
   programAddress: Address<TProgram>;
   accounts: {
-    config: TAccountMetas[0];
-    queensMatch: TAccountMetas[1];
-    opener: TAccountMetas[2];
-    treasury: TAccountMetas[3];
+    queensMatch: TAccountMetas[0];
+    cashier: TAccountMetas[1];
   };
   data: CloseMatchInstructionData;
 };
@@ -234,10 +193,10 @@ export type ParsedCloseMatchInstruction<
 export function parseCloseMatchInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
   instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedCloseMatchInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 4) {
+  if (instruction.accounts.length < 2) {
     throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, {
       actualAccountMetas: instruction.accounts.length,
-      expectedAccountMetas: 4,
+      expectedAccountMetas: 2,
     });
   }
   let accountIndex = 0;
@@ -248,12 +207,7 @@ export function parseCloseMatchInstruction<TProgram extends string, TAccountMeta
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: {
-      config: getNextAccount(),
-      queensMatch: getNextAccount(),
-      opener: getNextAccount(),
-      treasury: getNextAccount(),
-    },
+    accounts: { queensMatch: getNextAccount(), cashier: getNextAccount() },
     data: getCloseMatchInstructionDataDecoder().decode(instruction.data),
   };
 }

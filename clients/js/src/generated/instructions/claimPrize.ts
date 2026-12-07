@@ -48,7 +48,7 @@ export type ClaimPrizeInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
   TAccountRound extends string | AccountMeta<string> = string,
   TAccountTicket extends string | AccountMeta<string> = string,
-  TAccountOwner extends string | AccountMeta<string> = string,
+  TAccountPurse extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
@@ -56,7 +56,7 @@ export type ClaimPrizeInstruction<
     [
       TAccountRound extends string ? WritableAccount<TAccountRound> : TAccountRound,
       TAccountTicket extends string ? ReadonlyAccount<TAccountTicket> : TAccountTicket,
-      TAccountOwner extends string ? WritableAccount<TAccountOwner> : TAccountOwner,
+      TAccountPurse extends string ? WritableAccount<TAccountPurse> : TAccountPurse,
       ...TRemainingAccounts,
     ]
   >;
@@ -86,26 +86,26 @@ export function getClaimPrizeInstructionDataCodec(): FixedSizeCodec<
 export type ClaimPrizeInput<
   TAccountRound extends InstructionAccountInput = InstructionAccountInput,
   TAccountTicket extends InstructionAccountInput = InstructionAccountInput,
-  TAccountOwner extends InstructionAccountInput = InstructionAccountInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
 > = {
   round: TAccountRound;
   ticket: TAccountTicket;
-  owner: TAccountOwner;
+  purse: TAccountPurse;
 };
 
 export function getClaimPrizeInstruction<
   TAccountRound extends InstructionAccountInput,
   TAccountTicket extends InstructionAccountInput,
-  TAccountOwner extends InstructionAccountInput,
+  TAccountPurse extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: ClaimPrizeInput<TAccountRound, TAccountTicket, TAccountOwner>,
+  input: ClaimPrizeInput<TAccountRound, TAccountTicket, TAccountPurse>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): ClaimPrizeInstruction<
   TProgramAddress,
   ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
   ResolvedInstructionAccountMeta<TAccountTicket, InstructionAccountInputAddress<TAccountTicket>>,
-  ResolvedInstructionAccountMeta<TAccountOwner, InstructionAccountInputAddress<TAccountOwner>>
+  ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>
 > {
   // Program address.
   const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
@@ -118,7 +118,7 @@ export function getClaimPrizeInstruction<
   const originalAccounts = {
     round: { value: input.round ?? null, isSigner: false, isWritable: true },
     ticket: { value: input.ticket ?? null, isSigner: false, isWritable: false },
-    owner: { value: input.owner ?? null, isSigner: false, isWritable: true },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
@@ -126,7 +126,7 @@ export function getClaimPrizeInstruction<
     accounts: [
       getAccountMeta('round', accounts.round),
       getAccountMeta('ticket', accounts.ticket),
-      getAccountMeta('owner', accounts.owner),
+      getAccountMeta('purse', accounts.purse),
     ],
     data: getClaimPrizeInstructionDataEncoder().encode({}),
     programAddress,
@@ -134,7 +134,7 @@ export function getClaimPrizeInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
     ResolvedInstructionAccountMeta<TAccountTicket, InstructionAccountInputAddress<TAccountTicket>>,
-    ResolvedInstructionAccountMeta<TAccountOwner, InstructionAccountInputAddress<TAccountOwner>>
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>
   >);
 }
 
@@ -146,7 +146,7 @@ export type ParsedClaimPrizeInstruction<
   accounts: {
     round: TAccountMetas[0];
     ticket: TAccountMetas[1];
-    owner: TAccountMetas[2];
+    purse: TAccountMetas[2];
   };
   data: ClaimPrizeInstructionData;
 };
@@ -168,7 +168,7 @@ export function parseClaimPrizeInstruction<TProgram extends string, TAccountMeta
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: { round: getNextAccount(), ticket: getNextAccount(), owner: getNextAccount() },
+    accounts: { round: getNextAccount(), ticket: getNextAccount(), purse: getNextAccount() },
     data: getClaimPrizeInstructionDataDecoder().decode(instruction.data),
   };
 }

@@ -2,12 +2,16 @@ import {
   findGamePda,
   findConfigPda,
   findPokerTablePda,
+  findPursePda,
   type Game,
-  lamportsOfChips,
+  getBuyPokerChipsInstructionAsync,
+  getCancelPokerTableInstructionAsync,
+  getLeavePokerTableInstruction,
+  getOpenPokerTableInstructionAsync,
   POKER,
   type PokerTerms as ChainTerms,
 } from '@solucky/client';
-import { address as toAddress } from '@solana/kit';
+import { type Address, type Instruction, type TransactionSigner, address as toAddress } from '@solana/kit';
 
 import {
   POKER_TURN_SECONDS,
@@ -20,13 +24,13 @@ import {
   type PokerView,
 } from '~/utils/poker';
 
-/** A table's terms as the program takes them: chips in lamports. */
+/** A table's terms as the program takes them: a table chip is a chip. */
 export function chainTerms(terms: PokerTerms): ChainTerms {
   return {
     seats: terms.seats,
-    minBuyIn: lamportsOfChips(terms.minBuy),
-    maxBuyIn: lamportsOfChips(terms.maxBuy),
-    smallBlind: lamportsOfChips(terms.smallBlind),
+    minBuyIn: BigInt(terms.minBuy),
+    maxBuyIn: BigInt(terms.maxBuy),
+    smallBlind: BigInt(terms.smallBlind),
     levelSeconds: terms.levelSeconds,
     lateSeconds: terms.lateSeconds,
     royaltyBps: terms.royaltyBps,
@@ -49,9 +53,9 @@ export function usePoker(id: Ref<string | null>) {
   const { t } = useI18n();
   const { status, onEvent } = useLive();
   const { client, programAddress } = useSolana();
-  const { address: wallet, refreshBalance } = useWallet();
+  const { address: wallet } = useWallet();
   const { signedIn, logIn } = useProfile();
-  const { run } = useTransaction();
+  const chips = useChips();
   const sound = useSound();
 
   const tables = ref<PokerSummary[] | null>(null);
@@ -169,16 +173,22 @@ export function usePoker(id: Ref<string | null>) {
     send({ a: 'unwatch' });
   });
 
-  /** Sends one transaction, then has the server read the table from the chain. */
-  async function transact(table: string, label: string, sendIt: Parameters<typeof run>[1], success: string) {
-    if (busy.value || !wallet.value) return null;
+  /** Sends one play from the purse, then has the server read the table from the chain. */
+  async function transact(
+    table: string,
+    label: string,
+    build: (signer: TransactionSigner, purse: Address) => Promise<Instruction>,
+    success: string,
+  ) {
+    const owner = wallet.value;
+    if (busy.value || !owner) return null;
     busy.value = true;
     try {
-      const signature = await run(label, sendIt, success);
+      const [purse] = await findPursePda({ owner }, { programAddress });
+      const signature = await chips.send(label, async (signer) => [[await build(signer, purse)]], success);
       if (signature) {
         sound.play('commit');
         send({ a: 'sync', m: table });
-        void refreshBalance();
       }
       return signature;
     } finally {
@@ -198,42 +208,33 @@ export function usePoker(id: Ref<string | null>) {
     const signature = await transact(
       table,
       t('poker.tx.opening'),
-      (config) =>
-        client.solucky.instructions
-          .openPokerTable({
-            creator: client.payer,
-            game: gameAddress,
-            pokerTable: table,
-            nonce,
-            terms: chainTerms(terms),
-          })
-          .sendTransaction(config),
+      (signer, purse) =>
+        getOpenPokerTableInstructionAsync(
+          { signer, purse, game: gameAddress, pokerTable: table, nonce, terms: chainTerms(terms) },
+          { programAddress },
+        ),
       t('poker.tx.opened'),
     );
     return signature ? table : null;
   }
 
   /**
-   * Buys chips at the table on screen: sits at `at`, or adds to your seat.
-   * Signs in first, so the table knows the seat is this page's.
+   * Buys in at the table on screen with `amount` chips from the purse: sits
+   * at `at`, or adds to your seat. Signs in first, so the table knows the
+   * seat is this page's.
    */
-  async function buy(at: number, lamports: bigint) {
+  async function buy(at: number, amount: bigint) {
     const table = view.value;
     if (!table || !wallet.value) return null;
     if (!signedIn.value) await logIn().catch(() => {});
     return transact(
       table.id,
       t('poker.tx.buying'),
-      (config) =>
-        client.solucky.instructions
-          .buyPokerChips({
-            buyer: client.payer,
-            pokerTable: toAddress(table.id),
-            seat: at,
-            amount: lamports,
-            terms: chainTerms(table.terms),
-          })
-          .sendTransaction(config),
+      (buyer, purse) =>
+        getBuyPokerChipsInstructionAsync(
+          { buyer, purse, pokerTable: toAddress(table.id), seat: at, amount, terms: chainTerms(table.terms) },
+          { programAddress },
+        ),
       t('poker.tx.bought'),
     );
   }
@@ -245,10 +246,8 @@ export function usePoker(id: Ref<string | null>) {
     return transact(
       table.id,
       t('poker.tx.leaving'),
-      (config) =>
-        client.solucky.instructions
-          .leavePokerTable({ player: client.payer, pokerTable: toAddress(table.id) })
-          .sendTransaction(config),
+      async (player, purse) =>
+        getLeavePokerTableInstruction({ player, purse, pokerTable: toAddress(table.id) }, { programAddress }),
       t('poker.tx.left'),
     );
   }
@@ -260,10 +259,8 @@ export function usePoker(id: Ref<string | null>) {
     return transact(
       table.id,
       t('poker.tx.cancelling'),
-      (config) =>
-        client.solucky.instructions
-          .cancelPokerTable({ creator: client.payer, pokerTable: toAddress(table.id) })
-          .sendTransaction(config),
+      (signer, purse) =>
+        getCancelPokerTableInstructionAsync({ signer, purse, pokerTable: toAddress(table.id) }, { programAddress }),
       t('poker.tx.cancelled'),
     );
   }

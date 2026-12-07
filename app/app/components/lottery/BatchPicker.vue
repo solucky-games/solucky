@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import {
-  getRoundSize,
-  getTicketSize,
   type LotteryKind,
   MAX_LOTTERY_TICKETS,
   MAX_TICKETS_PER_TRANSACTION,
@@ -15,8 +13,8 @@ import { freeIn, MAX_BATCH, type Pattern, pickNumbers } from '../../utils/batch'
 /**
  * Many numbers at once: the player gives a range and how many numbers they
  * want, the panel picks free ones (at random, or spread evenly in a lottery),
- * and one purchase buys them all, 20 per transaction, with one wallet
- * approval, or none with quick buy.
+ * and one purchase buys them all with chips, 20 per transaction, with no
+ * wallet prompt once this browser plays for the wallet.
  */
 const { t } = useI18n();
 const lottery = useLottery();
@@ -36,10 +34,10 @@ const {
   loading,
   error,
 } = lottery;
-const { connected, balance } = useWallet();
+const { connected } = useWallet();
 const { country } = useCountry();
-const { rentPerByte } = useRent();
-const quick = useQuickBuy();
+const chips = useChips();
+const chipsText = useChipsText();
 const sound = useSound();
 const now = useNow();
 
@@ -87,22 +85,7 @@ watch([lo, hi, wanted, pattern, roll, kind], pick, { immediate: true });
 const fresh = computed(() => picks.value.filter((n) => !takenNumbers.value.has(n)));
 const transactions = computed(() => Math.ceil(fresh.value.length / MAX_TICKETS_PER_TRANSACTION));
 
-const cost = computed(() =>
-  ticketPrice.value === null || rentPerByte.value === null
-    ? null
-    : batchCost({
-        price: ticketPrice.value,
-        count: fresh.value.length,
-        transactions: transactions.value,
-        lottery: isLottery.value,
-        roundExists: !!round.value,
-        ticketSize: getTicketSize(),
-        roundSize: getRoundSize(),
-        rentPerByte: rentPerByte.value,
-      }),
-);
 const total = computed(() => (ticketPrice.value ?? 0n) * BigInt(fresh.value.length));
-const quickPays = computed(() => fresh.value.length > 0 && quick.covers(lottery.sessionCost(fresh.value.length)));
 
 /** Lotteries: the share of the line the picks would win on. Guess: the chance one of them is the number. */
 const chance = computed(() => {
@@ -138,8 +121,8 @@ const block = computed(() => {
     msLeft: left.value,
     open: roundOpen.value,
     full: isLottery.value && (round.value?.data.ticketCount ?? 0) + fresh.value.length > MAX_LOTTERY_TICKETS,
-    balance: quickPays.value ? null : balance.value,
-    cost: cost.value,
+    balance: chips.spendable(true),
+    cost: ticketPrice.value === null ? null : total.value,
     busy: busy.value,
     spinning: false,
   });
@@ -150,7 +133,7 @@ const buyLabel = computed(() => {
     case 'empty':
       return t('batch.none');
     case 'notEnough':
-      return t('pick.notEnough');
+      return t('chips.buyMore');
     case 'loading':
       return t('pick.loading');
     case 'unavailable':
@@ -162,7 +145,7 @@ const buyLabel = computed(() => {
     case 'full':
       return t('pick.full');
   }
-  return t('batch.buy', { n: fresh.value.length, price: formatSol(total.value) }, fresh.value.length);
+  return t('batch.buy', { n: fresh.value.length, price: chipsText(total.value) }, fresh.value.length);
 });
 
 const patterns = computed(() => [
@@ -182,6 +165,7 @@ function wholeRange() {
 const burst = useTemplateRef<{ fire: () => void }>('burst');
 
 async function buy() {
+  if (block.value === 'notEnough') return chips.openCashier();
   if (block.value !== null) {
     sound.play('wrong');
     return;
@@ -298,7 +282,7 @@ async function buy() {
             size="xl"
             block
             :loading="busy"
-            :disabled="block !== null && block !== 'busy'"
+            :disabled="block !== null && block !== 'busy' && block !== 'notEnough'"
             class="bg-lucky buy rounded-2xl py-4 text-base font-medium text-white shadow-(--neu-accent) hover:opacity-95 active:shadow-(--neu-in-sm) disabled:opacity-50"
             icon="i-lucide-layers"
             @click="buy"
@@ -309,11 +293,10 @@ async function buy() {
           <LotteryBurst ref="burst" />
         </div>
         <p v-if="connected && fresh.length" class="text-center text-xs text-pretty text-muted">
-          <template v-if="quickPays">{{ t('batch.viaQuick') }}</template>
+          <template v-if="chips.live.value">{{ t('chips.noPrompt') }}</template>
           <template v-else-if="transactions > 1">{{
             t('batch.viaWallet', { n: transactions }, transactions)
           }}</template>
-          <template v-if="cost !== null"> {{ t('batch.total', { sol: formatSol(cost, 4) }) }}</template>
         </p>
       </div>
     </ClientOnly>

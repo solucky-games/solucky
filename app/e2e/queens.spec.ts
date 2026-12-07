@@ -1,6 +1,14 @@
 import { expect, type Page, test } from '@playwright/test';
 
-import { airdrop, createTestWallet, installTestWallet, rpc, type TestWallet, watchForPageErrors } from './support';
+import {
+  airdrop,
+  createTestWallet,
+  installTestWallet,
+  type TestWallet,
+  watchForPageErrors,
+  giveChips,
+  chipsOf,
+} from './support';
 
 async function seat(page: Page, wallet: TestWallet) {
   await installTestWallet(page, wallet);
@@ -12,8 +20,6 @@ async function seat(page: Page, wallet: TestWallet) {
 
 const status = (page: Page) => page.getByTestId('queens-status');
 const board = (page: Page) => page.getByRole('group', { name: 'Queens board' });
-const balance = async (address: string) => (await rpc<{ value: number }>('getBalance', [address])).value;
-
 /** Sits two fresh wallets down in the first mode (the lowest entry, one minute each): the opener's page, then the joiner's. */
 async function sitDown(opener: Page, joiner: Page) {
   await opener.getByTestId('queens-mode').first().click();
@@ -44,6 +50,7 @@ async function byTurn(a: Page, b: Page): Promise<[Page, Page]> {
 test('queens: two players are dealt a match, move, and settle it', async ({ browser }) => {
   const [alice, bob] = [createTestWallet(), createTestWallet()];
   await Promise.all([airdrop(alice.address, 2_000_000_000), airdrop(bob.address, 2_000_000_000)]);
+  await Promise.all([giveChips(alice.address, 100_000n), giveChips(bob.address, 100_000n)]);
   const opener = await (await browser.newContext()).newPage();
   const joiner = await (await browser.newContext()).newPage();
   const watcher = await (await browser.newContext()).newPage();
@@ -69,10 +76,10 @@ test('queens: two players are dealt a match, move, and settle it', async ({ brow
   // Resigning gives the other seat both entries less the fee, paid without anyone asking.
   await other.getByRole('button', { name: 'Resign', exact: true }).click();
   await other.getByRole('button', { name: 'Resign and lose the match' }).click();
-  await expect(status(other)).toHaveText('You lost ◎0.1');
-  await expect(status(mover)).toHaveText('You won ◎0.19');
+  await expect(status(other)).toHaveText('You lost 100 chips');
+  await expect(status(mover)).toHaveText('You won 190 chips');
   const winner = mover === opener ? alice : bob;
-  await expect.poll(() => balance(winner.address)).toBeGreaterThan(2_050_000_000);
+  await expect.poll(async () => (await chipsOf(winner.address)).chips).toBe(100_090n);
 
   // A rematch: one asks, the other accepts, and a new match is dealt.
   await other.getByRole('button', { name: 'Rematch' }).click();
@@ -95,6 +102,7 @@ test('queens: two players are dealt a match, move, and settle it', async ({ brow
 test('queens: a waiting match can be cancelled', async ({ browser }) => {
   const alice = createTestWallet();
   await airdrop(alice.address, 2_000_000_000);
+  await giveChips(alice.address, 100_000n);
   const page = await (await browser.newContext()).newPage();
   const errors = watchForPageErrors(page);
   await seat(page, alice);
@@ -103,7 +111,7 @@ test('queens: a waiting match can be cancelled', async ({ browser }) => {
   await expect(status(page)).toHaveText('Waiting for a player…');
   await page.getByRole('button', { name: 'Cancel and take the entry back' }).click();
   await expect(page).toHaveURL(/\/queens$/);
-  await expect.poll(() => balance(alice.address)).toBeGreaterThan(1_990_000_000);
+  await expect.poll(async () => (await chipsOf(alice.address)).chips).toBe(100_000n);
   expect(errors).toEqual([]);
 });
 
@@ -112,6 +120,7 @@ test('queens: a waiting match can be cancelled', async ({ browser }) => {
 test('queens: two players who both opened a match get to one board', async ({ browser }) => {
   const [alice, bob] = [createTestWallet(), createTestWallet()];
   await Promise.all([airdrop(alice.address, 2_000_000_000), airdrop(bob.address, 2_000_000_000)]);
+  await Promise.all([giveChips(alice.address, 100_000n), giveChips(bob.address, 100_000n)]);
   const first = await (await browser.newContext()).newPage();
   const second = await (await browser.newContext()).newPage();
   const errors = [first, second].map(watchForPageErrors);
@@ -123,7 +132,7 @@ test('queens: two players who both opened a match get to one board', async ({ br
     second.getByTestId('queens-mode').nth(4).click(),
   ]);
   // Whoever is offered the other's match takes it. (They may have met already, had one seen the other in time.)
-  const swap = first.getByRole('button', { name: /^A player is waiting · Join for ◎/ });
+  const swap = first.getByRole('button', { name: /^A player is waiting · Join for \d/ });
   await swap.click({ timeout: 15_000 }).catch(() => {});
   for (const page of [first, second]) {
     await expect(status(page)).toHaveText(/The clock starts in|Your move|Their move/);

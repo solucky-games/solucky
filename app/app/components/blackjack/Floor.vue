@@ -13,6 +13,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ open: [] }>();
 const { t } = useI18n();
+const chipsText = useChipsText();
 const localePath = useLocalePath();
 
 /** The tables still taking players first, then by age (the room lists them as they came). */
@@ -40,7 +41,7 @@ const free = (table: BlackjackView) => table.status === 'open' && table.seats.so
           <span class="mt-3 flex items-center justify-between gap-2 px-2 text-xs text-muted">
             <span class="truncate font-mono text-default">
               {{ t('blackjack.versus', { a: table.terms.sides[0], b: table.terms.sides[1] }) }}
-              · {{ t('blackjack.entry', { sol: formatSol(BigInt(table.terms.entry)) }) }}
+              · {{ t('blackjack.entry', { sol: chipsText(BigInt(table.terms.entry)) }) }}
             </span>
             <UBadge
               v-if="free(table)"

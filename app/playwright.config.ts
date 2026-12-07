@@ -34,8 +34,10 @@ export default defineConfig({
       HOST: '127.0.0.1',
       NUXT_PUBLIC_CLUSTER: 'localnet',
       NUXT_PUBLIC_RPC_URL: RPC_URL,
-      // Bun passes app/.env along: its upstream would send the server's reads to another cluster.
+      // Bun passes app/.env along: its upstream would send the server's reads to another cluster,
+      // and its program ID would point at another deployment than the local one (`declare_id!`).
       NUXT_RPC_UPSTREAM: '',
+      NUXT_PUBLIC_PROGRAM_ID: '',
       // Poker's dealer on the local chain (e2e/poker.spec.ts makes it one).
       NUXT_DEALER_KEYPAIR: JSON.stringify(TEST_DEALER.bytes),
     },

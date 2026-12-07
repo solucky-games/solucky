@@ -28,10 +28,9 @@ import {
   type Instruction,
   type InstructionWithAccounts,
   type InstructionWithData,
-  type ReadonlyAccount,
+  type ReadonlySignerAccount,
   type ReadonlyUint8Array,
   type WritableAccount,
-  type WritableSignerAccount,
 } from '@solana/kit';
 import {
   getAccountMetaFactory,
@@ -52,18 +51,18 @@ export function getFundPotDiscriminatorBytes(): ReadonlyUint8Array {
 export type FundPotInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
   TAccountFunder extends string | AccountMeta<string> = string,
+  TAccountPurse extends string | AccountMeta<string> = string,
   TAccountGame extends string | AccountMeta<string> = string,
-  TAccountSystemProgram extends string | AccountMeta<string> = '11111111111111111111111111111111',
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
       TAccountFunder extends string
-        ? WritableSignerAccount<TAccountFunder> & AccountSignerMeta<TAccountFunder>
+        ? ReadonlySignerAccount<TAccountFunder> & AccountSignerMeta<TAccountFunder>
         : TAccountFunder,
+      TAccountPurse extends string ? WritableAccount<TAccountPurse> : TAccountPurse,
       TAccountGame extends string ? WritableAccount<TAccountGame> : TAccountGame,
-      TAccountSystemProgram extends string ? ReadonlyAccount<TAccountSystemProgram> : TAccountSystemProgram,
       ...TRemainingAccounts,
     ]
   >;
@@ -95,28 +94,28 @@ export function getFundPotInstructionDataCodec(): FixedSizeCodec<FundPotInstruct
 
 export type FundPotInput<
   TAccountFunder extends InstructionSignerInput = InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
   TAccountGame extends InstructionAccountInput = InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
   funder: TAccountFunder;
+  purse: TAccountPurse;
   game: TAccountGame;
-  systemProgram?: TAccountSystemProgram;
   amount: FundPotInstructionDataArgs['amount'];
 };
 
 export function getFundPotInstruction<
   TAccountFunder extends InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput,
   TAccountGame extends InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: FundPotInput<TAccountFunder, TAccountGame, TAccountSystemProgram>,
+  input: FundPotInput<TAccountFunder, TAccountPurse, TAccountGame>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): FundPotInstruction<
   TProgramAddress,
   ResolvedInstructionAccountMeta<TAccountFunder, InstructionAccountInputAddress<TAccountFunder>>,
-  ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
-  ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
+  ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
+  ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>
 > {
   // Program address.
   const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
@@ -127,33 +126,28 @@ export function getFundPotInstruction<
 
   // Original accounts.
   const originalAccounts = {
-    funder: { value: input.funder ?? null, isSigner: true, isWritable: true },
+    funder: { value: input.funder ?? null, isSigner: true, isWritable: false },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
     game: { value: input.game ?? null, isSigner: false, isWritable: true },
-    systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
   // Original args.
   const args = { ...input };
 
-  // Resolve default values.
-  if (!accounts.systemProgram.value) {
-    accounts.systemProgram.value = '11111111111111111111111111111111' as Address<'11111111111111111111111111111111'>;
-  }
-
   return Object.freeze({
     accounts: [
       getAccountMeta('funder', accounts.funder),
+      getAccountMeta('purse', accounts.purse),
       getAccountMeta('game', accounts.game),
-      getAccountMeta('systemProgram', accounts.systemProgram),
     ],
     data: getFundPotInstructionDataEncoder().encode(args as FundPotInstructionDataArgs),
     programAddress,
   } as FundPotInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountFunder, InstructionAccountInputAddress<TAccountFunder>>,
-    ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
-    ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
+    ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>
   >);
 }
 
@@ -164,8 +158,8 @@ export type ParsedFundPotInstruction<
   programAddress: Address<TProgram>;
   accounts: {
     funder: TAccountMetas[0];
-    game: TAccountMetas[1];
-    systemProgram: TAccountMetas[2];
+    purse: TAccountMetas[1];
+    game: TAccountMetas[2];
   };
   data: FundPotInstructionData;
 };
@@ -187,7 +181,7 @@ export function parseFundPotInstruction<TProgram extends string, TAccountMetas e
   };
   return {
     programAddress: instruction.programAddress,
-    accounts: { funder: getNextAccount(), game: getNextAccount(), systemProgram: getNextAccount() },
+    accounts: { funder: getNextAccount(), purse: getNextAccount(), game: getNextAccount() },
     data: getFundPotInstructionDataDecoder().decode(instruction.data),
   };
 }

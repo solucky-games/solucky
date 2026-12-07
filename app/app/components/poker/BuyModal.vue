@@ -1,29 +1,25 @@
 <script setup lang="ts">
-import { chipsOf, lamportsOfChips, lamportsToSol } from '@solucky/client';
-
 import type { PokerTerms } from '~/utils/poker';
 
 /**
- * Buying chips at a poker table: how much, within the table's range, the
- * chips it gives, and where the chips sold go (the paid places, the house,
- * the table's creator) before the wallet is asked.
+ * Buying in at a poker table with chips from the purse: how many, within
+ * the table's range, and where the chips sold go (the paid places, the
+ * house, the table's creator).
  */
 const props = defineProps<{ terms: PokerTerms; feeBps: number; busy: boolean }>();
 const open = defineModel<boolean>('open', { required: true });
-const emit = defineEmits<{ submit: [lamports: bigint] }>();
+const emit = defineEmits<{ submit: [chips: bigint] }>();
 const { t } = useI18n();
+const chipsText = useChipsText();
 
-const min = computed(() => lamportsToSol(lamportsOfChips(props.terms.minBuy)));
-const max = computed(() => lamportsToSol(lamportsOfChips(props.terms.maxBuy)));
+const min = computed(() => props.terms.minBuy);
+const max = computed(() => props.terms.maxBuy);
 const amount = ref(min.value);
 watch(open, (now) => {
   if (now) amount.value = min.value;
 });
 /** Whole chips, inside the range. */
-const chips = computed(() =>
-  Math.min(props.terms.maxBuy, Math.max(props.terms.minBuy, chipsOf(BigInt(Math.round((amount.value || 0) * 1e9))))),
-);
-const lamports = computed(() => lamportsOfChips(chips.value));
+const chips = computed(() => Math.min(max.value, Math.max(min.value, Math.round(amount.value || 0))));
 const split = computed(() =>
   t('poker.buy.split', {
     places: props.terms.payoutBps
@@ -39,13 +35,13 @@ const split = computed(() =>
 <template>
   <UModal v-model:open="open" :title="t('poker.buy.title')">
     <template #body>
-      <form class="space-y-5" data-testid="poker-buy" @submit.prevent="emit('submit', lamports)">
+      <form class="space-y-5" data-testid="poker-buy" @submit.prevent="emit('submit', BigInt(chips))">
         <UFormField
           :label="t('poker.buy.amount')"
           :hint="
             t('poker.buy.range', {
-              min: formatSol(lamportsOfChips(terms.minBuy)),
-              max: formatSol(lamportsOfChips(terms.maxBuy)),
+              min: chipsText(terms.minBuy),
+              max: chipsText(terms.maxBuy),
             })
           "
         >
@@ -53,8 +49,8 @@ const split = computed(() =>
             v-model="amount"
             :min="min"
             :max="max"
-            :step="min"
-            :format-options="{ maximumFractionDigits: 4 }"
+            :step="Math.max(1, terms.smallBlind)"
+            :format-options="{ maximumFractionDigits: 0 }"
             class="w-full"
           />
         </UFormField>
@@ -63,14 +59,13 @@ const split = computed(() =>
           v-model="amount"
           :min="min"
           :max="max"
-          :step="0.0001"
+          :step="1"
           :aria-label="t('poker.buy.amount')"
         />
-        <p class="readout text-center text-lg">{{ t('poker.buy.gets', { chips: formatNumber(chips) }) }}</p>
         <p class="rounded-2xl px-4 py-3 text-sm text-pretty text-muted shadow-(--neu-in-sm)">{{ split }}</p>
         <UButton
           type="submit"
-          :label="t('poker.buy.submit', { amount: formatSol(lamports) })"
+          :label="t('poker.buy.submit', { amount: chipsText(chips) })"
           block
           size="lg"
           :loading="props.busy"

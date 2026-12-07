@@ -137,7 +137,9 @@ const tabs = computed<Tab[]>(() => {
                 :live="g.current && g.kind !== undefined"
               />
               <template #fallback>
-                <span class="block font-mono text-[0.65rem] text-muted" aria-hidden="true">◎…</span>
+                <span class="block font-mono text-[0.65rem] text-muted" aria-hidden="true"
+                  ><ChipsGlyph class="me-0.5" />…</span
+                >
               </template>
             </ClientOnly>
           </span>

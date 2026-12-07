@@ -12,7 +12,6 @@ const { t } = useI18n();
 const { named } = useWho();
 const localePath = useLocalePath();
 const intl = useIntlLocale();
-const price = useSolPrice();
 
 const kind = computed(() => props.kind as GameKind);
 const { loading, settled } = useLottery(kind);
@@ -25,8 +24,8 @@ const totals = computed(() => winTotals(settled.value));
     <dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">
       <div class="rounded-3xl p-5 shadow-(--neu-in-sm)">
         <dt class="kicker text-[0.6rem]">{{ t('home.winners.paid') }}</dt>
-        <dd class="readout mt-2 text-3xl" dir="ltr">◎{{ formatSol(totals.paid, 3) }}</dd>
-        <dd class="font-mono text-xs text-muted">{{ formatUsd(totals.paid, price, intl) }}</dd>
+        <dd class="readout mt-2 text-3xl" dir="ltr"><ChipsGlyph class="me-0.5" />{{ formatNumber(totals.paid) }}</dd>
+        <dd class="font-mono text-xs text-muted">{{ formatChipsUsd(totals.paid, intl) }}</dd>
       </div>
       <div class="rounded-3xl p-5 shadow-(--neu-in-sm)">
         <dt class="kicker text-[0.6rem]">{{ t('home.winners.rounds') }}</dt>
@@ -74,10 +73,10 @@ const totals = computed(() => winTotals(settled.value));
             </span>
             <span class="text-end">
               <span class="block font-mono text-sm text-secondary tabular-nums" dir="ltr">
-                ◎{{ formatSol(win.round.data.payout, 4) }}
+                <ChipsGlyph class="me-0.5" />{{ formatNumber(win.round.data.payout) }}
               </span>
               <span class="block font-mono text-[0.65rem] text-muted">{{
-                formatUsd(win.round.data.payout, price, intl)
+                formatChipsUsd(win.round.data.payout, intl)
               }}</span>
             </span>
           </div>

@@ -10,7 +10,6 @@ const props = defineProps<{ kind: number }>();
 
 const { t } = useI18n();
 const intl = useIntlLocale();
-const price = useSolPrice();
 const now = useNow();
 const pots = useGamePots();
 const home = useLottery(HOME_KIND);
@@ -32,9 +31,11 @@ const clock = computed(() => {
     <div class="min-w-0">
       <p class="kicker text-[0.6rem]">{{ t('stat.todaysPot') }}</p>
       <USkeleton v-if="pot === null" class="mt-1.5 h-7 w-24 rounded-full" />
-      <p v-else class="readout mt-0.5 truncate text-3xl leading-tight" dir="ltr">◎{{ formatSol(pot, 3) }}</p>
+      <p v-else class="readout mt-0.5 truncate text-3xl leading-tight" dir="ltr">
+        <ChipsGlyph class="me-0.5" />{{ formatNumber(pot) }}
+      </p>
       <p class="font-mono text-[0.65rem] text-muted tabular-nums">
-        {{ pot === null ? '' : formatUsd(pot, price, intl) }}
+        {{ pot === null ? '' : formatChipsUsd(pot, intl) }}
       </p>
     </div>
     <div class="shrink-0 text-end">

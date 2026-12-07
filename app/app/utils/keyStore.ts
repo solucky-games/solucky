@@ -1,5 +1,5 @@
 /**
- * Where the browser keeps quick-buy keys: IndexedDB, which stores a
+ * Where the browser keeps the key that plays the player's chips: IndexedDB, which stores a
  * `CryptoKeyPair` as it is. The private key is created non-extractable, so
  * not even the page can read its bytes; it can only sign with it.
  */
@@ -28,7 +28,7 @@ async function withStore<T>(mode: IDBTransactionMode, use: (store: IDBObjectStor
   }
 }
 
-/** The quick-buy key saved under `id`, or `null`. */
+/** The key saved under `id`, or `null`. */
 export async function loadSessionKey(id: string): Promise<CryptoKeyPair | null> {
   const found = await withStore<CryptoKeyPair | undefined>('readonly', (store) => store.get(id));
   return found ?? null;

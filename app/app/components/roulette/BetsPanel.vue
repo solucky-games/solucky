@@ -74,7 +74,9 @@ const rows = computed(() =>
             class="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-3 py-1.5 shadow-(--neu-xs)"
           >
             <span class="font-mono text-highlighted tabular-nums" dir="ltr">{{ formatNumber(row.n) }}</span>
-            <span class="font-mono text-toned tabular-nums" dir="ltr">◎{{ formatSol(row.stake) }}</span>
+            <span class="font-mono text-toned tabular-nums" dir="ltr"
+              ><ChipsGlyph class="me-0.5" />{{ formatNumber(row.stake) }}</span
+            >
             <span class="kicker text-[0.6rem]" :class="TONE[row.state]">{{ t(`roulette.${row.state}`) }}</span>
           </li>
         </ul>
@@ -127,7 +129,7 @@ const rows = computed(() =>
                 </span>
                 <span class="text-muted">{{ t('roulette.numbers', { n: row.numbers }, row.numbers) }}</span>
                 <span class="text-end font-mono whitespace-nowrap text-highlighted" dir="ltr">
-                  ◎{{ formatSol(row.total) }}
+                  <ChipsGlyph class="me-0.5" />{{ formatNumber(row.total) }}
                 </span>
               </li>
             </ol>

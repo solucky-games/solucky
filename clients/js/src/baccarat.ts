@@ -7,6 +7,7 @@ import type { Address, TransactionSigner } from '@solana/kit';
 
 import {
   B_A_C_C_A_R_A_T,
+  findPursePda,
   getCancelTableInstructionAsync,
   getDealTableInstruction,
   NO_CARD,
@@ -17,7 +18,7 @@ import {
   TABLE_ROYALTY_BPS,
   TableStatus,
 } from './generated';
-import { seatedAt, withWallets } from './poker';
+import { seatedAt, withPurses } from './poker';
 
 const DEFAULT_KEY = '11111111111111111111111111111111';
 
@@ -89,24 +90,28 @@ export function isClosable(table: Table, now: number): boolean {
 
 type ProgramConfig = { programAddress?: Address };
 
-/** The deal of a table, with the seated wallets it pays listed after its accounts. */
-export function dealTableInstruction(
+/** The deal of a table, with the seated players' purses it pays listed after its accounts. */
+export async function dealTableInstruction(
   address: Address,
   table: Pick<Table, 'creator' | 'seats'>,
   config?: ProgramConfig,
 ) {
-  return withWallets(getDealTableInstruction({ table: address, creator: table.creator }, config), seatedAt(table));
+  const [creatorPurse] = await findPursePda({ owner: table.creator }, config);
+  return withPurses(getDealTableInstruction({ table: address, creatorPurse }, config), seatedAt(table), config);
 }
 
-/** The creator's cancel of a table: on an open one, the seated wallets get their entries back. */
+/**
+ * The creator's cancel of a table, signed by the creator or their browser
+ * key: on an open one, the seated players' purses get their entries back.
+ */
 export async function cancelTableInstruction(
   address: Address,
-  table: Pick<Table, 'status' | 'seats'>,
-  creator: TransactionSigner,
-  treasury: Address,
+  table: Pick<Table, 'creator' | 'status' | 'seats'>,
+  signer: TransactionSigner,
   config?: ProgramConfig,
 ) {
-  const cancel = await getCancelTableInstructionAsync({ creator, table: address, treasury }, config);
+  const [purse] = await findPursePda({ owner: table.creator }, config);
+  const cancel = await getCancelTableInstructionAsync({ signer, purse, table: address }, config);
   // After a deal the seats are that hand's players, already paid.
-  return withWallets(cancel, table.status === TableStatus.Open ? seatedAt(table) : []);
+  return withPurses(cancel, table.status === TableStatus.Open ? seatedAt(table) : [], config);
 }

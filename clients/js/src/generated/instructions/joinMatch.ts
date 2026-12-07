@@ -34,9 +34,9 @@ import {
   type InstructionWithAccounts,
   type InstructionWithData,
   type ReadonlyAccount,
+  type ReadonlySignerAccount,
   type ReadonlyUint8Array,
   type WritableAccount,
-  type WritableSignerAccount,
 } from '@solana/kit';
 import {
   getAccountMetaFactory,
@@ -57,21 +57,21 @@ export function getJoinMatchDiscriminatorBytes(): ReadonlyUint8Array {
 
 export type JoinMatchInstruction<
   TProgram extends string = typeof SOLUCKY_PROGRAM_ADDRESS,
-  TAccountJoiner extends string | AccountMeta<string> = string,
+  TAccountSigner extends string | AccountMeta<string> = string,
+  TAccountPurse extends string | AccountMeta<string> = string,
   TAccountConfig extends string | AccountMeta<string> = string,
   TAccountQueensMatch extends string | AccountMeta<string> = string,
-  TAccountSystemProgram extends string | AccountMeta<string> = '11111111111111111111111111111111',
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
   InstructionWithAccounts<
     [
-      TAccountJoiner extends string
-        ? WritableSignerAccount<TAccountJoiner> & AccountSignerMeta<TAccountJoiner>
-        : TAccountJoiner,
+      TAccountSigner extends string
+        ? ReadonlySignerAccount<TAccountSigner> & AccountSignerMeta<TAccountSigner>
+        : TAccountSigner,
+      TAccountPurse extends string ? WritableAccount<TAccountPurse> : TAccountPurse,
       TAccountConfig extends string ? ReadonlyAccount<TAccountConfig> : TAccountConfig,
       TAccountQueensMatch extends string ? WritableAccount<TAccountQueensMatch> : TAccountQueensMatch,
-      TAccountSystemProgram extends string ? ReadonlyAccount<TAccountSystemProgram> : TAccountSystemProgram,
       ...TRemainingAccounts,
     ]
   >;
@@ -114,36 +114,37 @@ export function getJoinMatchInstructionDataCodec(): FixedSizeCodec<
 }
 
 export type JoinMatchAsyncInput<
-  TAccountJoiner extends InstructionSignerInput = InstructionSignerInput,
+  TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountQueensMatch extends InstructionAccountInput = InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  joiner: TAccountJoiner;
+  /** The purse's owner or its browser key. */
+  signer: TAccountSigner;
+  purse: TAccountPurse;
   config?: TAccountConfig;
   queensMatch: TAccountQueensMatch;
-  systemProgram?: TAccountSystemProgram;
   delegate: JoinMatchInstructionDataArgs['delegate'];
   stake: JoinMatchInstructionDataArgs['stake'];
   feeBps: JoinMatchInstructionDataArgs['feeBps'];
 };
 
 export async function getJoinMatchInstructionAsync<
-  TAccountJoiner extends InstructionSignerInput,
+  TAccountSigner extends InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountQueensMatch extends InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: JoinMatchAsyncInput<TAccountJoiner, TAccountConfig, TAccountQueensMatch, TAccountSystemProgram>,
+  input: JoinMatchAsyncInput<TAccountSigner, TAccountPurse, TAccountConfig, TAccountQueensMatch>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): Promise<
   JoinMatchInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountJoiner, InstructionAccountInputAddress<TAccountJoiner>>,
+    ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-    ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>,
-    ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
+    ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>
   >
 > {
   // Program address.
@@ -155,10 +156,10 @@ export async function getJoinMatchInstructionAsync<
 
   // Original accounts.
   const originalAccounts = {
-    joiner: { value: input.joiner ?? null, isSigner: true, isWritable: true },
+    signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
     queensMatch: { value: input.queensMatch ?? null, isSigner: false, isWritable: true },
-    systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
@@ -169,58 +170,56 @@ export async function getJoinMatchInstructionAsync<
   if (!accounts.config.value) {
     accounts.config.value = await findConfigPda({ programAddress });
   }
-  if (!accounts.systemProgram.value) {
-    accounts.systemProgram.value = '11111111111111111111111111111111' as Address<'11111111111111111111111111111111'>;
-  }
 
   return Object.freeze({
     accounts: [
-      getAccountMeta('joiner', accounts.joiner),
+      getAccountMeta('signer', accounts.signer),
+      getAccountMeta('purse', accounts.purse),
       getAccountMeta('config', accounts.config),
       getAccountMeta('queensMatch', accounts.queensMatch),
-      getAccountMeta('systemProgram', accounts.systemProgram),
     ],
     data: getJoinMatchInstructionDataEncoder().encode(args as JoinMatchInstructionDataArgs),
     programAddress,
   } as JoinMatchInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountJoiner, InstructionAccountInputAddress<TAccountJoiner>>,
+    ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-    ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>,
-    ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
+    ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>
   >);
 }
 
 export type JoinMatchInput<
-  TAccountJoiner extends InstructionSignerInput = InstructionSignerInput,
+  TAccountSigner extends InstructionSignerInput = InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput = InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountQueensMatch extends InstructionAccountInput = InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  joiner: TAccountJoiner;
+  /** The purse's owner or its browser key. */
+  signer: TAccountSigner;
+  purse: TAccountPurse;
   config: TAccountConfig;
   queensMatch: TAccountQueensMatch;
-  systemProgram?: TAccountSystemProgram;
   delegate: JoinMatchInstructionDataArgs['delegate'];
   stake: JoinMatchInstructionDataArgs['stake'];
   feeBps: JoinMatchInstructionDataArgs['feeBps'];
 };
 
 export function getJoinMatchInstruction<
-  TAccountJoiner extends InstructionSignerInput,
+  TAccountSigner extends InstructionSignerInput,
+  TAccountPurse extends InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountQueensMatch extends InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: JoinMatchInput<TAccountJoiner, TAccountConfig, TAccountQueensMatch, TAccountSystemProgram>,
+  input: JoinMatchInput<TAccountSigner, TAccountPurse, TAccountConfig, TAccountQueensMatch>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
 ): JoinMatchInstruction<
   TProgramAddress,
-  ResolvedInstructionAccountMeta<TAccountJoiner, InstructionAccountInputAddress<TAccountJoiner>>,
+  ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+  ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
   ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-  ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>,
-  ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
+  ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>
 > {
   // Program address.
   const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
@@ -231,36 +230,31 @@ export function getJoinMatchInstruction<
 
   // Original accounts.
   const originalAccounts = {
-    joiner: { value: input.joiner ?? null, isSigner: true, isWritable: true },
+    signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
+    purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
     queensMatch: { value: input.queensMatch ?? null, isSigner: false, isWritable: true },
-    systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
   // Original args.
   const args = { ...input };
 
-  // Resolve default values.
-  if (!accounts.systemProgram.value) {
-    accounts.systemProgram.value = '11111111111111111111111111111111' as Address<'11111111111111111111111111111111'>;
-  }
-
   return Object.freeze({
     accounts: [
-      getAccountMeta('joiner', accounts.joiner),
+      getAccountMeta('signer', accounts.signer),
+      getAccountMeta('purse', accounts.purse),
       getAccountMeta('config', accounts.config),
       getAccountMeta('queensMatch', accounts.queensMatch),
-      getAccountMeta('systemProgram', accounts.systemProgram),
     ],
     data: getJoinMatchInstructionDataEncoder().encode(args as JoinMatchInstructionDataArgs),
     programAddress,
   } as JoinMatchInstruction<
     TProgramAddress,
-    ResolvedInstructionAccountMeta<TAccountJoiner, InstructionAccountInputAddress<TAccountJoiner>>,
+    ResolvedInstructionAccountMeta<TAccountSigner, InstructionAccountInputAddress<TAccountSigner>>,
+    ResolvedInstructionAccountMeta<TAccountPurse, InstructionAccountInputAddress<TAccountPurse>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
-    ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>,
-    ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
+    ResolvedInstructionAccountMeta<TAccountQueensMatch, InstructionAccountInputAddress<TAccountQueensMatch>>
   >);
 }
 
@@ -270,10 +264,11 @@ export type ParsedJoinMatchInstruction<
 > = {
   programAddress: Address<TProgram>;
   accounts: {
-    joiner: TAccountMetas[0];
-    config: TAccountMetas[1];
-    queensMatch: TAccountMetas[2];
-    systemProgram: TAccountMetas[3];
+    /** The purse's owner or its browser key. */
+    signer: TAccountMetas[0];
+    purse: TAccountMetas[1];
+    config: TAccountMetas[2];
+    queensMatch: TAccountMetas[3];
   };
   data: JoinMatchInstructionData;
 };
@@ -296,10 +291,10 @@ export function parseJoinMatchInstruction<TProgram extends string, TAccountMetas
   return {
     programAddress: instruction.programAddress,
     accounts: {
-      joiner: getNextAccount(),
+      signer: getNextAccount(),
+      purse: getNextAccount(),
       config: getNextAccount(),
       queensMatch: getNextAccount(),
-      systemProgram: getNextAccount(),
     },
     data: getJoinMatchInstructionDataDecoder().decode(instruction.data),
   };

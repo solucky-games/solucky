@@ -206,7 +206,9 @@ async function copy() {
       <dl class="mt-4 grid grid-cols-2 gap-3">
         <div v-for="total in totals" :key="total.label" class="rounded-2xl px-4 py-3 shadow-(--neu-in-sm)">
           <dt class="text-xs text-muted">{{ total.label }}</dt>
-          <dd class="mt-1 font-mono text-lg text-highlighted">◎{{ formatSol(total.tally.won, 3) }}</dd>
+          <dd class="mt-1 font-mono text-lg text-highlighted">
+            <ChipsGlyph class="me-0.5" />{{ formatNumber(total.tally.won) }}
+          </dd>
           <dd class="font-mono text-xs text-muted">{{ t('leaderboard.record', total.tally) }}</dd>
         </div>
       </dl>
@@ -225,7 +227,9 @@ async function copy() {
             <span class="block" :class="game.o === 'w' ? 'text-primary' : 'text-toned'">{{
               t(`player.outcome.${game.o}`)
             }}</span>
-            <span v-if="game.won" class="block font-mono text-xs text-secondary">◎{{ formatSol(game.won, 3) }}</span>
+            <span v-if="game.won" class="block font-mono text-xs text-secondary"
+              ><ChipsGlyph class="me-0.5" />{{ formatNumber(game.won) }}</span
+            >
           </span>
         </li>
       </ul>
@@ -246,7 +250,9 @@ async function copy() {
               <span class="block truncate text-xs text-muted">{{ roundTitle(win.data.kind, win.data.period) }}</span>
             </span>
             <span class="shrink-0 text-end">
-              <span class="readout block font-mono" dir="ltr">◎{{ formatSol(win.data.payout, 4) }}</span>
+              <span class="readout block font-mono" dir="ltr"
+                ><ChipsGlyph class="me-0.5" />{{ formatNumber(win.data.payout) }}</span
+              >
               <span class="block font-mono text-xs text-muted" dir="ltr"
                 >#{{ formatNumber(win.data.winningNumber) }}</span
               >

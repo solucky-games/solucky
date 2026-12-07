@@ -1,25 +1,23 @@
-use anchor_lang::{
-    prelude::*,
-    system_program::{transfer, Transfer},
-};
+use anchor_lang::prelude::*;
 
 use crate::{
     constants::{CONFIG_SEED, TABLE_SEED},
     error::SoluckyError,
     events::{TableJoined, TableStarted},
-    state::{Config, Side, Table, TableStatus},
+    state::{Config, Purse, Side, Table, TableStatus},
 };
 
-/// A player pays the entry for a free seat on a side. `entry` and `fee_bps`
-/// are what the player saw: a table cancelled and opened again at the same
-/// address with other terms is refused. The last seat pins the slot that
-/// deals the hand. On a dealt table with hands left, the first to join opens
-/// the next hand.
-// ponytail: the wallet approves every hand; the roulette's quick-buy Session could pay entries if rounds feel slow.
+/// A player pays the entry for a free seat on a side, from their purse.
+/// `entry` and `fee_bps` are what the player saw: a table cancelled and
+/// opened again at the same address with other terms is refused. The last
+/// seat pins the slot that deals the hand. On a dealt table with hands left,
+/// the first to join opens the next hand.
 #[derive(Accounts)]
 pub struct JoinTable<'info> {
+    /// The purse's owner or its browser key.
+    pub signer: Signer<'info>,
     #[account(mut)]
-    pub player: Signer<'info>,
+    pub purse: Account<'info, Purse>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Account<'info, Config>,
     #[account(
@@ -28,7 +26,6 @@ pub struct JoinTable<'info> {
         bump = table.bump,
     )]
     pub table: Account<'info, Table>,
-    pub system_program: Program<'info, System>,
 }
 
 pub fn handle_join_table(
@@ -38,7 +35,10 @@ pub fn handle_join_table(
     fee_bps: u16,
 ) -> Result<()> {
     require!(!ctx.accounts.config.paused, SoluckyError::Paused);
-    let player = ctx.accounts.player.key();
+    let clock = Clock::get()?;
+    let purse = &mut ctx.accounts.purse;
+    purse.check_player(ctx.accounts.signer.key, clock.unix_timestamp)?;
+    let player = purse.owner;
     let table = &mut ctx.accounts.table;
     require!(
         entry == table.entry && fee_bps == table.fee_bps,
@@ -65,21 +65,12 @@ pub fn handle_join_table(
         seat: seat as u8,
     });
     if table.seated().count() == usize::from(table.sides[0] + table.sides[1]) {
-        table.pin(Clock::get()?.slot)?;
+        table.pin(clock.slot)?;
         emit!(TableStarted {
             table: table.key(),
             target_slot: table.target_slot,
         });
     }
-
-    transfer(
-        CpiContext::new(
-            System::id(),
-            Transfer {
-                from: ctx.accounts.player.to_account_info(),
-                to: ctx.accounts.table.to_account_info(),
-            },
-        ),
-        entry,
-    )
+    purse.spend(entry, false)?;
+    Ok(())
 }

@@ -2,6 +2,7 @@ import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync } fr
 
 import { expect, type Page } from '@playwright/test';
 import {
+  type Address,
   compileTransaction,
   createKeyPairFromPrivateKeyBytes,
   decompileTransactionMessage,
@@ -13,6 +14,7 @@ import {
   setTransactionMessageComputeUnitPrice,
   signTransaction,
 } from '@solana/kit';
+import { findPursePda, getPurseDecoder, getPurseEncoder, SOLUCKY_PROGRAM_ADDRESS } from '@solucky/client';
 
 const RPC_URL = process.env.SOLANA_RPC_URL || 'http://127.0.0.1:8899';
 const DAY_MS = 86_400_000;
@@ -68,6 +70,39 @@ export async function airdrop(address: string, lamports: number): Promise<void> 
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   throw new Error(`airdrop to ${address} did not land`);
+}
+
+/**
+ * Puts `chips` (and `bonus`) in `owner`'s chip account on the local chain, as
+ * a chest would, with no browser key approved yet. chips.spec.ts buys them
+ * through the cashier instead.
+ */
+export async function giveChips(owner: string, chips: bigint, bonus = 0n): Promise<void> {
+  const [purse, bump] = await findPursePda({ owner: owner as Address });
+  const data = getPurseEncoder().encode({
+    owner: owner as Address,
+    delegate: '11111111111111111111111111111111' as Address,
+    expiresAt: 0,
+    chips,
+    bonus,
+    bump,
+  });
+  await rpc('surfnet_setAccount', [
+    purse,
+    { data: Buffer.from(data).toString('hex'), owner: SOLUCKY_PROGRAM_ADDRESS, lamports: 2_000_000 },
+  ]);
+}
+
+/** `owner`'s chips and bonus on the local chain. */
+export async function chipsOf(owner: string): Promise<{ chips: bigint; bonus: bigint }> {
+  const [purse] = await findPursePda({ owner: owner as Address });
+  const { value } = await rpc<{ value: { data: [string, string] } | null }>('getAccountInfo', [
+    purse,
+    { encoding: 'base64', commitment: 'confirmed' },
+  ]);
+  if (!value) return { chips: 0n, bonus: 0n };
+  const { chips, bonus } = getPurseDecoder().decode(Buffer.from(value.data[0], 'base64'));
+  return { chips, bonus };
 }
 
 export interface TestWallet {

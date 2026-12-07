@@ -8,9 +8,9 @@
 
 import {
   getAddressEncoder,
-  getBytesEncoder,
   getProgramDerivedAddress,
   getU32Encoder,
+  getUtf8Encoder,
   type Address,
   type HasAddress,
   type ProgramDerivedAddress,
@@ -33,7 +33,7 @@ export async function findTicketPda(
   return await getProgramDerivedAddress({
     programAddress,
     seeds: [
-      getBytesEncoder().encode(new Uint8Array([116, 105, 99, 107, 101, 116])),
+      getUtf8Encoder().encode('ticket'),
       getAddressEncoder().encode(seeds.round),
       getU32Encoder().encode(seeds.number),
     ],

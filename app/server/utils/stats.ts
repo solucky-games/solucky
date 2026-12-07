@@ -18,7 +18,7 @@ export interface Tally {
   w: number;
   l: number;
   d: number;
-  /** Lamports won. */
+  /** Chips won. */
   won: number;
 }
 
