@@ -260,10 +260,11 @@ const outcome = computed(() =>
   shown.value && shownBoard.value?.key === shown.value.address ? shownBoard.value.board : null,
 );
 
-// Your stakes of each round, kept while the page is open: bets are closed once a round is paid.
-const staked = new Map<number, readonly bigint[]>();
-watch([period, myBet], ([p, bet]) => {
-  if (p !== null && bet) staked.set(p, bet.data.stakes);
+// Your stakes of each round, by the round's address, kept while the page is open: bets are closed once a round is paid.
+// By the bet's own round, not the minute: when the minute turns, the last round's bet is still loaded.
+const staked = new Map<string, readonly bigint[]>();
+watch(myBet, (bet) => {
+  if (bet) staked.set(bet.data.round, bet.data.stakes);
 });
 
 const cheered = new Set<string>();
@@ -279,7 +280,7 @@ watch([shown, outcome], ([r, result]) => {
   if (!r || !result || cheered.has(r.address)) return;
   cheered.add(r.address);
   const n = r.data.winningNumber;
-  const mine = staked.get(r.data.period)?.[n] ?? 0n;
+  const mine = staked.get(r.address)?.[n] ?? 0n;
   if (!address.value || mine === 0n || mine !== result.top[n]) return;
   won.value = r.address;
   sound.play('pot');
