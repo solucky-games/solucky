@@ -1354,6 +1354,7 @@ const nl: Dict = {
     joined: 'schoof aan',
     now: 'nu',
     empty: 'De tafel is open. Het volgende lot verschijnt hier zodra het binnenkomt.',
+    emptyBets: 'De inzetten zijn open. De volgende verschijnt hier zodra hij binnenkomt.',
     joinedOne: 'Er is een nieuwe speler aan tafel aangeschoven',
     joinedMany: '{n} nieuwe speler is aan tafel aangeschoven | {n} nieuwe spelers zijn aan tafel aangeschoven',
     hereNow: '{n} nu hier',

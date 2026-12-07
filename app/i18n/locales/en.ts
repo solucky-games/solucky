@@ -1399,6 +1399,8 @@ const en = {
     joined: 'joined',
     now: 'now',
     empty: 'The table is open. The next ticket shows up here the moment it lands.',
+    /** The same at the roulette, which takes bets. */
+    emptyBets: 'Bets are open. The next one shows up here the moment it lands.',
     joinedOne: 'A new player joined the table',
     joinedMany: '{n} new player joined the table | {n} new players joined the table',
     hereNow: '{n} here now',

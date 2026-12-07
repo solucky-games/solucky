@@ -1355,6 +1355,7 @@ const fr: Dict = {
     joined: 'a rejoint',
     now: 'à l’instant',
     empty: 'La table est ouverte. Le prochain ticket s’affiche ici dès son arrivée.',
+    emptyBets: 'Les mises sont ouvertes. La prochaine s’affiche ici dès son arrivée.',
     joinedOne: 'Un nouveau joueur a rejoint la table',
     joinedMany: '{n} nouveau joueur a rejoint la table | {n} nouveaux joueurs ont rejoint la table',
     hereNow: '{n} ici en ce moment',

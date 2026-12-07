@@ -1355,6 +1355,7 @@ const es: Dict = {
     joined: 'se unió',
     now: 'ahora',
     empty: 'La mesa está abierta. El próximo boleto aparece aquí en cuanto llega.',
+    emptyBets: 'Las apuestas están abiertas. La próxima aparece aquí en cuanto llega.',
     joinedOne: 'Un jugador nuevo se unió a la mesa',
     joinedMany: '{n} jugador nuevo se unió a la mesa | {n} jugadores nuevos se unieron a la mesa',
     hereNow: '{n} aquí ahora',

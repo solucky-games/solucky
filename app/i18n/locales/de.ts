@@ -1360,6 +1360,7 @@ const de: Dict = {
     joined: 'beigetreten',
     now: 'jetzt',
     empty: 'Der Tisch ist offen. Das nächste Ticket erscheint hier, sobald es landet.',
+    emptyBets: 'Die Einsätze sind offen. Der nächste erscheint hier, sobald er landet.',
     joinedOne: 'Ein neuer Spieler hat am Tisch Platz genommen',
     joinedMany: '{n} neuer Spieler hat am Tisch Platz genommen | {n} neue Spieler haben am Tisch Platz genommen',
     hereNow: '{n} gerade hier',

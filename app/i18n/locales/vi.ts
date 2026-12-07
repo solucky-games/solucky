@@ -1345,6 +1345,7 @@ const vi: Dict = {
     joined: 'đã vào',
     now: 'vừa xong',
     empty: 'Bàn đang mở. Vé tiếp theo sẽ hiện ở đây ngay khi nó lên chuỗi.',
+    emptyBets: 'Đang nhận cược. Cược tiếp theo sẽ hiện ở đây ngay khi nó lên chuỗi.',
     joinedOne: 'Một người chơi mới đã vào bàn',
     joinedMany: '{n} người chơi mới đã vào bàn',
     hereNow: '{n} người đang ở đây',

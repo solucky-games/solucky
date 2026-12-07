@@ -1321,6 +1321,7 @@ const zhcn: Dict = {
     joined: '加入',
     now: '刚刚',
     empty: '牌桌已开放。下一张彩票一上链，就会立即显示在这里。',
+    emptyBets: '下注已开放。下一笔下注一上链，就会立即显示在这里。',
     joinedOne: '一位新玩家加入了牌桌',
     joinedMany: '{n} 位新玩家加入了牌桌',
     hereNow: '此刻 {n} 人在场',

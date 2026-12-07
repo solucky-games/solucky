@@ -1350,6 +1350,7 @@ const id: Dict = {
     joined: 'bergabung',
     now: 'sekarang',
     empty: 'Meja sudah dibuka. Tiket berikutnya muncul di sini begitu masuk.',
+    emptyBets: 'Taruhan sudah dibuka. Taruhan berikutnya muncul di sini begitu masuk.',
     joinedOne: 'Seorang pemain baru bergabung ke meja',
     joinedMany: '{n} pemain baru bergabung ke meja',
     hereNow: '{n} di sini sekarang',

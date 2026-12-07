@@ -1350,6 +1350,7 @@ const tr: Dict = {
     joined: 'katıldı',
     now: 'şimdi',
     empty: 'Masa açık. Bir sonraki bilet, alındığı anda burada görünür.',
+    emptyBets: 'Bahisler açık. Bir sonraki, alındığı anda burada görünür.',
     joinedOne: 'Masaya yeni bir oyuncu katıldı',
     joinedMany: 'Masaya {n} yeni oyuncu katıldı | Masaya {n} yeni oyuncu katıldı',
     hereNow: 'Şu an burada {n} kişi',
