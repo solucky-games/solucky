@@ -695,6 +695,7 @@ const tr: Dict = {
     sharing: 'Liderliği paylaşıyor',
     behind: 'Geride',
     noBets: 'Bu dakika henüz bahis yok. İlk siz olun.',
+    connect: 'Oynamak için bir cüzdan bağlayın. Bahisleriniz burada görünür.',
     yourNone: 'Bu turdaki bahisleriniz burada sayı sayı görünür.',
     numbers: '{n} sayı | {n} sayı',
     outside: 'Dış bahisler',

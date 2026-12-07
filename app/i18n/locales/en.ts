@@ -711,6 +711,7 @@ const en = {
     sharing: 'Sharing the lead',
     behind: 'Behind',
     noBets: 'No bets yet this minute. Be the first.',
+    connect: 'Connect a wallet to play. Your bets show up here.',
     yourNone: 'Your stakes of this round show here, number by number.',
     numbers: '{n} number | {n} numbers',
     outside: 'Outside bets',

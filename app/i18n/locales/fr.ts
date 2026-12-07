@@ -702,6 +702,7 @@ const fr: Dict = {
     sharing: 'En tête à égalité',
     behind: 'Derrière',
     noBets: 'Aucune mise pour cette minute. Sois la première personne à miser.',
+    connect: 'Connecte un portefeuille pour jouer. Tes mises s’affichent ici.',
     yourNone: 'Tes mises de cette manche s’affichent ici, numéro par numéro.',
     numbers: '{n} numéro | {n} numéros',
     outside: 'Mises extérieures',

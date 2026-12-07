@@ -694,6 +694,7 @@ const vi: Dict = {
     sharing: 'Đồng dẫn đầu',
     behind: 'Xếp sau',
     noBets: 'Phút này chưa có cược nào. Hãy là người đầu tiên.',
+    connect: 'Kết nối ví để chơi. Các cược của bạn sẽ hiện ở đây.',
     yourNone: 'Các mức cược của bạn trong vòng này hiện ở đây, theo từng số.',
     numbers: '{n} số',
     outside: 'Cược ngoài',

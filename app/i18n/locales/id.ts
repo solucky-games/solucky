@@ -698,6 +698,7 @@ const id: Dict = {
     sharing: 'Ikut memimpin',
     behind: 'Tertinggal',
     noBets: 'Belum ada taruhan di menit ini. Jadilah yang pertama.',
+    connect: 'Hubungkan dompet untuk bermain. Taruhan Anda muncul di sini.',
     yourNone: 'Taruhanmu di ronde ini tampil di sini, angka demi angka.',
     numbers: '{n} angka',
     outside: 'Taruhan luar',

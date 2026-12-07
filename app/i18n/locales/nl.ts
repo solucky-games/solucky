@@ -701,6 +701,7 @@ const nl: Dict = {
     sharing: 'Gedeelde leiding',
     behind: 'Achter',
     noBets: 'Nog geen inzetten deze minuut. Wees de eerste.',
+    connect: 'Koppel een wallet om te spelen. Je inzetten verschijnen hier.',
     yourNone: 'Je inzetten van deze ronde verschijnen hier, getal voor getal.',
     numbers: '{n} getal | {n} getallen',
     outside: 'Buiteninzetten',

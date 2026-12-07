@@ -701,6 +701,7 @@ const es: Dict = {
     sharing: 'Cabeza compartida',
     behind: 'Por detrás',
     noBets: 'Aún no hay apuestas en este minuto. Haz la primera.',
+    connect: 'Conecta una billetera para jugar. Tus apuestas aparecen aquí.',
     yourNone: 'Tus apuestas de esta ronda aparecen aquí, número por número.',
     numbers: '{n} número | {n} números',
     outside: 'Apuestas exteriores',

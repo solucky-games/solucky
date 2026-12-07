@@ -701,6 +701,7 @@ const pt: Dict = {
     sharing: 'Dividindo a liderança',
     behind: 'Atrás',
     noBets: 'Nenhuma aposta ainda neste minuto. Seja o primeiro.',
+    connect: 'Conecte uma carteira para jogar. Suas apostas aparecem aqui.',
     yourNone: 'Suas apostas desta rodada aparecem aqui, número por número.',
     numbers: '{n} número | {n} números',
     outside: 'Apostas externas',

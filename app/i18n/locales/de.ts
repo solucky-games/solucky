@@ -704,6 +704,7 @@ const de: Dict = {
     sharing: 'Geteilte Führung',
     behind: 'Im Rückstand',
     noBets: 'Noch keine Einsätze in dieser Minute. Sei der Erste.',
+    connect: 'Verbinde eine Wallet, um zu spielen. Deine Einsätze erscheinen hier.',
     yourNone: 'Deine Einsätze dieser Runde erscheinen hier, Zahl für Zahl.',
     numbers: '{n} Zahl | {n} Zahlen',
     outside: 'Außenwetten',

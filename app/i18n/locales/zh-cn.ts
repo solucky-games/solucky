@@ -670,6 +670,7 @@ const zhcn: Dict = {
     sharing: '并列领先',
     behind: '落后',
     noBets: '这一分钟还没有人下注。来做第一个吧。',
+    connect: '连接钱包即可游戏。你的下注会显示在这里。',
     yourNone: '你在本期的注额会按号码逐一显示在这里。',
     numbers: '{n} 个号码',
     outside: '外围投注',

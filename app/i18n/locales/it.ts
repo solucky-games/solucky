@@ -702,6 +702,7 @@ const it: Dict = {
     sharing: 'In testa a pari merito',
     behind: 'Dietro',
     noBets: 'Ancora nessuna puntata in questo minuto. Fai tu la prima.',
+    connect: 'Collega un wallet per giocare. Le tue puntate compaiono qui.',
     yourNone: 'Qui compaiono le tue puntate di questo round, numero per numero.',
     numbers: '{n} numero | {n} numeri',
     outside: 'Puntate esterne',

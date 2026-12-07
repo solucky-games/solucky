@@ -670,6 +670,7 @@ const zhtw: Dict = {
     sharing: '並列領先',
     behind: '落後',
     noBets: '這一分鐘還沒有人下注。來當第一個吧。',
+    connect: '連接錢包即可遊戲。你的下注會顯示在這裡。',
     yourNone: '你在本期的注額會依號碼逐一顯示在這裡。',
     numbers: '{n} 個號碼',
     outside: '外圍投注',
