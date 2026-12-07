@@ -6,6 +6,7 @@
  *   bun run admin set [--max-number <n>] [--treasury <address>] [--authority <address>] [--pause | --resume]
  *   bun run admin game <daily|hourly|guess|roulette|baccarat|queens|poker|blackjack> [--price <SOL>] [--fee-bps <n>]
  *   bun run admin dealer <address>
+ *   bun run admin fund <daily|hourly|guess|roulette> <SOL>
  *
  * `init` must be signed by the program's upgrade authority; it opens the
  * eight games at the same price, with --fee-bps for all but blackjack and
@@ -17,7 +18,10 @@
  * tables opened next. Queens' price is its entry (its matches stake 1, 5 or
  * 20 times that); a change applies to the matches opened next. Poker's price
  * is its tables' lowest buy-in. `dealer` names the key the site's server
- * signs with to start poker tables and report their places.
+ * signs with to start poker tables and report their places. `fund` sends SOL
+ * from the signer to a game's carry: the roulette's weekly pot, or what joins
+ * the next draw of the others. Anyone can fund; a plain transfer to the game's
+ * address would not count.
  */
 import { parseArgs } from 'node:util';
 
@@ -198,10 +202,19 @@ async function dealer() {
   log(`Dealer set: ${result.context.signature}`);
 }
 
-const commands: Record<string, () => Promise<void>> = { status, init, set, game, dealer };
+async function fund() {
+  const kind = gameFromSlug(positionals[1] ?? '');
+  if (kind === null || !positionals[2]) throw new Error(`Use: bun run admin fund <${GAME_SLUGS.join('|')}> <SOL>`);
+  const result = await client.solucky.instructions
+    .fundPot({ funder: client.payer, game: await gamePda(kind), amount: solToLamports(positionals[2]) })
+    .sendTransaction();
+  log(`Funded ${positionals[1]} with ◎${positionals[2]}: ${result.context.signature}`);
+}
+
+const commands: Record<string, () => Promise<void>> = { status, init, set, game, dealer, fund };
 const run = commands[command];
 if (!run) {
-  console.error(`Unknown command "${command}". Use status, init, set, game or dealer.`);
+  console.error(`Unknown command "${command}". Use status, init, set, game, dealer or fund.`);
   process.exit(1);
 }
 try {
