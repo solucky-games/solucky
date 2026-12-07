@@ -29,6 +29,7 @@ export * from './collectFee';
 export * from './dealMatch';
 export * from './dealTable';
 export * from './drawRound';
+export * from './fundPot';
 export * from './initialize';
 export * from './joinBlackjackTable';
 export * from './joinMatch';

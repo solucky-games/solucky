@@ -1209,6 +1209,12 @@ const ja: Dict = {
       title: 'プレイ済みのハンド',
       empty: 'まだハンドはありません。',
     },
+    phase: {
+      seats: '着席',
+      deal: '配札',
+      reveal: 'オープン',
+      result: '結果',
+    },
     tx: {
       opening: 'テーブルの開設',
       opened: 'テーブルを開きました',

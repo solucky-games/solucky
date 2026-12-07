@@ -1211,6 +1211,12 @@ const es: Dict = {
       title: 'Manos jugadas',
       empty: 'Aún no hay manos.',
     },
+    phase: {
+      seats: 'Asientos',
+      deal: 'Reparto',
+      reveal: 'Revelación',
+      result: 'Resultado',
+    },
     tx: {
       opening: 'Abriendo una mesa',
       opened: 'Tu mesa está abierta',

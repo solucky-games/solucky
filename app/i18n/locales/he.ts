@@ -1189,6 +1189,12 @@ const he: Dict = {
       title: 'ידיים ששוחקו',
       empty: 'עוד אין ידיים.',
     },
+    phase: {
+      seats: 'מושבים',
+      deal: 'חלוקה',
+      reveal: 'חשיפה',
+      result: 'תוצאה',
+    },
     tx: {
       opening: 'פתיחת שולחן',
       opened: 'השולחן שלכם פתוח',

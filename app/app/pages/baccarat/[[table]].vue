@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tableSplit } from '@solucky/client';
 import { isAddress } from '@solana/kit';
 
 import type { NewBaccaratTable } from '~/composables/useBaccarat';
@@ -7,11 +8,11 @@ import type { Who } from '~/utils/profile';
 
 /**
  * Baccarat, live: `/baccarat` is the room, its floor of tables seen from
- * above between the room's chat and who is in it; `/baccarat/<address>` is a
- * table, between its own chat and the people, the other tables and the
- * hands it played. Anyone watches; a wallet pays the entry to sit on Player
- * or Banker, and a table's creator sets its terms. The cards and the money
- * are the program's: the page only shows them.
+ * above; `/baccarat/<address>` is a table on the stage, with what to do under
+ * it and the hands it played. Beside either, one panel: the chat, who is in
+ * the room and, from a table, the other tables. Anyone watches; a wallet pays
+ * the entry to sit on Player or Banker, and a table's creator sets its terms.
+ * The cards and the money are the program's: the page only shows them.
  */
 const { t } = useI18n();
 const route = useRoute();
@@ -61,6 +62,50 @@ const canInvite = computed(
     [0, 1].some((at) => sellsSeat(view.value!, at as 0 | 1)),
 );
 
+const split = computed(() => {
+  if (!view.value) return null;
+  const { prize, royalty, fee } = tableSplit(10_000n, view.value.feeBps);
+  return t('baccarat.split', { prize: Number(prize) / 100, royalty: Number(royalty) / 100, fee: Number(fee) / 100 });
+});
+
+/** The panel beside the stage, and the chat lines that came while it showed something else. */
+const panel = ref<'chat' | 'people' | 'tables'>('chat');
+const unread = ref(0);
+watch(
+  () => chat.value.at(-1),
+  (line) => {
+    if (line && panel.value !== 'chat' && line.who.a !== wallet.value) unread.value++;
+  },
+);
+watch(panel, (now) => now === 'chat' && (unread.value = 0));
+// The room has no other tables to list.
+watch(id, (table) => !table && panel.value === 'tables' && (panel.value = 'chat'));
+const panels = computed(() => [
+  { value: 'chat', label: t('poker.chat.title'), icon: 'i-lucide-messages-square', badge: unread.value || undefined },
+  {
+    value: 'people',
+    label: t('baccarat.people.title'),
+    icon: 'i-lucide-users',
+    badge: people.value.length || undefined,
+  },
+  ...(id.value
+    ? [
+        {
+          value: 'tables',
+          label: t('baccarat.floor.title'),
+          icon: 'i-lucide-layout-grid',
+          badge: tables.value?.length || undefined,
+        },
+      ]
+    : []),
+]);
+const aside = useTemplateRef<HTMLElement>('aside');
+/** Who to invite is in the panel: show it, and on a phone scroll down to it. */
+function toInvite() {
+  panel.value = 'people';
+  if (!matchMedia('(min-width: 64rem)').matches) aside.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 async function openTable(terms: NewBaccaratTable) {
   const table = await baccarat.open(terms);
   if (!table) return;
@@ -91,15 +136,14 @@ onBeforeUnmount(stopInvites);
 </script>
 
 <template>
-  <UContainer class="py-8 sm:py-12">
-    <header data-og-text class="flex flex-col items-center text-center">
+  <UContainer class="py-6 sm:py-10">
+    <header v-if="!id" data-og-text class="flex flex-col items-center text-center">
       <LandingSectionTag class="rise" style="--rise: 0" :label="t('baccarat.tag')" />
       <h1 class="rise mt-5 text-4xl font-light tracking-tight sm:text-6xl" style="--rise: 1">
         <span class="text-lucky inline-block pb-1">{{ t('games.baccarat.name') }}</span>
       </h1>
-      <p v-if="!id" class="rise mt-3 max-w-xl text-pretty text-muted" style="--rise: 2">{{ description }}</p>
+      <p class="rise mt-3 max-w-xl text-pretty text-muted" style="--rise: 2">{{ description }}</p>
       <UButton
-        v-if="!id"
         :to="localePath(infoPath('baccarat'))"
         :label="t('home.howItWorks')"
         color="neutral"
@@ -109,6 +153,29 @@ onBeforeUnmount(stopInvites);
         style="--rise: 3"
       />
     </header>
+
+    <!-- A table: a slim bar, so the table is the first thing on screen. -->
+    <div v-else class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <UButton
+        :to="localePath('/baccarat')"
+        :label="t('baccarat.back')"
+        icon="i-lucide-arrow-left"
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        class="rtl:[&_svg]:rotate-180"
+      />
+      <h1 class="flex min-w-0 flex-1 items-baseline gap-2">
+        <span class="text-lucky text-xl font-light">{{ t('games.baccarat.name') }}</span>
+        <ClientOnly>
+          <span v-if="view" class="truncate text-xs text-muted">{{
+            t('baccarat.by', { name: name(view.creator) })
+          }}</span>
+        </ClientOnly>
+      </h1>
+      <ShareButton size="sm" />
+      <WalletNotifyButton />
+    </div>
 
     <div class="mx-auto mt-6 max-w-xl space-y-3 empty:hidden">
       <UAlert
@@ -123,42 +190,33 @@ onBeforeUnmount(stopInvites);
     </div>
 
     <ClientOnly>
-      <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_minmax(0,19rem)]">
-        <!-- The centre: a table, or the floor. -->
-        <div class="order-1 min-w-0 lg:order-2">
+      <div
+        class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] xl:gap-8"
+        :class="id ? 'mt-4' : 'mt-8'"
+      >
+        <!-- The stage: a table, or the floor. -->
+        <div class="min-w-0">
           <template v-if="id">
-            <div class="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <UButton
-                :to="localePath('/baccarat')"
-                :label="t('baccarat.back')"
-                icon="i-lucide-arrow-left"
-                color="neutral"
-                variant="ghost"
-                size="sm"
-                class="rtl:[&_svg]:rotate-180"
-              />
-              <p v-if="view" class="flex-1 text-xs text-muted">{{ t('baccarat.by', { name: name(view.creator) }) }}</p>
-              <ShareButton size="sm" />
-              <WalletNotifyButton />
-            </div>
-
             <template v-if="view">
               <BaccaratTable
                 class="enter"
                 :view="view"
                 :me="wallet ?? null"
-                :can-join="canPlay && side === null"
+                :joinable="sides"
                 :busy="busy"
                 @join="baccarat.join(view, $event)"
                 @deal="baccarat.deal()"
               />
 
-              <!-- On a phone, a seat to take or a table to start stays at the bottom of the screen (main.css lifts what floats there). -->
+              <!-- On a phone, a seat of this hand or a table to start stays at the bottom of the screen (main.css lifts what floats there); after a deal it waits under the felt, off the cards. -->
               <LotterySurface
-                class="mt-6 p-4 sm:p-6"
-                :class="{ 'buy-bar max-lg:sticky max-lg:bottom-3 max-lg:z-30': sides.length || startable }"
+                class="mt-5 p-4 sm:p-5"
+                :class="{
+                  'buy-bar max-lg:sticky max-lg:bottom-3 max-lg:z-30':
+                    (view.status === 'open' && sides.length) || startable,
+                }"
               >
-                <div class="flex flex-wrap items-center justify-center gap-2">
+                <div class="flex flex-wrap items-center justify-center gap-2 empty:hidden">
                   <UButton
                     v-for="at in sides"
                     :key="at"
@@ -201,6 +259,15 @@ onBeforeUnmount(stopInvites);
                 </p>
                 <div class="mt-3 flex flex-wrap justify-center gap-2 empty:hidden">
                   <UButton
+                    v-if="canInvite"
+                    :label="t('baccarat.people.invite')"
+                    icon="i-lucide-send"
+                    color="neutral"
+                    variant="soft"
+                    size="sm"
+                    @click="toInvite"
+                  />
+                  <UButton
                     v-if="view.status === 'open' && side !== null"
                     :label="t('baccarat.leave')"
                     color="neutral"
@@ -221,6 +288,9 @@ onBeforeUnmount(stopInvites);
                   />
                 </div>
               </LotterySurface>
+
+              <BaccaratRoad class="mt-6" :hands="hands" />
+              <p class="mx-auto mt-4 max-w-xl text-center text-xs text-pretty text-muted">{{ split }}</p>
             </template>
             <LotterySurface v-else class="p-10 text-center text-muted" data-testid="baccarat-missing">
               {{
@@ -240,21 +310,23 @@ onBeforeUnmount(stopInvites);
           </template>
         </div>
 
-        <!-- The table's chat, or the room's. -->
-        <PokerChat
-          class="order-2 lg:order-1 lg:self-start"
-          :lines="chat"
-          :signed-in="signedIn"
-          :seated="side !== null || isCreator"
-          :connected="!!wallet"
-          :me="wallet ?? null"
-          :single="!id"
-          @say="(channel, text) => baccarat.say(channel, text)"
-          @sign-in="baccarat.signIn()"
-        />
-
-        <div class="order-3 flex flex-col gap-6 self-start">
+        <!-- Beside the stage: the chat, the people, the other tables. -->
+        <aside ref="aside" class="flex min-w-0 scroll-mt-20 flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
+          <UTabs v-model="panel" :items="panels" :content="false" variant="pill" size="sm" color="neutral" />
+          <PokerChat
+            v-show="panel === 'chat'"
+            :class="id ? 'lg:h-[min(40rem,calc(100dvh-10rem))]' : 'lg:h-[28rem]'"
+            :lines="chat"
+            :signed-in="signedIn"
+            :seated="side !== null || isCreator"
+            :connected="!!wallet"
+            :me="wallet ?? null"
+            :single="!id"
+            @say="(channel, text) => baccarat.say(channel, text)"
+            @sign-in="baccarat.signIn()"
+          />
           <BaccaratPeople
+            v-show="panel === 'people'"
             :people="people"
             :me="wallet ?? null"
             :signed-in="signedIn"
@@ -263,11 +335,16 @@ onBeforeUnmount(stopInvites);
             @invite="baccarat.invite($event.a)"
             @sign-in="baccarat.signIn()"
           />
-          <template v-if="id">
-            <BaccaratRoad v-if="view" :hands="hands" />
-            <BaccaratFloor :tables="tables" :current="id" :can-open="canOpen" compact @open="opening = true" />
-          </template>
-        </div>
+          <BaccaratFloor
+            v-if="id"
+            v-show="panel === 'tables'"
+            :tables="tables"
+            :current="id"
+            :can-open="canOpen"
+            compact
+            @open="opening = true"
+          />
+        </aside>
       </div>
 
       <BaccaratOpenModal

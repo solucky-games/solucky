@@ -76,6 +76,15 @@ pub struct BetPlaced {
     pub pot: u64,
 }
 
+/// Lamports were added to a lottery game's carry (the roulette's weekly pot).
+#[event]
+pub struct PotFunded {
+    pub kind: u8,
+    pub funder: Pubkey,
+    pub amount: u64,
+    pub carry: u64,
+}
+
 /// A settled roulette round was closed; its rent went to the weekly pot.
 #[event]
 pub struct RoundPruned {
