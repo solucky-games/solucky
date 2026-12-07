@@ -4,7 +4,14 @@
  * Everything here refuses to run against a remote cluster.
  */
 import { type Account, type Address, generateKeyPairSigner, type KeyPairSigner, lamports } from '@solana/kit';
-import { type Config, findConfigPda } from '@solucky/client';
+import {
+  type Config,
+  encodeSolPrice,
+  findCashierPda,
+  findConfigPda,
+  PYTH_RECEIVER,
+  SOL_USD_PRICE,
+} from '@solucky/client';
 
 import {
   clientFor,
@@ -57,6 +64,19 @@ export async function fund(client: SoluckyClient, address: Address, amount: bigi
   }
 }
 
+/**
+ * Writes Pyth's SOL/USD account: $150.00 ± $0.10, published ten years ahead
+ * so that a local clock, which moves on its own, never finds it stale.
+ */
+export async function setSolPrice(): Promise<void> {
+  const publishTime = BigInt(Math.floor(Date.now() / 1000) + 10 * 365 * 86_400);
+  const data = encodeSolPrice({ price: 15_000_000_000n, conf: 10_000_000n, exponent: -8, publishTime });
+  await surfnet('surfnet_setAccount', [
+    SOL_USD_PRICE,
+    { data: Buffer.from(data).toString('hex'), owner: PYTH_RECEIVER, lamports: 10_000_000 },
+  ]);
+}
+
 /** The operator keypair if one is configured, otherwise a fresh funded one. */
 export async function localOperator(): Promise<KeyPairSigner> {
   return loadSigner().catch(async () => {
@@ -67,8 +87,8 @@ export async function localOperator(): Promise<KeyPairSigner> {
 
 /**
  * Gets a local Surfpool ready to play: the program from `target/deploy` (with
- * `operator` as upgrade authority), a config with a funded treasury, and the
- * four games.
+ * `operator` as upgrade authority), Pyth's price, a config with a funded
+ * treasury, a cashier with SOL to front rent, and the games.
  */
 export async function prepareLocalnet(operator: KeyPairSigner): Promise<Account<Config>> {
   const client = clientFor(operator);
@@ -86,14 +106,17 @@ export async function prepareLocalnet(operator: KeyPairSigner): Promise<Account<
     log(`loaded ${PROGRAM_PATH} at ${PROGRAM_ADDRESS}, upgrade authority ${operator.address}`);
   }
 
+  await setSolPrice();
   const [configAddress] = await findConfigPda({ programAddress: PROGRAM_ADDRESS });
   const existing = await client.solucky.accounts.config.fetchMaybe(configAddress);
   if (existing.exists) return existing;
 
   const treasury = await generateKeyPairSigner();
   await fund(client, treasury.address, SOL);
-  await initialize(client, { treasury: treasury.address, maxNumber: MAX_NUMBER, ticketPrice: SOL / 10n, feeBps: 500 });
-  log(`opened the eight games: ◎0.1 tickets, 5% fee, numbers 0 to ${MAX_NUMBER}, treasury ${treasury.address}`);
+  await initialize(client, { treasury: treasury.address, maxNumber: MAX_NUMBER, ticketPrice: 100n, feeBps: 500 });
+  const [cashier] = await findCashierPda({ programAddress: PROGRAM_ADDRESS });
+  await fund(client, cashier, 10n * SOL);
+  log(`opened the eight games: 100-chip tickets, 5% fee, numbers 0 to ${MAX_NUMBER}, treasury ${treasury.address}`);
   // Locally the operator deals poker too: the app's server signs with the same key.
   await client.solucky.instructions.setDealer({ authority: client.payer, key: operator.address }).sendTransaction();
   return client.solucky.accounts.config.fetch(configAddress);

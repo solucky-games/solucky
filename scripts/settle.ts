@@ -4,6 +4,7 @@
  * draw reported to the app for the draw notifications.
  */
 import {
+  closeTickets as closeSettledTickets,
   pruneRounds as prune,
   settleRounds as settle,
   settleMatches as settleQueens,
@@ -25,7 +26,12 @@ export function settleRounds(client: SoluckyClient): Promise<number> {
   return settle(client, { programAddress: PROGRAM_ADDRESS, log, onDraw: reportDraw });
 }
 
-/** Prunes the roulette rounds settled over an hour ago; their rent goes back to the weekly pot. */
+/** Closes the tickets of the settled rounds; their rent goes back to the cashier. */
+export function closeTickets(client: SoluckyClient): Promise<number> {
+  return closeSettledTickets(client, { programAddress: PROGRAM_ADDRESS, log });
+}
+
+/** Prunes the roulette rounds settled over an hour ago; their rent goes back to the cashier. */
 export function pruneRounds(client: SoluckyClient): Promise<number> {
   return prune(client, { programAddress: PROGRAM_ADDRESS, log });
 }
