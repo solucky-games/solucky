@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { PokerSummary } from '~/utils/poker';
+import { isHouse, type PokerSummary } from '~/utils/poker';
 
 /**
  * Poker's tables, live (usePoker): each one's creator, players, buy-in,
- * blinds and chips sold, the ones still selling chips first. A row opens its
- * table, to watch or to sit. Above them, the button to open your own.
+ * blinds and chips sold, the house's open table first, then the ones still
+ * selling chips. A row opens its table, to watch or to sit. Above them, the
+ * button to open your own.
  */
 const props = defineProps<{
   tables: readonly PokerSummary[] | null;
@@ -17,7 +18,8 @@ const { t } = useI18n();
 const localePath = useLocalePath();
 
 const selling = (table: PokerSummary) => table.status === 'open' || (table.status === 'playing' && !!table.lateMs);
-const rank = (table: PokerSummary) => (table.status === 'over' ? 2 : selling(table) ? 0 : 1);
+const rank = (table: PokerSummary) =>
+  isHouse(table.creator) && table.status === 'open' ? -1 : table.status === 'over' ? 2 : selling(table) ? 0 : 1;
 const sorted = computed(() => [...(props.tables ?? [])].sort((a, b) => rank(a) - rank(b) || b.players - a.players));
 
 const chipsText = useChipsText();
@@ -66,7 +68,16 @@ const creator = (table: PokerSummary) => nameOf(table.creator?.name, table.creat
                   : t('poker.lobby.buyIn', { min: sol(table.terms.minBuy), max: sol(table.terms.maxBuy) })
               }}
             </span>
-            <UBadge :label="status(table).label" :color="status(table).color" variant="subtle" size="sm" />
+            <span class="flex shrink-0 items-center gap-1.5">
+              <UBadge
+                v-if="isHouse(table.creator)"
+                :label="t('poker.house')"
+                color="warning"
+                variant="solid"
+                size="sm"
+              />
+              <UBadge :label="status(table).label" :color="status(table).color" variant="subtle" size="sm" />
+            </span>
           </span>
           <span class="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted">
             <span class="flex items-center gap-1">

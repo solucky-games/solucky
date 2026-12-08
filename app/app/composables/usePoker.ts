@@ -9,11 +9,11 @@ import {
   getLeavePokerTableInstruction,
   getOpenPokerTableInstructionAsync,
   POKER,
-  type PokerTerms as ChainTerms,
 } from '@solucky/client';
 import { type Address, type Instruction, type TransactionSigner, address as toAddress } from '@solana/kit';
 
 import {
+  chainTerms,
   POKER_TURN_SECONDS,
   type PokerChat,
   type PokerHand,
@@ -23,20 +23,6 @@ import {
   type PokerTerms,
   type PokerView,
 } from '~/utils/poker';
-
-/** A table's terms as the program takes them: a table chip is a chip. */
-export function chainTerms(terms: PokerTerms): ChainTerms {
-  return {
-    seats: terms.seats,
-    minBuyIn: BigInt(terms.minBuy),
-    maxBuyIn: BigInt(terms.maxBuy),
-    smallBlind: BigInt(terms.smallBlind),
-    levelSeconds: terms.levelSeconds,
-    lateSeconds: terms.lateSeconds,
-    royaltyBps: terms.royaltyBps,
-    payoutBps: terms.payoutBps,
-  };
-}
 
 /**
  * Poker for the page that calls it: the list of tables and, for the table

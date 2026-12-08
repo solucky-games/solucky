@@ -776,6 +776,10 @@ const en = {
    */
   poker: {
     table: 'Poker table, Texas Hold’em',
+    house: 'House',
+    playHouse: 'Play the house',
+    houseHint:
+      'S☉Lucky’s house plays at this table like any player: it decides from its own two cards and the board, never from anyone else’s.',
     tag: 'Texas Hold’em · tournament tables',
     intro:
       'Open a table with your own terms, or take a seat at one. The buy-ins are the prize, paid in chips to the winners when the table ends.',

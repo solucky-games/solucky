@@ -756,6 +756,10 @@ const id: Dict = {
 
   poker: {
     table: 'Meja poker, Texas Hold’em',
+    house: 'Bandar',
+    playHouse: 'Lawan bandar',
+    houseHint:
+      'Bandar S☉Lucky bermain di meja ini seperti pemain lain: ia memutuskan dari dua kartunya sendiri dan papan, tidak pernah dari kartu orang lain.',
     tag: 'Texas Hold’em · meja turnamen',
     intro:
       'Buka meja dengan ketentuanmu sendiri, atau ambil kursi di sebuah meja. Buy-in menjadi hadiahnya, dibayarkan dalam chip kepada para pemenang saat meja selesai.',

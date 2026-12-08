@@ -758,6 +758,10 @@ const fr: Dict = {
 
   poker: {
     table: 'Table de poker, Texas Hold’em',
+    house: 'Maison',
+    playHouse: 'Jouer contre la maison',
+    houseHint:
+      'La maison S☉Lucky joue à cette table comme n’importe quel joueur : elle décide d’après ses deux cartes et le tableau, jamais d’après celles des autres.',
     tag: 'Texas Hold’em · tables de tournoi',
     intro:
       'Ouvre une table à tes conditions, ou prends place à une table. Les buy-ins forment le prix, payé en jetons aux gagnants quand la table se termine.',

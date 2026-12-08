@@ -752,6 +752,10 @@ const vi: Dict = {
 
   poker: {
     table: 'Bàn poker, Texas Hold’em',
+    house: 'Nhà cái',
+    playHouse: 'Chơi với nhà cái',
+    houseHint:
+      'Nhà cái của S☉Lucky chơi ở bàn này như mọi người chơi khác: quyết định chỉ dựa trên hai lá bài của mình và bài chung, không bao giờ thấy bài của người khác.',
     tag: 'Texas Hold’em · bàn giải đấu',
     intro:
       'Mở một bàn với điều kiện của riêng bạn, hoặc ngồi vào một bàn. Tiền buy-in chính là giải thưởng, được trả bằng chip cho người thắng khi bàn kết thúc.',

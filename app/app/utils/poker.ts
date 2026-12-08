@@ -1,7 +1,19 @@
-import type { Who } from './profile';
+import type { PokerTerms as ChainTerms } from '@solucky/client';
+
+import { formatNumber } from './format';
+import { nameOf, type Who } from './profile';
 
 /** Seconds a player has for each move; then they check, or fold to a bet. */
 export const POKER_TURN_SECONDS = 25;
+
+/**
+ * The name the house's player goes by at the tables (server/utils/pokerRoom.ts):
+ * no player can take it, since names with "solucky" are kept for the site.
+ */
+export const POKER_HOUSE_NAME = 'SoluckyHouse';
+
+/** Whether a player is the house's. */
+export const isHouse = (who: Pick<Who, 'name'> | null | undefined) => who?.name === POKER_HOUSE_NAME;
 
 /** The most seats a table has (the program's `POKER_MAX_SEATS`). */
 export const POKER_MAX_SEATS = 9;
@@ -23,6 +35,20 @@ export interface PokerTerms {
   royaltyBps: number;
   /** The share of the prize of the first, second and third place, in basis points; 0 for a place that is not paid. */
   payoutBps: [number, number, number];
+}
+
+/** A table's terms as the program takes them: a table chip is a chip. */
+export function chainTerms(terms: PokerTerms): ChainTerms {
+  return {
+    seats: terms.seats,
+    minBuyIn: BigInt(terms.minBuy),
+    maxBuyIn: BigInt(terms.maxBuy),
+    smallBlind: BigInt(terms.smallBlind),
+    levelSeconds: terms.levelSeconds,
+    lateSeconds: terms.lateSeconds,
+    royaltyBps: terms.royaltyBps,
+    payoutBps: terms.payoutBps,
+  };
 }
 
 export type PokerMove = { a: 'fold' | 'check' | 'call' } | { a: 'raise'; to: number };
@@ -130,3 +156,23 @@ export const POKER_HANDS = [
   'quads',
   'straightFlush',
 ] as const;
+
+/** What is happening at a table, in a line: who is to move, who won what, or how long until the first hand. */
+export function pokerStatus(
+  view: PokerView,
+  startSeconds: number | null,
+  t: (key: string, values?: Record<string, unknown>) => string,
+): string {
+  const name = (i: number) => nameOf(view.seats[i]?.who?.name, view.seats[i]?.a ?? '');
+  if (view.status === 'over') return t('poker.over');
+  if (view.status === 'open')
+    return startSeconds === null ? t('poker.waiting') : t('poker.starting', { n: startSeconds });
+  if (view.turn !== null)
+    return view.turn === view.you ? t('poker.yourTurn') : t('poker.theirTurn', { name: name(view.turn) });
+  const win = view.last?.wins[0];
+  if (!win) return t('poker.nextHand');
+  const chips = formatNumber(win.amount);
+  return win.cat === null
+    ? t('poker.wins', { name: name(win.seat), chips })
+    : t('poker.winsWith', { name: name(win.seat), chips, hand: t(`poker.hands.${POKER_HANDS[win.cat]!}`) });
+}

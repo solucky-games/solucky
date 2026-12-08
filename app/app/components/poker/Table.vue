@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { flagEmoji } from '@solucky/client';
-
-import { POKER_HANDS, type PokerView } from '~/utils/poker';
+import { pokerStatus, type PokerView } from '~/utils/poker';
 
 /**
  * Poker's table, live (usePoker): Texas Hold'em, two to nine seats around
@@ -48,13 +46,6 @@ const seats = computed(() =>
   }),
 );
 
-/** A seat's player by name: in the table's sentences yours too, so "wins" reads right in every language. */
-const name = (i: number) => {
-  const seat = props.view.seats[i];
-  if (!seat) return '';
-  return nameOf(seat.who?.name, seat.a);
-};
-
 const wins = computed(() => new Map((props.view.last?.wins ?? []).map((win) => [win.seat, win])));
 /** The cards of the winning hands, lifted at a showdown. */
 const best = computed(() => new Set((props.view.last?.wins ?? []).flatMap((win) => win.best)));
@@ -69,20 +60,7 @@ const piles = computed(() => {
   return Array.from({ length: size }, (_, p) => ({ tone: tones[p]!, height: 3 + ((p * 2 + 1) % 3) }));
 });
 
-const status = computed(() => {
-  const { view } = props;
-  if (view.status === 'over') return t('poker.over');
-  if (view.status === 'open')
-    return props.startSeconds === null ? t('poker.waiting') : t('poker.starting', { n: props.startSeconds });
-  if (view.turn !== null)
-    return view.turn === view.you ? t('poker.yourTurn') : t('poker.theirTurn', { name: name(view.turn) });
-  const win = view.last?.wins[0];
-  if (!win) return t('poker.nextHand');
-  const chips = formatNumber(win.amount);
-  return win.cat === null
-    ? t('poker.wins', { name: name(win.seat), chips })
-    : t('poker.winsWith', { name: name(win.seat), chips, hand: t(`poker.hands.${POKER_HANDS[win.cat]!}`) });
-});
+const status = computed(() => pokerStatus(props.view, props.startSeconds, t));
 
 // Your pot: a burst from your seat.
 const burst = useTemplateRef<{ fire: (count?: number, ticket?: boolean) => void }>('burst');
@@ -97,7 +75,7 @@ watch(
 <template>
   <section :aria-label="t('poker.table')">
     <CardsDesk class="aspect-[4/5] sm:aspect-[16/10]">
-      <div class="felt absolute inset-0" :class="{ many: count > 6 }">
+      <div class="felt absolute inset-0">
         <!-- The middle: the pot, the board, what is happening. -->
         <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 sm:gap-3" dir="ltr">
           <div class="flex h-9 items-end gap-2.5">
@@ -158,7 +136,7 @@ watch(
             out: spot.seat && (spot.seat.folded || (spot.seat.stack === 0 && !spot.seat.cards.length)),
             won: wins.has(spot.i),
           }"
-          :style="{ ...spot.style, '--p': view.turn === spot.i ? clock : 0 }"
+          :style="spot.style"
           :data-testid="`poker-seat-${spot.i}`"
         >
           <template v-if="spot.seat">
@@ -192,35 +170,13 @@ watch(
                 +{{ formatNumber(wins.get(spot.i)!.amount) }}
               </span>
             </div>
-            <div
-              class="plate relative flex items-center gap-1.5 rounded-full bg-default py-1 ps-1 pe-2.5 shadow-(--neu-xs)"
-            >
-              <span class="ring-clock">
-                <UAvatar
-                  :src="avatarSrc(spot.seat.who ?? { a: spot.seat.a, av: null })"
-                  alt=""
-                  size="xs"
-                  :ui="{ image: '[image-rendering:pixelated]' }"
-                />
-              </span>
-              <span class="flex min-w-0 flex-col leading-tight">
-                <span
-                  class="max-w-20 truncate text-[0.65rem] font-medium sm:max-w-24 sm:text-xs"
-                  :class="spot.i === view.you ? 'text-primary' : 'who text-default'"
-                >
-                  {{ flagEmoji(spot.seat.cc) }} <bdi>{{ spot.i === view.you ? t('poker.you') : name(spot.i) }}</bdi>
-                </span>
-                <span class="text-[0.65rem] text-muted tabular-nums sm:text-xs">
-                  <template v-if="spot.seat.stack === 0 && spot.seat.cards.length && !spot.seat.folded">{{
-                    t('poker.allIn')
-                  }}</template>
-                  <template v-else-if="spot.seat.stack === 0">{{ t('poker.out') }}</template>
-                  <template v-else-if="spot.seat.folded">{{ t('poker.folded') }}</template>
-                  <template v-else-if="spot.seat.away">{{ t('poker.away') }}</template>
-                  <template v-else>{{ formatNumber(spot.seat.stack) }}</template>
-                </span>
-              </span>
-            </div>
+            <PokerPlate
+              :seat="spot.seat"
+              :you="spot.i === view.you"
+              :turn="view.turn === spot.i"
+              :clock="clock"
+              :compact="count > 6"
+            />
             <LotteryBurst v-if="spot.i === view.you" ref="burst" />
           </template>
           <UButton
@@ -378,10 +334,6 @@ watch(
   opacity: 0.5;
 }
 
-.seat.turn .plate {
-  box-shadow: var(--neu-accent);
-}
-
 .seat.won .plate {
   animation: won 1.2s var(--ease-spring);
 }
@@ -390,15 +342,6 @@ watch(
   30% {
     transform: scale(1.12);
   }
-}
-
-/* The mover's time: a line running down around their picture. */
-.ring-clock {
-  display: grid;
-  padding: 2px;
-  border-radius: 9999px;
-  background: conic-gradient(var(--ui-primary) calc(var(--p) * 360deg), transparent 0);
-  transition: background 0.25s linear;
 }
 
 /* A pot on its way to the winner. */
@@ -451,16 +394,5 @@ watch(
   border-radius: 9999px;
   background: oklch(0% 0 0 / 0.18);
   box-shadow: inset 0 1px 3px oklch(0% 0 0 / 0.5);
-}
-
-/* Seven seats or more, on a phone: a plate is a picture and a stack, so nine fit round the table. */
-@media (width < 40rem) {
-  .felt.many .plate {
-    padding-inline-end: 0.4rem;
-  }
-
-  .felt.many .who {
-    display: none;
-  }
 }
 </style>
