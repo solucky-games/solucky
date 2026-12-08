@@ -2697,10 +2697,7 @@ fn the_authority_takes_the_bank_s_winnings_but_never_what_its_bets_need() {
 
     // Only the authority, and never into what the bets need.
     assert_error(env.withdraw_bank(&alice, 1), SoluckyError::Unauthorized);
-    assert_error(
-        env.withdraw_bank(&admin, spare + 1),
-        SoluckyError::BankHeld,
-    );
+    assert_error(env.withdraw_bank(&admin, spare + 1), SoluckyError::BankHeld);
     let before = env.chips(&admin.pubkey());
     assert_ok(env.withdraw_bank(&admin, spare));
     assert_eq!(env.chips(&admin.pubkey()), (before.0 + spare, before.1));
