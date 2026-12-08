@@ -6,14 +6,15 @@ const localePath = useLocalePath();
 const faucet = useFaucet();
 const game = useGame();
 const section = usePageSection();
+const { isMainnet } = useSolana();
+const network = computed(() => (isMainnet ? t('network.main') : t('network.test')));
 
 // The bar is the same on every page: logo, the player's chips in its middle,
 // the chat, the settings (network, theme, sound and language) and wallet,
 // with no menu behind a toggle. The game tabs live in the layout's sidebar
 // (a phone's dock at the bottom edge), so from md up the bar spans the whole
-// width, its logo over the sidebar. UHeader names the logo's link after the plain text in its title slot
-// (comments included, in development), so the slot holds components only:
-// the Beta badge is a UBadge.
+// width, its logo over the sidebar. Beside the logo's link, outside it, a
+// chip names the network and opens its choice (as in the settings).
 </script>
 
 <template>
@@ -33,16 +34,25 @@ const section = usePageSection();
       right: 'whitespace-nowrap',
     }"
   >
-    <template #title>
+    <template #left>
       <span class="flex items-center gap-2">
-        <AppLogo />
-        <UBadge
-          :label="t('header.beta')"
-          color="primary"
-          variant="soft"
-          size="sm"
-          class="hidden bg-transparent px-2 font-mono text-[0.6rem] tracking-[0.18em] uppercase shadow-(--neu-in-sm) sm:inline-flex"
-        />
+        <ULink :to="localePath('/')" aria-label="S☉Lucky" class="flex shrink-0 items-center">
+          <AppLogo />
+        </ULink>
+        <UPopover :content="{ align: 'start', sideOffset: 8 }" :ui="{ content: 'w-[min(100vw-2rem,22rem)] p-2' }">
+          <button
+            type="button"
+            class="network rounded-full px-2 py-0.5 shadow-(--neu-in-sm)"
+            :class="isMainnet ? 'text-success' : 'text-warning'"
+            :aria-label="`${t('network.label')}: ${network}`"
+          >
+            {{ network }}
+          </button>
+          <template #content>
+            <p class="kicker px-2.5 pt-1 pb-2">{{ t('network.label') }}</p>
+            <AppNetwork />
+          </template>
+        </UPopover>
       </span>
     </template>
 
@@ -101,3 +111,27 @@ const section = usePageSection();
     </template>
   </UHeader>
 </template>
+
+<style scoped>
+.network {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: box-shadow 0.2s;
+}
+
+.network:hover,
+.network[data-state='open'] {
+  box-shadow: var(--neu-xs);
+}
+
+/* The mono face has no Arabic, Hebrew, Devanagari or Thai: its fallback draws them unjoined. */
+.network:is(:lang(ar), :lang(he), :lang(hi), :lang(th)) {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0;
+}
+</style>
