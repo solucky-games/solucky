@@ -20,6 +20,7 @@ import {
   PlaneGeometry,
   PMREMGenerator,
   Quaternion,
+  Raycaster,
   Scene,
   SRGBColorSpace,
   Vector2,
@@ -37,7 +38,9 @@ import { type ChipLook, type ChipView, chipFace, lookOf } from '~/utils/chips';
  * `data-chip-view` box in `scroller`, scissored, so the page keeps a single
  * WebGL context however many pictures it shows. The pictures sway gently, or
  * hold still for reduced motion; without WebGL it emits `unsupported`, and
- * the cashier shows flat chips instead.
+ * the cashier shows flat chips instead. A click on a stack of the balance
+ * lifts its top chip, which turns slowly to show both faces; another click
+ * puts it back.
  */
 const props = defineProps<{ views: readonly ChipView[]; scroller: HTMLElement | null }>();
 const emit = defineEmits<{ unsupported: [] }>();
@@ -88,6 +91,23 @@ const FONT = '"Space Grotesk", system-ui, sans-serif';
 /** Where the cameras look from: a little above the stacks, more above a chest, to see inside it. */
 const STACKS_FROM = new Vector3(0, 0.45, 1).normalize();
 const CHEST_FROM = new Vector3(0, 0.62, 1).normalize();
+/**
+ * A lifted chip: the seconds it takes to come up, how far in front of the
+ * stacks it ends (in the middle of the view, whose height it then fills
+ * `SIZE` of, however near or far the camera frames the stacks), how high it
+ * hops on its way, how far it leans back once stood up (face on to the
+ * camera, which looks from above), and its turn, in radians a second.
+ * While it hops the camera draws back a little, to keep it in view.
+ */
+const LIFT = 1.1;
+const NEAR = 2.2;
+const SIZE = 0.66;
+const HOP = 0.35;
+const LEAN = Math.atan2(STACKS_FROM.z, STACKS_FROM.y) - Math.PI / 2;
+const X_AXIS = new Vector3(1, 0, 0);
+const Y_AXIS = new Vector3(0, 1, 0);
+const SPIN = 0.55;
+const BACK_OFF = { height: 1, rise: 0.45 };
 
 /** Where one chip lies: its centre, its turn about the vertical, and its radius. */
 interface Spot {
@@ -99,7 +119,22 @@ interface Spot {
   scale: number;
 }
 
-/** One picture: its scene and camera, what sways (`root`) and bobs (`hinge`), and the box its camera frames. */
+/**
+ * A chip lifted off the top of its stack (`stack`, whose last instance is
+ * hidden meanwhile), turned `turn` about its axis: rising since `at`, or,
+ * once `back` holds how far it had come and its turn then, going back down
+ * since `at`.
+ */
+interface Loose {
+  chip: Mesh;
+  stack: InstancedMesh;
+  spot: Spot;
+  at: number;
+  turn: number;
+  back: { p: number; turn: number } | null;
+}
+
+/** One picture: its scene and camera, what sways (`root`) and bobs (`hinge`), the box its camera frames, and its lifted chips. */
 interface Picture {
   key: string;
   signature: string;
@@ -113,6 +148,7 @@ interface Picture {
   target: Vector3;
   from: Vector3;
   phase: number;
+  loose: Loose[];
 }
 
 /** A repeatable random sequence per picture, so its chips keep their places when it is rebuilt. */
@@ -131,7 +167,7 @@ function seeded(key: string) {
 const heightOf = (count: number) =>
   count <= 6 ? Math.round(count) : Math.min(14, 6 + Math.round(4.2 * Math.log10(count / 6)));
 
-/** The balance: one stack per denomination, of 16 chips at most, in a gentle arc. */
+/** The balance: one stack per denomination, of 16 chips at most, in a gentle arc, built from the bottom up. */
 function stackSpots(view: ChipView): Spot[] {
   const random = seeded(view.key);
   const jitter = (size: number) => (random() - 0.5) * size;
@@ -223,6 +259,9 @@ function outlines(shape: ChipLook['spot']): (readonly [number, number])[][] {
   return [block(-0.5, 0.5)];
 }
 
+/** Turns an angle into the one nearest zero that points the same way. */
+const wrap = (angle: number) => angle - 2 * Math.PI * Math.round(angle / (2 * Math.PI));
+
 let dispose = () => {};
 
 onMounted(async () => {
@@ -235,6 +274,8 @@ onMounted(async () => {
     return;
   }
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** The scene's clock, in seconds, as `draw` reads it; at a standstill for reduced motion. */
+  const clock = () => (still() ? 0 : performance.now() / 1000);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
   element.append(renderer.domElement);
@@ -509,7 +550,7 @@ onMounted(async () => {
     return found;
   }
 
-  /** One InstancedMesh per denomination for `spots`, added to `parent`. */
+  /** One InstancedMesh per denomination for `spots`, added to `parent`; each knows its last spot (a stack's top). */
   function instance(spots: Spot[], parent: Group) {
     const groups = new Map<number, Spot[]>();
     for (const spot of spots) {
@@ -537,6 +578,7 @@ onMounted(async () => {
         ),
       );
       mesh.instanceMatrix.needsUpdate = true;
+      mesh.userData.top = list[list.length - 1];
       // A picture is small and always in view: no culling to keep right as the instances move.
       mesh.frustumCulled = false;
       parent.add(mesh);
@@ -593,7 +635,7 @@ onMounted(async () => {
     scene.add(root);
     const camera = new PerspectiveCamera(30, 1, 0.1, 200);
     const phase = seeded(view.key)() * 2 * Math.PI;
-    const base = { key: view.key, signature, scene, camera, root, phase };
+    const base = { key: view.key, signature, scene, camera, root, phase, loose: [] };
     if (!view.chest) {
       const meshes = instance(stackSpots(view), root);
       const width = Math.max(1, view.stacks.length) * 2.35 + 0.6;
@@ -629,18 +671,114 @@ onMounted(async () => {
     queue();
   }
 
-  /** Sways the picture (and bobs a chest's lid) at `t` seconds, and frames it for its box's shape. */
+  /** How far a lifted chip is out at `t`, from 0 (in its stack) to 1 (shown): eased, at once for reduced motion. */
+  function progress(loose: Loose, t: number) {
+    const k = still() ? 1 : Math.min(1, (t - loose.at) / LIFT);
+    const eased = 1 - (1 - k) ** 3;
+    return loose.back ? loose.back.p * (1 - eased) : eased;
+  }
+
+  /** Lifts the top chip of `stack`: the instance hides, a chip of its own takes its place and rises. */
+  function lift(picture: Picture, stack: InstancedMesh, t: number) {
+    const chip = new Mesh(stack.geometry, stack.material);
+    picture.root.add(chip);
+    stack.count--;
+    const spot = stack.userData.top as Spot;
+    picture.loose.push({ chip, stack, spot, at: t, turn: spot.turn, back: null });
+  }
+
+  /** Sends a lifted chip back down, from where it is now, unwinding its turn to the nearest one that lands as it lay. */
+  function putBack(loose: Loose, t: number) {
+    const { spot, turn } = loose;
+    loose.back = { p: progress(loose, t), turn: spot.turn + wrap(turn - spot.turn) };
+    loose.at = t;
+  }
+
+  const [stand, spin, lean] = [new Quaternion(), new Quaternion(), new Quaternion()];
+  /**
+   * Places a lifted chip `p` of the way out: it rises first (with a hop),
+   * then comes forward, growing and standing up to face the camera, and
+   * turns slowly once up, about its own upright axis so its print stays
+   * upright; going back, it unwinds its turn as it settles.
+   */
+  function place(loose: Loose, p: number, t: number, show: Vector3, size: number) {
+    const { chip, spot, back } = loose;
+    const forward = p ** 3;
+    chip.position.set(
+      spot.x + (show.x - spot.x) * forward,
+      spot.y + (show.y - spot.y) * p ** 2 + HOP * Math.sin(Math.PI * p),
+      spot.z + (show.z - spot.z) * forward,
+    );
+    chip.scale.setScalar(spot.scale + (size - spot.scale) * p);
+    loose.turn = back
+      ? spot.turn + (back.turn - spot.turn) * (back.p && p / back.p)
+      : spot.turn * (1 - p) + (still() ? 0 : SPIN * (t - loose.at) * p);
+    // Stood up, turned about the vertical, then leant back: applied right to left.
+    stand.setFromAxisAngle(X_AXIS, (Math.PI / 2) * p);
+    spin.setFromAxisAngle(Y_AXIS, loose.turn);
+    lean.setFromAxisAngle(X_AXIS, LEAN * p);
+    chip.quaternion.copy(lean).multiply(spin).multiply(stand);
+  }
+
+  /** Sways the picture (and bobs a chest's lid) at `t` seconds, frames it for its box's shape, and places its lifted chips. */
+  const aim = new Vector3();
+  const show = new Vector3();
   function pose(picture: Picture, t: number, aspect: number) {
     picture.root.rotation.y = 0.07 * Math.sin(t * 0.45 + picture.phase);
     if (picture.hinge) picture.hinge.rotation.x = -OPEN + 0.035 * Math.sin(t * 1.1 + picture.phase);
+    let out = 0;
+    picture.loose = picture.loose.filter((loose) => {
+      const p = progress(loose, t);
+      if (loose.back && p <= 0) {
+        // Landed: back into its stack.
+        picture.root.remove(loose.chip);
+        loose.stack.count++;
+        return false;
+      }
+      out = Math.max(out, Math.sin(Math.PI * p));
+      return true;
+    });
     const { camera } = picture;
     camera.aspect = aspect;
     const half = (camera.fov * Math.PI) / 360;
     const across = Math.atan(Math.tan(half) * aspect);
-    const distance = Math.max(picture.height / 2 / Math.tan(half), picture.width / 2 / Math.tan(across)) * 1.06;
-    camera.position.copy(picture.from).multiplyScalar(distance).add(picture.target);
-    camera.lookAt(picture.target);
+    const height = picture.height + BACK_OFF.height * out;
+    const distance = Math.max(height / 2 / Math.tan(half), picture.width / 2 / Math.tan(across)) * 1.06;
+    aim.copy(picture.target).setY(picture.target.y + BACK_OFF.rise * out);
+    camera.position.copy(picture.from).multiplyScalar(distance).add(aim);
+    camera.lookAt(aim);
     camera.updateProjectionMatrix();
+    if (!picture.loose.length) return;
+    // Where a shown chip stands, on the line of sight (in the swaying picture's terms), and its size there.
+    picture.root.updateMatrixWorld();
+    picture.root.worldToLocal(show.copy(picture.from).multiplyScalar(NEAR).add(aim));
+    const size = SIZE * (distance - NEAR) * Math.tan(half);
+    for (const loose of picture.loose) place(loose, progress(loose, t), t, show, size);
+  }
+
+  /**
+   * A click on the balance's stacks, which the canvas lets through to its
+   * box: a stack lifts its top chip (any other chip out goes back), the
+   * chip out (or its stack) goes back, and so does a click beside them.
+   */
+  const ray = new Raycaster();
+  function pick(event: MouseEvent) {
+    const box = (event.target as Element).closest<HTMLElement>('[data-chip-view]');
+    const picture = box && pictures.get(box.dataset.chipView!);
+    if (!picture || picture.hinge) return;
+    const r = box.getBoundingClientRect();
+    ray.setFromCamera(
+      new Vector2(((event.clientX - r.left) / r.width) * 2 - 1, -((event.clientY - r.top) / r.height) * 2 + 1),
+      picture.camera,
+    );
+    const hit = ray.intersectObjects([...picture.meshes, ...picture.loose.map((loose) => loose.chip)], false)[0]
+      ?.object;
+    const t = clock();
+    // A chip on its way down lands first: a click on it, or its stack, waits.
+    const held = hit && picture.loose.find((loose) => loose.chip === hit || loose.stack === hit);
+    for (const loose of picture.loose) if (!loose.back && (loose === held || !held)) putBack(loose, t);
+    if (!held && hit instanceof InstancedMesh) lift(picture, hit, t);
+    queue();
   }
 
   let frame = 0;
@@ -685,12 +823,14 @@ onMounted(async () => {
     queue();
   });
   resize.observe(element);
-  /** The scrolling area: its scroll and its content's size move the boxes, so the pictures follow. */
+  /** The scrolling area: its scroll and its content's size move the boxes, so the pictures follow; its clicks reach the stacks. */
   let followed: HTMLElement | null = null;
   function follow(scroller: HTMLElement | null) {
     followed?.removeEventListener('scroll', queue);
+    followed?.removeEventListener('click', pick);
     followed = scroller;
     scroller?.addEventListener('scroll', queue, { passive: true });
+    scroller?.addEventListener('click', pick);
     if (scroller) resize.observe(scroller);
     if (scroller?.firstElementChild) resize.observe(scroller.firstElementChild);
     queue();
@@ -706,6 +846,7 @@ onMounted(async () => {
     cancelAnimationFrame(frame);
     resize.disconnect();
     followed?.removeEventListener('scroll', queue);
+    followed?.removeEventListener('click', pick);
     document.removeEventListener('visibilitychange', queue);
     renderer.domElement.removeEventListener('webglcontextrestored', queue);
     for (const picture of pictures.values()) drop(picture);
