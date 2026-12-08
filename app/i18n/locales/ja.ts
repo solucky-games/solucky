@@ -12,6 +12,8 @@ const ja: Dict = {
   nav: {
     play: 'プレイ',
     skip: 'メインコンテンツへ移動',
+    collapse: 'メニューをたたむ',
+    expand: 'メニューを広げる',
   },
 
   lang: {

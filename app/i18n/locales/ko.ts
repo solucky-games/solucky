@@ -12,6 +12,8 @@ const ko: Dict = {
   nav: {
     play: '플레이',
     skip: '본문으로 건너뛰기',
+    collapse: '메뉴 접기',
+    expand: '메뉴 펼치기',
   },
 
   lang: {

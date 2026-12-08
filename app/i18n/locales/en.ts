@@ -24,6 +24,9 @@ const en = {
     play: 'Play',
     // The keyboard's first stop on every page: past the header to the page itself.
     skip: 'Skip to content',
+    // The sidebar's toggle (the games' menu, from md up): it folds the menu to its marks, or opens it again.
+    collapse: 'Collapse the menu',
+    expand: 'Expand the menu',
   },
 
   lang: {

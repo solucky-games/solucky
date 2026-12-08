@@ -12,6 +12,8 @@ const uk: Dict = {
   nav: {
     play: 'Грати',
     skip: 'Перейти до вмісту',
+    collapse: 'Згорнути меню',
+    expand: 'Розгорнути меню',
   },
 
   lang: {

@@ -12,6 +12,8 @@ const zhcn: Dict = {
   nav: {
     play: '游戏',
     skip: '跳到主要内容',
+    collapse: '收起菜单',
+    expand: '展开菜单',
   },
 
   lang: {

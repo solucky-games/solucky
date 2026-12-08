@@ -12,6 +12,8 @@ const id: Dict = {
   nav: {
     play: 'Main',
     skip: 'Langsung ke konten',
+    collapse: 'Ciutkan menu',
+    expand: 'Bentangkan menu',
   },
 
   lang: {

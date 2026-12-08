@@ -8,9 +8,10 @@ const game = useGame();
 const section = usePageSection();
 
 // The bar is the same on every page: logo, the player's chips in its middle,
-// the settings (network, theme, sound and language) and wallet, with no menu
-// behind a toggle. The game tabs live in the layout's dock at the bottom
-// edge. UHeader names the logo's link after the plain text in its title slot
+// every game (AppGames), the chat, the settings (network, theme, sound and
+// language) and wallet, with no menu
+// behind a toggle. The game tabs live in the layout's sidebar (a phone's
+// dock at the bottom edge). UHeader names the logo's link after the plain text in its title slot
 // (comments included, in development), so the slot holds components only:
 // the Beta badge is a UBadge.
 </script>
@@ -85,6 +86,7 @@ const section = usePageSection();
       <ClientOnly>
         <AppInstall />
       </ClientOnly>
+      <AppGames />
       <ClientOnly>
         <AppChat />
       </ClientOnly>

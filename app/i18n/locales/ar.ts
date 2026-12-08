@@ -12,6 +12,8 @@ const ar: Dict = {
   nav: {
     play: 'العب',
     skip: 'انتقل إلى المحتوى',
+    collapse: 'طي القائمة',
+    expand: 'توسيع القائمة',
   },
 
   lang: {

@@ -12,6 +12,8 @@ const vi: Dict = {
   nav: {
     play: 'Chơi',
     skip: 'Chuyển đến nội dung',
+    collapse: 'Thu gọn menu',
+    expand: 'Mở rộng menu',
   },
 
   lang: {

@@ -12,6 +12,8 @@ const hi: Dict = {
   nav: {
     play: 'खेलें',
     skip: 'सामग्री पर जाएँ',
+    collapse: 'मेनू छोटा करें',
+    expand: 'मेनू बड़ा करें',
   },
 
   lang: {

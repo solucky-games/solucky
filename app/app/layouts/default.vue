@@ -19,9 +19,9 @@ function skip(event: MouseEvent) {
 }
 
 /**
- * The game tabs' dock, pinned to the bottom edge: its height (`--app-dock`)
- * keeps the page, the phone's play bars and what floats at the bottom
- * (main.css) clear of it.
+ * The game tabs' dock, pinned to a phone's bottom edge: its height
+ * (`--app-dock`, nothing from md up, where it hides) keeps the page, the
+ * phone's play bars and what floats at the bottom (main.css) clear of it.
  */
 const dock = useTemplateRef<HTMLElement>('dock');
 onMounted(() => {
@@ -31,6 +31,9 @@ onMounted(() => {
   observer.observe(dock.value!);
   onBeforeUnmount(() => observer.disconnect());
 });
+
+/** From md up the games stand in a sidebar instead, open or folded to their marks: the choice is kept. */
+const collapsed = useCookie<boolean>('sidebar-collapsed', { default: () => false });
 </script>
 
 <template>
@@ -44,23 +47,49 @@ onMounted(() => {
       {{ t('nav.skip') }}
     </a>
     <AppHeader />
-    <!-- scripts/og.ts leaves it out of the share cards by its data-dock mark. -->
+    <!-- scripts/og.ts leaves it out of the share cards by its data-dock mark, as the sidebar. -->
     <div
       ref="dock"
-      class="line-lucky-top fixed inset-x-0 bottom-0 z-40 bg-default/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+      class="line-lucky-top fixed inset-x-0 bottom-0 z-40 bg-default/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
       data-dock
     >
       <UContainer class="px-2 py-2 sm:px-6">
         <AppGameTabs class="mx-auto" />
       </UContainer>
     </div>
-    <UMain id="main" tabindex="-1" class="flex-1 outline-none">
-      <!-- It scrolls away with the page; scripts/og.ts leaves it out of the share cards by its data-subtabs mark. -->
-      <UContainer v-if="lottery" class="pt-5 sm:pt-7" data-subtabs>
-        <AppGameTabs sub class="mx-auto sm:w-max" />
-      </UContainer>
-      <slot />
-    </UMain>
+    <div class="flex flex-1">
+      <!--
+        Beside the page, it stays in view under the header as the page scrolls (at the top of a short screen,
+        where the header scrolls away). Hidden, it takes no room.
+      -->
+      <aside
+        id="sidebar"
+        class="sticky top-(--ui-header-height) flex h-[calc(100dvh-var(--ui-header-height))] shrink-0 flex-col gap-2 self-start p-3 transition-[width] duration-300 max-md:hidden motion-reduce:transition-none [@media(max-height:30rem)]:top-0 [@media(max-height:30rem)]:h-dvh"
+        :class="collapsed ? 'w-[4.5rem]' : 'w-60'"
+        data-dock
+      >
+        <AppGameTabs side :collapsed="collapsed" class="min-h-0" />
+        <UButton
+          :icon="collapsed ? 'i-lucide-panel-left-open' : 'i-lucide-panel-left-close'"
+          color="neutral"
+          variant="ghost"
+          square
+          :aria-label="collapsed ? t('nav.expand') : t('nav.collapse')"
+          :aria-expanded="!collapsed"
+          aria-controls="sidebar"
+          class="mt-auto rounded-full rtl:-scale-x-100"
+          :class="collapsed ? 'self-center' : 'self-end'"
+          @click="collapsed = !collapsed"
+        />
+      </aside>
+      <UMain id="main" tabindex="-1" class="min-w-0 flex-1 outline-none">
+        <!-- It scrolls away with the page; scripts/og.ts leaves it out of the share cards by its data-subtabs mark. -->
+        <UContainer v-if="lottery" class="pt-5 sm:pt-7" data-subtabs>
+          <AppGameTabs sub class="mx-auto sm:w-max" />
+        </UContainer>
+        <slot />
+      </UMain>
+    </div>
     <AppFooter />
   </div>
 </template>

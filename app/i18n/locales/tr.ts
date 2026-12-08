@@ -12,6 +12,8 @@ const tr: Dict = {
   nav: {
     play: 'Oyna',
     skip: 'İçeriğe geç',
+    collapse: 'Menüyü daralt',
+    expand: 'Menüyü genişlet',
   },
 
   lang: {

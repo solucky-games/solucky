@@ -12,6 +12,8 @@ const ru: Dict = {
   nav: {
     play: 'Играть',
     skip: 'Перейти к содержимому',
+    collapse: 'Свернуть меню',
+    expand: 'Развернуть меню',
   },
 
   lang: {

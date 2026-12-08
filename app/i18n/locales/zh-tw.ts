@@ -12,6 +12,8 @@ const zhtw: Dict = {
   nav: {
     play: '遊玩',
     skip: '跳到主要內容',
+    collapse: '收合選單',
+    expand: '展開選單',
   },
 
   lang: {

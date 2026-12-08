@@ -576,12 +576,19 @@ html {
 }
 
 /*
- * The game tabs' dock at the bottom edge: the layout measures its height,
- * the home indicator's inset included, into `--app-dock` (this is the guess
- * before it does). What floats over the page's foot starts above it.
+ * The game tabs' dock at a phone's bottom edge: the layout measures its
+ * height, the home indicator's inset included, into `--app-dock` (this is
+ * the guess before it does). What floats over the page's foot starts above
+ * it. From md up the games stand in the sidebar, and the dock hides.
  */
 :root {
   --app-dock: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --app-dock: 0px;
+  }
 }
 
 /* A heading's word longer than a phone is wide (German has them) breaks rather than widening the page. */

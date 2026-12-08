@@ -12,6 +12,8 @@ const nl: Dict = {
   nav: {
     play: 'Spelen',
     skip: 'Naar de inhoud',
+    collapse: 'Menu inklappen',
+    expand: 'Menu uitklappen',
   },
 
   lang: {
