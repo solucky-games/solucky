@@ -63,11 +63,12 @@ const piles = computed(() => {
 const status = computed(() => pokerStatus(props.view, props.startSeconds, t));
 
 // Your pot: a burst from your seat.
-const burst = useTemplateRef<{ fire: (count?: number, ticket?: boolean) => void }>('burst');
+// Inside the seats' v-for: Vue gives the ref as a list.
+const burst = useTemplateRef<{ fire: (count?: number, ticket?: boolean) => void }[]>('burst');
 watch(
   () => props.view.last,
   (last) => {
-    if (last?.wins.some((win) => win.seat === props.view.you)) burst.value?.fire(18, false);
+    if (last?.wins.some((win) => win.seat === props.view.you)) burst.value?.[0]?.fire(18, false);
   },
 );
 </script>
