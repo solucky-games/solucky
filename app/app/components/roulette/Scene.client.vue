@@ -155,14 +155,19 @@ const DROP = 0.58;
 const SETTLE = 0.9;
 const DEG = Math.PI / 180;
 
-/** Sizes, the bowl's radius being 1: the ball, and its distance from the axis on the track and at rest in a pocket. */
-const BALL = 0.024;
+/**
+ * Sizes, the bowl's radius being 1: the ball, and its distance from the axis
+ * on the track and at rest in a pocket. A hundred pockets are narrow (0.042):
+ * a true-to-scale ball is a speck from the table's frame, so this one is
+ * larger and rests on its pocket's frets, a glow round it.
+ */
+const BALL = 0.034;
 const TRACK = 0.906;
 const REST = 0.67;
-/** The ball's centre over the surfaces, by its distance from the axis: the pocket, the number ring, the track's foot, the track. */
+/** The ball's centre over the surfaces, by its distance from the axis: on two frets (tops at -0.1, 0.042 apart), the number ring, the track's foot, the track. */
 const PATH = new LinearInterpolant(
   Float32Array.of(REST, 0.74, 0.83, TRACK),
-  Float32Array.of(-0.086, -0.066, -0.044, -0.008),
+  Float32Array.of(-0.073, -0.056, -0.034, 0.004),
   1,
 );
 const heightAt = (r: number) => PATH.evaluate(r)[0]!;
@@ -683,7 +688,8 @@ let ball = 0;
 let ballSpeed = 0;
 let radius = REST;
 let hop = 0;
-let mode: 'hidden' | 'rest' | 'run' | 'land' = 'hidden';
+/** The ball is always on the wheel: in 0's pocket until the first draw, then in the last one's. */
+let mode: 'rest' | 'run' | 'land' = 'rest';
 let pocket = 0;
 /**
  * A landing: the ball's angle on the wheel and its distance from the axis
@@ -781,7 +787,6 @@ function landIn(n: number) {
   if (mode !== 'run') {
     // A throw straight into the landing: the ball leaves its pocket at full speed.
     ballSpeed = BALL_RUN;
-    if (mode === 'hidden') ball = wheel;
   }
   const from = ball - wheel;
   const run = landingRun(from, 0, n * (360 / props.ring), ((ballSpeed + wheelSpeed) * LANDING_MS) / 1000 / 3);
@@ -1203,6 +1208,14 @@ onMounted(async () => {
     brass: new MeshStandardMaterial({ color: themeColor('--casino-brass'), metalness: 1, roughness: 0.25 }),
     chrome: new MeshStandardMaterial({ color: 0xf2f2f5, metalness: 1, roughness: 0.06 }),
     ball: new MeshPhysicalMaterial({ color: themeColor('--casino-ivory'), roughness: 0.2, ...lacquer }),
+    ballGlow: new SpriteMaterial({
+      map: haloMap,
+      color: themeColor('--casino-ivory'),
+      opacity: 0.6,
+      transparent: true,
+      blending: AdditiveBlending,
+      depthWrite: false,
+    }),
     marks: new MeshBasicMaterial({ color: themeColor('--casino-brass'), opacity: 0.4, ...additive }),
     lights: new MeshBasicMaterial({ color: themeColor('--casino-ivory'), opacity: 0.22, ...additive }),
     flash: new MeshBasicMaterial({ color: themeColor('--casino-ivory'), opacity: 0, ...additive }),
@@ -1343,6 +1356,10 @@ onMounted(async () => {
   }
 
   const ballMesh = mesh(new SphereGeometry(BALL, 32, 16), materials.ball, wheelGroup, true);
+  // A soft light round it, so the ball reads from the table's frame.
+  const ballGlow = new Sprite(materials.ballGlow);
+  ballGlow.scale.setScalar(BALL * 7);
+  ballMesh.add(ballGlow);
 
   // The layout, printed on the felt, its glow over it; the chips and the dolly stand on it.
   const layout = new Group();
@@ -1784,7 +1801,6 @@ onMounted(async () => {
   const scale = new Vector3();
   draw = (now, dt) => {
     rotor.rotation.y = -wheel * DEG;
-    ballMesh.visible = mode !== 'hidden';
     const at = ball * DEG;
     ballMesh.position.set(Math.sin(at) * radius, heightAt(radius) + hop, -Math.cos(at) * radius);
     const k = flashAt ? (now - flashAt) / FLASH_MS : 1;
