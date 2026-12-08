@@ -625,6 +625,7 @@ const ar: Dict = {
   roulette: {
     placeBets: 'ضعوا رهاناتكم',
     noMoreBets: 'لا مزيد من الرهانات',
+    lastBets: 'الرهانات الأخيرة',
     spinning: 'تدور…',
     landed: 'توقفت الكرة عند {number}',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
@@ -674,6 +675,7 @@ const ar: Dict = {
     outside: 'الرهانات الخارجية',
     red: 'أحمر',
     black: 'أسود',
+    green: 'أخضر',
     even: 'زوجي',
     odd: 'فردي',
     /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
@@ -684,7 +686,6 @@ const ar: Dict = {
     everyMinute: 'كل دقيقة',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
-      tab: 'الدورات',
       title: 'الدورات بالأرقام',
       from: 'من آخر {n} دورة | من آخر دورة | من آخر دورتين | من آخر {n} دورات | من آخر {n} دورة | من آخر {n} دورة',
       empty: 'تظهر الأرقام هنا بعد أن تتوقف الكرة بضع مرات.',
@@ -695,6 +696,13 @@ const ar: Dict = {
       fair: 'تُسحب كل دورة على حدة: الدورات السابقة لا تغيّر التالية.',
     },
     /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    room: {
+      title: 'القاعة',
+      classic: 'كلاسيكية',
+      vegas: 'لاس فيغاس',
+      macau: 'ماكاو',
+      velvet: 'نادي فيلفيت',
+    },
     jackpot: {
       title: 'الجائزة الكبرى',
       rules:
@@ -712,6 +720,9 @@ const ar: Dict = {
       closed: 'الخزينة لم تُفتح بعد',
       bets: 'هذه الدقيقة: {amount} مراهَن بها',
       short: 'لا تستطيع الخزينة تغطية هذا الرهان: راهن بأقل',
+      upTo: 'تغطي الخزينة حتى {amount} على هذا الرهان',
+      none: 'لا تستطيع الخزينة تغطية المزيد على هذا الرهان في هذه الدقيقة',
+      straight: 'كبير جدًا لرقم واحد: لا تستطيع الخزينة تغطيته هناك',
     },
   },
 

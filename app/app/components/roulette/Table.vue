@@ -34,6 +34,14 @@ import {
  * after the minute, once the round is drawn on-chain, it drops into the
  * drawn number, and every bet on it is paid. One spin in 1,440 also hits the
  * jackpot, which its winning bets share.
+ *
+ * It runs as a live table does, one call after the other, each called out
+ * over the felt: place your bets, last bets, no more bets, the number. The
+ * felt shows the bets of the spin under way, every player's (`betTaps`),
+ * until the ball has stopped and the losing chips are swept; only then do
+ * the next minute's bets open here, though the chain takes them from the
+ * minute's first second. A chip the bank could not cover is refused as it
+ * is tapped. The room (`useRoom`) dresses the table.
  */
 const { t } = useI18n();
 const chipsText = useChipsText();
@@ -62,7 +70,6 @@ const { country } = useCountry();
 const live = useLive();
 const sound = useSound();
 const now = useNow();
-const toast = useToast();
 const localePath = useLocalePath();
 const intl = useIntlLocale();
 const percent = (bps: number) =>
@@ -75,6 +82,14 @@ const left = computed(() =>
 const closing = computed(() => left.value < CLOSING_MS);
 /** How far the minute is, 0 to 1. */
 const elapsed = computed(() => Math.min(1, Math.max(0, 1 - left.value / 60_000)));
+/** The minute's last seconds before bets close: last bets. */
+const LAST_MS = 10_000;
+/** How long the ball runs into the minute waiting for the last one's draw, before bets open anyway (the crank late). */
+const DRAW_WAIT_MS = 25_000;
+/** How long the spin's chips stay on the felt once the ball has stopped, before they are swept. */
+const SWEEP_MS = 3_500;
+/** The room the table stands in (its `room` is the bank's room to cover bets). */
+const { room: setting } = useRoom();
 
 // The pause only stops a new round from opening.
 const paused = computed(() => (config.value?.data.paused ?? false) && !round.value);
@@ -82,7 +97,83 @@ const roundOpen = computed(() => {
   const status = round.value?.data.status;
   return status === undefined || status === RoundStatus.Open;
 });
-const open = computed(() => !closing.value && roundOpen.value && !configMissing.value && !paused.value);
+
+// The spin. The last round drawn sets where the ball rests; from no more bets
+// until the minute just ended is drawn, the ball runs.
+const drawnRounds = computed(() =>
+  rounds.value.filter(
+    (r) =>
+      r.data.period !== period.value && (r.data.status === RoundStatus.Drawn || r.data.status === RoundStatus.Settled),
+  ),
+);
+const lastDrawn = computed(() => drawnRounds.value[0] ?? null);
+const justEnded = computed(() =>
+  period.value === null ? null : (rounds.value.find((r) => r.data.period === period.value! - 1) ?? null),
+);
+/** The minute just ended is not drawn yet: the ball runs, a while. */
+const waiting = computed(() => {
+  const ended = justEnded.value?.data.status;
+  return (ended === RoundStatus.Open || ended === RoundStatus.Closed) && 60_000 - left.value < DRAW_WAIT_MS;
+});
+/** The ball runs: from no more bets (a round the crank or a bet opened) until the draw comes. */
+const spinning = computed(() => waiting.value || (closing.value && !!round.value));
+const result = computed(() =>
+  lastDrawn.value ? { key: lastDrawn.value.address, number: lastDrawn.value.data.drawnNumber } : null,
+);
+
+/** The spin the ball has come to rest on, once it has (the one the page opened on counts as rested). */
+const landedKey = ref<string | null>(null);
+watch(
+  [result, loading],
+  ([r, isLoading]) => {
+    if (!isLoading && r && landedKey.value === null && !spinning.value) landedKey.value = r.key;
+  },
+  { immediate: true },
+);
+const shown = computed(() => (lastDrawn.value && lastDrawn.value.address === landedKey.value ? lastDrawn.value : null));
+/** The ball is coming to rest on a new draw (the next minute's bets open here once it has, and its chips are swept). */
+const landing = computed(() => !!result.value && landedKey.value !== null && result.value.key !== landedKey.value);
+/** When the ball last came to rest here: for a while the wheel's middle shows the number. */
+const landedAt = ref<number | null>(null);
+const fresh = computed(() => landedAt.value !== null && now.value - landedAt.value < 10_000);
+/** The ball has just stopped: its spin's chips are still on the felt. */
+const sweeping = computed(() => landedAt.value !== null && now.value - landedAt.value < SWEEP_MS);
+/** Bets are taken here: the minute's, once the last spin is over. */
+const open = computed(
+  () =>
+    !closing.value &&
+    !spinning.value &&
+    !landing.value &&
+    !sweeping.value &&
+    roundOpen.value &&
+    !configMissing.value &&
+    !paused.value,
+);
+
+// Every round's bets as last read, by round: a round's bets are closed once it is paid, and the next
+// minute's list replaces them. Keyed by the bets' own round, so a list read late never lands on the next one.
+const betsOf = shallowReactive(new Map<string, readonly Account<Bet>[]>());
+watch(bets, (all) => {
+  if (all[0]) betsOf.set(all[0].data.round, all);
+});
+const winsIn = (key: string) => betsOf.get(key)?.find((bet) => bet.data.owner === address.value)?.data.wins;
+
+/** The round on the felt: the spin landing or just landed, the minute waiting for its draw, or the one on sale. */
+const feltRound = computed(() => {
+  if (landing.value || sweeping.value) return result.value?.key ?? null;
+  if (waiting.value) return justEnded.value?.address ?? null;
+  return round.value?.address ?? null;
+});
+const feltBets = computed(() =>
+  feltRound.value && feltRound.value !== round.value?.address ? (betsOf.get(feltRound.value) ?? []) : bets.value,
+);
+/** Your bet on the felt's round, and every bet as the chips that win the same. */
+const myFelt = computed(() => feltBets.value.find((bet) => bet.data.owner === address.value) ?? null);
+const placed = computed(() => (myFelt.value ? betTaps(myFelt.value.data.wins, feeBps.value) : []));
+const others = computed(() =>
+  feltBets.value.filter((bet) => bet !== myFelt.value).flatMap((bet) => betTaps(bet.data.wins, feeBps.value)),
+);
+const feltWins = computed(() => myFelt.value?.data.wins ?? myWins.value);
 
 // The chip in hand: one of the rack's, or an amount typed in. The table's minimum bet until one is picked.
 const rack = computed(() => (ticketPrice.value === null ? [] : chipRack(ticketPrice.value)));
@@ -119,23 +210,39 @@ const neighbours = ref(false);
 const around = (numbers: number[]) =>
   neighbours.value && numbers.length === 1 ? [-2, -1, 0, 1, 2].map((d) => (numbers[0]! + d + POCKETS) % POCKETS) : null;
 
+/** What the bank said no to, a moment, in the dock: the chip it could not cover there. */
+const refused = ref<string | null>(null);
+let refusedTimer: ReturnType<typeof setTimeout> | undefined;
+onBeforeUnmount(() => clearTimeout(refusedTimer));
+
+/** Adds taps to the slip, unless the bank could not cover them: then says what it can, and adds none. */
+function stack(more: Tap[]) {
+  if (shortFor([...taps.value, ...more])) {
+    const top = more.length === 1 ? maxOn(more[0]!.numbers) : 0n;
+    refused.value = top > 0n ? t('roulette.bank.upTo', { amount: chipsText(top) }) : t('roulette.bank.none');
+    clearTimeout(refusedTimer);
+    refusedTimer = setTimeout(() => (refused.value = null), 3_000);
+    sound.play('wrong');
+    sound.buzz(20);
+    return;
+  }
+  refused.value = null;
+  taps.value = [...taps.value, ...more];
+  sound.play('click');
+}
+
 function add(numbers: number[]) {
   if (busy.value || chip.value <= 0n) return;
   live.touchKeypad();
   const spread = around(numbers);
-  taps.value = [
-    ...taps.value,
-    ...(spread ? spread.map((n) => ({ numbers: [n], stake: chip.value })) : [{ numbers, stake: chip.value }]),
-  ];
-  sound.play('click');
+  stack(spread ? spread.map((n) => ({ numbers: [n], stake: chip.value })) : [{ numbers, stake: chip.value }]);
 }
 
 /** Adds taps already made: the slip again (double), or the chips you last placed (repeat). */
 function again(more: readonly Tap[]) {
   if (busy.value || !more.length) return;
   live.touchKeypad();
-  taps.value = [...taps.value, ...more];
-  sound.play('click');
+  stack([...more]);
 }
 
 function undo() {
@@ -152,7 +259,7 @@ function clear() {
 /** What your bets win on each number once your chips are placed. */
 const winsAfter = computed(() => {
   const pending = winsOf(entries.value, feeBps.value);
-  return myWins.value.map((win, n) => win + pending[n]!);
+  return feltWins.value.map((win, n) => win + pending[n]!);
 });
 /** The most your bets can win on one spin. */
 const bestWin = computed(() => winsAfter.value.reduce((top, win) => (win > top ? win : top), 0n));
@@ -164,15 +271,37 @@ const marked = computed(() => new Set(winsAfter.value.flatMap((win, n) => (win >
  * fit its room. The program counts the chips staked in the bank first, so a
  * tenth of them is room too (bonus chips aside: the program has the last word).
  */
-const bankShort = computed(() => {
-  if (!total.value) return false;
+function shortFor(slip: readonly Tap[]) {
+  const staked = slip.reduce((sum, tap) => sum + tap.stake, 0n);
+  if (!staked) return false;
   if (room.value === null) return true;
-  const pending = winsOf(entries.value, feeBps.value);
+  const pending = winsOf(stakeEntries(slip), feeBps.value);
   const worst = board.value.owed.reduce((top, owed, n) => {
     const after = owed + pending[n]!;
     return after > top ? after : top;
   }, 0n);
-  return worst - board.value.worst > room.value + total.value / 10n;
+  return worst - board.value.worst > room.value + staked / 10n;
+}
+const bankShort = computed(() => shortFor(taps.value));
+/** The most one chip may stake on `numbers` with the slip as it is: what the bank can still cover there. */
+function maxOn(numbers: readonly number[]) {
+  let [low, high] = [0n, chip.value];
+  while (low < high) {
+    const mid = (low + high + 1n) / 2n;
+    if (shortFor([...taps.value, { numbers, stake: mid }])) high = mid - 1n;
+    else low = mid;
+  }
+  return low;
+}
+/**
+ * The rack's chips the bank could not cover on a single number (the one it
+ * owes most on, with your slip), so you see it before you tap: faded.
+ */
+const tooBigStraight = computed(() => {
+  const pending = winsOf(entries.value, feeBps.value);
+  const owed = board.value.owed.map((o, n) => o + pending[n]!);
+  const worst = owed.reduce((top, o, n) => (o > owed[top]! ? n : top), 0);
+  return new Set(rack.value.filter((amount) => shortFor([...taps.value, { numbers: [worst], stake: amount }])));
 });
 const tooMany = computed(() => entries.value.length > MAX_BET_ENTRIES);
 const tooLow = computed(() => ticketPrice.value !== null && total.value > 0n && total.value < ticketPrice.value);
@@ -220,6 +349,14 @@ const canPlace = computed(
 const hovered = ref<number[] | null>(null);
 watch([period, open], () => (hovered.value = null));
 const lit = computed(() => new Set(hovered.value ? (around(hovered.value) ?? hovered.value) : []));
+/** The chip in hand over a bet the bank could not cover it on: what it can. */
+const hoverShort = computed(() => {
+  const numbers = hovered.value;
+  if (!numbers || !open.value || chip.value <= 0n || around(numbers)) return null;
+  if (!shortFor([...taps.value, { numbers, stake: chip.value }])) return null;
+  const top = maxOn(numbers);
+  return top > 0n ? t('roulette.bank.upTo', { amount: chipsText(top) }) : t('roulette.bank.none');
+});
 const preview = computed(() =>
   hovered.value && open.value && chip.value > 0n
     ? t('roulette.preview', {
@@ -268,43 +405,6 @@ async function place() {
   }
 }
 
-// The spin. The last round drawn sets where the ball rests; the round just
-// ended, or this one in its last seconds with bets on it, keeps the ball running.
-const drawnRounds = computed(() =>
-  rounds.value.filter(
-    (r) =>
-      r.data.period !== period.value && (r.data.status === RoundStatus.Drawn || r.data.status === RoundStatus.Settled),
-  ),
-);
-const lastDrawn = computed(() => drawnRounds.value[0] ?? null);
-const justEnded = computed(() =>
-  period.value === null ? null : (rounds.value.find((r) => r.data.period === period.value! - 1) ?? null),
-);
-const spinning = computed(() => {
-  const ended = justEnded.value?.data.status;
-  if (ended === RoundStatus.Open || ended === RoundStatus.Closed) return true;
-  return closing.value && bets.value.length > 0;
-});
-const result = computed(() =>
-  lastDrawn.value ? { key: lastDrawn.value.address, number: lastDrawn.value.data.drawnNumber } : null,
-);
-
-/** The spin the ball has come to rest on, once it has (the one the page opened on counts as rested). */
-const landedKey = ref<string | null>(null);
-watch(
-  [result, loading],
-  ([r, isLoading]) => {
-    if (!isLoading && r && landedKey.value === null && !spinning.value) landedKey.value = r.key;
-  },
-  { immediate: true },
-);
-const shown = computed(() => (lastDrawn.value && lastDrawn.value.address === landedKey.value ? lastDrawn.value : null));
-/** The ball is coming to rest on a new draw (the next minute's bets are already open). */
-const landing = computed(() => !!result.value && landedKey.value !== null && result.value.key !== landedKey.value);
-/** When the ball last came to rest here: for a while the wheel's middle shows the number. */
-const landedAt = ref<number | null>(null);
-const fresh = computed(() => landedAt.value !== null && now.value - landedAt.value < 10_000);
-
 // Where the ball stopped, spin after spin, but not the one it is still rolling to; and the numbers that came up most.
 const recent = computed(() =>
   drawnRounds.value.filter((r) => !(landing.value && r.address === result.value?.key)).slice(0, 14),
@@ -337,14 +437,6 @@ const outcome = computed(() =>
   shown.value && shownBoard.value?.key === shown.value.address ? shownBoard.value.board : null,
 );
 
-// Every round's bets as last read, by round: a round's bets are closed once it is paid, and the next
-// minute's list replaces them. Keyed by the bets' own round, so a list read late never lands on the next one.
-const betsOf = new Map<string, readonly Account<Bet>[]>();
-watch(bets, (all) => {
-  if (all[0]) betsOf.set(all[0].data.round, all);
-});
-const winsIn = (key: string) => betsOf.get(key)?.find((bet) => bet.data.owner === address.value)?.data.wins;
-
 const cheered = new Set<string>();
 /** The last spin you won, once the ball has stopped on it, and what you won: its block under the wheel says so. */
 const won = ref<{ key: string; amount: bigint; jackpot: bigint } | null>(null);
@@ -357,12 +449,49 @@ function onBall(phase: 'drop' | 'bounce') {
 /** Chips raining on the number that paid you, more for a jackpot. */
 const celebrate = ref<{ key: string; number: number; jackpot: boolean } | null>(null);
 
+/**
+ * The croupier's call over the felt, a moment each: place your bets, last
+ * bets, no more bets, then the number, its colour and what it did for you.
+ * A new `key` is a new call.
+ */
+const call = ref<{ key: number; text: string; number?: number; sub?: string; win?: boolean } | null>(null);
+let callKey = 0;
+let callTimer: ReturnType<typeof setTimeout> | undefined;
+function announce(next: Omit<NonNullable<typeof call.value>, 'key'>, ms = 2_200) {
+  call.value = { ...next, key: ++callKey };
+  clearTimeout(callTimer);
+  callTimer = setTimeout(() => (call.value = null), ms);
+}
+onBeforeUnmount(() => clearTimeout(callTimer));
+watch(open, (on) => on && !loading.value && announce({ text: t('roulette.placeBets') }));
+watch(
+  () => open.value && left.value < LAST_MS,
+  (last) => last && announce({ text: t('roulette.lastBets') }, 1_800),
+);
+watch(closing, (shut) => {
+  if (shut && !loading.value && !paused.value && !configMissing.value) announce({ text: t('roulette.noMoreBets') });
+});
+const colourName = (n: number) => t(`roulette.${pocketColor(n)}`);
+
 function onLanded() {
   sound.buzz(30);
   if (!lastDrawn.value) return;
-  landedKey.value = lastDrawn.value.address;
+  const r = lastDrawn.value;
+  landedKey.value = r.address;
   landedAt.value = now.value;
   sound.play('commit');
+  // Your bets on it: what they win (the jackpot's share follows, once the spin's board is read), or not this time.
+  const mine = winsIn(r.address);
+  const win = mine?.[r.data.winningNumber] ?? 0n;
+  announce(
+    {
+      number: r.data.drawnNumber,
+      text: colourName(r.data.drawnNumber),
+      sub: !mine ? undefined : win > 0n ? t('reveal.youWon', { amount: chipsText(win) }) : t('roulette.lost'),
+      win: win > 0n,
+    },
+    SWEEP_MS + 500,
+  );
 }
 // Once the ball has stopped on a number your bets win on: the table celebrates.
 watch([shown, outcome], ([r, result]) => {
@@ -376,12 +505,16 @@ watch([shown, outcome], ([r, result]) => {
   sound.play('pot');
   sound.buzz([40, 60, 40]);
   burst.value?.fire(jackpot ? 80 : 40, false);
-  toast.add({
-    title: t('reveal.youWon', { amount: chipsText(win + jackpot) }),
-    description: jackpot ? t('roulette.jackpot.won', { amount: chipsText(jackpot) }) : undefined,
-    icon: 'i-lucide-trophy',
-    color: 'success',
-  });
+  if (jackpot)
+    announce(
+      {
+        number: r.data.drawnNumber,
+        text: t('roulette.jackpot.title'),
+        sub: t('reveal.youWon', { amount: chipsText(win + jackpot) }),
+        win: true,
+      },
+      5_000,
+    );
 });
 const iWon = computed(() => (shown.value && won.value?.key === shown.value.address ? won.value : null));
 /** The last spin, if you had bets on it and none of them won. */
@@ -417,19 +550,24 @@ onBeforeUnmount(() => sizer?.disconnect());
     ref="stage"
     class="table-stage relative isolate w-full overflow-hidden"
     :style="stageTop === null ? undefined : { '--stage-top': `${stageTop}px` }"
+    :data-room="setting"
     :aria-label="t('games.roulette.name')"
   >
     <!-- The casino table in 3D: the wheel set into the felt, the betting layout, your chips. -->
     <ClientOnly>
       <RouletteScene
+        :key="setting"
         class="absolute inset-0"
+        :room="setting"
         :ring="POCKETS"
         :spinning="spinning"
         :result="result"
         :marked="marked"
         :edge-bps="feeBps"
-        :mine="myWins"
+        :mine="feltWins"
         :taps="taps"
+        :placed="placed"
+        :others="others"
         :open="open && !busy"
         :drawn="shown?.data.drawnNumber ?? null"
         :lit="lit"
@@ -460,6 +598,38 @@ onBeforeUnmount(() => sizer?.disconnect());
         <div class="felt-glow absolute inset-0" aria-hidden="true" />
       </template>
     </ClientOnly>
+
+    <!-- The croupier's call, over the top of the felt. -->
+    <div
+      class="pointer-events-none absolute inset-x-0 z-20 flex justify-center px-3"
+      :style="{ top: `${inset.top + 12}px` }"
+      aria-live="assertive"
+      aria-atomic="true"
+    >
+      <Transition name="call">
+        <div v-if="call" :key="call.key" class="call glass rounded-[2rem] px-6 py-3 text-center sm:px-10 sm:py-4">
+          <p class="flex items-center justify-center gap-3 sm:gap-4">
+            <span
+              v-if="call.number !== undefined"
+              class="spin grid size-12 shrink-0 place-items-center rounded-full font-mono text-2xl font-semibold tabular-nums sm:size-16 sm:text-3xl"
+              :class="`spin-${pocketColor(call.number)}`"
+              dir="ltr"
+              >{{ call.number }}</span
+            >
+            <span class="call-text text-xl font-light tracking-[0.2em] text-highlighted uppercase sm:text-3xl">
+              {{ call.text }}
+            </span>
+          </p>
+          <p
+            v-if="call.sub"
+            class="mt-1 text-base sm:text-lg"
+            :class="call.win ? 'text-lucky font-medium' : 'text-muted'"
+          >
+            {{ call.sub }}
+          </p>
+        </div>
+      </Transition>
+    </div>
 
     <!-- Over the table's top edge: the game, the jackpot and the bank; the last spins and what the last one did. -->
     <div ref="top" class="pointer-events-none absolute inset-x-0 top-0 z-10 space-y-2 p-2 sm:space-y-3 sm:p-4">
@@ -609,8 +779,9 @@ onBeforeUnmount(() => sizer?.disconnect());
               :key="String(amount)"
               type="button"
               class="rack-chip font-mono"
-              :class="{ on: chip === amount && typed === null }"
+              :class="{ on: chip === amount && typed === null, over: tooBigStraight.has(amount) }"
               :style="tone(amount)"
+              :title="tooBigStraight.has(amount) ? t('roulette.bank.straight') : undefined"
               :aria-label="t('roulette.chip', { amount: formatNumber(amount) })"
               :aria-pressed="chip === amount && typed === null"
               dir="ltr"
@@ -636,7 +807,8 @@ onBeforeUnmount(() => sizer?.disconnect());
             class="flex items-center justify-between gap-3 px-1.5 text-xs lg:w-56 lg:flex-col lg:items-end lg:gap-0.5"
           >
             <p class="flex min-w-0 items-center gap-1 text-toned">
-              <span v-if="preview" class="truncate text-highlighted">{{ preview }}</span>
+              <span v-if="refused || hoverShort" class="truncate text-warning">{{ refused ?? hoverShort }}</span>
+              <span v-else-if="preview" class="truncate text-highlighted">{{ preview }}</span>
               <span v-else-if="total > 0n" class="truncate">{{
                 t('roulette.slip', { amount: chipsText(total) })
               }}</span>
@@ -815,6 +987,12 @@ onBeforeUnmount(() => sizer?.disconnect());
   outline-offset: 3px;
 }
 
+/* A chip the bank could not cover on one number: faded on the rack (an outside bet may still take it). */
+.rack-chip.over {
+  opacity: 0.45;
+  filter: saturate(0.5);
+}
+
 /* The chip in hand lifts off the rack. */
 .rack-chip.on {
   transform: translateY(-5px);
@@ -822,6 +1000,40 @@ onBeforeUnmount(() => sizer?.disconnect());
     0 3px 0 color-mix(in oklab, var(--tone) 55%, black),
     0 12px 14px -6px oklch(0% 0 0 / 0.6),
     0 0 0 2px var(--casino-brass);
+}
+
+/* The croupier's call: it drops in over the felt and fades away. */
+.call {
+  max-width: min(100%, 36rem);
+}
+
+.call-enter-active {
+  transition:
+    opacity 0.3s,
+    transform 0.45s var(--ease-spring);
+}
+
+.call-leave-active {
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+}
+
+.call-enter-from {
+  opacity: 0;
+  transform: translateY(-0.75rem) scale(0.92);
+}
+
+.call-leave-to {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call-enter-active,
+  .call-leave-active {
+    transition: none;
+  }
 }
 
 /* The spins: balls in their pocket's color. */

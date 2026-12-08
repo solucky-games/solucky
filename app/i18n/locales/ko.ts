@@ -624,6 +624,7 @@ const ko: Dict = {
   roulette: {
     placeBets: '베팅하세요',
     noMoreBets: '베팅 마감',
+    lastBets: '마지막 베팅',
     spinning: '돌아가는 중…',
     landed: '공이 {number}에서 멈췄어요',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
@@ -674,6 +675,7 @@ const ko: Dict = {
     outside: '아웃사이드 베팅',
     red: '레드',
     black: '블랙',
+    green: '그린',
     even: '짝수',
     odd: '홀수',
     /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
@@ -684,7 +686,6 @@ const ko: Dict = {
     everyMinute: '매분',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
-      tab: '스핀',
       title: '숫자로 보는 스핀',
       from: '최근 {n}회 스핀 기준',
       empty: '공이 몇 번 멈추고 나면 여기에 숫자가 나타나요.',
@@ -695,6 +696,13 @@ const ko: Dict = {
       fair: '스핀은 매번 따로 추첨돼요. 이전 결과는 다음 스핀에 영향을 주지 않아요.',
     },
     /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    room: {
+      title: '룸',
+      classic: '클래식',
+      vegas: '라스베이거스',
+      macau: '마카오',
+      velvet: '벨벳 클럽',
+    },
     jackpot: {
       title: '잭팟',
       rules:
@@ -712,6 +720,9 @@ const ko: Dict = {
       closed: '뱅크가 아직 열리지 않았어요',
       bets: '이번 1분: {amount} 베팅됨',
       short: '뱅크가 이 베팅을 감당할 수 없어요. 더 적게 거세요',
+      upTo: '뱅크는 이 베팅에 {amount}까지 감당할 수 있어요',
+      none: '이번 분에는 뱅크가 이 베팅을 더 감당할 수 없어요',
+      straight: '한 숫자에는 너무 커요. 뱅크가 감당할 수 없어요',
     },
   },
 

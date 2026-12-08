@@ -632,6 +632,7 @@ const nl: Dict = {
   roulette: {
     placeBets: 'Plaats je inzetten',
     noMoreBets: 'Niets gaat meer',
+    lastBets: 'Laatste inzetten',
     spinning: 'Draait…',
     landed: 'Het balletje stopte op {number}',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
@@ -682,6 +683,7 @@ const nl: Dict = {
     outside: 'Buiteninzetten',
     red: 'Rood',
     black: 'Zwart',
+    green: 'Groen',
     even: 'Even',
     odd: 'Oneven',
     /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
@@ -692,7 +694,6 @@ const nl: Dict = {
     everyMinute: 'Elke minuut',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
-      tab: 'Draaien',
       title: 'De draaien in cijfers',
       from: 'Uit de laatste draai | Uit de laatste {n} draaien',
       empty: 'De cijfers verschijnen hier zodra het balletje een paar keer is gestopt.',
@@ -703,6 +704,13 @@ const nl: Dict = {
       fair: 'Elke draai wordt apart getrokken: de vorige veranderen niets aan de volgende.',
     },
     /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    room: {
+      title: 'Zaal',
+      classic: 'Klassiek',
+      vegas: 'Las Vegas',
+      macau: 'Macau',
+      velvet: 'Velvet Club',
+    },
     jackpot: {
       title: 'Jackpot',
       rules:
@@ -720,6 +728,9 @@ const nl: Dict = {
       closed: 'De bank is nog niet open',
       bets: 'Deze minuut: {amount} ingezet',
       short: 'De bank kan deze inzet niet dekken: zet minder in',
+      upTo: 'De bank dekt tot {amount} op deze inzet',
+      none: 'De bank kan deze inzet deze minuut niet meer dekken',
+      straight: 'Te groot voor één getal: de bank kan het daar niet dekken',
     },
   },
 

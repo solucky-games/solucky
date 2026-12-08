@@ -631,6 +631,7 @@ const id: Dict = {
   roulette: {
     placeBets: 'Pasang taruhanmu',
     noMoreBets: 'Taruhan ditutup',
+    lastBets: 'Taruhan terakhir',
     spinning: 'Berputar…',
     landed: 'Bola berhenti di {number}',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
@@ -681,6 +682,7 @@ const id: Dict = {
     outside: 'Taruhan luar',
     red: 'Merah',
     black: 'Hitam',
+    green: 'Hijau',
     even: 'Genap',
     odd: 'Ganjil',
     /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
@@ -691,7 +693,6 @@ const id: Dict = {
     everyMinute: 'Setiap menit',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
-      tab: 'Putaran',
       title: 'Putaran dalam angka',
       from: 'Dari {n} putaran terakhir',
       empty: 'Angka-angkanya muncul di sini setelah bola berhenti beberapa kali.',
@@ -702,6 +703,13 @@ const id: Dict = {
       fair: 'Setiap putaran diundi sendiri-sendiri: putaran sebelumnya tidak mengubah putaran berikutnya.',
     },
     /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    room: {
+      title: 'Ruang',
+      classic: 'Klasik',
+      vegas: 'Las Vegas',
+      macau: 'Makau',
+      velvet: 'Velvet Club',
+    },
     jackpot: {
       title: 'Jackpot',
       rules:
@@ -719,6 +727,9 @@ const id: Dict = {
       closed: 'Bank belum dibuka',
       bets: 'Menit ini: {amount} dipasang',
       short: 'Bank tidak bisa menanggung taruhan ini: pasang lebih sedikit',
+      upTo: 'Bank menanggung hingga {amount} pada taruhan ini',
+      none: 'Bank tidak bisa menanggung lebih pada taruhan ini menit ini',
+      straight: 'Terlalu besar untuk satu angka: bank tidak bisa menanggungnya di sana',
     },
   },
 

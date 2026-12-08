@@ -635,6 +635,7 @@ const de: Dict = {
   roulette: {
     placeBets: 'Machen Sie Ihr Spiel',
     noMoreBets: 'Nichts geht mehr',
+    lastBets: 'Letzte Einsätze',
     spinning: 'Das Rad dreht sich…',
     landed: 'Die Kugel ist auf {number} liegen geblieben',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
@@ -685,6 +686,7 @@ const de: Dict = {
     outside: 'Außenwetten',
     red: 'Rot',
     black: 'Schwarz',
+    green: 'Grün',
     even: 'Gerade',
     odd: 'Ungerade',
     /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
@@ -695,7 +697,6 @@ const de: Dict = {
     everyMinute: 'Jede Minute',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
-      tab: 'Drehungen',
       title: 'Die Drehungen in Zahlen',
       from: 'Aus der letzten Drehung | Aus den letzten {n} Drehungen',
       empty: 'Die Zahlen erscheinen hier, sobald die Kugel ein paarmal liegen geblieben ist.',
@@ -706,6 +707,13 @@ const de: Dict = {
       fair: 'Jede Drehung wird für sich gezogen: Die vorigen ändern nichts an der nächsten.',
     },
     /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    room: {
+      title: 'Saal',
+      classic: 'Klassisch',
+      vegas: 'Las Vegas',
+      macau: 'Macau',
+      velvet: 'Velvet Club',
+    },
     jackpot: {
       title: 'Jackpot',
       rules:
@@ -723,6 +731,9 @@ const de: Dict = {
       closed: 'Die Bank ist noch nicht geöffnet',
       bets: 'Diese Minute: {amount} gesetzt',
       short: 'Die Bank kann diesen Einsatz nicht decken: Setze weniger',
+      upTo: 'Die Bank deckt bis zu {amount} auf diesen Einsatz',
+      none: 'Die Bank kann diesen Einsatz in dieser Minute nicht weiter decken',
+      straight: 'Zu hoch für eine Zahl: Die Bank kann ihn dort nicht decken',
     },
   },
 

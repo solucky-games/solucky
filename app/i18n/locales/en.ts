@@ -642,6 +642,8 @@ const en = {
   roulette: {
     placeBets: 'Place your bets',
     noMoreBets: 'No more bets',
+    /** The croupier's call in the minute's last seconds before no more bets. */
+    lastBets: 'Last bets',
     spinning: 'Spinning…',
     landed: 'The ball stopped on {number}',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
@@ -692,6 +694,7 @@ const en = {
     outside: 'Outside bets',
     red: 'Red',
     black: 'Black',
+    green: 'Green',
     even: 'Even',
     odd: 'Odd',
     /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
@@ -700,9 +703,8 @@ const en = {
     cold: '{n} numbers not seen in the last spin | {n} numbers not seen in the last {spins} spins',
     /** On the roulette's share card (`bun run og`). */
     everyMinute: 'Every minute',
-    /** The past spins in numbers, beside the table (Spins.vue). */
+    /** The past spins under the table, the numbers on a board and in figures (Spins.vue). */
     stats: {
-      tab: 'Spins',
       title: 'Spins in numbers',
       from: 'From the last spin | From the last {n} spins',
       empty: 'The numbers show up here once the ball has stopped a few times.',
@@ -711,6 +713,14 @@ const en = {
       biggest: 'Biggest win',
       at: '{round}, number {number}',
       fair: 'Each spin is drawn on its own: the spins before it don’t change the next one.',
+    },
+    /** The rooms the table can stand in (utils/rooms.ts), picked over it. */
+    room: {
+      title: 'Room',
+      classic: 'Classic',
+      vegas: 'Las Vegas',
+      macau: 'Macau',
+      velvet: 'Velvet Club',
     },
     /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
     jackpot: {
@@ -730,6 +740,9 @@ const en = {
       closed: 'The bank is not open yet',
       bets: 'This minute: {amount} staked',
       short: 'The bank cannot cover this bet: bet less',
+      upTo: 'The bank covers up to {amount} on this bet',
+      none: 'The bank cannot cover more on this bet this minute',
+      straight: 'Too big for one number: the bank cannot cover it there',
     },
   },
 

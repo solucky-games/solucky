@@ -6,13 +6,16 @@ import { GAME_SLUGS, JACKPOT_BPS, JACKPOT_ODDS, JACKPOT_SHARE_BPS } from '@soluc
  * the jackpot, front and center (a chip floats off it each time a bet feeds
  * it); and the house's bank, which pays every bet, with the most it can
  * still owe this spin. The minute's clock is not here: it runs on the wheel,
- * where the eye is when it matters.
+ * where the eye is when it matters. Beside the rules, the room the table
+ * stands in (utils/rooms.ts), each shown by its felt in its rail.
  */
 const { t } = useI18n();
 const chipsText = useChipsText();
 const intl = useIntlLocale();
 const localePath = useLocalePath();
 const { kind, period, pot, jackpot, bankChips, room, loading } = useLottery();
+/** The room the table stands in, picked here. */
+const { room: setting, set: setRoom } = useRoom();
 
 const slug = computed(() => GAME_SLUGS[kind.value]);
 const jackpotShown = useTween(() => Number(jackpot.value.pot), 1_600);
@@ -61,6 +64,36 @@ watch(
           class="shrink-0 rounded-full p-1.5"
         />
       </UTooltip>
+      <UPopover :content="{ align: 'start', sideOffset: 8 }">
+        <UTooltip :text="t('roulette.room.title')">
+          <UButton
+            icon="i-lucide-armchair"
+            :aria-label="`${t('roulette.room.title')}: ${t(`roulette.room.${setting}`)}`"
+            color="neutral"
+            variant="outline"
+            size="xs"
+            class="shrink-0 rounded-full p-1.5"
+          />
+        </UTooltip>
+        <template #content>
+          <div class="w-56 space-y-1 p-2" role="radiogroup" :aria-label="t('roulette.room.title')">
+            <p class="kicker px-2 pt-1 pb-1.5">{{ t('roulette.room.title') }}</p>
+            <button
+              v-for="r in ROOMS"
+              :key="r"
+              type="button"
+              role="radio"
+              :aria-checked="r === setting"
+              class="flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-start text-sm transition-shadow hover:shadow-(--neu-xs)"
+              :class="r === setting ? 'text-highlighted shadow-(--neu-in-sm)' : 'text-toned'"
+              @click="setRoom(r)"
+            >
+              <span :data-room="r" class="swatch size-6 shrink-0 rounded-full" aria-hidden="true" />
+              {{ t(`roulette.room.${r}`) }}
+            </button>
+          </div>
+        </template>
+      </UPopover>
     </div>
 
     <!-- The house's bank: what it holds, the most it can still owe this spin, and this minute's bets. -->
@@ -113,6 +146,12 @@ watch(
 </template>
 
 <style scoped>
+/* A room's swatch: its felt, in its rail, with a brass ring. */
+.swatch {
+  background: radial-gradient(circle, var(--casino-felt) 0 52%, var(--casino-brass) 54% 60%, var(--casino-wood) 62%);
+  box-shadow: var(--neu-xs);
+}
+
 .gain {
   position: absolute;
   inset-inline-start: 50%;

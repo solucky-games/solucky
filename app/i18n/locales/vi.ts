@@ -627,6 +627,7 @@ const vi: Dict = {
   roulette: {
     placeBets: 'Mời đặt cược',
     noMoreBets: 'Ngừng đặt cược',
+    lastBets: 'Lượt cược cuối',
     spinning: 'Đang quay…',
     landed: 'Viên bi dừng ở số {number}',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
@@ -677,6 +678,7 @@ const vi: Dict = {
     outside: 'Cược ngoài',
     red: 'Đỏ',
     black: 'Đen',
+    green: 'Xanh lá',
     even: 'Chẵn',
     odd: 'Lẻ',
     /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
@@ -687,7 +689,6 @@ const vi: Dict = {
     everyMinute: 'Mỗi phút',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
-      tab: 'Vòng quay',
       title: 'Các lượt quay qua con số',
       from: 'Từ {n} lượt quay gần nhất',
       empty: 'Các con số sẽ hiện ở đây sau khi viên bi dừng vài lần.',
@@ -698,6 +699,13 @@ const vi: Dict = {
       fair: 'Mỗi lượt quay được rút riêng: các lượt trước không thay đổi lượt tiếp theo.',
     },
     /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    room: {
+      title: 'Phòng',
+      classic: 'Cổ điển',
+      vegas: 'Las Vegas',
+      macau: 'Ma Cao',
+      velvet: 'Velvet Club',
+    },
     jackpot: {
       title: 'Jackpot',
       rules:
@@ -715,6 +723,9 @@ const vi: Dict = {
       closed: 'Ngân quỹ chưa mở',
       bets: 'Phút này: đã cược {amount}',
       short: 'Ngân quỹ không thể nhận cược này: hãy cược ít hơn',
+      upTo: 'Ngân quỹ nhận tối đa {amount} cho cược này',
+      none: 'Phút này ngân quỹ không thể nhận thêm cho cược này',
+      straight: 'Quá lớn cho một số: ngân quỹ không thể nhận ở đó',
     },
   },
 

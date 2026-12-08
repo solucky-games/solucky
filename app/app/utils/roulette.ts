@@ -1,3 +1,5 @@
+import { POCKETS, type Tap } from '@solucky/client';
+
 import { chipFace, DENOMINATIONS } from './chips';
 
 /**
@@ -78,4 +80,31 @@ export function chipRack(min: bigint): bigint[] {
     .filter((value) => value >= min)
     .reverse()
     .slice(0, 5);
+}
+
+/**
+ * A bet's chips as they would stand on the felt, read back from what it wins
+ * on each number (all a `Bet` account keeps): the outside bets it covers
+ * whole, the widest first, then single numbers for the rest. Stakes that
+ * win the same are the same bet, so this is what the bet is worth, if not
+ * always how it was tapped (red and odd cover the same numbers).
+ */
+export function betTaps(wins: readonly bigint[], edgeBps: number): Tap[] {
+  const left = [...wins];
+  const stakeOf = (win: bigint, count: number) => {
+    const per = BigInt(POCKETS) * BigInt(10_000 - edgeBps);
+    return (win * BigInt(count) * 10_000n + per - 1n) / per;
+  };
+  const taps: Tap[] = [];
+  const wide = outsideBets(POCKETS)
+    .flat()
+    .sort((a, b) => b.numbers.length - a.numbers.length);
+  for (const { numbers } of wide) {
+    const win = numbers.reduce((low, n) => (left[n]! < low ? left[n]! : low), left[numbers[0]!]!);
+    if (win <= 0n) continue;
+    for (const n of numbers) left[n]! -= win;
+    taps.push({ numbers, stake: stakeOf(win, numbers.length) });
+  }
+  left.forEach((win, n) => win > 0n && taps.push({ numbers: [n], stake: stakeOf(win, 1) }));
+  return taps;
 }

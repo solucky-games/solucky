@@ -609,6 +609,7 @@ const th: Dict = {
   roulette: {
     placeBets: 'เชิญวางเดิมพัน',
     noMoreBets: 'ปิดรับเดิมพัน',
+    lastBets: 'เดิมพันสุดท้าย',
     spinning: 'กำลังหมุน…',
     landed: 'ลูกบอลหยุดที่ {number}',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
@@ -658,6 +659,7 @@ const th: Dict = {
     outside: 'เดิมพันด้านนอก',
     red: 'แดง',
     black: 'ดำ',
+    green: 'เขียว',
     even: 'คู่',
     odd: 'คี่',
     /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
@@ -668,7 +670,6 @@ const th: Dict = {
     everyMinute: 'ทุกนาที',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
-      tab: 'การหมุน',
       title: 'สถิติการหมุน',
       from: 'จากการหมุน {n} ครั้งล่าสุด',
       empty: 'ตัวเลขจะขึ้นที่นี่หลังลูกบอลหยุดไปสักสองสามครั้ง',
@@ -679,6 +680,13 @@ const th: Dict = {
       fair: 'การหมุนแต่ละครั้งสุ่มแยกกัน ผลก่อนหน้าไม่มีผลต่อครั้งถัดไป',
     },
     /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    room: {
+      title: 'ห้อง',
+      classic: 'คลาสสิก',
+      vegas: 'ลาสเวกัส',
+      macau: 'มาเก๊า',
+      velvet: 'เวลเวทคลับ',
+    },
     jackpot: {
       title: 'แจ็กพอต',
       rules:
@@ -696,6 +704,9 @@ const th: Dict = {
       closed: 'คลังยังไม่เปิด',
       bets: 'นาทีนี้: เดิมพันแล้ว {amount}',
       short: 'คลังรับเดิมพันนี้ไม่ได้: ลดเดิมพันลง',
+      upTo: 'คลังรับเดิมพันนี้ได้สูงสุด {amount}',
+      none: 'นาทีนี้คลังรับเดิมพันนี้เพิ่มไม่ได้แล้ว',
+      straight: 'มากเกินไปสำหรับเลขเดียว: คลังรับไม่ได้',
     },
   },
 

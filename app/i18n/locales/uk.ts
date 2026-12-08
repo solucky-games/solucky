@@ -630,6 +630,7 @@ const uk: Dict = {
   roulette: {
     placeBets: 'Робіть ваші ставки',
     noMoreBets: 'Ставок більше немає',
+    lastBets: 'Останні ставки',
     spinning: 'Крутиться…',
     landed: 'Кулька зупинилася на {number}',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
@@ -680,6 +681,7 @@ const uk: Dict = {
     outside: 'Зовнішні ставки',
     red: 'Червоне',
     black: 'Чорне',
+    green: 'Зелене',
     even: 'Парне',
     odd: 'Непарне',
     /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
@@ -690,7 +692,6 @@ const uk: Dict = {
     everyMinute: 'Щохвилини',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
-      tab: 'Оберти',
       title: 'Оберти в цифрах',
       from: 'За {n} останнім обертом | За {n} останніми обертами | За {n} останніми обертами',
       empty: 'Цифри з’являться тут, коли кулька зупиниться кілька разів.',
@@ -701,6 +702,13 @@ const uk: Dict = {
       fair: 'Кожен оберт розігрується окремо: попередні не впливають на наступний.',
     },
     /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    room: {
+      title: 'Зала',
+      classic: 'Класика',
+      vegas: 'Лас-Вегас',
+      macau: 'Макао',
+      velvet: 'Velvet Club',
+    },
     jackpot: {
       title: 'Джекпот',
       rules:
@@ -718,6 +726,9 @@ const uk: Dict = {
       closed: 'Банк ще не відкрито',
       bets: 'Цієї хвилини поставлено {amount}',
       short: 'Банк не може покрити цю ставку: поставте менше',
+      upTo: 'Банк покриває до {amount} на цю ставку',
+      none: 'Банк не може покрити більше на цю ставку цієї хвилини',
+      straight: 'Забагато для одного числа: банк не може це покрити',
     },
   },
 
