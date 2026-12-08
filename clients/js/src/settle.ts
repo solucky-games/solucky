@@ -26,6 +26,7 @@ import {
   findGamePda,
   findPursePda,
   findTicketPda,
+  getCloseBetInstructionAsync,
   getCloseTicketInstructionAsync,
   getRefundBlackjackTableInstruction,
   getRefundPokerTableInstruction,
@@ -247,29 +248,36 @@ export async function settleRounds(client: SettleClient, options: SettleOptions 
   return due;
 }
 
-/** Most `close_ticket` instructions one transaction carries: each adds its ticket's address. */
+/** Most `close_ticket` or `close_bet` instructions one transaction carries: each adds its account's address. */
 const CLOSES_PER_TRANSACTION = 20;
 
 /**
- * Closes the tickets of every settled round, their rent back to the cashier,
- * which paid it: a round keeps its winner and totals, so a settled ticket is
- * only rent. Returns how many it closed.
+ * Closes the tickets and the roulette's bets of every settled (or pruned)
+ * round, their rent back to the cashier, which paid it: a round keeps its
+ * winner and totals, so they are only rent. A spin no bet won settles at its
+ * draw, whoever sends it, so its bets are closed here. Returns how many it
+ * closed.
  */
 export async function closeTickets(client: SettleClient, options: SettleOptions = {}): Promise<number> {
   const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log } = options;
   const { sendTransaction } = client;
   if (!sendTransaction) return 0;
-  const byRound = new Map<Address, Address[]>();
-  for (const { address, round } of await fetchOpenTickets(client.rpc, programAddress)) {
-    byRound.set(round, [...(byRound.get(round) ?? []), address]);
-  }
+  const [tickets, bets] = await Promise.all([
+    fetchOpenTickets(client.rpc, programAddress),
+    fetchBets(client.rpc, {}, programAddress),
+  ]);
+  const byRound = new Map<Address, (() => Promise<Instruction>)[]>();
+  const add = (round: Address, close: () => Promise<Instruction>) =>
+    byRound.set(round, [...(byRound.get(round) ?? []), close]);
+  for (const { address: ticket, round } of tickets)
+    add(round, () => getCloseTicketInstructionAsync({ round, ticket }, { programAddress }));
+  for (const { address: bet, data } of bets)
+    add(data.round, () => getCloseBetInstructionAsync({ round: data.round, bet }, { programAddress }));
   let closed = 0;
   for (const [round, held] of byRound) {
     const header = await fetchRoundHeader(client.rpc, round);
     if (header.exists && header.data.status !== RoundStatus.Settled) continue;
-    const closes = await Promise.all(
-      held.map((ticket) => getCloseTicketInstructionAsync({ round, ticket }, { programAddress })),
-    );
+    const closes = await Promise.all(held.map((close) => close()));
     try {
       for (let i = 0; i < closes.length; i += CLOSES_PER_TRANSACTION) {
         await sendTransaction(closes.slice(i, i + CLOSES_PER_TRANSACTION));
@@ -279,7 +287,7 @@ export async function closeTickets(client: SettleClient, options: SettleOptions 
       log(`tickets of ${round}: ${describeError(error)}`);
     }
   }
-  if (closed) log(`closed ${closed} settled ticket(s), their rent back to the cashier`);
+  if (closed) log(`closed ${closed} settled ticket(s) and bet(s), their rent back to the cashier`);
   return closed;
 }
 
