@@ -641,14 +641,9 @@ body {
     bottom: calc(15.5rem + var(--app-dock));
   }
 
-  /* The roulette's dock: the chips, your chance, the quick bets and the button. */
+  /* The roulette's dock: the minute, the chips, what your bets can win, the quick bets and the button. */
   body:has(.buy-bar.roulette-dock) .float-bottom {
-    bottom: calc(10.25rem + var(--app-dock));
-  }
-
-  /* A line taller while its pill follows the spin. */
-  body:has(.roulette-dock .dock-pill) .float-bottom {
-    bottom: calc(12.75rem + var(--app-dock));
+    bottom: calc(12rem + var(--app-dock));
   }
 
   /* Queens' bar, a line taller while a draw is offered. */

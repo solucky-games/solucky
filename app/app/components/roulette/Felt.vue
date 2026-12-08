@@ -1,102 +1,95 @@
 <script setup lang="ts">
-import type { Account } from '@solana/kit';
-import { type Bet, type Board, countryFromBytes, flagEmoji } from '@solucky/client';
-import type { Owner } from '~/utils/roulette';
+import { oddsOf, type Tap } from '@solucky/client';
 
 /**
- * The roulette's table: its numbers on green felt, ten to a row, read left
- * to right in every language, each with a pip of its pocket's color (0
- * green, then red and black in turn). Each number is tinted by whose it is,
- * as the wheel's band shows it: gold where the bet that wins if the ball
- * stops there is yours, ivory where it is another player's. Each number shows its top stake as a chip in the color of
- * the wallet that leads it (yours ringed in ivory, a count when several share
- * the lead), a mark when your own stake there is behind, and a dashed edge
- * with what your chips are about to add. Tap a number to add the selected
- * chip to it, or an outside bet under the numbers (thirds, halves, even,
- * red, black, odd) to add it to every number of the area (`add`). The drawn
- * number gets the ball, and the winning number a brass ring. The numbers
- * where the chip in hand would win the most of the wheel get a dashed brass
- * edge (`best`); a mouse over a number tells the table (`hover`), which shows what
- * you would own with it. On a touch screen the finger hides the small cells,
- * so the one pressed shows its number over it, with your chance there, as a
+ * The roulette's table, as at a casino: its numbers ten to a row, read left
+ * to right in every language, each on its pocket's color (0 green, then red
+ * and black in turn), and under them the outside bets (thirds, halves, even,
+ * red, black, odd), each with the odds it pays against the house. Tap a
+ * number or an outside bet to stake the chip in hand on it (`add`): your
+ * chips about to be placed sit where you put them; the numbers where the
+ * bets you placed win wear a gold ring. A mouse over a bet lights the
+ * numbers it covers (`hover`), which the wheel lights too. The drawn number
+ * gets the ball and a brass ring. On a touch screen the finger hides the
+ * small cells, so the one pressed shows its number and odds over it, as a
  * phone's keyboard shows a key.
  */
 const props = defineProps<{
   ring: number;
-  /** The round's board: the top stake on each number and how many share it. */
-  board: Board;
-  bets: readonly Account<Bet>[];
-  wallet: string | null;
-  /** The wallet's stakes in the round, and the lamports its chips would add, by number. */
+  /** The house's edge, in basis points: the odds are the fair ones less it. */
+  edgeBps: number;
+  /** What the bets you placed win if the ball stops on each number. */
   mine: readonly bigint[];
-  slip: ReadonlyMap<number, bigint>;
+  /** Your chips about to be placed, where you put them. */
+  taps: readonly Tap[];
   /** Bets are taken. */
   open: boolean;
-  /** Where the ball rests, and the bet closest to it, of the last spin. */
+  /** Where the ball rests after the last spin. */
   drawn: number | null;
-  winning: number | null;
-  /** Whose each number is, and your chance on each with the chip in hand added (`null` until it is known). */
-  owners: readonly Owner[];
-  chances: readonly number[] | null;
-  /** The numbers where the chip in hand wins the most of the wheel. */
-  best: ReadonlySet<number>;
+  /** The numbers the bet under the mouse covers. */
+  lit: ReadonlySet<number>;
 }>();
-const emit = defineEmits<{ add: [numbers: number[]]; hover: [n: number | null] }>();
+const emit = defineEmits<{ add: [numbers: number[]]; hover: [numbers: number[] | null] }>();
 const { t } = useI18n();
 const chipsText = useChipsText();
-const { named } = useWho();
 const intl = useIntlLocale();
-const percent = computed(() => new Intl.NumberFormat(intl.value, { style: 'percent', maximumFractionDigits: 0 }));
+const multiple = computed(() => new Intl.NumberFormat(intl.value, { maximumFractionDigits: 2 }));
+const odds = (count: number) => `×${multiple.value.format(oddsOf(count, props.edgeBps))}`;
 
-/** The other wallets' chip colors, all semantic: each wallet keeps one. */
-const TONES = ['var(--ui-primary)', 'var(--ui-info)', 'var(--ui-success)', 'var(--ui-warning)', 'var(--ui-error)'];
+/** The chips about to be placed on each bet, by its numbers. */
+const pending = computed(() => {
+  const by = new Map<string, bigint>();
+  for (const tap of props.taps) {
+    const key = tap.numbers.join(',');
+    by.set(key, (by.get(key) ?? 0n) + tap.stake);
+  }
+  return by;
+});
 
 const cells = computed(() =>
   Array.from({ length: props.ring }, (_, n) => {
-    const top = props.board.top[n] ?? 0n;
-    const ties = props.board.ties[n] ?? 0;
-    const leader = top > 0n ? props.bets.find((bet) => bet.data.stakes[n] === top)?.data : undefined;
-    const own = props.mine[n] ?? 0n;
-    const pending = props.slip.get(n) ?? 0n;
-    const state = own === 0n ? null : own < top ? 'outbid' : ties > 1 ? 'tied' : 'leading';
-    const who = leader ? `${named(leader.owner)} ${flagEmoji(countryFromBytes(leader.country))}`.trim() : '';
     const number = formatNumber(n);
-    const stake = chipsText(top);
+    const stake = pending.value.get(String(n)) ?? 0n;
+    const win = props.mine[n] ?? 0n;
     return {
       n,
       color: pocketColor(n),
-      top,
-      ties,
-      pending,
-      state,
-      who,
-      chip: chipLabel(top),
-      owner: props.owners[n] ?? null,
-      tip: props.chances ? `${n} · ${percent.value.format(props.chances[n] ?? 0)}` : String(n),
-      tone: leader && state === null ? TONES[chipTone(leader.owner, TONES.length)] : undefined,
-      label: pending
-        ? t('roulette.selected', { number, stake: chipsText(pending) })
-        : state === 'leading'
-          ? t('roulette.mine', { number, stake })
-          : state === 'tied'
-            ? t('roulette.tied', { number, stake })
-            : state === 'outbid'
-              ? t('roulette.outbid', { number, stake, mine: chipsText(own) })
-              : top > 0n
-                ? t('roulette.taken', { number, stake, who })
-                : t('roulette.free', { number }),
+      stake,
+      chip: chipLabel(stake),
+      win,
+      tip: `${n} · ${odds(1)}`,
+      label: [
+        t('roulette.number', { number, odds: odds(1) }),
+        stake ? t('roulette.selected', { stake: chipsText(stake) }) : '',
+        win ? t('roulette.yourWin', { amount: chipsText(win) }) : '',
+      ]
+        .filter(Boolean)
+        .join(', '),
     };
   }),
 );
 
 const areas = computed(() =>
   outsideBets(props.ring).map((row) =>
-    row.map((bet) => ({
-      ...bet,
-      label: bet.name
+    row.map((bet) => {
+      const label = bet.name
         ? t(`roulette.${bet.name}`)
-        : `${formatNumber(bet.numbers[0]!)}–${formatNumber(bet.numbers.at(-1)!)}`,
-    })),
+        : `${formatNumber(bet.numbers[0]!)}–${formatNumber(bet.numbers.at(-1)!)}`;
+      const stake = pending.value.get(bet.numbers.join(',')) ?? 0n;
+      return {
+        ...bet,
+        label,
+        odds: odds(bet.numbers.length),
+        stake,
+        chip: chipLabel(stake),
+        aria: [
+          t('roulette.area', { label, odds: odds(bet.numbers.length) }),
+          stake ? t('roulette.selected', { stake: chipsText(stake) }) : '',
+        ]
+          .filter(Boolean)
+          .join(', '),
+      };
+    }),
   ),
 );
 
@@ -104,13 +97,19 @@ function press(numbers: number[]) {
   if (props.open) emit('add', numbers);
 }
 
-function enter(event: PointerEvent, n: number) {
-  if (props.open && event.pointerType === 'mouse') emit('hover', n);
+function enter(event: PointerEvent, numbers: number[]) {
+  if (event.pointerType === 'mouse') emit('hover', numbers);
 }
 </script>
 
 <template>
   <div class="felt rounded-[1.75rem] p-2.5 shadow-(--neu-in) @container sm:p-3.5" dir="ltr">
+    <p
+      class="mb-2 flex items-center justify-between px-1 font-mono text-[0.65rem] tracking-wider text-(--casino-ivory)/80 uppercase"
+    >
+      <span>{{ t('roulette.straight') }}</span>
+      <span class="text-(--casino-brass)">{{ odds(1) }}</span>
+    </p>
     <div
       class="grid grid-cols-10 gap-[2px] rounded-xl bg-(--casino-brass-deep) p-[2px]"
       role="group"
@@ -124,37 +123,26 @@ function enter(event: PointerEvent, n: number) {
         type="button"
         class="cell"
         :class="[
-          cell.owner && `owner-${cell.owner}`,
+          `cell-${cell.color}`,
           {
             free: props.open,
-            pending: cell.pending > 0n,
-            winning: cell.n === props.winning,
-            best: props.open && !cell.pending && props.best.has(cell.n),
+            mine: cell.win > 0n,
+            lit: props.lit.has(cell.n),
+            drawn: cell.n === props.drawn,
           },
         ]"
         :aria-label="cell.label"
         :aria-disabled="!props.open"
-        :title="cell.who || undefined"
         :data-tip="cell.tip"
         @click="press([cell.n])"
-        @pointerenter="enter($event, cell.n)"
+        @pointerenter="enter($event, [cell.n])"
       >
-        <span class="pip" :class="`pip-${cell.color}`" aria-hidden="true" />
         <span class="number font-mono">{{ cell.n }}</span>
         <Transition name="chip">
-          <span
-            v-if="cell.top > 0n"
-            :key="String(cell.top)"
-            class="chip"
-            :class="{ 'chip-mine': cell.state === 'leading' || cell.state === 'tied' }"
-            :style="cell.tone ? { '--tone': cell.tone } : undefined"
-            aria-hidden="true"
-          >
+          <span v-if="cell.stake > 0n" :key="String(cell.stake)" class="chip" aria-hidden="true">
             <span class="chip-face font-mono">{{ cell.chip }}</span>
-            <span v-if="cell.ties > 1" class="ties font-mono">×{{ cell.ties }}</span>
           </span>
         </Transition>
-        <span v-if="cell.state === 'outbid'" class="outbid" aria-hidden="true" />
         <span v-if="cell.n === props.drawn" class="ball" aria-hidden="true" />
       </button>
     </div>
@@ -162,6 +150,7 @@ function enter(event: PointerEvent, n: number) {
       class="mt-2 space-y-[2px] rounded-xl bg-(--casino-brass-deep) p-[2px]"
       role="group"
       :aria-label="t('roulette.outside')"
+      @pointerleave="emit('hover', null)"
     >
       <div
         v-for="(row, r) in areas"
@@ -173,15 +162,21 @@ function enter(event: PointerEvent, n: number) {
           v-for="bet in row"
           :key="bet.label"
           type="button"
-          class="area px-0.5 text-center font-mono leading-tight tracking-wider uppercase"
+          class="area relative px-0.5 text-center font-mono leading-tight tracking-wider uppercase"
           :class="{ free: props.open }"
-          :aria-label="bet.label"
+          :aria-label="bet.aria"
           :aria-disabled="!props.open"
-          :title="bet.name ? bet.label : undefined"
           @click="press(bet.numbers)"
+          @pointerenter="enter($event, bet.numbers)"
         >
           <span v-if="bet.name === 'red' || bet.name === 'black'" class="diamond" :class="`cell-${bet.name}`" />
           <span v-else>{{ bet.label }}</span>
+          <span class="odds">{{ bet.odds }}</span>
+          <Transition name="chip">
+            <span v-if="bet.stake > 0n" :key="String(bet.stake)" class="chip chip-area" aria-hidden="true">
+              <span class="chip-face font-mono">{{ bet.chip }}</span>
+            </span>
+          </Transition>
         </button>
       </div>
     </div>
@@ -200,11 +195,10 @@ function enter(event: PointerEvent, n: number) {
   aspect-ratio: 1;
   place-items: center;
   border-radius: 0.35rem;
-  background: var(--casino-felt);
   color: var(--casino-ivory);
   transition:
-    background-color 0.35s,
     filter 0.2s,
+    box-shadow 0.25s,
     transform 0.2s var(--ease-spring);
 }
 
@@ -215,64 +209,34 @@ function enter(event: PointerEvent, n: number) {
   }
 }
 
-/* Whose the number is: the wheel's band, washed into the felt. */
-.cell.owner-mine {
-  background: color-mix(in oklab, var(--ui-secondary) 30%, var(--casino-felt));
-}
-
-.cell.owner-other {
-  background: color-mix(in oklab, var(--casino-ivory) 12%, var(--casino-felt));
-}
-
-/* The pocket's color, a pip in the corner. */
-.pip {
-  position: absolute;
-  top: 9%;
-  left: 9%;
-  width: 16%;
-  aspect-ratio: 1;
-  border-radius: 9999px;
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--casino-ivory) 45%, transparent);
-}
-
-.pip-red,
 .cell-red {
   background: var(--casino-red);
 }
 
-.pip-black,
 .cell-black {
   background: var(--casino-black);
 }
 
-.pip-green {
+.cell-green {
   background: var(--casino-green);
-}
-
-/* Where the chip in hand wins the most of the wheel: a dashed brass edge (the last winner's is solid). */
-.cell.best {
-  outline: 2px dashed var(--casino-brass);
-  outline-offset: -3px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .cell.best {
-    animation: best 1.6s ease-in-out infinite;
-  }
-}
-
-@keyframes best {
-  50% {
-    outline-color: color-mix(in oklab, var(--casino-brass) 30%, transparent);
-  }
 }
 
 .cell.free {
   cursor: pointer;
 }
 
-.cell.free:hover {
-  filter: brightness(1.18);
+.cell.free:hover,
+.cell.lit {
+  filter: brightness(1.3);
+}
+
+.cell.lit {
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--casino-ivory) 70%, transparent);
+}
+
+/* Where the bets you placed win: a gold ring. */
+.cell.mine {
+  box-shadow: inset 0 0 0 2px var(--ui-secondary);
 }
 
 .cell:focus-visible {
@@ -299,7 +263,7 @@ function enter(event: PointerEvent, n: number) {
     background: var(--casino-felt-deep);
     color: var(--casino-ivory);
     font-family: var(--font-mono);
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 600;
     line-height: 1;
     text-align: center;
@@ -312,16 +276,25 @@ function enter(event: PointerEvent, n: number) {
   }
 }
 
-/* An outside bet: a box of felt. */
+/* An outside bet: a box of felt, its odds under its name. */
 .area {
   display: grid;
-  min-height: 2.25rem;
+  min-height: 2.6rem;
   place-items: center;
+  align-content: center;
+  gap: 0.1rem;
   border-radius: 0.35rem;
   background: var(--casino-felt);
   color: var(--casino-ivory);
   font-size: clamp(0.5rem, 2.2cqw, 0.75rem);
   transition: filter 0.2s;
+}
+
+.odds {
+  color: var(--casino-brass);
+  font-size: 0.85em;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .area.free {
@@ -361,9 +334,9 @@ function enter(event: PointerEvent, n: number) {
   line-height: 1;
 }
 
-/* A casino chip: its color, edged with ivory stripes, the top stake on its face. */
+/* Your chip about to be placed: the brand's, edged with ivory stripes, the stake on its face. */
 .chip {
-  --tone: var(--ui-primary);
+  --tone: var(--ui-secondary);
   position: absolute;
   inset: 14%;
   display: grid;
@@ -371,8 +344,18 @@ function enter(event: PointerEvent, n: number) {
   border-radius: 9999px;
   background: repeating-conic-gradient(var(--tone) 0 22.5deg, var(--casino-ivory) 22.5deg 45deg);
   box-shadow:
-    0 2px 3px oklch(0% 0 0 / 0.55),
-    inset 0 0 0 1px oklch(0% 0 0 / 0.25);
+    0 0 0 1px var(--casino-ivory),
+    0 2px 4px oklch(0% 0 0 / 0.6);
+}
+
+/* On an outside bet, a smaller chip in its corner. */
+.chip-area {
+  inset: auto;
+  top: 50%;
+  right: 6%;
+  width: 1.6rem;
+  aspect-ratio: 1;
+  translate: 0 -50%;
 }
 
 .chip-face {
@@ -389,55 +372,14 @@ function enter(event: PointerEvent, n: number) {
   line-height: 1;
 }
 
-/* How many wallets share the top stake. */
-.ties {
-  position: absolute;
-  right: -18%;
-  bottom: -18%;
-  padding: 0 0.2em;
-  border-radius: 9999px;
-  background: var(--casino-ivory);
-  color: var(--casino-black);
-  font-size: clamp(0.4rem, 1.5cqw, 0.6rem);
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-/* Your stake on this number is behind its top stake. */
-.outbid {
-  position: absolute;
-  bottom: 8%;
-  left: 8%;
-  width: 18%;
-  aspect-ratio: 1;
-  border-radius: 9999px;
-  background: var(--ui-warning);
-  box-shadow: 0 0 0 1px var(--casino-ivory);
-}
-
-/* Your chips are about to add to this number. */
-.cell.pending {
-  outline: 2px dashed var(--casino-ivory);
-  outline-offset: -3px;
-}
-
-/* Yours: the brand's, ringed in ivory. */
-.chip-mine {
-  --tone: var(--ui-secondary);
-  box-shadow:
-    0 0 0 2px var(--casino-ivory),
-    0 2px 4px oklch(0% 0 0 / 0.6);
-}
-
-/* The winning bet of the last spin. */
-.cell.winning {
+/* Where the ball came to rest: a brass ring and the ball. */
+.cell.drawn {
   z-index: 1;
   box-shadow:
     0 0 0 2px var(--casino-brass),
     0 0 14px var(--casino-brass);
 }
 
-/* Where the ball came to rest. */
 .ball {
   position: absolute;
   top: 8%;

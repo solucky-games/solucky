@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import type { Owner } from '~/utils/roulette';
-
 /**
  * The roulette's casino wheel: a wooden rim around the ball track, its
  * numbers in order between brass frets (0 green, then red and black in
- * turn, 99 next to 0, as the program measures the distance), a band outside
- * the pockets showing whose each one is, and a dish in the middle for the
+ * turn, 99 next to 0), a gold band outside the pockets where your bets
+ * win, and a dish in the middle for the
  * table's clock and result (the default slot). It turns slowly while bets are open. `spinning`
  * sends the ball round the track against the wheel; once `result` names a
  * pocket, the ball slows, drops off the track, bounces and comes to rest in
@@ -21,8 +19,8 @@ const props = defineProps<{
   spinning: boolean;
   /** The pocket the ball comes to rest in; a new `key` is a new draw. */
   result: { key: string; number: number } | null;
-  /** Whose each pocket is, by number: a band outside it, gold for yours, ivory for another player's. */
-  owners?: readonly Owner[];
+  /** The pockets where your bets win: a gold band outside each. */
+  marked?: ReadonlySet<number>;
 }>();
 const emit = defineEmits<{ landed: [number: number] }>();
 
@@ -63,14 +61,13 @@ const pockets = computed(() =>
     };
   }),
 );
-/** The owned pockets' band, an arc outside each, edge to edge so a territory reads as one stretch. */
+/** The marked pockets' band, an arc outside each, edge to edge so neighbours read as one stretch. */
 const BAND = POCKET_OUT + 2.1;
 const bands = computed(() =>
-  (props.owners ?? []).flatMap((owner, n) => {
-    if (!owner) return [];
+  [...(props.marked ?? [])].map((n) => {
     const from = at((n - 0.5) * step.value, BAND);
     const to = at((n + 0.5) * step.value, BAND);
-    return [{ n, owner, d: `M ${from.x} ${from.y} A ${BAND} ${BAND} 0 0 1 ${to.x} ${to.y}` }];
+    return { n, d: `M ${from.x} ${from.y} A ${BAND} ${BAND} 0 0 1 ${to.x} ${to.y}` };
   }),
 );
 
@@ -282,7 +279,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
           :key="`b${b.n}`"
           :d="b.d"
           fill="none"
-          :class="b.owner === 'mine' ? 'stroke-(--ui-secondary)' : 'stroke-(--casino-ivory)/55'"
+          class="stroke-(--ui-secondary)"
           stroke-width="2.6"
         />
         <path v-if="restingAt" :d="restingAt" fill="none" class="stroke-(--casino-brass)" stroke-width="1.1" />

@@ -6,8 +6,8 @@ const SOUNDS = {
   pot: '/sounds/pot.mp3',
 } as const;
 
-/** Sounds made on the spot instead of played from a file: the card table's. */
-const SYNTHS = { card, chips, flip, bust, win, turn, natural } as const;
+/** Sounds made on the spot instead of played from a file: the card table's and the roulette ball's. */
+const SYNTHS = { card, chips, flip, bust, win, turn, natural, ball } as const;
 
 export type SoundName = keyof typeof SOUNDS | keyof typeof SYNTHS;
 
@@ -48,6 +48,24 @@ function chips(audio: AudioContext) {
     tone.start(at);
     tone.stop(at + 0.08);
   }
+}
+
+/** The roulette's ivory ball hitting a fret: a dry, high tick, never quite the same twice. */
+function ball(audio: AudioContext) {
+  const at = audio.currentTime;
+  const tone = audio.createOscillator();
+  tone.type = 'square';
+  tone.frequency.setValueAtTime(3800 + Math.random() * 1400, at);
+  tone.frequency.exponentialRampToValueAtTime(1800, at + 0.03);
+  const filter = audio.createBiquadFilter();
+  filter.type = 'highpass';
+  filter.frequency.value = 1500;
+  const gain = audio.createGain();
+  gain.gain.setValueAtTime(0.09, at);
+  gain.gain.exponentialRampToValueAtTime(0.001, at + 0.04);
+  tone.connect(filter).connect(gain).connect(audio.destination);
+  tone.start(at);
+  tone.stop(at + 0.05);
 }
 
 /** Notes played one after another: `[seconds from now, hertz, seconds long]`. */
@@ -164,5 +182,10 @@ export function useSound() {
     audio.play().catch(() => {});
   }
 
-  return { enabled: readonly(enabled), toggle, play };
+  /** A short buzz on a phone that has one, with the sound on: the game's feel in the hand. */
+  function buzz(pattern: number | number[]) {
+    if (import.meta.client && enabled.value) navigator.vibrate?.(pattern);
+  }
+
+  return { enabled: readonly(enabled), toggle, play, buzz };
 }

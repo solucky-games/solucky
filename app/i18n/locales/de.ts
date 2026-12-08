@@ -5,7 +5,7 @@ const de: Dict = {
   meta: {
     title: 'S☉Lucky: Lotteriespiele auf Solana',
     description:
-      'Dreh jede Minute das Roulette, wähle eine Zahl in der täglichen oder stündlichen Lotterie, oder spür die versteckte Zahl auf. In den Lotterien erhält der Gewinner 80 % des Pots; das Roulette zahlt die Hälfte der Einsätze jeder Runde aus und füllt einen Wochenpot. Jedes Ticket, jeder Einsatz, jeder Pot und jede Ziehung liegt auf Solana und kann von allen überprüft werden.',
+      'Dreh jede Minute das Roulette, wähle eine Zahl in der täglichen oder stündlichen Lotterie, oder spür die versteckte Zahl auf. In den Lotterien erhält der Gewinner 80 % des Pots; das Roulette zahlt feste Quoten aus der Bank des Hauses und lässt einen Jackpot wachsen. Jedes Ticket, jeder Einsatz, jeder Pot und jede Ziehung liegt auf Solana und kann von allen überprüft werden.',
     ogImageAlt: 'S☉Lucky, Lotteriespiele auf Solana',
   },
 
@@ -118,7 +118,7 @@ const de: Dict = {
   },
 
   home: {
-    lead: 'Ein Roulette, das sich jede Minute dreht, eine Ziehung jeden Tag, eine Ziehung jede Stunde und eine versteckte Zahl zum Aufspüren. In den Lotterien erhält der Gewinner 80 % des Pots, und der Rest geht in die nächste Runde über; das Roulette zahlt die Hälfte der Einsätze jeder Runde aus und füllt einen Wochenpot. Jeder Chip, jedes Ticket und jede Ziehung liegt auf Solana, wo alle es überprüfen können.',
+    lead: 'Ein Roulette, das sich jede Minute dreht, eine Ziehung jeden Tag, eine Ziehung jede Stunde und eine versteckte Zahl zum Aufspüren. In den Lotterien erhält der Gewinner 80 % des Pots, und der Rest geht in die nächste Runde über; das Roulette zahlt feste Quoten aus der Bank des Hauses und lässt einen Jackpot wachsen. Jeder Chip, jedes Ticket und jede Ziehung liegt auf Solana, wo alle es überprüfen können.',
     playNow: 'Jetzt spielen',
     howItWorks: 'So funktioniert’s',
 
@@ -135,7 +135,7 @@ const de: Dict = {
         locked: {
           title: 'Der Pot ist im Programm eingeschlossen',
           description:
-            'Gesetzte Chips gehen in den Pot der Runde und werden im eigenen Konto der Runde gezählt. Das Programm zahlt davon nur den Gewinnern ihren Anteil (80 % in den Lotterien, 50 % beim Roulette), nimmt die Hausgebühr und gibt den Rest an die nächste Runde des Spiels oder, beim Roulette, an seinen Wochenpot. Niemand kann Chips aus einem Pot nehmen.',
+            'Gesetzte Chips gehen in den Pot der Runde und werden im eigenen Konto der Runde gezählt. Das Programm zahlt davon nur den Gewinnern ihren Anteil (80 % in den Lotterien), nimmt die Hausgebühr und gibt den Rest an die nächste Runde des Spiels. Beim Roulette nimmt die Bank des Hauses die Einsätze an und zahlt jedem gewinnenden Einsatz seine Quote, und 1 % jedes Einsatzes geht in den Jackpot. Niemand kann Chips aus einem Pot nehmen.',
         },
         draw: {
           title: 'Eine Ziehung, die niemand vorhersagen kann',
@@ -155,7 +155,7 @@ const de: Dict = {
         limits: {
           title: 'Harte Grenzen für das Haus',
           description:
-            'Das Programm zahlt dem Gewinner immer 80 % eines Lotterie-Pots oder den Gewinnern 50 % der Einsätze einer Roulette-Runde und begrenzt die Gebühr auf 20 %. Preis- und Gebührenänderungen gelten erst für danach geöffnete Runden, und wer kauft, zahlt nie mehr als den angezeigten Preis.',
+            'Das Programm zahlt dem Gewinner immer 80 % eines Lotterie-Pots, zahlt jedem gewinnenden Roulette-Einsatz seine Quote und begrenzt die Gebühr auf 20 %. Preis- und Gebührenänderungen gelten erst für danach geöffnete Runden, und wer kauft, zahlt nie mehr als den angezeigten Preis.',
         },
         guessDraw: {
           title: 'Eine Prüfung, die niemand vorhersagen kann',
@@ -182,11 +182,11 @@ const de: Dict = {
       items: {
         what: {
           q: 'Was ist S☉Lucky?',
-          a: 'S☉Lucky sind vier Lotteriespiele auf Solana, entwickelt von Nexow, Inc.: ein Roulette, eine tägliche Lotterie, eine stündliche Lotterie und Errate die Zahl. Jedes Ticket, jeder Einsatz, jeder Pot und jede Ziehung ist ein Konto eines quelloffenen Solana-Programms, sodass alle sie überprüfen können. In den Lotterien und bei „Errate die Zahl“ erhält der Gewinner 80 % des Pots; die Hausgebühr geht vom Rest ab, und was übrig bleibt, geht in die nächste Runde des Spiels über. Beim Roulette erhalten die Gewinner 50 % der Einsätze der Runde; die Hausgebühr geht von der anderen Hälfte ab, und was übrig bleibt, geht in seinen Wochenpot.',
+          a: 'S☉Lucky sind vier Lotteriespiele auf Solana, entwickelt von Nexow, Inc.: ein Roulette, eine tägliche Lotterie, eine stündliche Lotterie und Errate die Zahl. Jedes Ticket, jeder Einsatz, jeder Pot und jede Ziehung ist ein Konto eines quelloffenen Solana-Programms, sodass alle sie überprüfen können. In den Lotterien und bei „Errate die Zahl“ erhält der Gewinner 80 % des Pots; die Hausgebühr geht vom Rest ab, und was übrig bleibt, geht in die nächste Runde des Spiels über. Beim Roulette spielst du gegen das Haus: Seine Bank zahlt jedem gewinnenden Einsatz feste Quoten, abzüglich eines kleinen Hausvorteils, und ein Teil jedes Einsatzes lässt einen Jackpot wachsen.',
         },
         roulette: {
           q: 'Wie funktioniert das Roulette?',
-          a: 'Jede Minute (UTC) öffnet eine neue Runde, auf einem Rad mit den Zahlen 0 bis 99 der Reihe nach, auf dem die 99 neben der 0 liegt. Du bestimmst, wie viel du auf jede Zahl setzt; ein Einsatz auf einen Abschnitt oder eine Farbe setzt denselben Betrag auf jede Zahl, die er abdeckt, und mehrere Spieler können auf dieselbe Zahl setzen. Sekunden nach dem Ende der Minute wird eine Zufallszahl gezogen, und die Zahl mit einem Einsatz, die ihr auf dem Rad am nächsten liegt, gewinnt; bei Gleichstand gewinnt die Zahl vor der gezogenen. Auf der Gewinnzahl erhält der höchste Einsatz 50 % der Einsätze der Runde, und gleich hohe Höchsteinsätze teilen sie sich. Die Hausgebühr geht von der anderen Hälfte ab, und was übrig bleibt, geht in den Wochenpot. Am Samstag und Sonntag (UTC) hat jede Ziehung eine Chance von eins zu den Minuten, die vom Wochenende noch bleiben, den Wochenpot zu treffen; die letzte Runde am Sonntag trifft ihn also immer: Die Gewinner dieser Runde erhalten zusätzlich 90 % davon, und 10 % bleiben für die nächste Woche. Eine Stunde nach dem Ende der Runde wird ihr Konto geschlossen.',
+          a: 'Jede Minute (UTC) öffnet eine neue Runde, auf einem Rad mit den Zahlen 0 bis 99 der Reihe nach, auf dem die 99 neben der 0 liegt. Du spielst gegen das Haus: Setze, so viel du willst, auf eine Zahl, einen Abschnitt oder eine Farbe. Sekunden nach dem Ende der Minute bleibt die Kugel auf einer Zufallszahl liegen, und jeder Einsatz, der sie abdeckt, gewinnt seinen Einsatz mal 100 geteilt durch die Anzahl der Zahlen, die er abdeckt, abzüglich des Hausvorteils von 2 %: das 98-Fache des Einsatzes auf einer einzelnen Zahl. Die Bank des Hauses zahlt die Gewinne aus und nimmt nie Einsätze an, die sie nicht bezahlen könnte. 1 % jedes Einsatzes fließt in den Jackpot: Eine Drehung, die einen Gewinn auszahlt, hat eine Chance von eins zu 1.440, ihn zu treffen, und dann teilen sich ihre gewinnenden Einsätze 90 % davon, im Verhältnis zu ihren Gewinnen. Eine Stunde nach dem Ende der Runde wird ihr Konto geschlossen.',
         },
         guess: {
           q: 'Wie funktioniert Errate die Zahl?',
@@ -203,7 +203,7 @@ const de: Dict = {
         },
         odds: {
           q: 'Wie werden meine Chancen berechnet?',
-          a: 'In den Lotterien gewinnt das Ticket, das der gezogenen Zahl am nächsten liegt. Deine Chance ist also der Anteil des Zahlenbereichs, der näher an deinen Zahlen liegt als an denen aller anderen: Eine Zahl weit weg von den anderen Tickets deckt mehr davon ab. Beim Roulette gewinnt die Zahl mit einem Einsatz, die der gezogenen am nächsten liegt, auf einem Rad, auf dem die 99 neben der 0 liegt, und auf dieser Zahl gewinnt der höchste Einsatz: Deine Chance ist der Anteil des Rads, der den Zahlen am nächsten liegt, auf denen dein Einsatz der höchste ist. Bei „Errate die Zahl“ findet jede Prüfung die Zahl mit einer Chance von neuen Tipps geteilt durch die noch nicht probierten Zahlen.',
+          a: 'In den Lotterien gewinnt das Ticket, das der gezogenen Zahl am nächsten liegt. Deine Chance ist also der Anteil des Zahlenbereichs, der näher an deinen Zahlen liegt als an denen aller anderen: Eine Zahl weit weg von den anderen Tickets deckt mehr davon ab. Beim Roulette bleibt die Kugel auf einer von 100 Zahlen liegen, jede gleich wahrscheinlich: Ein Einsatz, der n Zahlen abdeckt, gewinnt n-mal von 100 und zahlt seinen Einsatz mal 100 geteilt durch n, abzüglich des Hausvorteils. Bei „Errate die Zahl“ findet jede Prüfung die Zahl mit einer Chance von neuen Tipps geteilt durch die noch nicht probierten Zahlen.',
         },
         draw: {
           q: 'Was, wenn niemand die Runde zieht?',
@@ -227,10 +227,12 @@ const de: Dict = {
 
     split: {
       title: 'jedes Pots gehen an den Gewinner',
-      rouletteTitle: 'der Einsätze jeder Runde gehen an die Gewinner',
+      rouletteTitle: 'jedes Einsatzes kommen im Durchschnitt als Gewinne zurück',
       lead: 'Das Programm schreibt sie dem Besitzer des Gewinnertickets in Chips gut, sobald die Runde abgewickelt ist. Die Hausgebühr geht von den übrigen {rest} ab, und was übrig bleibt, geht in die nächste Runde des Spiels über.',
       rouletteLead:
-        'Das Programm zahlt sie dem höchsten Einsatz auf der Gewinnzahl aus, geteilt unter gleich hohen Höchsteinsätzen, sobald die Runde abgewickelt ist. Die Hausgebühr geht von den übrigen {rest} ab, und was übrig bleibt, geht in den Wochenpot.',
+        'Jeder Einsatz zahlt seine faire Quote, 100 geteilt durch die Anzahl der Zahlen, die er abdeckt, abzüglich des Hausvorteils von {rest}, aus der Bank des Hauses, sobald die Runde gezogen ist. Zusätzlich fließt 1 % jedes Einsatzes in den Jackpot.',
+      back: 'Zurückgezahlt',
+      edge: 'Hausvorteil',
       winner: 'Gewinner',
       fee: 'Hausgebühr',
       carry: 'Nächste Runde',
@@ -386,7 +388,7 @@ const de: Dict = {
       kicker: 'Roulette · jede Minute ein Dreh',
       title: 'Wähle eine Zahl.',
       titleEnd: 'Gewinne jede Minute.',
-      lead: 'Jede Minute eine neue Runde (UTC), auf einem Rad mit den Zahlen 0 bis 99. Setze, so viel du willst, auf Zahlen, Abschnitte oder Farben: Sekunden nach dem Ende der Minute wird eine Zufallszahl gezogen, und der höchste Einsatz auf der Zahl, die ihr auf dem Rad am nächsten liegt, gewinnt 50 % der Einsätze der Runde. Der Rest, abzüglich der Hausgebühr, füllt einen Wochenpot, den eine Ziehung am Wochenende auszahlt.',
+      lead: 'Jede Minute eine neue Runde (UTC), auf einem Rad mit den Zahlen 0 bis 99. Setze gegen das Haus auf Zahlen, Abschnitte oder Farben: Sekunden nach dem Ende der Minute bleibt die Kugel auf einer Zufallszahl liegen, und die Bank des Hauses zahlt jedem Einsatz, der sie abdeckt, seine Quote, bis zum 98-Fachen des Einsatzes auf einer einzelnen Zahl. 1 % jedes Einsatzes lässt einen Jackpot wachsen, den eine gewinnende Drehung treffen kann.',
       how: {
         title: 'Vier Schritte, ein Dreh pro Minute',
         description:
@@ -402,26 +404,26 @@ const de: Dict = {
         number: {
           title: 'Wähle deine Zahlen',
           description:
-            'Wähle einen Chip und tippe auf Zahlen, Abschnitte oder Farben des Rads, von 0 bis 99. Mehrere Spieler können auf dieselbe Zahl setzen: Der höchste Einsatz darauf führt.',
+            'Wähle einen Chip und tippe auf Zahlen, Abschnitte oder Farben des Rads, von 0 bis 99. Der Tisch zeigt, was jeder Einsatz zahlt.',
           when: 'Bis zum Ende der Minute',
         },
         pot: {
-          title: 'Der Wochenpot wächst',
+          title: 'Der Jackpot wächst',
           description:
-            'Jeder Einsatz geht in den Pot der Runde. Die Hälfte ist für die Gewinner; die andere Hälfte, abzüglich der Hausgebühr, geht in den Wochenpot.',
+            'Die Bank des Hauses nimmt jeden Einsatz an und hält bereit, was sie auszahlen könnte. 1 % jedes Einsatzes fließt in den Jackpot.',
           when: 'Die ganze Minute',
         },
         win: {
           title: 'Gewinne, wenn das Rad stehen bleibt',
           description:
-            'Eine Zufallszahl wird gezogen, und der höchste Einsatz auf der Zahl, die ihr auf dem Rad am nächsten liegt, gewinnt 50 % der Einsätze der Runde; gleich hohe Höchsteinsätze teilen sie sich. Am Samstag und Sonntag (UTC) kann eine Ziehung zusätzlich 90 % des Wochenpots auszahlen.',
+            'Die Kugel bleibt auf einer Zufallszahl liegen, und jeder Einsatz, der sie abdeckt, erhält seine Quote ausgezahlt. Eine Drehung, die einen Gewinn auszahlt, hat eine Chance von 1 zu 1.440, den Jackpot zu treffen: Ihre gewinnenden Einsätze teilen sich 90 % davon.',
           when: 'Sekunden nach Ende der Minute',
         },
       },
       cta: {
         kicker: 'Jede Minute gedreht',
         title: 'Das Rad dreht sich bald wieder',
-        description: 'Wähle eine Zahl, die in dieser Minute noch niemand genommen hat. Viel Glück!',
+        description: 'Platziere deine Einsätze, bevor die Minute endet. Viel Glück!',
       },
     },
   },
@@ -542,7 +544,6 @@ const de: Dict = {
     title: 'SOLPOT',
     carried: 'Enthält {carry}, übertragen aus der letzten Runde',
     split: '80 % an den Gewinner · {fee} Hausgebühr · der Rest an die nächste Runde',
-    splitRoulette: '50 % an die Gewinner · {fee} Hausgebühr · der Rest in den Wochenpot',
     inPlay: 'Zahlen im Spiel',
     empty: 'Noch keine Tickets',
     beFirst: 'Sei der Erste, der in dieser Runde eine Zahl wählt.',
@@ -556,7 +557,7 @@ const de: Dict = {
     tag: 'Spiele',
     title: 'Vier Arten zu spielen',
     description:
-      'Zahlen von 0 bis {max} in den Lotterien und bei „Errate die Zahl“, und von 0 bis 99 auf dem Rad des Roulettes. In den Lotterien und bei „Errate die Zahl“ erhält der Gewinner 80 % des Pots; die Hausgebühr geht vom Rest ab, und was übrig bleibt, geht in die nächste Runde über. Das Roulette zahlt seinen Gewinnern die Hälfte der Einsätze jeder Runde aus und füllt einen Wochenpot.',
+      'Zahlen von 0 bis {max} in den Lotterien und bei „Errate die Zahl“, und von 0 bis 99 auf dem Rad des Roulettes. In den Lotterien und bei „Errate die Zahl“ erhält der Gewinner 80 % des Pots; die Hausgebühr geht vom Rest ab, und was übrig bleibt, geht in die nächste Runde über. Das Roulette zahlt feste Quoten aus der Bank des Hauses und lässt einen Jackpot wachsen.',
     /** On a game's page, over the cards of the three others. */
     others: 'Drei weitere Arten zu spielen',
     discover: 'Entdecken',
@@ -589,7 +590,7 @@ const de: Dict = {
       name: 'Roulette',
       short: 'Roulette',
       description:
-        'Eine Ziehung jede Minute auf einem Rad mit 100 Zahlen. Setze, so viel du willst: Der höchste Einsatz auf der Zahl, die der gezogenen am nächsten liegt, gewinnt die Hälfte der Einsätze der Runde, und der Rest, abzüglich der Hausgebühr, füllt einen Wochenpot, der am Wochenende ausgezahlt wird.',
+        'Eine Drehung jede Minute auf einem Rad mit 100 Zahlen. Setze gegen das Haus: Eine einzelne Zahl zahlt das 98-Fache des Einsatzes, und 1 % jedes Einsatzes lässt einen Jackpot wachsen.',
     },
     daily: {
       name: 'Tägliche Lotterie',
@@ -628,27 +629,36 @@ const de: Dict = {
     perGuess: 'Jeder Tipp: 1 zu {n} bei der nächsten Prüfung',
   },
 
-  /** The roulette's casino table on its play page: the wheel, the felt, your chips and the weekly pot. */
+  /** The roulette's casino table on its play page: the wheel, the felt, your chips, the jackpot and the house's bank. */
   roulette: {
     placeBets: 'Machen Sie Ihr Spiel',
     noMoreBets: 'Nichts geht mehr',
     spinning: 'Das Rad dreht sich…',
-    last: 'Letzter Dreh',
     landed: 'Die Kugel ist auf {number} liegen geblieben',
-    closestWins:
-      'Nächstgelegener Einsatz: {number}. Der höchste Einsatz darauf erhält {prize} | Nächstgelegener Einsatz: {number}. {n} Höchsteinsätze erhalten je {prize}',
-    weeklyWon: 'Davon {amount} aus dem Wochenpot',
+    /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
     paid: 'Deinen Chips gutgeschrieben.',
     paying: 'Wird deinen Chips gutgeschrieben, sobald die Runde abgewickelt ist.',
+    /** Under the wheel after a spin you had no bets on, and on the round's page. */
+    paidOut: 'Das Haus hat {amount} an die gewinnenden Einsätze ausgezahlt.',
+    nobody: 'Kein Einsatz hat bei dieser Drehung gewonnen.',
+    /** Under the wheel, after a spin you had bets on and did not win. */
+    lost: 'Diesmal nicht.',
     table: 'Roulettetisch, Zahlen 0 bis {max}',
-    free: '{number}, keine Einsätze',
-    taken: '{number}, höchster Einsatz {stake} von {who}',
-    mine: '{number}, du führst mit {stake}',
-    tied: '{number}, du teilst dir die Führung mit {stake}',
-    outbid: '{number}, du liegst mit {mine} hinter {stake}',
-    selected: '{number}, {stake} zum Setzen',
+    /** A number or an outside bet on the felt, read out: its odds, then what you placed and what it wins you. */
+    number: '{number}, zahlt {odds}',
+    area: '{label}, zahlt {odds}',
+    selected: '{stake} zum Setzen',
+    yourWin: 'du gewinnst {amount}',
+    /** Over the felt: what a single number pays. */
+    straight: 'Eine Zahl zahlt',
     tapHint: 'Wähle einen Chip und tippe dann auf den Tisch.',
-    hint: 'Wähle einen Chip und tippe dann auf Zahlen, einen Abschnitt oder eine Farbe: Jedes Tippen legt den Chip auf jede abgedeckte Zahl. Die Zahl mit einem Einsatz, die der Kugel rund um das Rad am nächsten liegt, gewinnt. Auf ihr erhält der höchste Einsatz den Gewinn, und gleich hohe Höchsteinsätze teilen ihn sich.',
+    hint: 'Wähle einen Chip und tippe dann auf Zahlen, einen Abschnitt oder eine Farbe: Jedes Tippen setzt den Chip einmal auf alle abgedeckten Zahlen. Bleibt die Kugel auf einer davon liegen, zahlt das Haus den Einsatz mal 100 geteilt durch die Anzahl der abgedeckten Zahlen, abzüglich seines Hausvorteils von {edge}.',
+    /** The dock: the chips about to be placed, the most they can win, and the fine print. */
+    slip: '{amount} zum Setzen',
+    upTo: 'Gewinnt bis zu',
+    fine: 'Ein Einsatz zahlt seine faire Quote abzüglich des Hausvorteils von {edge}, und {jackpot} davon fließt in den Jackpot. Bonuschips gewinnen Bonuschips.',
+    /** Hovering a bet on the felt: what the chip in hand would win there. */
+    preview: 'Mit {stake} hier gewinnst du {amount}',
     place: '{price} setzen',
     minimum: 'Mindesteinsatz: {price}',
     tooMany: 'Zu viele verschiedene Beträge: Nutze weniger Chipgrößen',
@@ -656,35 +666,32 @@ const de: Dict = {
     placed: 'Einsatz platziert: {amount}.',
     clear: 'Leeren',
     undo: 'Rückgängig',
-    lost: 'Nächstgelegener Einsatz: {number}, nicht deiner. Deine Chance lag bei {chance}.',
-    takes: 'Nächstgelegener Einsatz: {number}. {who} erhält {prize}',
     repeat: 'Letzten Einsatz wiederholen',
     double: 'Verdoppeln',
-    best: 'Bester Platz',
-    bestHint:
-      'Setzt deinen Chip dorthin, wo er gerade den größten Teil des Rads gewinnt; spätere Einsätze können das ändern.',
-    preview: '{number}: {chance} Chance',
-    territory:
-      'Jede Zahl ist in der Farbe des Einsatzes getönt, der gewinnt, wenn die Kugel dort liegen bleibt: Gold für deinen, Elfenbein für den eines anderen Spielers.',
-    watch: 'Drehung ansehen',
+    neighbours: 'Nachbarn',
+    neighboursHint:
+      'Nachbarn: Jede Zahl, die du antippst, bekommt auch einen Chip auf ihre zwei Nachbarn zu jeder Seite des Rads, fünf Chips insgesamt.',
     chips: 'Chip',
     chip: 'Chip zu {amount}',
     custom: 'Anderer Betrag (Chips)',
-    leading: 'In Führung',
-    sharing: 'Geteilte Führung',
-    behind: 'Im Rückstand',
     noBets: 'Noch keine Einsätze in dieser Minute. Sei der Erste.',
     connect: 'Verbinde eine Wallet, um zu spielen. Deine Einsätze erscheinen hier.',
     yourNone: 'Deine Einsätze dieser Runde erscheinen hier, Zahl für Zahl.',
+    /** In your bets: what a number wins you if the ball stops on it. */
+    wins: 'Gewinnt',
     numbers: '{n} Zahl | {n} Zahlen',
     outside: 'Außenwetten',
     red: 'Rot',
     black: 'Schwarz',
     even: 'Gerade',
     odd: 'Ungerade',
+    /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
     recent: 'Letzte Drehungen',
+    hot: 'Heiß',
+    cold: '{n} Zahlen in der letzten Drehung nicht gesehen | {n} Zahlen in den letzten {spins} Drehungen nicht gesehen',
+    /** On the roulette's share card (`bun run og`). */
     everyMinute: 'Jede Minute',
-    /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
       tab: 'Drehungen',
       title: 'Die Drehungen in Zahlen',
@@ -696,14 +703,24 @@ const de: Dict = {
       at: '{round}, Zahl {number}',
       fair: 'Jede Drehung wird für sich gezogen: Die vorigen ändern nichts an der nächsten.',
     },
-    weekly: {
-      title: 'Wochenpot',
-      grows:
-        'Die Hälfte jeder Runde, abzüglich der Hausgebühr, fließt hinein. Eine Ziehung am Samstag oder Sonntag (UTC) zahlt 90 % davon aus.',
-      opens: 'Das Wochenende beginnt in',
-      live: 'Diese Runde: Chance von 1 zu {n}, zusätzlich {prize} auszuzahlen',
-      sure: 'Die letzte Runde des Wochenendes: Ihre Gewinner erhalten zusätzlich {prize}',
-      split: '90 % an die Gewinner dieser Runde · 10 % bleiben für die nächste Woche',
+    /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    jackpot: {
+      title: 'Jackpot',
+      rules:
+        '{feed} jedes Einsatzes fließt hinein. Eine Drehung, die einen Gewinn auszahlt, hat eine Chance von 1 zu {odds}, ihn zu treffen: Die gewinnenden Einsätze dieser Drehung teilen sich {share} davon, im Verhältnis zu ihren Gewinnen, und der Rest bleibt.',
+      odds: 'Chance von 1 zu {odds} bei jeder gewinnenden Drehung, {prize} auszuzahlen',
+      won: 'Davon {amount} aus dem Jackpot',
+      hit: 'Jackpot! Die gewinnenden Einsätze haben sich {amount} geteilt.',
+    },
+    /** The house's bank, which takes the bets and pays the wins. */
+    bank: {
+      title: 'Bank des Hauses',
+      rules:
+        'Das Haus zahlt jeden gewinnenden Einsatz aus seiner Bank, on-chain gezählt. Es schuldet nie mehr als ein Zehntel seiner Chips auf einmal: Ein Einsatz, der darüber hinausginge, wird abgelehnt.',
+      room: 'Kann noch {amount} decken',
+      closed: 'Die Bank ist noch nicht geöffnet',
+      bets: 'Diese Minute: {amount} gesetzt',
+      short: 'Die Bank kann diesen Einsatz nicht decken: Setze weniger',
     },
   },
 
@@ -1453,8 +1470,8 @@ const de: Dict = {
     randomness: 'Zufallswert',
     winning: 'Gewinnerticket',
     winningFormula: 'erste 8 Bytes als u64 mod {count} = {drawn}; das nächstgelegene Ticket hält {number}',
-    winningFormulaRoulette:
-      'erste 8 Bytes als u64 mod {count} = {drawn}; die nächstgelegene Zahl mit einem Einsatz ist {number}',
+    winningFormulaRoulette: 'erste 8 Bytes als u64 mod {count} = {drawn}; die Kugel ist auf {number} liegen geblieben',
+    ball: 'Die Kugel landete auf',
     guessFormula:
       'erste 8 Bytes als u64 mod {left} (noch nicht probierte Zahlen) = {r}, unter {batch} (Tipps in der Prüfung): Kauf #{index} hat die Zahl gefunden',
     ok: 'Die Ziehung stimmt.',
@@ -1682,8 +1699,8 @@ const de: Dict = {
           'Ein Ticket ist eine Zahl, von 0 bis zur höchsten Zahl, die in der Konfiguration des Programms festgelegt ist, oder beim Roulette von 0 bis 99. Jede Zahl kann pro Runde nur von einem Ticket belegt werden.',
         price:
           'Jedes Spiel hat seinen eigenen Ticketpreis und seine eigene Hausgebühr. Sie werden beim Öffnen einer Runde zusammen mit der höchsten Zahl übernommen und bleiben für diese Runde fest. Die Gebühr kann nie mehr als 20 % des Pots betragen. Beim Kauf zahlst du nie mehr als den Preis, der dir angezeigt wurde.',
-        pot: 'Der Preis jedes Tickets fließt in den Pot der Runde und wird in Chips im eigenen Konto der Runde auf Solana gezählt. In den Lotterien wird eine Zufallszahl von 0 bis zur höchsten Zahl gezogen, und das Ticket, das ihr am nächsten liegt, gewinnt; bei Gleichstand gewinnt die niedrigere Zahl. Beim Roulette setzen die Spieler die Beträge ihrer Wahl auf die Zahlen 0 bis 99, und mehrere Spieler können auf dieselbe Zahl setzen; es wird eine Zufallszahl von 0 bis 99 gezogen, und die Zahl mit einem Einsatz, die ihr auf dem Rad am nächsten liegt, gewinnt, wobei die 99 neben der 0 liegt; bei Gleichstand gewinnt die Zahl vor der gezogenen. Auf der Gewinnzahl gewinnt der höchste Einsatz, und gleich hohe Höchsteinsätze teilen sich den Gewinn zu gleichen Teilen. Bei „Errate die Zahl“ werden neue Tipps in Stapeln geprüft: Ein Stapel enthält die Zahl mit einer Chance von seinen Tipps geteilt durch die noch nicht probierten Zahlen, dieselbe Chance wie für eine Zahl, die beim Öffnen der Runde versteckt wurde.',
-        draw: 'Sobald eine Lotterierunde beendet ist oder neue Tipps auf eine Prüfung warten, können alle die Runde schließen, ziehen und auszahlen. Der Besitzer des Gewinnertickets erhält 80 % des Pots, das Haus behält seine Gebühr, und der Rest bleibt im Programm für die nächste gezogene Runde des Spiels. Beim Roulette erhalten die Gewinner 50 % der Einsätze der Runde, das Haus behält seine Gebühr, und der Rest geht in den Wochenpot des Roulettes, den das Programm verwahrt. An Samstagen und Sonntagen (UTC) trifft jede Roulette-Ziehung den Wochenpot mit einer Chance von eins zur Zahl der Minuten, die vom Wochenende noch bleiben, die Minute dieser Runde eingeschlossen; die Gewinner einer Runde, die ihn trifft, erhalten zusätzlich 90 % des Wochenpots, und 10 % bleiben darin.',
+        pot: 'Der Preis jedes Tickets fließt in den Pot der Runde und wird in Chips im eigenen Konto der Runde auf Solana gezählt. In den Lotterien wird eine Zufallszahl von 0 bis zur höchsten Zahl gezogen, und das Ticket, das ihr am nächsten liegt, gewinnt; bei Gleichstand gewinnt die niedrigere Zahl. Beim Roulette setzen die Spieler gegen die Bank des Betreibers die Beträge ihrer Wahl auf die Zahlen 0 bis 99; es wird eine Zufallszahl von 0 bis 99 gezogen, und jeder Einsatz, der sie abdeckt, gewinnt seinen Einsatz mal 100 geteilt durch die Anzahl der Zahlen, die er abdeckt, abzüglich des im Konto des Spiels festgelegten Hausvorteils, abgerundet. Die Bank nimmt keinen Einsatz an, durch den das, was sie schulden könnte, ein Zehntel ihrer Chips übersteigen würde. 1 % jedes Einsatzes geht in den Jackpot des Roulettes. Bei „Errate die Zahl“ werden neue Tipps in Stapeln geprüft: Ein Stapel enthält die Zahl mit einer Chance von seinen Tipps geteilt durch die noch nicht probierten Zahlen, dieselbe Chance wie für eine Zahl, die beim Öffnen der Runde versteckt wurde.',
+        draw: 'Sobald eine Lotterierunde beendet ist oder neue Tipps auf eine Prüfung warten, können alle die Runde schließen, ziehen und auszahlen. Der Besitzer des Gewinnertickets erhält 80 % des Pots, das Haus behält seine Gebühr, und der Rest bleibt im Programm für die nächste gezogene Runde des Spiels. Beim Roulette zahlt die Bank jedem gewinnenden Einsatz seinen Gewinn aus, mit demselben Anteil an Bonuschips wie sein Einsatz, und behält die verlorenen Einsätze. Eine Roulette-Ziehung, die einen Gewinn auszahlt, trifft den Jackpot mit einer Chance von eins zu 1.440; die gewinnenden Einsätze einer Ziehung, die ihn trifft, teilen sich 90 % des Jackpots im Verhältnis zu ihren Gewinnen, und 10 % bleiben darin.',
         rent: 'Die Kasse bekommt die Rent der Konten der Spiele zurück, wenn sie geschlossen werden: bei Tickets und Einsätzen, sobald ihre Runde ausgezahlt ist, bei einer Roulette-Runde eine Stunde nach ihrem Ende. Das Konto einer Lotterierunde bleibt dauerhaft auf Solana, als öffentlicher Nachweis der Runde.',
         queens:
           'Queens wird zwischen zwei Spielern gespielt, nicht in Runden. Beide setzen denselben Einsatz in Chips, den das eigene Konto der Partie auf Solana hält. Das Programm teilt jedem Spieler einen König, eine bis drei Damen und einen Joker aus einem Blockhash aus, den niemand kennt, wenn der zweite Spieler beitritt, prüft jeden Zug und beide Uhren und zahlt aus: Der Gewinner erhält beide Einsätze abzüglich der Hausgebühr, und bei Remis geht jeder Einsatz ohne Gebühr zurück. Ein Spieler, dessen Uhr abläuft, verliert, es sei denn, der andere Spieler hat keine Dame, keinen Turm und keinen Bauern mehr; dann ist es remis. Eine Partie, der niemand beigetreten ist, gibt ihren Einsatz an den Spieler zurück, der sie eröffnet hat.',
@@ -1705,7 +1722,7 @@ const de: Dict = {
           'neue Runden und den Verkauf von Truhen pausieren und fortsetzen kann. Eine Pause verhindert, dass neue Runden beginnen und Truhen verkauft werden: Eine Runde, die bereits läuft, verkauft weiter bis zu ihrem Ende, jede Runde kann weiterhin gezogen und ausgezahlt werden, und Chips können weiterhin zurückverkauft werden;',
         other: 'die Treasury, die höchste Zahl und die Authority selbst ändern kann.',
         cannot:
-          'Der Code des Programms erlaubt es weder der Authority noch sonst jemandem, Chips aus dem Pot einer Runde zu nehmen oder sie jemand anderem gutzuschreiben als ihren Gewinnern, der Hausgebühr und der nächsten Runde oder dem Wochenpot des Spiels, mehr als die Gebühr zu nehmen, die Chips eines Spielers zu bewegen oder einem Käufer mehr als den ihm angezeigten Preis zu berechnen.',
+          'Der Code des Programms erlaubt es weder der Authority noch sonst jemandem, Chips aus dem Pot einer Runde zu nehmen oder sie jemand anderem gutzuschreiben als ihren Gewinnern, der Hausgebühr, der Bank des Hauses und der nächsten Runde oder dem Jackpot des Spiels, mehr als die Gebühr zu nehmen, die Chips eines Spielers zu bewegen oder einem Käufer mehr als den ihm angezeigten Preis zu berechnen.',
         upgrade:
           'Das Programm ist upgradebar: Wer seine Upgrade-Authority hält, könnte anderen Code deployen, du vertraust dieser Person also, bis das Programm unveränderlich gemacht oder an eine Multisig übergeben wird. Der Quellcode jeder Version ist öffentlich, und ein deploytes Programm kann damit abgeglichen werden, wie es der Abschnitt „Verifiable builds“ im README erklärt.',
 
@@ -1930,10 +1947,10 @@ const de: Dict = {
       },
       odds: {
         title: 'Kenne die Chancen',
-        same: 'In den Lotterien gewinnt das Ticket, das einer Zufallszahl am nächsten liegt: Deine Chance ist der Anteil des Zahlenbereichs, der näher an deinen Zahlen liegt als an denen aller anderen. Beim Roulette gewinnt der höchste Einsatz auf der Zahl, die einer Zufallszahl am nächsten liegt: Deine Chance ist der Anteil des Rads, der den Zahlen am nächsten liegt, auf denen dein Einsatz der höchste ist, und ein höherer Einsatz eines anderen Spielers nimmt dir eine Zahl ab. Bei „Errate die Zahl“ findet jede Prüfung die Zahl mit einer Chance von neuen Tipps geteilt durch die noch nicht probierten Zahlen.',
+        same: 'In den Lotterien gewinnt das Ticket, das einer Zufallszahl am nächsten liegt: Deine Chance ist der Anteil des Zahlenbereichs, der näher an deinen Zahlen liegt als an denen aller anderen. Beim Roulette gewinnt ein Einsatz, der n der 100 Zahlen abdeckt, mit einer Chance von n zu 100. Bei „Errate die Zahl“ findet jede Prüfung die Zahl mit einer Chance von neuen Tipps geteilt durch die noch nicht probierten Zahlen.',
         label:
           'Keine Zahl bringt mehr Glück als eine andere: Die gezogene Zahl ist mit gleicher Wahrscheinlichkeit jede Zahl im Bereich.',
-        fee: 'Der Gewinner erhält 80 % des Pots. Die Hausgebühr, die das Programm auf 20 % begrenzt, geht vom Rest ab, und was übrig bleibt, geht an die nächste Runde des Spiels. Beim Roulette erhalten die Gewinner 50 % der Einsätze einer Runde, und was die Gebühr von der anderen Hälfte übrig lässt, geht in den Wochenpot, der an die Gewinner einer Runde am Wochenende ausgezahlt wird. Über alle Spieler betrachtet zahlen Tickets und Einsätze also das für sie ausgegebene Geld abzüglich dieser Gebühr zurück: Im Durchschnitt bringt ein Ticket oder ein Einsatz weniger ein, als dafür ausgegeben wurde.',
+        fee: 'Der Gewinner erhält 80 % des Pots. Die Hausgebühr, die das Programm auf 20 % begrenzt, geht vom Rest ab, und was übrig bleibt, geht an die nächste Runde des Spiels. Beim Roulette zahlt ein Einsatz seine faire Quote abzüglich des Hausvorteils, und 1 % davon fließt in den Jackpot. Über alle Spieler betrachtet zahlen Tickets und Einsätze also das für sie ausgegebene Geld abzüglich dieser Gebühr oder dieses Hausvorteils zurück: Im Durchschnitt bringt ein Ticket oder ein Einsatz weniger ein, als dafür ausgegeben wurde.',
         nothing: 'Nichts auf der Website ändert diese Chancen.',
       },
       final: {

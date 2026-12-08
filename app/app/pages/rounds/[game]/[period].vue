@@ -3,7 +3,6 @@ import { type Account, fetchEncodedAccount } from '@solana/kit';
 import {
   type Board,
   closestNumber,
-  closestStaked,
   computeRandomness,
   countryFromBytes,
   decodeRound,
@@ -52,7 +51,7 @@ const round = shallowRef<Account<Round> | null>(null);
 /** A lottery round's sorted numbers, stored after its fields. */
 const numbers = shallowRef<number[]>([]);
 const tickets = shallowRef<Account<Ticket>[]>([]);
-/** A roulette round's board: the top stake on each number. */
+/** A roulette round's board: what its bets win on each number, and the jackpot it paid. */
 const board = shallowRef<Board | null>(null);
 const loading = ref(true);
 /** Why the round could not be read: shown instead of "nobody bought", which would not be true. */
@@ -115,11 +114,8 @@ async function verify() {
   const same = hex(randomness) === hex(r.randomness);
   if (isLottery(r.kind)) {
     const drawnAgain = drawnNumber(randomness, r.maxNumber);
-    // The roulette's winner is the closest number with a stake on its board.
-    const number =
-      r.kind === GameKind.Roulette
-        ? board.value && closestStaked(board.value.top, drawnAgain)
-        : closestNumber(numbers.value, drawnAgain);
+    // The roulette's ball stops on the drawn number; a lottery's closest ticket wins.
+    const number = r.kind === GameKind.Roulette ? drawnAgain : closestNumber(numbers.value, drawnAgain);
     check.value = {
       randomness: hex(randomness),
       number,
@@ -216,7 +212,22 @@ const facts = computed(() => {
                 {{ t('round.usd', { usd: formatChipsUsd(round.data.pot, intl) }) }}
               </p>
             </div>
-            <div v-if="round.data.status === RoundStatus.Settled">
+            <!-- The roulette pays every bet on its number, from the bank: where the ball stopped and what it paid. -->
+            <div v-if="round.data.status === RoundStatus.Settled && kind === GameKind.Roulette">
+              <p class="kicker">{{ t('round.ball') }}</p>
+              <p class="readout mt-1 font-mono text-2xl">{{ formatNumber(round.data.drawnNumber) }}</p>
+              <p class="text-sm text-muted">
+                {{
+                  round.data.payout > 0n
+                    ? t('roulette.paidOut', { amount: chipsText(round.data.payout) })
+                    : t('roulette.nobody')
+                }}
+              </p>
+              <p v-if="board && board.jackpot > 0n" class="text-sm text-secondary">
+                {{ t('roulette.jackpot.hit', { amount: chipsText(board.jackpot) }) }}
+              </p>
+            </div>
+            <div v-else-if="round.data.status === RoundStatus.Settled">
               <p class="kicker">{{ t('round.winner') }}</p>
               <p class="readout mt-1 font-mono text-2xl">
                 {{ flagEmoji(countryFromBytes(round.data.winnerCountry)) }} {{ formatNumber(round.data.winningNumber) }}

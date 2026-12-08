@@ -3,14 +3,13 @@ import { countryFromBytes, flagEmoji } from '@solucky/client';
 
 /**
  * Beside the roulette's table, in two tabs: the bets of the round on sale
- * (the connected wallet's stakes, number by number, each with where it
- * stands: leading its number, sharing the lead or behind; then every
+ * (the connected wallet's numbers, each with what it wins there, then every
  * player's bet as it lands), and the past spins in numbers.
  */
 const { t } = useI18n();
 const { named } = useWho();
 const intl = useIntlLocale();
-const { board, bets, myStakes, myChance, loading } = useLottery();
+const { bets, myWins, myChance, loading } = useLottery();
 const { address, connected } = useWallet();
 const { explorer } = useSolana();
 
@@ -20,30 +19,24 @@ const tabs = computed(() => [
   { label: t('roulette.stats.tab'), value: 'spins' },
 ]);
 
-/** Your stakes, the highest first. */
+/** The numbers your bets win on, the biggest win first. */
 const stakes = computed(() =>
-  myStakes.value
-    .map((stake, n) => {
-      const top = board.value.top[n] ?? 0n;
-      const state = stake < top ? 'behind' : (board.value.ties[n] ?? 0) > 1 ? 'sharing' : 'leading';
-      return { n, stake, state } as const;
-    })
-    .filter(({ stake }) => stake > 0n)
-    .sort((a, b) => (a.stake === b.stake ? a.n - b.n : a.stake > b.stake ? -1 : 1)),
+  myWins.value
+    .map((win, n) => ({ n, win }))
+    .filter(({ win }) => win > 0n)
+    .sort((a, b) => (a.win === b.win ? a.n - b.n : a.win > b.win ? -1 : 1)),
 );
-const TONE = { leading: 'text-success', sharing: 'text-info', behind: 'text-warning' } as const;
 
 /** Every bet of the round, the biggest first. */
 const rows = computed(() =>
   bets.value
     .map(({ address: key, data }) => {
-      const placed = data.stakes.filter((stake) => stake > 0n);
       return {
         key,
         owner: data.owner,
         cc: countryFromBytes(data.country),
-        numbers: placed.length,
-        total: placed.reduce((a, b) => a + b, 0n),
+        numbers: data.wins.filter((win) => win > 0n).length,
+        total: data.staked,
       };
     })
     .sort((a, b) => (a.total === b.total ? 0 : a.total > b.total ? -1 : 1)),
@@ -74,10 +67,10 @@ const rows = computed(() =>
             class="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-3 py-1.5 shadow-(--neu-xs)"
           >
             <span class="font-mono text-highlighted tabular-nums" dir="ltr">{{ formatNumber(row.n) }}</span>
-            <span class="font-mono text-toned tabular-nums" dir="ltr"
-              ><ChipsGlyph class="me-0.5" />{{ formatNumber(row.stake) }}</span
+            <span class="kicker text-[0.6rem]">{{ t('roulette.wins') }}</span>
+            <span class="font-mono text-secondary tabular-nums" dir="ltr"
+              ><ChipsGlyph class="me-0.5" />{{ formatNumber(row.win) }}</span
             >
-            <span class="kicker text-[0.6rem]" :class="TONE[row.state]">{{ t(`roulette.${row.state}`) }}</span>
           </li>
         </ul>
         <p v-else class="mt-4 text-sm text-pretty text-muted">

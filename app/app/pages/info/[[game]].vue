@@ -25,7 +25,7 @@ const name = computed(() => t(`games.${slug.value}.name`));
 
 // The on-chain config decides the range. The server renders the env's copy of
 // it; the browser switches to the config's once it loads.
-const { maxNumber, config: chain } = useLottery();
+const { maxNumber, config: chain, feeBps } = useLottery();
 const max = computed(() => formatNumber(maxNumber.value));
 // The lotteries' and Guess's range, whichever game the page is about (the roulette's wheel is its own).
 const lotteryMax = computed(() => chain.value?.data.maxNumber ?? Number(config.maxNumber));
@@ -37,9 +37,9 @@ useSeoMeta({ title, ogTitle: title, description: lead, ogDescription: lead });
 // The winner's share of a pot (`prizeFor`), and the rest: the fee and the carry-over.
 const intl = useIntlLocale();
 const percent = computed(() => new Intl.NumberFormat(intl.value, { style: 'percent' }));
-// The roulette pays its winners half of a round's bets; the rest, less the fee, goes to its weekly pot.
+// The roulette pays every bet its fair odds less the house's edge (the game's fee, 2% until the game has loaded).
 const roulette = computed(() => slug.value === 'roulette');
-const winnerShare = computed(() => (roulette.value ? 0.5 : 0.8));
+const winnerShare = computed(() => (roulette.value ? 1 - (feeBps.value || 200) / 10_000 : 0.8));
 const share = computed(() => percent.value.format(winnerShare.value));
 const rest = computed(() => percent.value.format(1 - winnerShare.value));
 
@@ -255,8 +255,9 @@ useHead(() => ({
             </p>
             <div class="gauge mt-6 h-3" :style="{ '--p': winnerShare }" aria-hidden="true"><i /></div>
             <p class="kicker mt-3 flex justify-between gap-4 text-[0.6rem]">
-              <span>{{ t('home.split.winner') }}</span>
-              <span>{{ t('home.split.fee') }} · {{ t('home.split.carry') }}</span>
+              <span>{{ t(roulette ? 'home.split.back' : 'home.split.winner') }}</span>
+              <span v-if="roulette">{{ t('home.split.edge') }}</span>
+              <span v-else>{{ t('home.split.fee') }} · {{ t('home.split.carry') }}</span>
             </p>
           </div>
         </div>
