@@ -142,7 +142,11 @@ const flatStacks = (stacks: ChipView['stacks']) =>
               <!-- Your chips. -->
               <div class="pane p-5 sm:p-6">
                 <p class="kicker">{{ t('cashier.yours') }}</p>
-                <div data-chip-view="balance" class="mt-2 h-44 sm:h-56">
+                <div
+                  data-chip-view="balance"
+                  class="mt-2 h-44 sm:h-56"
+                  :class="!flat && balance > 0n && 'cursor-pointer'"
+                >
                   <div v-if="flat" class="flex h-full items-end justify-center gap-3 pb-4">
                     <span
                       v-for="stack in flatStacks(views[0]!.stacks)"

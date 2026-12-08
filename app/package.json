@@ -21,8 +21,8 @@
     "deploy:devnet": "NITRO_PRESET=cloudflare_durable nuxt build && wrangler deploy --env devnet"
   },
   "dependencies": {
-    "@iconify-json/lucide": "1.2.161",
-    "@iconify-json/simple-icons": "1.2.104",
+    "@iconify-json/lucide": "1.2.164",
+    "@iconify-json/simple-icons": "1.2.105",
     "@nuxt/ui": "4.13.1",
     "@nuxtjs/i18n": "10.6.0",
     "@solana/kit": "8.6.0",
@@ -31,10 +31,10 @@
     "@solana/kit-plugin-wallet": "0.23.0",
     "@solana/sysvars": "8.6.0",
     "@solucky/client": "workspace:*",
-    "nuxt": "4.7.0",
+    "nuxt": "4.7.1",
     "tailwindcss": "4.3.5",
     "three": "0.187.0",
-    "vue": "3.5.46"
+    "vue": "3.5.47"
   },
   "devDependencies": {
     "@intlify/message-compiler": "11.4.23",
