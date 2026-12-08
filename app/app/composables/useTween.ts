@@ -15,7 +15,8 @@ export function useTween(source: () => number, duration = 1_200) {
     const from = value.value;
     const start = performance.now();
     const step = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
+      // A frame's timestamp can precede `start`: below 0 the ease would overshoot backwards.
+      const t = Math.min(1, Math.max(0, (now - start) / duration));
       value.value = from + (to - from) * (1 - (1 - t) ** 4);
       if (t < 1) frame = requestAnimationFrame(step);
     };
