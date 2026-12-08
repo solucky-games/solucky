@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
 use crate::{
-    constants::{DRAW_DELAY_SLOTS, ROUND_SEED, SLOT_HASHES_ID},
+    constants::{DRAW_DELAY_SLOTS, ROULETTE, ROUND_SEED, SLOT_HASHES_ID},
     error::SoluckyError,
     events::RoundClosed,
     state::{Round, RoundStatus},
@@ -33,9 +33,10 @@ pub fn handle_close_round(ctx: Context<CloseRound>) -> Result<()> {
     }
 
     match round.status {
+        // A roulette round with no bets still spins (`open_round`).
         RoundStatus::Open => {
             require!(
-                round.ticket_count > round.checked,
+                round.kind == ROULETTE || round.ticket_count > round.checked,
                 SoluckyError::NothingToCheck
             );
             round.sealed_count = round.ticket_count;

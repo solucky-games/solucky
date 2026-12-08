@@ -912,6 +912,22 @@ impl Env {
         self.fetch(&bank_pda())
     }
 
+    /// The crank opens the roulette's round for `period` before any bet.
+    fn open_round(&mut self, period: u32) -> TxResult {
+        let cranker = self.cranker.pubkey();
+        self.crank(ix(
+            instruction::OpenRound { period },
+            accounts::OpenRound {
+                payer: cranker,
+                cashier: cashier_pda(),
+                config: config_pda(),
+                game: game_pda(ROULETTE),
+                round: round_pda(ROULETTE, period),
+                system_program: system_program::ID,
+            },
+        ))
+    }
+
     fn board(&self, period: u32) -> Board<Vec<u8>> {
         let account = self.svm.get_account(&round_pda(ROULETTE, period)).unwrap();
         Board(account.data[8 + Round::INIT_SPACE..].to_vec())
@@ -2794,6 +2810,93 @@ fn only_settled_roulette_rounds_are_pruned() {
     assert_eq!(
         env.cashier_balance(),
         cashier + env.min_rent(8 + Bet::INIT_SPACE)
+    );
+}
+
+#[test]
+fn every_minute_spins_even_when_nobody_bets() {
+    let mut env = Env::new();
+    let round_rent = env.min_rent(8 + Round::INIT_SPACE + BOARD_LEN);
+    let minute = env.minute();
+    // Only the minute on sale opens.
+    assert_error(env.open_round(minute + 1), SoluckyError::WrongRound);
+    assert_error(env.open_round(minute - 1), SoluckyError::WrongRound);
+    // Nor a new one while the games are paused.
+    env.pause(true);
+    assert_error(env.open_round(minute), SoluckyError::Paused);
+    env.pause(false);
+
+    // The crank opens it and only spends network fees: the cashier pays its
+    // rent, board included.
+    let cranker = env.cranker.pubkey();
+    let (before, cashier) = (env.balance(&cranker), env.cashier_balance());
+    assert_ok(env.open_round(minute));
+    assert_eq!(env.balance(&cranker), before - TX_FEE);
+    assert_eq!(cashier - env.cashier_balance(), round_rent);
+    assert_eq!(env.balance(&round_pda(ROULETTE, minute)), round_rent);
+    let round = env.round(ROULETTE, minute);
+    assert!(round.status == RoundStatus::Open);
+    assert_eq!((round.ticket_count, round.pot), (0, 0));
+    // Opening it again changes nothing.
+    let cashier = env.cashier_balance();
+    assert_ok(env.open_round(minute));
+    assert_eq!(env.cashier_balance(), cashier);
+
+    // Nobody bets: the ball stops all the same, nothing is paid, the jackpot
+    // stays, and the round is settled at its draw.
+    let carry = env.game(ROULETTE).carry;
+    env.end_of(ROULETTE, minute);
+    assert_ok(env.close(ROULETTE, minute));
+    assert_ok(env.draw_where(ROULETTE, minute, |_| true));
+    let round = env.round(ROULETTE, minute);
+    assert!(round.status == RoundStatus::Settled);
+    assert_eq!(
+        (round.payout, round.winning_number),
+        (0, round.drawn_number)
+    );
+    assert!(round.drawn_number < 100);
+    assert_eq!(env.game(ROULETTE).carry, carry);
+    assert_eq!(env.bank().held, 0);
+
+    // An hour after it ends, its rent goes back to the cashier.
+    env.set_time(i64::from(minute + 1) * MINUTE_SECONDS + PRUNE_DELAY_SECONDS);
+    let cashier = env.cashier_balance();
+    assert_ok(env.prune(ROULETTE, minute));
+    assert_eq!(env.cashier_balance(), cashier + round_rent);
+    env.assert_balanced(ROULETTE);
+}
+
+#[test]
+fn bets_join_the_round_the_crank_opened_and_the_crank_leaves_a_bet_s_round_alone() {
+    let mut env = Env::new();
+    let alice = env.player();
+    let bet_rent = env.min_rent(8 + Bet::INIT_SPACE);
+    let minute = env.minute();
+    assert_ok(env.open_round(minute));
+    // The round is paid for: a bet only costs the cashier its own rent.
+    let (before, cashier) = (env.balance(&alice.pubkey()), env.cashier_balance());
+    assert_ok(env.stake(&alice, minute, 7, PRICE));
+    assert_eq!(env.balance(&alice.pubkey()), before - TX_FEE);
+    assert_eq!(cashier - env.cashier_balance(), bet_rent);
+    let round = env.round(ROULETTE, minute);
+    assert_eq!((round.ticket_count, round.pot), (1, PRICE));
+    // The ball stops on 7.
+    assert_eq!(
+        env.settle_roulette(minute, |x| x % 100 == 7),
+        [alice.pubkey()]
+    );
+
+    // A bet opened the next minute first: the crank's open leaves it as it is.
+    let next = env.minute();
+    assert_ok(env.stake(&alice, next, 8, PRICE));
+    let (round, cashier) = (env.round(ROULETTE, next), env.cashier_balance());
+    assert_ok(env.open_round(next));
+    assert_eq!(env.round(ROULETTE, next).entropy, round.entropy);
+    assert_eq!(env.round(ROULETTE, next).pot, PRICE);
+    assert_eq!(env.cashier_balance(), cashier);
+    assert_eq!(
+        env.board(next).owed(8),
+        odds_win(PRICE, 1, FEE_BPS).unwrap()
     );
 }
 

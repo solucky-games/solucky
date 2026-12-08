@@ -17,6 +17,7 @@ import {
   SOLANA_ERROR__PROGRAM_CLIENTS__UNRECOGNIZED_INSTRUCTION_TYPE,
   SolanaError,
   type Address,
+  type ClientWithPayer,
   type ClientWithRpc,
   type ClientWithTransactionPlanning,
   type ClientWithTransactionSending,
@@ -114,6 +115,7 @@ import {
   getOpenBlackjackTableInstructionAsync,
   getOpenMatchInstructionAsync,
   getOpenPokerTableInstructionAsync,
+  getOpenRoundInstructionAsync,
   getOpenTableInstructionAsync,
   getPlaceBetsInstructionAsync,
   getPlayMoveInstruction,
@@ -172,6 +174,7 @@ import {
   parseOpenBlackjackTableInstruction,
   parseOpenMatchInstruction,
   parseOpenPokerTableInstruction,
+  parseOpenRoundInstruction,
   parseOpenTableInstruction,
   parsePlaceBetsInstruction,
   parsePlayMoveInstruction,
@@ -230,6 +233,7 @@ import {
   type OpenBlackjackTableAsyncInput,
   type OpenMatchAsyncInput,
   type OpenPokerTableAsyncInput,
+  type OpenRoundAsyncInput,
   type OpenTableAsyncInput,
   type ParsedBuyChipsInstruction,
   type ParsedBuyPokerChipsInstruction,
@@ -266,6 +270,7 @@ import {
   type ParsedOpenBlackjackTableInstruction,
   type ParsedOpenMatchInstruction,
   type ParsedOpenPokerTableInstruction,
+  type ParsedOpenRoundInstruction,
   type ParsedOpenTableInstruction,
   type ParsedPlaceBetsInstruction,
   type ParsedPlayMoveInstruction,
@@ -887,6 +892,7 @@ export enum SoluckyInstruction {
   OpenBlackjackTable,
   OpenMatch,
   OpenPokerTable,
+  OpenRound,
   OpenTable,
   PlaceBets,
   PlayMove,
@@ -1234,6 +1240,15 @@ export function identifySoluckyInstruction(
   if (
     containsBytes(
       data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([66, 235, 123, 240, 8, 35, 185, 159])),
+      0,
+    )
+  ) {
+    return SoluckyInstruction.OpenRound;
+  }
+  if (
+    containsBytes(
+      data,
       fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([251, 98, 127, 54, 103, 12, 106, 246])),
       0,
     )
@@ -1480,6 +1495,7 @@ export type ParsedSoluckyInstruction<TProgram extends string = 'JCupk8SMKzCzApb7
   | ({ instructionType: SoluckyInstruction.OpenBlackjackTable } & ParsedOpenBlackjackTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.OpenMatch } & ParsedOpenMatchInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.OpenPokerTable } & ParsedOpenPokerTableInstruction<TProgram>)
+  | ({ instructionType: SoluckyInstruction.OpenRound } & ParsedOpenRoundInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.OpenTable } & ParsedOpenTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.PlaceBets } & ParsedPlaceBetsInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.PlayMove } & ParsedPlayMoveInstruction<TProgram>)
@@ -1663,6 +1679,10 @@ export function parseSoluckyInstruction<TProgram extends string>(
     case SoluckyInstruction.OpenPokerTable: {
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.OpenPokerTable, ...parseOpenPokerTableInstruction(instruction) };
+    }
+    case SoluckyInstruction.OpenRound: {
+      assertIsInstructionWithAccounts(instruction);
+      return { instructionType: SoluckyInstruction.OpenRound, ...parseOpenRoundInstruction(instruction) };
     }
     case SoluckyInstruction.OpenTable: {
       assertIsInstructionWithAccounts(instruction);
@@ -1940,6 +1960,10 @@ export type SoluckyPluginInstructions = {
     input: OpenPokerTableAsyncInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getOpenPokerTableInstructionAsync> & SelfPlanAndSendFunctions;
+  openRound: (
+    input: MakeOptional<OpenRoundAsyncInput, 'payer'>,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getOpenRoundInstructionAsync> & SelfPlanAndSendFunctions;
   openTable: (
     input: OpenTableAsyncInput,
     config?: { programAddress?: Address | HasAddress },
@@ -2052,6 +2076,7 @@ export type SoluckyPluginPdas = {
 };
 
 export type SoluckyPluginRequirements = ClientWithRpc<GetAccountInfoApi & GetMultipleAccountsApi> &
+  ClientWithPayer &
   ClientWithTransactionPlanning &
   ClientWithTransactionSending;
 
@@ -2321,6 +2346,14 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
+          openRound: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getOpenRoundInstructionAsync(
+                { ...input, payer: input.payer ?? client.payer },
+                { programAddress: instructionConfig?.programAddress ?? config.programAddress },
+              ),
+            ),
           openTable: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
@@ -2517,3 +2550,5 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
     });
   };
 }
+
+type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;

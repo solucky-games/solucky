@@ -41,6 +41,7 @@ export * from './offerDraw';
 export * from './openBlackjackTable';
 export * from './openMatch';
 export * from './openPokerTable';
+export * from './openRound';
 export * from './openTable';
 export * from './placeBets';
 export * from './playMove';
