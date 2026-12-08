@@ -5,6 +5,7 @@
  */
 import {
   closeTickets as closeSettledTickets,
+  openRoulette as open,
   pruneRounds as prune,
   settleRounds as settle,
   settleMatches as settleQueens,
@@ -24,6 +25,11 @@ export { isDue, needsWork } from '@solucky/client';
  */
 export function settleRounds(client: SoluckyClient): Promise<number> {
   return settle(client, { programAddress: PROGRAM_ADDRESS, log, onDraw: reportDraw });
+}
+
+/** Opens the roulette's round for the minute if nobody bet yet, so every minute spins. */
+export function openRoulette(client: SoluckyClient): Promise<number> {
+  return open(client, { programAddress: PROGRAM_ADDRESS, log });
 }
 
 /** Closes the tickets of the settled rounds; their rent goes back to the cashier. */
