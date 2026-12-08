@@ -2,9 +2,9 @@ use anchor_lang::{prelude::*, solana_program::program_memory::sol_memmove};
 
 use crate::{
     constants::{
-        BPS_DENOMINATOR, CHIPS_PER_USD, DAILY, DAY_SECONDS, HOURLY, HOUR_SECONDS, MINUTE_SECONDS,
-        NO_COUNTRY, POCKETS, PRICE_MAX_AGE_SECONDS, PRICE_MAX_CONF_BPS, PYTH_RECEIVER, ROULETTE,
-        ROULETTE_WINNER_SHARE_BPS, SELL_FEE_BPS, SOL_USD_FEED_ID, WEEKLY_SHARE_BPS,
+        BPS_DENOMINATOR, CHIPS_PER_USD, DAILY, DAY_SECONDS, HOURLY, HOUR_SECONDS,
+        JACKPOT_SHARE_BPS, MINUTE_SECONDS, NO_COUNTRY, POCKETS, PRICE_MAX_AGE_SECONDS,
+        PRICE_MAX_CONF_BPS, PYTH_RECEIVER, ROULETTE, SELL_FEE_BPS, SOL_USD_FEED_ID,
         WINNER_SHARE_BPS,
     },
     error::SoluckyError,
@@ -57,14 +57,24 @@ pub fn payout_for(pot: u64) -> u64 {
     share(pot, WINNER_SHARE_BPS)
 }
 
-/// The 50% of a roulette round's bets that its winners share, rounded down.
-pub fn roulette_payout_for(pot: u64) -> u64 {
-    share(pot, ROULETTE_WINNER_SHARE_BPS)
+/// What a roulette stake on `count` numbers wins if the ball stops on one
+/// of them: its fair odds, `POCKETS / count` times the stake, less the
+/// house's `edge_bps`, rounded down. A number pays 98 times the stake at a 2%
+/// edge, a colour of 50 numbers 1.96 times.
+pub fn odds_win(stake: u64, count: u32, edge_bps: u16) -> Result<u64> {
+    let win = u128::from(stake) * POCKETS as u128 * (BPS_DENOMINATOR - u128::from(edge_bps))
+        / (u128::from(count) * BPS_DENOMINATOR);
+    u64::try_from(win).map_err(|_| error!(SoluckyError::Overflow))
 }
 
-/// The 90% of the weekly pot a weekend draw pays when it hits, rounded down.
-pub fn weekly_for(carry: u64) -> u64 {
-    share(carry, WEEKLY_SHARE_BPS)
+/// The 90% of the roulette's jackpot a hit pays, rounded down.
+pub fn jackpot_for(carry: u64) -> u64 {
+    share(carry, JACKPOT_SHARE_BPS)
+}
+
+/// `amount` times `part / whole`, rounded down; `part <= whole`, `whole > 0`.
+pub fn pro_rata(amount: u64, part: u64, whole: u64) -> u64 {
+    (u128::from(amount) * u128::from(part) / u128::from(whole)) as u64
 }
 
 /// The bonus chips in `amount` taken from a pot of `total` chips, `bonus` of
@@ -210,95 +220,65 @@ impl SolPrice {
     }
 }
 
-const DAY_MINUTES: u32 = 1_440;
-
-/// Roulette rounds (minutes since the epoch) left in the weekend, this one
-/// included, or `None` from Monday to Friday (UTC). A weekend draw hits the
-/// weekly pot with one chance in this many, so every minute of the weekend
-/// is as likely and Sunday's last one is certain.
-pub fn weekend_minutes_left(period: u32) -> Option<u32> {
-    let minute = period % DAY_MINUTES;
-    // Day 0 was a Thursday; 0 is Sunday here.
-    match (period / DAY_MINUTES + 4) % 7 {
-        6 => Some(2 * DAY_MINUTES - minute),
-        0 => Some(DAY_MINUTES - minute),
-        _ => None,
-    }
-}
-
 /// Bytes of a roulette round's board, after the round's fields.
-pub const BOARD_LEN: usize = POCKETS * 12 + 16;
+pub const BOARD_LEN: usize = POCKETS * 8 + 32;
 
-/// A roulette round's board: for each number, the highest stake a player has
-/// on it (u64 LE) and how many players have exactly that (u32 LE); then,
-/// set by the draw, the winners, how many of them were paid, and the share
-/// of the weekly pot each one gets.
+/// A roulette round's board: what its bets win, all of them together, if
+/// the ball stops on each number (u64 LE); then the most that is on one
+/// number, the bank's worst case, held until the draw; what the winning
+/// bets were paid so far; and the jackpot the spin pays its winning bets, and
+/// the bonus chips in it.
 pub struct Board<T>(pub T);
 
 impl<T: AsRef<[u8]>> Board<T> {
-    fn u32_at(&self, at: usize) -> u32 {
-        u32::from_le_bytes(self.0.as_ref()[at..at + 4].try_into().unwrap())
-    }
-
     fn u64_at(&self, at: usize) -> u64 {
         u64::from_le_bytes(self.0.as_ref()[at..at + 8].try_into().unwrap())
     }
 
-    pub fn top(&self, n: usize) -> u64 {
+    pub fn owed(&self, n: usize) -> u64 {
         self.u64_at(n * 8)
     }
 
-    pub fn ties(&self, n: usize) -> u32 {
-        self.u32_at(POCKETS * 8 + n * 4)
+    pub fn worst(&self) -> u64 {
+        self.u64_at(POCKETS * 8)
     }
 
-    pub fn winners(&self) -> u32 {
-        self.u32_at(POCKETS * 12)
+    pub fn paid(&self) -> u64 {
+        self.u64_at(POCKETS * 8 + 8)
     }
 
-    pub fn claimed(&self) -> u32 {
-        self.u32_at(POCKETS * 12 + 4)
-    }
-
-    pub fn weekly(&self) -> u64 {
-        self.u64_at(POCKETS * 12 + 8)
-    }
-
-    /// The number with a stake closest to `target` around the wheel; a tie
-    /// goes to the number before `target`. `None` on an empty board.
-    pub fn closest(&self, target: u32) -> Option<u32> {
-        let target = target as usize;
-        (0..=POCKETS / 2)
-            .flat_map(|d| [(target + POCKETS - d) % POCKETS, (target + d) % POCKETS])
-            .find(|&n| self.top(n) > 0)
-            .map(|n| n as u32)
+    /// The jackpot the spin pays, and the bonus chips in it.
+    pub fn jackpot(&self) -> (u64, u64) {
+        (self.u64_at(POCKETS * 8 + 16), self.u64_at(POCKETS * 8 + 24))
     }
 }
 
 impl<T: AsRef<[u8]> + AsMut<[u8]>> Board<T> {
-    fn put(&mut self, at: usize, bytes: &[u8]) {
-        self.0.as_mut()[at..at + bytes.len()].copy_from_slice(bytes);
+    fn put(&mut self, at: usize, value: u64) {
+        self.0.as_mut()[at..at + 8].copy_from_slice(&value.to_le_bytes());
     }
 
-    /// A player's stake on `n` went up to `stake`.
-    pub fn raise(&mut self, n: usize, stake: u64) {
-        let top = self.top(n);
-        if stake > top {
-            self.put(n * 8, &stake.to_le_bytes());
-            self.put(POCKETS * 8 + n * 4, &1u32.to_le_bytes());
-        } else if stake == top {
-            let ties = self.ties(n) + 1;
-            self.put(POCKETS * 8 + n * 4, &ties.to_le_bytes());
+    /// A bet wins `win` more on `n`; the worst case follows. Returns what is
+    /// owed on `n` now.
+    pub fn add(&mut self, n: usize, win: u64) -> Result<u64> {
+        let owed = self
+            .owed(n)
+            .checked_add(win)
+            .ok_or(SoluckyError::Overflow)?;
+        self.put(n * 8, owed);
+        if owed > self.worst() {
+            self.put(POCKETS * 8, owed);
         }
+        Ok(owed)
     }
 
-    pub fn set_winners(&mut self, winners: u32, weekly: u64) {
-        self.put(POCKETS * 12, &winners.to_le_bytes());
-        self.put(POCKETS * 12 + 8, &weekly.to_le_bytes());
+    pub fn set_paid(&mut self, paid: u64) {
+        self.put(POCKETS * 8 + 8, paid);
     }
 
-    pub fn set_claimed(&mut self, claimed: u32) {
-        self.put(POCKETS * 12 + 4, &claimed.to_le_bytes());
+    pub fn set_jackpot(&mut self, jackpot: u64, bonus: u64) {
+        self.put(POCKETS * 8 + 16, jackpot);
+        self.put(POCKETS * 8 + 24, bonus);
     }
 }
 
@@ -554,10 +534,11 @@ mod tests {
         assert_eq!(payout_for(1_000), 800);
         assert_eq!(payout_for(9), 7);
         assert_eq!(payout_for(u64::MAX), u64::MAX / 10 * 8 + 4);
-        assert_eq!(roulette_payout_for(1_001), 500);
-        assert_eq!(weekly_for(1_000), 900);
-        assert_eq!(weekly_for(9), 8);
-        assert_eq!(weekly_for(0), 0);
+        assert_eq!(jackpot_for(1_000), 900);
+        assert_eq!(jackpot_for(9), 8);
+        assert_eq!(jackpot_for(0), 0);
+        assert_eq!(pro_rata(10, 1, 3), 3);
+        assert_eq!(pro_rata(u64::MAX, 2, 2), u64::MAX);
     }
 
     #[test]
@@ -671,41 +652,30 @@ mod tests {
     }
 
     #[test]
-    fn the_weekend_is_saturday_and_sunday_utc() {
-        // 2026-12-05 is a Saturday: day 20_792 since the epoch.
-        let saturday = 20_792 * DAY_MINUTES;
-        assert_eq!(weekend_minutes_left(saturday - 1), None);
-        assert_eq!(weekend_minutes_left(saturday), Some(2_880));
-        assert_eq!(weekend_minutes_left(saturday + DAY_MINUTES), Some(1_440));
-        assert_eq!(
-            weekend_minutes_left(saturday + 2 * DAY_MINUTES - 1),
-            Some(1)
-        );
-        assert_eq!(weekend_minutes_left(saturday + 2 * DAY_MINUTES), None);
+    fn odds_pay_the_fair_multiple_less_the_edge() {
+        // A number pays 98 times at 2%, a colour of 50 numbers 1.96 times.
+        assert_eq!(odds_win(100, 1, 200).unwrap(), 9_800);
+        assert_eq!(odds_win(100, 50, 200).unwrap(), 196);
+        assert_eq!(odds_win(100, 33, 200).unwrap(), 296);
+        // Fair odds with no edge, and everything back less the edge on all 100.
+        assert_eq!(odds_win(7, 1, 0).unwrap(), 700);
+        assert_eq!(odds_win(100, 100, 200).unwrap(), 98);
+        assert!(odds_win(u64::MAX, 1, 0).is_err());
     }
 
     #[test]
-    fn the_board_keeps_the_top_stake_and_its_ties() {
+    fn the_board_keeps_what_each_number_owes_and_the_worst_case() {
         let mut board = Board(vec![0u8; BOARD_LEN]);
-        assert_eq!(board.closest(5), None);
-        board.raise(10, 5);
-        board.raise(10, 5);
-        board.raise(10, 3);
-        assert_eq!((board.top(10), board.ties(10)), (5, 2));
-        board.raise(10, 8);
-        assert_eq!((board.top(10), board.ties(10)), (8, 1));
-        board.raise(90, 1);
-        // Around the wheel: 0 is 10 from both, the one before it wins.
-        assert_eq!(board.closest(0), Some(90));
-        assert_eq!(board.closest(1), Some(10));
-        assert_eq!(board.closest(50), Some(10));
-        assert_eq!(board.closest(51), Some(90));
-        assert_eq!(board.closest(90), Some(90));
-        board.set_winners(2, 7);
-        board.set_claimed(1);
-        assert_eq!(
-            (board.winners(), board.claimed(), board.weekly()),
-            (2, 1, 7)
-        );
+        assert_eq!(board.add(10, 5).unwrap(), 5);
+        assert_eq!(board.add(10, 3).unwrap(), 8);
+        assert_eq!(board.add(90, 2).unwrap(), 2);
+        assert_eq!((board.owed(10), board.owed(90), board.owed(0)), (8, 2, 0));
+        assert_eq!(board.worst(), 8);
+        board.add(90, 7).unwrap();
+        assert_eq!(board.worst(), 9);
+        board.set_paid(4);
+        board.set_jackpot(30, 10);
+        assert_eq!((board.paid(), board.jackpot()), (4, (30, 10)));
+        assert_eq!(board.owed(99), 0);
     }
 }

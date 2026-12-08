@@ -35,6 +35,7 @@ import {
   type SelfPlanAndSendFunctions,
 } from '@solana/kit/program-client-core';
 import {
+  getBankCodec,
   getBetCodec,
   getBlackjackTableCodec,
   getCashierCodec,
@@ -48,6 +49,8 @@ import {
   getTableCodec,
   getTicketCodec,
   getUsernameCodec,
+  type Bank,
+  type BankArgs,
   type Bet,
   type BetArgs,
   type BlackjackTable,
@@ -96,7 +99,8 @@ import {
   getCloseTicketInstructionAsync,
   getDealMatchInstruction,
   getDealTableInstruction,
-  getDrawRoundInstruction,
+  getDrawRoundInstructionAsync,
+  getFundBankInstructionAsync,
   getFundPotInstruction,
   getInitializeInstructionAsync,
   getJoinBlackjackTableInstructionAsync,
@@ -130,6 +134,8 @@ import {
   getStartPokerTableInstructionAsync,
   getStartTableInstruction,
   getUpdateConfigInstructionAsync,
+  getWidenCashierInstructionAsync,
+  getWithdrawBankInstructionAsync,
   getWithdrawCashierInstructionAsync,
   parseBuyChipsInstruction,
   parseBuyPokerChipsInstruction,
@@ -152,6 +158,7 @@ import {
   parseDealMatchInstruction,
   parseDealTableInstruction,
   parseDrawRoundInstruction,
+  parseFundBankInstruction,
   parseFundPotInstruction,
   parseInitializeInstruction,
   parseJoinBlackjackTableInstruction,
@@ -185,6 +192,8 @@ import {
   parseStartPokerTableInstruction,
   parseStartTableInstruction,
   parseUpdateConfigInstruction,
+  parseWidenCashierInstruction,
+  parseWithdrawBankInstruction,
   parseWithdrawCashierInstruction,
   type BuyChipsAsyncInput,
   type BuyPokerChipsAsyncInput,
@@ -206,7 +215,8 @@ import {
   type CloseTicketAsyncInput,
   type DealMatchInput,
   type DealTableInput,
-  type DrawRoundInput,
+  type DrawRoundAsyncInput,
+  type FundBankAsyncInput,
   type FundPotInput,
   type InitializeAsyncInput,
   type JoinBlackjackTableAsyncInput,
@@ -242,6 +252,7 @@ import {
   type ParsedDealMatchInstruction,
   type ParsedDealTableInstruction,
   type ParsedDrawRoundInstruction,
+  type ParsedFundBankInstruction,
   type ParsedFundPotInstruction,
   type ParsedInitializeInstruction,
   type ParsedJoinBlackjackTableInstruction,
@@ -275,6 +286,8 @@ import {
   type ParsedStartPokerTableInstruction,
   type ParsedStartTableInstruction,
   type ParsedUpdateConfigInstruction,
+  type ParsedWidenCashierInstruction,
+  type ParsedWithdrawBankInstruction,
   type ParsedWithdrawCashierInstruction,
   type PlaceBetsAsyncInput,
   type PlayMoveInput,
@@ -295,9 +308,12 @@ import {
   type StartPokerTableAsyncInput,
   type StartTableInput,
   type UpdateConfigAsyncInput,
+  type WidenCashierAsyncInput,
+  type WithdrawBankAsyncInput,
   type WithdrawCashierAsyncInput,
 } from '../instructions';
 import {
+  findBankPda,
   findBetPda,
   findBlackjackTablePda,
   findCashierPda,
@@ -317,6 +333,7 @@ export const SOLUCKY_PROGRAM_ADDRESS =
   'JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF' as Address<'JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF'>;
 
 export enum SoluckyAccount {
+  Bank,
   Bet,
   BlackjackTable,
   Cashier,
@@ -334,6 +351,15 @@ export enum SoluckyAccount {
 
 export function identifySoluckyAccount(account: { data: ReadonlyUint8Array } | ReadonlyUint8Array): SoluckyAccount {
   const data = 'data' in account ? account.data : account;
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([142, 49, 166, 242, 50, 66, 97, 188])),
+      0,
+    )
+  ) {
+    return SoluckyAccount.Bank;
+  }
   if (
     containsBytes(
       data,
@@ -458,6 +484,8 @@ export function identifySoluckyAccount(account: { data: ReadonlyUint8Array } | R
 }
 
 export enum SoluckyEvent {
+  BankFunded,
+  BankWithdrawn,
   BetPlaced,
   BlackjackJoined,
   BlackjackLeft,
@@ -496,6 +524,24 @@ export enum SoluckyEvent {
 
 export function identifySoluckyEvent(event: { data: ReadonlyUint8Array } | ReadonlyUint8Array): SoluckyEvent {
   const data = 'data' in event ? event.data : event;
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([72, 11, 137, 13, 84, 61, 7, 81])),
+      0,
+    )
+  ) {
+    return SoluckyEvent.BankFunded;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([167, 112, 121, 102, 28, 114, 207, 144])),
+      0,
+    )
+  ) {
+    return SoluckyEvent.BankWithdrawn;
+  }
   if (
     containsBytes(
       data,
@@ -827,6 +873,7 @@ export enum SoluckyInstruction {
   DealMatch,
   DealTable,
   DrawRound,
+  FundBank,
   FundPot,
   Initialize,
   JoinBlackjackTable,
@@ -860,6 +907,8 @@ export enum SoluckyInstruction {
   StartPokerTable,
   StartTable,
   UpdateConfig,
+  WidenCashier,
+  WithdrawBank,
   WithdrawCashier,
 }
 
@@ -1055,6 +1104,15 @@ export function identifySoluckyInstruction(
     )
   ) {
     return SoluckyInstruction.DrawRound;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([168, 176, 175, 44, 6, 58, 239, 247])),
+      0,
+    )
+  ) {
+    return SoluckyInstruction.FundBank;
   }
   if (
     containsBytes(
@@ -1356,6 +1414,24 @@ export function identifySoluckyInstruction(
   if (
     containsBytes(
       data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([134, 97, 206, 227, 100, 155, 183, 178])),
+      0,
+    )
+  ) {
+    return SoluckyInstruction.WidenCashier;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([145, 185, 146, 251, 166, 170, 41, 3])),
+      0,
+    )
+  ) {
+    return SoluckyInstruction.WithdrawBank;
+  }
+  if (
+    containsBytes(
+      data,
       fixEncoderSize(getBytesEncoder(), 8).encode(new Uint8Array([91, 60, 127, 236, 74, 20, 253, 183])),
       0,
     )
@@ -1390,6 +1466,7 @@ export type ParsedSoluckyInstruction<TProgram extends string = 'JCupk8SMKzCzApb7
   | ({ instructionType: SoluckyInstruction.DealMatch } & ParsedDealMatchInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.DealTable } & ParsedDealTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.DrawRound } & ParsedDrawRoundInstruction<TProgram>)
+  | ({ instructionType: SoluckyInstruction.FundBank } & ParsedFundBankInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.FundPot } & ParsedFundPotInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.Initialize } & ParsedInitializeInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.JoinBlackjackTable } & ParsedJoinBlackjackTableInstruction<TProgram>)
@@ -1423,6 +1500,8 @@ export type ParsedSoluckyInstruction<TProgram extends string = 'JCupk8SMKzCzApb7
   | ({ instructionType: SoluckyInstruction.StartPokerTable } & ParsedStartPokerTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.StartTable } & ParsedStartTableInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.UpdateConfig } & ParsedUpdateConfigInstruction<TProgram>)
+  | ({ instructionType: SoluckyInstruction.WidenCashier } & ParsedWidenCashierInstruction<TProgram>)
+  | ({ instructionType: SoluckyInstruction.WithdrawBank } & ParsedWithdrawBankInstruction<TProgram>)
   | ({ instructionType: SoluckyInstruction.WithdrawCashier } & ParsedWithdrawCashierInstruction<TProgram>);
 
 export function parseSoluckyInstruction<TProgram extends string>(
@@ -1519,6 +1598,10 @@ export function parseSoluckyInstruction<TProgram extends string>(
     case SoluckyInstruction.DrawRound: {
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.DrawRound, ...parseDrawRoundInstruction(instruction) };
+    }
+    case SoluckyInstruction.FundBank: {
+      assertIsInstructionWithAccounts(instruction);
+      return { instructionType: SoluckyInstruction.FundBank, ...parseFundBankInstruction(instruction) };
     }
     case SoluckyInstruction.FundPot: {
       assertIsInstructionWithAccounts(instruction);
@@ -1670,6 +1753,14 @@ export function parseSoluckyInstruction<TProgram extends string>(
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.UpdateConfig, ...parseUpdateConfigInstruction(instruction) };
     }
+    case SoluckyInstruction.WidenCashier: {
+      assertIsInstructionWithAccounts(instruction);
+      return { instructionType: SoluckyInstruction.WidenCashier, ...parseWidenCashierInstruction(instruction) };
+    }
+    case SoluckyInstruction.WithdrawBank: {
+      assertIsInstructionWithAccounts(instruction);
+      return { instructionType: SoluckyInstruction.WithdrawBank, ...parseWithdrawBankInstruction(instruction) };
+    }
     case SoluckyInstruction.WithdrawCashier: {
       assertIsInstructionWithAccounts(instruction);
       return { instructionType: SoluckyInstruction.WithdrawCashier, ...parseWithdrawCashierInstruction(instruction) };
@@ -1692,6 +1783,7 @@ export type SoluckyPlugin = {
 };
 
 export type SoluckyPluginAccounts = {
+  bank: ReturnType<typeof getBankCodec> & SelfFetchFunctions<BankArgs, Bank>;
   bet: ReturnType<typeof getBetCodec> & SelfFetchFunctions<BetArgs, Bet>;
   blackjackTable: ReturnType<typeof getBlackjackTableCodec> & SelfFetchFunctions<BlackjackTableArgs, BlackjackTable>;
   cashier: ReturnType<typeof getCashierCodec> & SelfFetchFunctions<CashierArgs, Cashier>;
@@ -1789,9 +1881,13 @@ export type SoluckyPluginInstructions = {
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getDealTableInstruction> & SelfPlanAndSendFunctions;
   drawRound: (
-    input: DrawRoundInput,
+    input: DrawRoundAsyncInput,
     config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getDrawRoundInstruction> & SelfPlanAndSendFunctions;
+  ) => ReturnType<typeof getDrawRoundInstructionAsync> & SelfPlanAndSendFunctions;
+  fundBank: (
+    input: FundBankAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getFundBankInstructionAsync> & SelfPlanAndSendFunctions;
   fundPot: (
     input: FundPotInput,
     config?: { programAddress?: Address | HasAddress },
@@ -1924,6 +2020,14 @@ export type SoluckyPluginInstructions = {
     input: UpdateConfigAsyncInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getUpdateConfigInstructionAsync> & SelfPlanAndSendFunctions;
+  widenCashier: (
+    input: WidenCashierAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getWidenCashierInstructionAsync> & SelfPlanAndSendFunctions;
+  withdrawBank: (
+    input: WithdrawBankAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getWithdrawBankInstructionAsync> & SelfPlanAndSendFunctions;
   withdrawCashier: (
     input: WithdrawCashierAsyncInput,
     config?: { programAddress?: Address | HasAddress },
@@ -1936,6 +2040,7 @@ export type SoluckyPluginPdas = {
   purse: typeof findPursePda;
   game: typeof findGamePda;
   round: typeof findRoundPda;
+  bank: typeof findBankPda;
   username: typeof findUsernamePda;
   dealer: typeof findDealerPda;
   ticket: typeof findTicketPda;
@@ -1955,6 +2060,7 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
     return extendClient(client, {
       solucky: <SoluckyPlugin>{
         accounts: {
+          bank: addSelfFetchFunctions(client, getBankCodec()),
           bet: addSelfFetchFunctions(client, getBetCodec()),
           blackjackTable: addSelfFetchFunctions(client, getBlackjackTableCodec()),
           cashier: addSelfFetchFunctions(client, getCashierCodec()),
@@ -2113,7 +2219,14 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
           drawRound: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
-              getDrawRoundInstruction(input, {
+              getDrawRoundInstructionAsync(input, {
+                programAddress: instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
+          fundBank: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getFundBankInstructionAsync(input, {
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
@@ -2348,6 +2461,20 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
                 programAddress: instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
+          widenCashier: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getWidenCashierInstructionAsync(input, {
+                programAddress: instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
+          withdrawBank: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getWithdrawBankInstructionAsync(input, {
+                programAddress: instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
           withdrawCashier: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
@@ -2366,6 +2493,7 @@ export function soluckyProgram(config: { programAddress?: Address | HasAddress }
             findGamePda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
           round: (seeds, pdaConfig) =>
             findRoundPda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
+          bank: (pdaConfig) => findBankPda({ programAddress: pdaConfig?.programAddress ?? config.programAddress }),
           username: (seeds, pdaConfig) =>
             findUsernamePda(seeds, { programAddress: pdaConfig?.programAddress ?? config.programAddress }),
           dealer: (pdaConfig) => findDealerPda({ programAddress: pdaConfig?.programAddress ?? config.programAddress }),

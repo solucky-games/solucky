@@ -19,6 +19,8 @@ import {
   getBytesEncoder,
   getStructDecoder,
   getStructEncoder,
+  getU16Decoder,
+  getU16Encoder,
   getU8Decoder,
   getU8Encoder,
   transformEncoder,
@@ -47,13 +49,19 @@ export function getCashierDiscriminatorBytes(): ReadonlyUint8Array {
 
 export type Cashier = {
   discriminator: ReadonlyUint8Array;
-  /** The chests on sale: bit `i` is `CHEST_CHIPS[i]`. */
+  /**
+   * The chests on sale: bit `i` is `CHEST_CHIPS[i]`. A byte until there
+   * were nine chests: `widen_cashier` widens a cashier opened before.
+   */
   chests: number;
   bump: number;
 };
 
 export type CashierArgs = {
-  /** The chests on sale: bit `i` is `CHEST_CHIPS[i]`. */
+  /**
+   * The chests on sale: bit `i` is `CHEST_CHIPS[i]`. A byte until there
+   * were nine chests: `widen_cashier` widens a cashier opened before.
+   */
   chests: number;
   bump: number;
 };
@@ -63,7 +71,7 @@ export function getCashierEncoder(): FixedSizeEncoder<CashierArgs> {
   return transformEncoder(
     getStructEncoder([
       ['discriminator', fixEncoderSize(getBytesEncoder(), 8)],
-      ['chests', getU8Encoder()],
+      ['chests', getU16Encoder()],
       ['bump', getU8Encoder()],
     ]),
     (value) => ({ ...value, discriminator: CASHIER_DISCRIMINATOR }),
@@ -74,7 +82,7 @@ export function getCashierEncoder(): FixedSizeEncoder<CashierArgs> {
 export function getCashierDecoder(): FixedSizeDecoder<Cashier> {
   return getStructDecoder([
     ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
-    ['chests', getU8Decoder()],
+    ['chests', getU16Decoder()],
     ['bump', getU8Decoder()],
   ]);
 }
@@ -143,5 +151,5 @@ export async function fetchAllMaybeCashier(
 }
 
 export function getCashierSize(): number {
-  return 10;
+  return 11;
 }

@@ -14,8 +14,8 @@ import {
   getBytesEncoder,
   getStructDecoder,
   getStructEncoder,
-  getU8Decoder,
-  getU8Encoder,
+  getU16Decoder,
+  getU16Encoder,
   SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
   SolanaError,
   transformEncoder,
@@ -79,7 +79,7 @@ export function getSetCashierInstructionDataEncoder(): FixedSizeEncoder<SetCashi
   return transformEncoder(
     getStructEncoder([
       ['discriminator', fixEncoderSize(getBytesEncoder(), 8)],
-      ['chests', getU8Encoder()],
+      ['chests', getU16Encoder()],
     ]),
     (value) => ({ ...value, discriminator: SET_CASHIER_DISCRIMINATOR }),
   );
@@ -88,7 +88,7 @@ export function getSetCashierInstructionDataEncoder(): FixedSizeEncoder<SetCashi
 export function getSetCashierInstructionDataDecoder(): FixedSizeDecoder<SetCashierInstructionData> {
   return getStructDecoder([
     ['discriminator', fixDecoderSize(getBytesDecoder(), 8)],
-    ['chests', getU8Decoder()],
+    ['chests', getU16Decoder()],
   ]);
 }
 

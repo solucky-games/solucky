@@ -20,9 +20,9 @@ import {
 } from '@solana/kit';
 
 /**
- * Roulette: `stake` chips on each number whose bit is set in `mask`
- * (bit `n` is number `n`). A number, a section and a colour are all one of
- * these.
+ * Roulette: `stake` chips on the numbers whose bits are set in `mask` (bit
+ * `n` is number `n`), paying their odds if the ball stops on one of them. A
+ * number, a section and a colour are all one of these.
  */
 export type Stake = { mask: bigint; stake: bigint };
 
