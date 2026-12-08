@@ -68,7 +68,8 @@ jobs:
     name: End to end on Surfpool (scripts and browser)
     needs: program
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # About 15 minutes, but the browser's system packages can take 15 more.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
 
@@ -108,12 +109,18 @@ jobs:
         env:
           SOLANA_RPC_URL: http://127.0.0.1:8899
 
+      # Chromium and its system packages, which come from Ubuntu's mirror: at
+      # times it crawls (35 MB in 13 minutes), so this step has its own limit.
+      - name: Browser
+        timeout-minutes: 20
+        working-directory: app
+        run: bunx playwright install --with-deps chromium
+
       - name: Browser tests
         # The production build, so the security headers are on too.
         run: |
           bun run build
-          cd app && bunx playwright install --with-deps chromium
-          bun run test:browser
+          cd app && bun run test:browser
         env:
           SOLANA_RPC_URL: http://127.0.0.1:8899
 

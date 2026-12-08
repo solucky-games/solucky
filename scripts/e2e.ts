@@ -397,10 +397,6 @@ let jackpotPaid = 0n;
     bank.held === bankAtStart.held && bank.chips === bankAtBets.chips - cash,
     `${label}: the bank paid ${cash} chips of the wins, the rest in bonus as staked, and holds nothing for it now`,
   );
-  check(
-    (await fetchBets(admin.rpc, { round: spinAddress }, PROGRAM_ADDRESS)).length === 0,
-    `${label}: every bet was closed`,
-  );
 }
 
 // 6. Guess the number: the batch check matches, and the next round is on sale.
@@ -447,13 +443,18 @@ for (const [i, player] of players.entries()) {
 }
 check(jackpotShares === jackpotPaid, `the players received the jackpot the spin paid, ${jackpotPaid}`);
 
-// 7. The crank closes the settled rounds' tickets: their rent, like the
-// bets', goes back to the cashier, which paid it.
+// 7. The crank closes the settled rounds' tickets and bets (a spin no bet
+// won settles at its draw, its bets still open): their rent goes back to the
+// cashier, which paid it.
 await closeTickets(admin);
 const dailyAddress = await roundPda(daily.kind, daily.period);
 check(
   (await fetchRoundTickets(admin.rpc, dailyAddress, PROGRAM_ADDRESS)).length === 0,
   `${roundLabel(daily)}: every ticket was closed`,
+);
+check(
+  (await fetchBets(admin.rpc, { round: spinAddress }, PROGRAM_ADDRESS)).length === 0,
+  `${roundLabel(spin)}: every bet was closed`,
 );
 check(
   (await balance(cashier)) - cashierBefore >= ticketRents + betRents,
