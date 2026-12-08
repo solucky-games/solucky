@@ -65,9 +65,10 @@ test('a player buys a chest, plays from it with no wallet prompt and sells chips
   const left = 60_000 - ((await clusterNow()) % 60_000);
   if (left < 25_000) await page.waitForTimeout(left + 1_500);
   const number = 10 + Math.floor(Math.random() * 80);
-  await felt(page)
-    .getByRole('button', { name: `${number}, pays ×98`, exact: true })
-    .press('Enter');
+  // The page's clock can trail the cluster's by a second: a press while the felt still reads closed is lost.
+  const cell = felt(page).getByRole('button', { name: `${number}, pays ×98`, exact: true });
+  await expect(cell).toBeEnabled();
+  await cell.press('Enter');
   await page.getByRole('button', { name: 'Place 10 chips' }).click();
   await expect(toasts(page).getByText('Paid from your chips: no wallet prompt.')).toBeVisible();
   await expect(
