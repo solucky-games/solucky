@@ -1,11 +1,11 @@
 /**
  * The site's themes, each with a day and a night (main.css): Classic, the
- * original graphite, and four more. The one in use is kept in the browser
+ * original graphite, and four more; Neon is the house look. The one in use is kept in the browser
  * (`THEME_KEY`); a visitor with none sees `DEFAULT_THEME`.
  */
 export const THEMES = ['classic', 'neon', 'jade', 'sakura', 'aurora'] as const;
 export type Theme = (typeof THEMES)[number];
-export const DEFAULT_THEME: Theme = 'classic';
+export const DEFAULT_THEME: Theme = 'neon';
 export const THEME_KEY = 'solucky:theme';
 
 /** Each theme's page color (main.css's `--ui-bg`) by day and by night, for a phone's browser bar. */

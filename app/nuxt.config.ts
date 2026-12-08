@@ -100,8 +100,8 @@ export default defineNuxtConfig({
       // Edge to edge on phones: main.css keeps the page clear of the notch and the home indicator.
       viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
       meta: [
-        // The night page's color; app.vue follows the theme in use.
-        { name: 'theme-color', content: '#1c1e23' },
+        // The default theme's night page (THEME_PAGE.neon); app.vue follows the theme in use.
+        { name: 'theme-color', content: '#150f26' },
         { property: 'og:type', content: 'website' },
         { property: 'og:site_name', content: 'S☉Lucky' },
         { name: 'twitter:card', content: 'summary_large_image' },
