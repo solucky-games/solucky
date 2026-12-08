@@ -609,12 +609,12 @@ const KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
   letter-spacing: 0.02em;
 }
 
-/* The phone buy bar: a panel floating at the bottom edge, above the home indicator. */
+/* The phone buy bar: a panel floating at the bottom edge, above the game dock. */
 .buy-bar {
   position: fixed;
   left: max(0.75rem, env(safe-area-inset-left));
   right: max(0.75rem, env(safe-area-inset-right));
-  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  bottom: calc(0.75rem + var(--app-dock));
   z-index: 40;
   padding: 0.6rem 0.6rem 0.6rem 1.1rem;
   border-radius: 1.5rem;

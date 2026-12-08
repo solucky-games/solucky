@@ -71,7 +71,7 @@ const testFunds = computed(() =>
 <script lang="ts">
 /**
  * Switching games remounts this page. These tell an arrival (the panels rise
- * in) from a switch (the view transition cross-fades and the header's game
+ * in) from a switch (the view transition cross-fades and the dock's game
  * pill glides to the new game): a switch mounts the new page while the old
  * one is still up, or right after it left.
  */

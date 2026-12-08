@@ -5,7 +5,7 @@ import { HOME_GAME, TABLE_GAMES } from '~/utils/play';
 
 // Each game's own page, how it plays and its rules: `/info` for the roulette,
 // `/info/daily`, `/info/hourly` and `/info/guess` for the others. The game's
-// table links here; the header's game tabs switch between them.
+// table links here; the dock's game tabs switch between them.
 definePageMeta({
   validate: (route) => {
     const slug = String(route.params.game ?? '');
@@ -303,8 +303,7 @@ useHead(() => ({
     <!-- Questions. -->
     <section id="faq" class="py-12 sm:py-24">
       <UContainer class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:items-start">
-        <!-- Below xl the header has a second row (the game tabs), so the column sticks lower. -->
-        <div class="lg:sticky lg:top-36 xl:top-28">
+        <div class="lg:sticky lg:top-28">
           <LandingSectionHead
             :tag="t('home.faq.tag')"
             :title="t('home.faq.title')"

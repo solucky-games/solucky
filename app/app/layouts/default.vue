@@ -17,10 +17,24 @@ function skip(event: MouseEvent) {
   event.preventDefault();
   main.focus();
 }
+
+/**
+ * The game tabs' dock, pinned to the bottom edge: its height (`--app-dock`)
+ * keeps the page, the phone's play bars and what floats at the bottom
+ * (main.css) clear of it.
+ */
+const dock = useTemplateRef<HTMLElement>('dock');
+onMounted(() => {
+  const observer = new ResizeObserver(([entry]) =>
+    document.documentElement.style.setProperty('--app-dock', `${entry!.borderBoxSize[0]!.blockSize}px`),
+  );
+  observer.observe(dock.value!);
+  onBeforeUnmount(() => observer.disconnect());
+});
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col">
+  <div class="flex min-h-dvh flex-col pb-(--app-dock)">
     <!-- The keyboard's first stop on every page, shown only when focused. -->
     <a
       href="#main"
@@ -30,10 +44,20 @@ function skip(event: MouseEvent) {
       {{ t('nav.skip') }}
     </a>
     <AppHeader />
+    <!-- scripts/og.ts leaves it out of the share cards by its data-dock mark. -->
+    <div
+      ref="dock"
+      class="line-lucky-top fixed inset-x-0 bottom-0 z-40 bg-default/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+      data-dock
+    >
+      <UContainer class="px-2 py-2 sm:px-6">
+        <AppGameTabs class="mx-auto" />
+      </UContainer>
+    </div>
     <UMain id="main" tabindex="-1" class="flex-1 outline-none">
       <!-- It scrolls away with the page; scripts/og.ts leaves it out of the share cards by its data-subtabs mark. -->
       <UContainer v-if="lottery" class="pt-5 sm:pt-7" data-subtabs>
-        <AppGameTabs sub wide class="mx-auto sm:w-max" />
+        <AppGameTabs sub class="mx-auto sm:w-max" />
       </UContainer>
       <slot />
     </UMain>

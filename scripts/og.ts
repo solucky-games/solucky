@@ -143,7 +143,7 @@ function layOut(words: Words) {
 
   const style = document.createElement('style');
   style.textContent = `
-    header, footer, [data-subtabs], [id^='nuxt-devtools'], nuxt-devtools-frame { display: none !important; }
+    header, footer, [data-dock], [data-subtabs], [id^='nuxt-devtools'], nuxt-devtools-frame { display: none !important; }
     html, body { overflow: hidden !important; }
     [data-hero] { height: 630px; }
     [data-hero] ~ * { display: none !important; }

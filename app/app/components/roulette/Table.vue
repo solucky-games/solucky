@@ -567,7 +567,7 @@ function watchSpin() {
              stays at the foot of the screen (main.css lifts what floats there), with a pill following the spin while
              the wheel is out of sight. -->
         <div
-          class="buy-bar roulette-dock space-y-2.5 rounded-[1.5rem] p-2.5 shadow-(--neu-in-sm) max-lg:sticky max-lg:bottom-3 max-lg:z-30 max-lg:bg-default max-lg:shadow-(--neu-lg)"
+          class="buy-bar roulette-dock space-y-2.5 rounded-[1.5rem] p-2.5 shadow-(--neu-in-sm) max-lg:sticky max-lg:bottom-[calc(var(--app-dock)+0.75rem)] max-lg:z-30 max-lg:bg-default max-lg:shadow-(--neu-lg)"
         >
           <button
             v-if="pill"

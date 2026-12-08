@@ -2,7 +2,7 @@
 import { GAME_SLUGS, type GameKind } from '@solucky/client';
 
 /**
- * The games, in the header: the roulette, the table games (`TABLE_GAMES`)
+ * The games, in the dock at the bottom edge: the roulette, the table games (`TABLE_GAMES`)
  * and the Lottery, which groups the number games; with `sub`,
  * the Lottery's own games (`LOTTERY_KINDS`), the row the layout shows over
  * their pages. A game's tab carries its mark, its name, its pot and the time
@@ -10,12 +10,12 @@ import { GAME_SLUGS, type GameKind } from '@solucky/client';
  * They switch the page between the games: on a game's own page to the
  * others' pages, and anywhere else to the others' tables. The page's game
  * stands out of the track; its pill carries a view-transition name, so it
- * glides to the next game on a switch. `wide` fills the row the tabs get
- * under the bar on narrower screens. On a phone the header's tabs stand in
- * rows of three; from md up they share one row, which scrolls sideways (the
- * page's game kept in sight) if the bar ever gets too crowded for it.
+ * glides to the next game on a switch. Below md the dock's tabs fill its row
+ * in sixths, each mark over its name (and from sm, its pot); from md up each
+ * takes the room its name needs, and the row scrolls sideways (the page's
+ * game kept in sight) if it ever gets too crowded.
  */
-const props = defineProps<{ wide?: boolean; sub?: boolean }>();
+const props = defineProps<{ sub?: boolean }>();
 
 type Tab = {
   key: string;
@@ -93,29 +93,28 @@ const tabs = computed<Tab[]>(() => {
   <nav
     ref="track"
     :aria-label="props.sub ? t('games.lottery.short') : t('games.tag')"
-    class="p-1 shadow-(--neu-in-sm)"
-    :class="[
-      props.wide ? 'w-full' : 'w-max',
-      props.sub ? 'rounded-full' : 'track max-w-full overflow-x-auto rounded-3xl md:rounded-full',
-    ]"
+    class="w-full p-1 shadow-(--neu-in-sm)"
+    :class="props.sub ? 'rounded-full' : 'track overflow-x-auto rounded-3xl md:w-max md:max-w-full md:rounded-full'"
   >
     <!--
-      The subtabs stay in thirds. So do the header's tabs on a phone, in rows of three; from md up they share
-      one row, each taking the room its name needs ("Poker" beside "Blackjack") and never shrinking.
+      The subtabs stay in thirds, the dock's tabs in sixths below md; from md up they share one row, each
+      taking the room its name needs ("Poker" beside "Blackjack") and never shrinking.
     -->
-    <ul class="grid grid-cols-3 gap-1" :class="{ 'md:flex': !props.sub }">
+    <ul class="grid gap-1" :class="props.sub ? 'grid-cols-3' : 'grid-cols-6 md:flex'">
       <li v-for="g in tabs" :key="g.key" class="min-w-0" :class="{ 'md:flex-auto md:shrink-0': !props.sub }">
         <NuxtLink
           :to="g.to"
           :aria-current="g.here"
-          class="tab relative flex items-center justify-center gap-1 rounded-full px-1.5 py-1 min-[22.5rem]:gap-1.5 sm:gap-2.5 sm:ps-2.5 sm:pe-4"
+          class="tab relative flex items-center justify-center py-1"
           :class="[
-            g.current ? 'text-highlighted' : 'text-muted hover:text-highlighted',
-            // In the phone's rows of three, the marks line up in columns.
-            { 'max-md:justify-start': !props.sub },
+            g.current ? 'text-highlighted' : 'text-toned hover:text-highlighted',
+            props.sub
+              ? 'gap-1 rounded-full px-1.5 min-[22.5rem]:gap-1.5 sm:gap-2.5 sm:ps-2.5 sm:pe-4'
+              : // Below md, the dock's mark stands over its name.
+                'flex-col gap-0.5 rounded-2xl px-0.5 md:flex-row md:gap-2.5 md:rounded-full md:ps-2.5 md:pe-4',
           ]"
         >
-          <!-- The header's pill and the subtabs' glide each on their own. -->
+          <!-- The dock's pill and the subtabs' glide each on their own. -->
           <span
             v-if="g.current"
             class="game-pill"
@@ -126,18 +125,29 @@ const tabs = computed<Tab[]>(() => {
             <UIcon v-if="g.icon" :name="g.icon" class="size-full" />
             <LandingGameEmblem v-else-if="g.kind !== undefined" :kind="g.kind" size="size-full" />
           </span>
-          <span class="relative min-w-0 text-start leading-tight">
-            <span class="block truncate text-[0.8rem] font-medium">{{ g.label }}</span>
-            <!-- A table game has no pot to show: its name alone. -->
+          <span
+            class="relative min-w-0 leading-tight"
+            :class="props.sub ? 'text-start' : 'w-full text-center md:w-auto md:text-start'"
+          >
+            <span
+              class="block truncate font-medium"
+              :class="props.sub ? 'text-[0.8rem]' : 'text-[0.65rem] sm:text-[0.8rem]'"
+              >{{ g.label }}</span
+            >
+            <!-- A table game has no pot to show: its name alone. A phone's dock has no room for one. -->
             <ClientOnly v-if="g.kind !== undefined || g.kinds">
               <LazyAppGameTabsLive
                 :key="`${g.key}:${g.current}`"
                 :kind="g.kind"
                 :kinds="g.kinds"
                 :live="g.current && g.kind !== undefined"
+                :class="{ 'max-sm:hidden': !props.sub }"
               />
               <template #fallback>
-                <span class="block font-mono text-[0.65rem] text-muted" aria-hidden="true"
+                <span
+                  class="block font-mono text-[0.65rem] text-muted"
+                  :class="{ 'max-sm:hidden': !props.sub }"
+                  aria-hidden="true"
                   ><ChipsGlyph class="me-0.5" />…</span
                 >
               </template>
@@ -170,7 +180,7 @@ const tabs = computed<Tab[]>(() => {
 }
 
 .tab-emblem.dim {
-  opacity: 0.5;
+  opacity: 0.75;
 }
 
 .tab:hover .tab-emblem.dim {

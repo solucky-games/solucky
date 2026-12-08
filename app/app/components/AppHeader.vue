@@ -7,12 +7,12 @@ const faucet = useFaucet();
 const game = useGame();
 const section = usePageSection();
 
-// The bar is the same on every page: logo, the game tabs, the settings
-// (network, theme, sound and language) and wallet, with no menu behind a
-// toggle. The game tabs sit in its middle on wide screens and get a row of
-// their own under it below xl. UHeader names the logo's link after the plain
-// text in its title slot (comments included, in development), so the slot
-// holds components only: the Beta badge is a UBadge.
+// The bar is the same on every page: logo, the player's chips in its middle,
+// the settings (network, theme, sound and language) and wallet, with no menu
+// behind a toggle. The game tabs live in the layout's dock at the bottom
+// edge. UHeader names the logo's link after the plain text in its title slot
+// (comments included, in development), so the slot holds components only:
+// the Beta badge is a UBadge.
 </script>
 
 <template>
@@ -21,13 +21,11 @@ const section = usePageSection();
     title="S☉Lucky"
     :toggle="false"
     :ui="{
-      // The bar keeps its height; the game tabs' row (below xl) adds to it. On a
-      // short screen (a phone on its side) it scrolls away with the page
+      // On a short screen (a phone on its side) it scrolls away with the page
       // instead of taking a third of it.
-      root: 'h-auto [@media(max-height:30rem)]:static',
-      container: 'h-(--ui-header-height)',
-      // Nuxt UI shows the middle from lg; the game tabs need it from xl only.
-      center: 'hidden min-w-0 lg:hidden xl:flex',
+      root: '[@media(max-height:30rem)]:static',
+      // Nuxt UI shows the middle from lg only; the chips show at every size.
+      center: 'flex',
       // Button labels never wrap: a tight bar hides them first (below).
       right: 'whitespace-nowrap',
     }"
@@ -45,13 +43,9 @@ const section = usePageSection();
       </span>
     </template>
 
-    <AppGameTabs />
-
-    <template #bottom>
-      <UContainer class="pb-2.5 xl:hidden">
-        <AppGameTabs wide />
-      </UContainer>
-    </template>
+    <ClientOnly>
+      <ChipsPill />
+    </ClientOnly>
 
     <template #right>
       <!-- On a game's own page, the way back to its table. -->
@@ -95,9 +89,6 @@ const section = usePageSection();
         <AppChat />
       </ClientOnly>
       <AppSettings />
-      <ClientOnly>
-        <ChipsPill />
-      </ClientOnly>
       <ClientOnly>
         <LazyWalletButton />
         <template #fallback>

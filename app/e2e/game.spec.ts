@@ -170,12 +170,12 @@ test('a player buys a number in the hourly lottery', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-// The header lists the games: the roulette, the table games, and the Lottery,
+// The dock lists the games: the roulette, the table games, and the Lottery,
 // which groups the number games under a row of subtabs over their pages.
-test('the header groups the lotteries under subtabs', async ({ page }) => {
+test('the dock groups the lotteries under subtabs', async ({ page }) => {
   const errors = watchForPageErrors(page);
   await page.goto('/daily');
-  const games = page.getByRole('banner').getByRole('navigation', { name: 'Games' });
+  const games = page.getByRole('navigation', { name: 'Games', exact: true });
   await expect(games.getByRole('link')).toHaveText([/Roulette/, /Poker/, /Blackjack/, /Baccarat/, /Queens/, /Lottery/]);
   await expect(games.getByRole('link', { name: /Lottery/ })).toHaveAttribute('aria-current', 'page');
 

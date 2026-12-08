@@ -7,7 +7,7 @@ export const HOME_KIND = gameFromSlug(HOME_GAME) as GameKind;
 /** The number games the header groups under its Lottery tab, in the order of their subtabs. */
 export const LOTTERY_KINDS: readonly GameKind[] = [GameKind.Daily, GameKind.Hourly, GameKind.Guess];
 
-/** The table games in the header, after the roulette: each has its room at `/<slug>`. */
+/** The table games in the dock, after the roulette: each has its room at `/<slug>`. */
 export const TABLE_GAMES = ['poker', 'blackjack', 'baccarat', 'queens'] as const;
 export type TableGame = (typeof TABLE_GAMES)[number];
 
@@ -19,7 +19,7 @@ export const TABLE_ICONS: Record<TableGame, string> = {
   queens: 'i-lucide-crown',
 };
 
-/** Every game in the header's order, by its kind: the leaderboard's games. */
+/** Every game in the dock's order, by its kind: the leaderboard's games. */
 export const ALL_GAMES: readonly { kind: number; slug: GameSlug | TableGame }[] = [
   { kind: GameKind.Roulette, slug: 'roulette' },
   { kind: POKER, slug: 'poker' },

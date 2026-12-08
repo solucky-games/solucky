@@ -181,6 +181,15 @@ html {
   }
 }
 
+/* The same hairline over a bar pinned to the bottom edge (the game dock). */
+@utility line-lucky-top {
+  @apply line-lucky;
+  &::after {
+    top: 0;
+    bottom: auto;
+  }
+}
+
 /* Small uppercase labels, set like an instrument's readout. */
 @utility kicker {
   font-family: var(--font-mono);
@@ -249,7 +258,7 @@ html {
     font-weight: 600;
     letter-spacing: -0.02em;
     color: var(--ui-text-highlighted);
-    scroll-margin-top: calc(var(--ui-header-height) + var(--app-header-row) + 1.5rem);
+    scroll-margin-top: calc(var(--ui-header-height) + 1.5rem);
   }
   & > h2:first-child {
     margin-top: 0;
@@ -359,17 +368,12 @@ html {
 }
 
 /*
- * Below xl the game tabs take a row of their own under the header's bar
- * (AppHeader), so the sticky header is that much taller.
+ * The game tabs' dock at the bottom edge: the layout measures its height,
+ * the home indicator's inset included, into `--app-dock` (this is the guess
+ * before it does). What floats over the page's foot starts above it.
  */
 :root {
-  --app-header-row: 3.4rem;
-}
-
-@media (min-width: 80rem) {
-  :root {
-    --app-header-row: 0rem;
-  }
+  --app-dock: calc(4.5rem + env(safe-area-inset-bottom));
 }
 
 /* A heading's word longer than a phone is wide (German has them) breaks rather than widening the page. */
@@ -379,7 +383,7 @@ html {
 
 /* Anchored sections stop below the sticky header (the router reads this too); on a short screen it scrolls away (AppHeader). */
 html {
-  scroll-padding-top: calc(var(--ui-header-height) + var(--app-header-row) + 0.5rem);
+  scroll-padding-top: calc(var(--ui-header-height) + 0.5rem);
 }
 
 @media (max-height: 30rem) {
@@ -413,42 +417,42 @@ body {
 
 /*
  * What floats at the bottom edge (the toasts, the language offer) stays clear
- * of the home indicator and, on phones, of the buy bar or poker's moves while they show.
+ * of the game dock and, on phones, of the buy bar or poker's moves while they show.
  */
 .float-bottom {
-  bottom: calc(1rem + env(safe-area-inset-bottom));
+  bottom: calc(1rem + var(--app-dock));
 }
 
 @media (max-width: 63.98rem) {
   body:has(.buy-bar:not([aria-hidden='true'])) .float-bottom {
-    bottom: calc(5.75rem + env(safe-area-inset-bottom));
+    bottom: calc(5.75rem + var(--app-dock));
   }
 
   /* Poker's moves, pinned there while you play. */
   body:has(.poker-bar) .float-bottom {
-    bottom: calc(15.5rem + env(safe-area-inset-bottom));
+    bottom: calc(15.5rem + var(--app-dock));
   }
 
   /* The roulette's dock: the chips, your chance, the quick bets and the button. */
   body:has(.buy-bar.roulette-dock) .float-bottom {
-    bottom: calc(10.25rem + env(safe-area-inset-bottom));
+    bottom: calc(10.25rem + var(--app-dock));
   }
 
   /* A line taller while its pill follows the spin. */
   body:has(.roulette-dock .dock-pill) .float-bottom {
-    bottom: calc(12.75rem + env(safe-area-inset-bottom));
+    bottom: calc(12.75rem + var(--app-dock));
   }
 
   /* Queens' bar, a line taller while a draw is offered. */
   body:has(.buy-bar .draw-offer) .float-bottom {
-    bottom: calc(8.25rem + env(safe-area-inset-bottom));
+    bottom: calc(8.25rem + var(--app-dock));
   }
 }
 
 /*
  * Page changes cross-fade (Nuxt's view transitions): the old page dims away
  * quickly, the new one settles in. The header is the same on both sides, so
- * only the content seems to move. The header's game pill glides from one
+ * only the content seems to move. The dock's game pill glides from one
  * game to the next.
  */
 @media (prefers-reduced-motion: no-preference) {

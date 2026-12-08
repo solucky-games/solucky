@@ -220,7 +220,10 @@ watch(
             <!-- On a phone your moves stay at the bottom of the screen while you play (main.css lifts what floats there). -->
             <LotterySurface
               class="mt-6 p-4 sm:p-6"
-              :class="{ 'poker-bar max-lg:sticky max-lg:bottom-3 max-lg:z-30': playing && !mustSignIn }"
+              :class="{
+                'poker-bar max-lg:sticky max-lg:bottom-[calc(var(--app-dock)+0.75rem)] max-lg:z-30':
+                  playing && !mustSignIn,
+              }"
             >
               <ol v-if="view.status === 'over'" class="space-y-1 text-center" data-testid="poker-places">
                 <li v-for="(place, i) in places" :key="place" :class="i ? 'text-muted' : 'text-lucky text-xl'">
