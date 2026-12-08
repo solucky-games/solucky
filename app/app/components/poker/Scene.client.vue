@@ -408,7 +408,11 @@ onMounted(async () => {
   function pin(target: HTMLElement | null, x: number, y: number, z: number) {
     if (!target) return;
     point.set(x, y, z).project(camera);
-    target.style.transform = `translate(${((point.x + 1) / 2) * px.w}px, ${((1 - point.y) / 2) * px.h}px) translate(-50%, -50%)`;
+    // Kept whole inside the table's frame: a seat at the edge of a narrow screen.
+    const [halfW, halfH] = [target.offsetWidth / 2 + 4, target.offsetHeight / 2 + 4];
+    const left = Math.min(Math.max(((point.x + 1) / 2) * px.w, halfW), px.w - halfW);
+    const top = Math.min(Math.max(((1 - point.y) / 2) * px.h, halfH), px.h - halfH);
+    target.style.transform = `translate(${left}px, ${top}px) translate(-50%, -50%)`;
   }
 
   function relayout() {
