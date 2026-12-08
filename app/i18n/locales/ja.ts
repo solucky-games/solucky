@@ -33,6 +33,14 @@ const ja: Dict = {
     theme: 'テーマ',
     light: 'ライト',
     dark: 'ダーク',
+    mode: 'モード',
+    themes: {
+      classic: 'クラシック',
+      neon: 'ネオン',
+      jade: '翡翠',
+      sakura: '桜',
+      aurora: 'オーロラ',
+    },
     sound: 'サウンド',
     back: '戻る',
   },
@@ -1846,6 +1854,10 @@ const ja: Dict = {
         theme: {
           holds: 'ライトまたはダークのテーマ。',
           when: 'テーマを切り替えたとき。',
+        },
+        look: {
+          holds: '選んだテーマ（サイトの配色）。',
+          when: 'テーマを選んだとき。',
         },
         wallet: {
           holds: 'アプリが再接続できるように、最後に接続したウォレットの名前とそのアドレス。',

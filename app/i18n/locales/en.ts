@@ -45,6 +45,14 @@ const en = {
     theme: 'Theme',
     light: 'Light',
     dark: 'Dark',
+    mode: 'Mode',
+    themes: {
+      classic: 'Classic',
+      neon: 'Neon',
+      jade: 'Jade',
+      sakura: 'Sakura',
+      aurora: 'Aurora',
+    },
     sound: 'Sound',
     back: 'Back',
   },
@@ -1894,6 +1902,10 @@ const en = {
         theme: {
           holds: 'Your light or dark theme.',
           when: 'When you switch the theme.',
+        },
+        look: {
+          holds: 'The theme you picked: the colors of the site.',
+          when: 'When you pick a theme.',
         },
         wallet: {
           holds: 'The name of the wallet you last connected and its address, so the app can reconnect it.',

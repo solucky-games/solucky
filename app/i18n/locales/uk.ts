@@ -33,6 +33,14 @@ const uk: Dict = {
     theme: 'Тема',
     light: 'Світла',
     dark: 'Темна',
+    mode: 'Режим',
+    themes: {
+      classic: 'Класика',
+      neon: 'Неон',
+      jade: 'Нефрит',
+      sakura: 'Сакура',
+      aurora: 'Сяйво',
+    },
     sound: 'Звук',
     back: 'Назад',
   },
@@ -1845,6 +1853,10 @@ const uk: Dict = {
         theme: {
           holds: 'Ваша світла чи темна тема.',
           when: 'Коли ви перемикаєте тему.',
+        },
+        look: {
+          holds: 'Обрана вами тема: кольори сайту.',
+          when: 'Коли ви обираєте тему.',
         },
         wallet: {
           holds:

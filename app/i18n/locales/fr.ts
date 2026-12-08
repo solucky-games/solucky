@@ -33,6 +33,14 @@ const fr: Dict = {
     theme: 'Thème',
     light: 'Clair',
     dark: 'Sombre',
+    mode: 'Mode',
+    themes: {
+      classic: 'Classique',
+      neon: 'Néon',
+      jade: 'Jade',
+      sakura: 'Sakura',
+      aurora: 'Aurore',
+    },
     sound: 'Son',
     back: 'Retour',
   },
@@ -1859,6 +1867,10 @@ const fr: Dict = {
         theme: {
           holds: 'Ton thème clair ou sombre.',
           when: 'Quand tu changes de thème.',
+        },
+        look: {
+          holds: 'Le thème que tu as choisi : les couleurs du site.',
+          when: 'Quand tu choisis un thème.',
         },
         wallet: {
           holds:

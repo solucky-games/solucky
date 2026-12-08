@@ -33,6 +33,14 @@ const de: Dict = {
     theme: 'Design',
     light: 'Hell',
     dark: 'Dunkel',
+    mode: 'Modus',
+    themes: {
+      classic: 'Klassisch',
+      neon: 'Neon',
+      jade: 'Jade',
+      sakura: 'Sakura',
+      aurora: 'Polarlicht',
+    },
     sound: 'Ton',
     back: 'Zurück',
   },
@@ -1862,6 +1870,10 @@ const de: Dict = {
         theme: {
           holds: 'Dein helles oder dunkles Farbschema.',
           when: 'Wenn du das Farbschema wechselst.',
+        },
+        look: {
+          holds: 'Das Design, das du gewählt hast: die Farben der Seite.',
+          when: 'Wenn du ein Design wählst.',
         },
         wallet: {
           holds: 'Der Name der zuletzt verbundenen Wallet und ihre Adresse, damit die App sie wieder verbinden kann.',

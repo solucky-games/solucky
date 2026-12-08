@@ -33,6 +33,14 @@ const vi: Dict = {
     theme: 'Giao diện',
     light: 'Sáng',
     dark: 'Tối',
+    mode: 'Chế độ',
+    themes: {
+      classic: 'Cổ điển',
+      neon: 'Neon',
+      jade: 'Ngọc bích',
+      sakura: 'Sakura',
+      aurora: 'Cực quang',
+    },
     sound: 'Âm thanh',
     back: 'Quay lại',
   },
@@ -1838,6 +1846,10 @@ const vi: Dict = {
         theme: {
           holds: 'Giao diện sáng hoặc tối của bạn.',
           when: 'Khi bạn đổi giao diện.',
+        },
+        look: {
+          holds: 'Giao diện bạn đã chọn: màu sắc của trang.',
+          when: 'Khi bạn chọn giao diện.',
         },
         wallet: {
           holds: 'Tên của ví bạn kết nối gần nhất và địa chỉ của nó, để ứng dụng có thể kết nối lại.',

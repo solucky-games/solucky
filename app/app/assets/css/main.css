@@ -35,8 +35,11 @@
  */
 :root {
   --ui-radius: 0.5rem;
+}
 
-  /* Day: a cool porcelain. */
+/* Classic, by day: a cool porcelain. */
+:root,
+[data-theme='classic'] {
   --ui-bg: oklch(93.6% 0.007 265);
   --ui-bg-muted: oklch(92% 0.008 265);
   --ui-bg-elevated: oklch(90.6% 0.009 265);
@@ -56,10 +59,16 @@
   --neu-hi: oklch(100% 0 0 / 0.95);
   --neu-lo: oklch(78% 0.02 265 / 0.75);
   --neu-rim: oklch(100% 0 0 / 0.7);
+
+  /* The lucky cat's red, warming to the gold of its coin. */
+  --lucky-from: var(--color-red-600);
+  --lucky-to: var(--color-orange-600);
+  --lucky-gold: var(--color-amber-400);
 }
 
-/* Night: a graphite with a cold cast. */
-.dark {
+/* Classic, by night: a graphite with a cold cast. */
+.dark,
+.dark [data-theme='classic'] {
   --ui-bg: oklch(23.5% 0.011 265);
   --ui-bg-muted: oklch(25.5% 0.012 265);
   --ui-bg-elevated: oklch(27.5% 0.013 265);
@@ -78,6 +87,205 @@
   --neu-hi: oklch(31% 0.014 265 / 0.85);
   --neu-lo: oklch(13% 0.01 265 / 0.9);
   --neu-rim: oklch(100% 0 0 / 0.045);
+}
+
+/*
+ * The themes (THEMES in utils/themes.ts), each with its day and its night:
+ * the <html> carries the one in use as `data-theme`, and the settings'
+ * swatches carry theirs, so each shows its own colors. Classic is the base
+ * above. Each mode sets the same properties; the brand gradient stays the
+ * same day and night.
+ */
+[data-theme='neon'] {
+  --ui-bg: oklch(95% 0.018 300);
+  --ui-bg-muted: oklch(93% 0.022 300);
+  --ui-bg-elevated: oklch(91% 0.025 300);
+  --ui-bg-accented: oklch(87.5% 0.032 300);
+  --ui-border: oklch(87.5% 0.03 300);
+  --ui-border-muted: oklch(90.5% 0.025 300);
+  --ui-border-accented: oklch(81% 0.038 300);
+  --ui-primary: oklch(54% 0.25 352);
+  --ui-secondary: oklch(55% 0.12 75);
+  --ui-tertiary: oklch(50% 0.11 215);
+  --ui-text-dimmed: oklch(57% 0.04 300);
+  --ui-text-muted: oklch(46% 0.048 300);
+  --ui-text-toned: oklch(37% 0.048 300);
+  --ui-text: oklch(29% 0.048 300);
+  --ui-text-highlighted: oklch(17% 0.048 300);
+  --ui-text-inverted: oklch(99.5% 0 0);
+  --neu-hi: oklch(100% 0 0 / 0.95);
+  --neu-lo: oklch(74% 0.07 300 / 0.7);
+  --neu-rim: oklch(100% 0 0 / 0.8);
+  --lucky-from: oklch(60% 0.26 355);
+  --lucky-to: oklch(55% 0.25 305);
+  --lucky-gold: oklch(80% 0.16 85);
+}
+
+.dark[data-theme='neon'],
+.dark [data-theme='neon'] {
+  --ui-bg: oklch(19% 0.045 295);
+  --ui-bg-muted: oklch(21.5% 0.05 295);
+  --ui-bg-elevated: oklch(24.5% 0.054 295);
+  --ui-bg-accented: oklch(30% 0.061 295);
+  --ui-border: oklch(29% 0.054 295);
+  --ui-border-muted: oklch(25% 0.05 295);
+  --ui-border-accented: oklch(38% 0.068 295);
+  --ui-primary: oklch(71% 0.24 352);
+  --ui-secondary: oklch(86% 0.16 92);
+  --ui-tertiary: oklch(81% 0.14 205);
+  --ui-text-dimmed: oklch(58% 0.05 295);
+  --ui-text-muted: oklch(73% 0.05 295);
+  --ui-text-toned: oklch(85% 0.035 295);
+  --ui-text: oklch(92% 0.023 295);
+  --ui-text-highlighted: oklch(99% 0.01 295);
+  --ui-text-inverted: oklch(15% 0.05 295);
+  --neu-hi: oklch(30% 0.075 295 / 0.9);
+  --neu-lo: oklch(7% 0.04 295 / 0.95);
+  --neu-rim: oklch(100% 0 0 / 0.09);
+}
+
+[data-theme='jade'] {
+  --ui-bg: oklch(94.5% 0.02 165);
+  --ui-bg-muted: oklch(92.5% 0.024 165);
+  --ui-bg-elevated: oklch(90.5% 0.028 165);
+  --ui-bg-accented: oklch(87% 0.035 165);
+  --ui-border: oklch(87% 0.033 165);
+  --ui-border-muted: oklch(90% 0.028 165);
+  --ui-border-accented: oklch(80.5% 0.042 165);
+  --ui-primary: oklch(51% 0.12 70);
+  --ui-secondary: oklch(52% 0.19 28);
+  --ui-tertiary: oklch(47% 0.1 165);
+  --ui-text-dimmed: oklch(57% 0.035 165);
+  --ui-text-muted: oklch(46% 0.042 165);
+  --ui-text-toned: oklch(37% 0.042 165);
+  --ui-text: oklch(29% 0.042 165);
+  --ui-text-highlighted: oklch(17% 0.042 165);
+  --ui-text-inverted: oklch(99.5% 0 0);
+  --neu-hi: oklch(100% 0 0 / 0.95);
+  --neu-lo: oklch(74% 0.055 165 / 0.7);
+  --neu-rim: oklch(100% 0 0 / 0.75);
+  --lucky-from: oklch(55% 0.2 28);
+  --lucky-to: oklch(62% 0.16 55);
+  --lucky-gold: oklch(82% 0.15 88);
+}
+
+.dark[data-theme='jade'],
+.dark [data-theme='jade'] {
+  --ui-bg: oklch(21% 0.035 165);
+  --ui-bg-muted: oklch(23.5% 0.039 165);
+  --ui-bg-elevated: oklch(26.5% 0.042 165);
+  --ui-bg-accented: oklch(32% 0.047 165);
+  --ui-border: oklch(31% 0.042 165);
+  --ui-border-muted: oklch(27% 0.039 165);
+  --ui-border-accented: oklch(40% 0.053 165);
+  --ui-primary: oklch(83% 0.15 85);
+  --ui-secondary: oklch(72% 0.17 30);
+  --ui-tertiary: oklch(82% 0.14 165);
+  --ui-text-dimmed: oklch(58% 0.035 165);
+  --ui-text-muted: oklch(73% 0.035 165);
+  --ui-text-toned: oklch(85% 0.025 165);
+  --ui-text: oklch(92% 0.016 165);
+  --ui-text-highlighted: oklch(99% 0.007 165);
+  --ui-text-inverted: oklch(18% 0.035 165);
+  --neu-hi: oklch(31% 0.05 165 / 0.85);
+  --neu-lo: oklch(8% 0.03 165 / 0.95);
+  --neu-rim: oklch(92% 0.08 85 / 0.1);
+}
+
+[data-theme='sakura'] {
+  --ui-bg: oklch(95.5% 0.018 15);
+  --ui-bg-muted: oklch(93.5% 0.022 15);
+  --ui-bg-elevated: oklch(91.5% 0.025 15);
+  --ui-bg-accented: oklch(88% 0.032 15);
+  --ui-border: oklch(88% 0.03 15);
+  --ui-border-muted: oklch(91% 0.025 15);
+  --ui-border-accented: oklch(81.5% 0.038 15);
+  --ui-primary: oklch(54% 0.2 10);
+  --ui-secondary: oklch(54% 0.12 70);
+  --ui-tertiary: oklch(49% 0.11 145);
+  --ui-text-dimmed: oklch(57% 0.035 15);
+  --ui-text-muted: oklch(46% 0.042 15);
+  --ui-text-toned: oklch(37% 0.042 15);
+  --ui-text: oklch(29% 0.042 15);
+  --ui-text-highlighted: oklch(17% 0.042 15);
+  --ui-text-inverted: oklch(99.5% 0 0);
+  --neu-hi: oklch(100% 0 0 / 0.95);
+  --neu-lo: oklch(77% 0.05 15 / 0.7);
+  --neu-rim: oklch(100% 0 0 / 0.8);
+  --lucky-from: oklch(58% 0.21 8);
+  --lucky-to: oklch(64% 0.17 40);
+  --lucky-gold: oklch(82% 0.14 80);
+}
+
+.dark[data-theme='sakura'],
+.dark [data-theme='sakura'] {
+  --ui-bg: oklch(20.5% 0.03 355);
+  --ui-bg-muted: oklch(23% 0.033 355);
+  --ui-bg-elevated: oklch(26% 0.036 355);
+  --ui-bg-accented: oklch(31.5% 0.041 355);
+  --ui-border: oklch(30.5% 0.036 355);
+  --ui-border-muted: oklch(26.5% 0.033 355);
+  --ui-border-accented: oklch(39.5% 0.045 355);
+  --ui-primary: oklch(76% 0.15 5);
+  --ui-secondary: oklch(85% 0.13 80);
+  --ui-tertiary: oklch(80% 0.12 145);
+  --ui-text-dimmed: oklch(58% 0.035 355);
+  --ui-text-muted: oklch(73% 0.035 355);
+  --ui-text-toned: oklch(85% 0.025 355);
+  --ui-text: oklch(92% 0.016 355);
+  --ui-text-highlighted: oklch(99% 0.007 355);
+  --ui-text-inverted: oklch(17% 0.035 355);
+  --neu-hi: oklch(30% 0.045 355 / 0.85);
+  --neu-lo: oklch(8% 0.025 355 / 0.95);
+  --neu-rim: oklch(100% 0 0 / 0.07);
+}
+
+[data-theme='aurora'] {
+  --ui-bg: oklch(95.5% 0.012 250);
+  --ui-bg-muted: oklch(93.5% 0.014 250);
+  --ui-bg-elevated: oklch(91.5% 0.017 250);
+  --ui-bg-accented: oklch(88% 0.021 250);
+  --ui-border: oklch(88% 0.02 250);
+  --ui-border-muted: oklch(91% 0.017 250);
+  --ui-border-accented: oklch(81.5% 0.025 250);
+  --ui-primary: oklch(50% 0.22 300);
+  --ui-secondary: oklch(50% 0.11 170);
+  --ui-tertiary: oklch(49% 0.12 235);
+  --ui-text-dimmed: oklch(57% 0.03 255);
+  --ui-text-muted: oklch(46% 0.036 255);
+  --ui-text-toned: oklch(37% 0.036 255);
+  --ui-text: oklch(29% 0.036 255);
+  --ui-text-highlighted: oklch(17% 0.036 255);
+  --ui-text-inverted: oklch(99.5% 0 0);
+  --neu-hi: oklch(100% 0 0 / 1);
+  --neu-lo: oklch(75% 0.045 255 / 0.7);
+  --neu-rim: oklch(100% 0 0 / 0.85);
+  --lucky-from: oklch(55% 0.25 300);
+  --lucky-to: oklch(58% 0.14 195);
+  --lucky-gold: oklch(85% 0.17 165);
+}
+
+.dark[data-theme='aurora'],
+.dark [data-theme='aurora'] {
+  --ui-bg: oklch(18% 0.03 260);
+  --ui-bg-muted: oklch(20.5% 0.033 260);
+  --ui-bg-elevated: oklch(23.5% 0.036 260);
+  --ui-bg-accented: oklch(29% 0.041 260);
+  --ui-border: oklch(28% 0.036 260);
+  --ui-border-muted: oklch(24% 0.033 260);
+  --ui-border-accented: oklch(37% 0.045 260);
+  --ui-primary: oklch(70% 0.2 300);
+  --ui-secondary: oklch(86% 0.17 165);
+  --ui-tertiary: oklch(80% 0.12 230);
+  --ui-text-dimmed: oklch(58% 0.03 260);
+  --ui-text-muted: oklch(73% 0.03 260);
+  --ui-text-toned: oklch(85% 0.021 260);
+  --ui-text: oklch(92% 0.013 260);
+  --ui-text-highlighted: oklch(99% 0.006 260);
+  --ui-text-inverted: oklch(15% 0.03 260);
+  --neu-hi: oklch(28% 0.05 260 / 0.9);
+  --neu-lo: oklch(6% 0.03 260 / 0.95);
+  --neu-rim: oklch(100% 0 0 / 0.08);
 }
 
 /*
@@ -124,20 +332,20 @@ html {
   color: var(--ui-text-highlighted);
 }
 
-/* The S☉Lucky gradient: the lucky cat's red, warming to the gold of its coin. */
+/* The S☉Lucky gradient, in the theme's colors (Classic: the lucky cat's red, warming to the gold of its coin). */
 @utility text-lucky {
-  background-image: linear-gradient(90deg, var(--color-red-500), var(--color-amber-500));
+  background-image: linear-gradient(90deg, var(--lucky-from), var(--lucky-gold));
   background-clip: text;
   color: transparent;
 }
 
 @utility bg-lucky {
-  background-image: linear-gradient(120deg, var(--color-red-600), var(--color-orange-600));
+  background-image: linear-gradient(120deg, var(--lucky-from), var(--lucky-to));
 }
 
 /* All the way to the coin's gold, for the header's way back to the games; the shadow keeps white words legible on the gold. */
 @utility bg-lucky-gold {
-  background-image: linear-gradient(120deg, var(--color-red-600), var(--color-amber-400));
+  background-image: linear-gradient(120deg, var(--lucky-from), var(--lucky-gold));
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
 }
 

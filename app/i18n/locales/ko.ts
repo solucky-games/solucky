@@ -33,6 +33,14 @@ const ko: Dict = {
     theme: '테마',
     light: '라이트',
     dark: '다크',
+    mode: '모드',
+    themes: {
+      classic: '클래식',
+      neon: '네온',
+      jade: '비취',
+      sakura: '벚꽃',
+      aurora: '오로라',
+    },
     sound: '소리',
     back: '뒤로',
   },
@@ -1838,6 +1846,10 @@ const ko: Dict = {
         theme: {
           holds: '라이트 또는 다크 테마.',
           when: '테마를 바꿀 때.',
+        },
+        look: {
+          holds: '선택한 테마(사이트의 색상).',
+          when: '테마를 고를 때.',
         },
         wallet: {
           holds: '앱이 다시 연결할 수 있도록, 마지막으로 연결한 지갑의 이름과 주소.',

@@ -33,6 +33,14 @@ const id: Dict = {
     theme: 'Tema',
     light: 'Terang',
     dark: 'Gelap',
+    mode: 'Mode',
+    themes: {
+      classic: 'Klasik',
+      neon: 'Neon',
+      jade: 'Giok',
+      sakura: 'Sakura',
+      aurora: 'Aurora',
+    },
     sound: 'Suara',
     back: 'Kembali',
   },
@@ -1851,6 +1859,10 @@ const id: Dict = {
         theme: {
           holds: 'Tema terang atau gelapmu.',
           when: 'Saat kamu mengganti tema.',
+        },
+        look: {
+          holds: 'Tema yang kamu pilih: warna situs.',
+          when: 'Saat kamu memilih tema.',
         },
         wallet: {
           holds:

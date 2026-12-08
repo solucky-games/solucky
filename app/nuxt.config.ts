@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { GAME_SLUGS } from '@solucky/client';
 
 import { HOME_GAME, playPath } from './app/utils/play';
+import { THEME_SCRIPT } from './app/utils/themes';
 import { DEFAULT_LOCALE, LOCALES } from './i18n/languages';
 
 /**
@@ -112,6 +113,8 @@ export default defineNuxtConfig({
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png?v=2' },
         { rel: 'manifest', href: '/manifest.webmanifest' },
       ],
+      // The stored theme, before the page paints (app.vue keeps it after).
+      script: [{ innerHTML: THEME_SCRIPT }],
     },
   },
 

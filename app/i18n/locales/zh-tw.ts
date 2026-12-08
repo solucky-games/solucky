@@ -33,6 +33,14 @@ const zhtw: Dict = {
     theme: '主題',
     light: '淺色',
     dark: '深色',
+    mode: '模式',
+    themes: {
+      classic: '經典',
+      neon: '霓虹',
+      jade: '翡翠',
+      sakura: '櫻花',
+      aurora: '極光',
+    },
     sound: '聲音',
     back: '返回',
   },
@@ -1801,6 +1809,10 @@ const zhtw: Dict = {
         theme: {
           holds: '你的淺色或深色主題。',
           when: '當你切換主題時。',
+        },
+        look: {
+          holds: '你選擇的主題：網站的配色。',
+          when: '當你選擇主題時。',
         },
         wallet: {
           holds: '你上次連接的錢包名稱及其地址，讓應用程式可以重新連接。',

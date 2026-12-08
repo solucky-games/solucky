@@ -33,6 +33,14 @@ const nl: Dict = {
     theme: 'Thema',
     light: 'Licht',
     dark: 'Donker',
+    mode: 'Modus',
+    themes: {
+      classic: 'Klassiek',
+      neon: 'Neon',
+      jade: 'Jade',
+      sakura: 'Sakura',
+      aurora: 'Poollicht',
+    },
     sound: 'Geluid',
     back: 'Terug',
   },
@@ -1848,6 +1856,10 @@ const nl: Dict = {
         theme: {
           holds: 'Je lichte of donkere thema.',
           when: 'Als je van thema wisselt.',
+        },
+        look: {
+          holds: 'Het thema dat je koos: de kleuren van de site.',
+          when: 'Als je een thema kiest.',
         },
         wallet: {
           holds:

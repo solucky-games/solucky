@@ -33,6 +33,14 @@ const tr: Dict = {
     theme: 'Tema',
     light: 'Açık',
     dark: 'Koyu',
+    mode: 'Mod',
+    themes: {
+      classic: 'Klasik',
+      neon: 'Neon',
+      jade: 'Yeşim',
+      sakura: 'Sakura',
+      aurora: 'Aurora',
+    },
     sound: 'Ses',
     back: 'Geri',
   },
@@ -1844,6 +1852,10 @@ const tr: Dict = {
         theme: {
           holds: 'Açık ya da koyu temanız.',
           when: 'Temayı değiştirdiğinizde.',
+        },
+        look: {
+          holds: 'Seçtiğiniz tema: sitenin renkleri.',
+          when: 'Bir tema seçtiğinizde.',
         },
         wallet: {
           holds: 'Uygulamanın yeniden bağlanabilmesi için en son bağladığınız cüzdanın adı ve adresi.',

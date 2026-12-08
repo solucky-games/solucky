@@ -33,6 +33,14 @@ const zhcn: Dict = {
     theme: '主题',
     light: '浅色',
     dark: '深色',
+    mode: '模式',
+    themes: {
+      classic: '经典',
+      neon: '霓虹',
+      jade: '翡翠',
+      sakura: '樱花',
+      aurora: '极光',
+    },
     sound: '声音',
     back: '返回',
   },
@@ -1801,6 +1809,10 @@ const zhcn: Dict = {
         theme: {
           holds: '你的浅色或深色主题。',
           when: '当你切换主题时。',
+        },
+        look: {
+          holds: '你选择的主题：网站的配色。',
+          when: '当你选择主题时。',
         },
         wallet: {
           holds: '你上次连接的钱包名称及其地址，以便应用重新连接它。',

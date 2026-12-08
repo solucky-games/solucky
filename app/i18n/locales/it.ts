@@ -33,6 +33,14 @@ const it: Dict = {
     theme: 'Tema',
     light: 'Chiaro',
     dark: 'Scuro',
+    mode: 'Modalità',
+    themes: {
+      classic: 'Classico',
+      neon: 'Neon',
+      jade: 'Giada',
+      sakura: 'Sakura',
+      aurora: 'Aurora',
+    },
     sound: 'Suono',
     back: 'Indietro',
   },
@@ -1852,6 +1860,10 @@ const it: Dict = {
         theme: {
           holds: 'Il tuo tema chiaro o scuro.',
           when: 'Quando cambi tema.',
+        },
+        look: {
+          holds: 'Il tema che hai scelto: i colori del sito.',
+          when: 'Quando scegli un tema.',
         },
         wallet: {
           holds: 'Il nome dell’ultimo wallet che hai collegato e il suo indirizzo, così l’app può ricollegarlo.',
