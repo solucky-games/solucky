@@ -5,7 +5,9 @@ import { chipsToUsd } from '@solucky/client';
  * denomination has its own colours (the 3D chips, the roulette's rack and the
  * stacks in the cashier all read them here). `body2` makes the body a
  * gradient (the 50,000 wears the brand's red to gold), `insert` colours the
- * edge's inserts and `ink` the value.
+ * edge's inserts and `ink` the value. The 3D chip also reads its pattern:
+ * `spots` inserts round the edge, each a `spot` (a block, three stripes or a
+ * diamond), and `foil` stamps its ring and lettering in metal.
  */
 export interface ChipLook {
   value: number;
@@ -13,17 +15,66 @@ export interface ChipLook {
   body2: string | null;
   insert: string;
   ink: string;
+  spots: number;
+  spot: 'block' | 'stripe' | 'diamond';
+  foil: boolean;
 }
 
 /** Every denomination, largest first. */
 export const DENOMINATIONS: readonly ChipLook[] = [
-  { value: 50_000, body: '#d3302b', body2: '#f2a93b', insert: '#fff6e0', ink: '#ffffff' },
-  { value: 10_000, body: '#d8a425', body2: null, insert: '#5c3c07', ink: '#3b2500' },
-  { value: 1_000, body: '#6b3fc2', body2: null, insert: '#f1e8ff', ink: '#ffffff' },
-  { value: 500, body: '#1e1e25', body2: null, insert: '#d8ab45', ink: '#ecc86c' },
-  { value: 100, body: '#1d8a5a', body2: null, insert: '#effff7', ink: '#ffffff' },
-  { value: 50, body: '#c52f2b', body2: null, insert: '#fff1ef', ink: '#ffffff' },
-  { value: 10, body: '#f2efe7', body2: null, insert: '#2c5ed2', ink: '#1c3a89' },
+  // The 50,000 keeps eight blocks: the glyph (`ChipsGlyph`) draws it.
+  {
+    value: 50_000,
+    body: '#d3302b',
+    body2: '#f2a93b',
+    insert: '#fff6e0',
+    ink: '#ffffff',
+    spots: 8,
+    spot: 'block',
+    foil: true,
+  },
+  {
+    value: 10_000,
+    body: '#d8a425',
+    body2: null,
+    insert: '#5c3c07',
+    ink: '#3b2500',
+    spots: 8,
+    spot: 'diamond',
+    foil: true,
+  },
+  {
+    value: 1_000,
+    body: '#6b3fc2',
+    body2: null,
+    insert: '#f1e8ff',
+    ink: '#ffffff',
+    spots: 12,
+    spot: 'stripe',
+    foil: true,
+  },
+  {
+    value: 500,
+    body: '#1e1e25',
+    body2: null,
+    insert: '#d8ab45',
+    ink: '#ecc86c',
+    spots: 8,
+    spot: 'diamond',
+    foil: false,
+  },
+  {
+    value: 100,
+    body: '#1d8a5a',
+    body2: null,
+    insert: '#effff7',
+    ink: '#ffffff',
+    spots: 8,
+    spot: 'stripe',
+    foil: false,
+  },
+  { value: 50, body: '#c52f2b', body2: null, insert: '#fff1ef', ink: '#ffffff', spots: 6, spot: 'block', foil: false },
+  { value: 10, body: '#f2efe7', body2: null, insert: '#2c5ed2', ink: '#1c3a89', spots: 4, spot: 'block', foil: false },
 ];
 
 export const SMALLEST_CHIP = 10;
