@@ -543,9 +543,12 @@ function queue() {
   frame ||= requestAnimationFrame(tick);
 }
 
+/** When the last frame was skipped to leave the page an idle moment. */
+let skipped = 0;
 function tick(now: number) {
   frame = 0;
-  const dt = last && running() ? Math.min(0.05, (now - last) / 1000) : 0;
+  const gap = last ? now - last : 0;
+  const dt = last && running() ? Math.min(0.05, gap / 1000) : 0;
   last = now;
   // The wheel picks up speed while the ball runs, and slows down after.
   wheelSpeed += ((mode === 'run' ? WHEEL_SPIN : WHEEL_IDLE) - wheelSpeed) * Math.min(1, dt * 0.8);
@@ -580,7 +583,12 @@ function tick(now: number) {
     }
   }
   draw(now, dt);
-  if (running()) frame = requestAnimationFrame(tick);
+  if (!running()) return;
+  // Frames slower than 30 a second leave the page no idle moment (Nuxt's
+  // `onNuxtReady` waits for one): skip one then, every half second at most.
+  const skip = gap > 34 && now - skipped > 500;
+  if (skip) skipped = now;
+  frame = requestAnimationFrame(skip ? () => (frame = requestAnimationFrame(tick)) : tick);
 }
 
 /** Sends the ball from where it is into pocket `n`, with the speed it has (a fresh throw if it had none). */
