@@ -31,12 +31,12 @@ pub struct Game {
     pub kind: u8,
     /// Price of one ticket, in chips.
     pub ticket_price: u64,
-    /// House fee, in basis points of the pot. Capped at `MAX_FEE_BPS`.
+    /// House fee, in basis points of the pot. Capped at `MAX_FEE_BPS`. The
+    /// roulette's is its edge: its bets pay their fair odds less this.
     pub fee_bps: u16,
     /// Chips left over by the last draw. They join the pot of the next round
-    /// drawn. The roulette's is its weekly pot: every round leaves it what
-    /// the winners and the fee don't take, and a weekend draw can pay 90% of
-    /// it.
+    /// drawn. The roulette's is its jackpot: every bet adds `JACKPOT_BPS` of
+    /// its stake, and a spin that hits it pays 90% of it.
     pub carry: u64,
     /// Guess only: the number of the round on sale.
     pub current_round: u32,
@@ -66,7 +66,7 @@ pub enum RoundStatus {
 /// Daily and hourly rounds are followed in the same account by the sorted
 /// list of their numbers, 4 bytes (u32 LE) each, so the draw can find the
 /// closest one. A roulette round is followed by its board (`utils::Board`):
-/// the highest stake on each number. Settled roulette rounds are closed an
+/// what its bets win on each number. Settled roulette rounds are closed an
 /// hour after they end (`prune_round`).
 #[account]
 #[derive(InitSpace)]
@@ -106,8 +106,9 @@ pub struct Round {
     pub winner: Pubkey,
     pub winner_country: [u8; 2],
     /// Set by the draw: the winner's 80% and the house fee. The rest of the
-    /// pot went to the game's carry. Roulette: what each winner gets, its
-    /// share of the weekly pot included.
+    /// pot went to the game's carry. Roulette: what the spin's winning bets
+    /// win at their odds, all of them together (the jackpot on top), and what
+    /// its bets gave the jackpot.
     pub payout: u64,
     pub fee: u64,
     /// The bonus chips in `pot`, and in each winner's `payout`: a pot pays in
@@ -145,20 +146,20 @@ pub struct Ticket {
     pub bump: u8,
 }
 
-/// Roulette: `stake` chips on each number whose bit is set in `mask`
-/// (bit `n` is number `n`). A number, a section and a colour are all one of
-/// these.
+/// Roulette: `stake` chips on the numbers whose bits are set in `mask` (bit
+/// `n` is number `n`), paying their odds if the ball stops on one of them. A
+/// number, a section and a colour are all one of these.
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Stake {
     pub mask: u128,
     pub stake: u64,
 }
 
-/// A player's stakes in one roulette round, by number. The closest number
-/// with a stake wins; on it, the highest stake takes the prize, and equal
-/// highest stakes split it. Closing it gives its rent back to the cashier:
-/// `claim_bet` for a winner, `close_bet` for the others. `round` is at 8 and
-/// `owner` at 40, for filters.
+/// A player's bets in one roulette round, against the house: what they win
+/// if the ball stops on each number, and what they staked, `bonus` of it
+/// bonus chips. A win pays in that same mix. Closing it gives its rent back
+/// to the cashier: `claim_bet` for a winner, `close_bet` for the others.
+/// `round` is at 8 and `owner` at 40, for filters.
 #[account]
 #[derive(InitSpace)]
 pub struct Bet {
@@ -166,7 +167,22 @@ pub struct Bet {
     pub owner: Pubkey,
     /// ISO 3166-1 alpha-2 code in uppercase ASCII, or `[0, 0]` if undisclosed.
     pub country: [u8; 2],
-    pub stakes: [u64; 100],
+    pub wins: [u64; 100],
+    pub staked: u64,
+    pub bonus: u64,
+    pub bump: u8,
+}
+
+/// The roulette's bank, the house's side of every bet: it takes the chips
+/// staked (less the jackpot's share) and pays the wins. `held` is what it may
+/// owe: the worst case of the rounds not drawn yet and the wins not paid
+/// yet, never more than `BANK_RISK_BPS` of `chips`. Anyone can add chips to
+/// it (`fund_bank`); bonus chips never reach it.
+#[account]
+#[derive(InitSpace)]
+pub struct Bank {
+    pub chips: u64,
+    pub held: u64,
     pub bump: u8,
 }
 
@@ -177,8 +193,9 @@ pub struct Bet {
 #[account]
 #[derive(InitSpace)]
 pub struct Cashier {
-    /// The chests on sale: bit `i` is `CHEST_CHIPS[i]`.
-    pub chests: u8,
+    /// The chests on sale: bit `i` is `CHEST_CHIPS[i]`. A byte until there
+    /// were nine chests: `widen_cashier` widens a cashier opened before.
+    pub chests: u16,
     pub bump: u8,
 }
 

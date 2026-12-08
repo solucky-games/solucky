@@ -19,13 +19,23 @@ const price: SolPrice = { price: 6_000_000_000n, conf: 30_000_000n, exponent: -8
 
 describe('chips', () => {
   test('the chests: chips, cash and bonus, and their discounts', () => {
-    expect(CHESTS.map((chest) => chest.chips)).toEqual([10n, 100n, 1_000n, 10_000n, 100_000n, 1_000_000n, 10_000_000n]);
+    expect(CHESTS.map((chest) => chest.chips)).toEqual([
+      10n,
+      100n,
+      1_000n,
+      10_000n,
+      100_000n,
+      1_000_000n,
+      10_000_000n,
+      50_000n,
+      500_000n,
+    ]);
     expect(CHESTS.every((chest) => chest.cash + chest.bonus === chest.chips)).toBe(true);
-    expect(CHESTS.map(discountOf)).toEqual([0, 0, 10, 20, 30, 40, 50]);
+    expect(CHESTS.map(discountOf)).toEqual([0, 0, 10, 20, 30, 40, 50, 25, 35]);
     expect(chipsToUsd(10_000n)).toBe(100);
   });
 
-  test('every chest but the last is on sale by default', () => {
+  test('every chest but the 10,000,000 is on sale by default', () => {
     expect(CHESTS.map((chest) => onSale(DEFAULT_CHESTS, chest.id))).toEqual([
       true,
       true,
@@ -34,6 +44,8 @@ describe('chips', () => {
       true,
       true,
       false,
+      true,
+      true,
     ]);
   });
 
@@ -61,6 +73,9 @@ describe('chips', () => {
     expect(chestLamports(CHESTS[0]!, price)).toBe(1_675_042n);
     // The 10M chest charges its 5,000,000 cash chips: $50,000.
     expect(chestLamports(CHESTS[6]!, price)).toBe(837_520_938_024n);
+    // The 50,000 and the 500,000, as the program's tests charge them.
+    expect(chestLamports(CHESTS[7]!, price)).toBe(6_281_407_036n);
+    expect(chestLamports(CHESTS[8]!, price)).toBe(54_438_860_972n);
     // A hundred chips sold: 90 cents at the ask of $60.30, rounded down.
     expect(sellLamports(100n, price)).toBe(14_925_373n);
   });

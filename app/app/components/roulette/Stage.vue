@@ -1,45 +1,52 @@
 <script setup lang="ts">
-import { GAME_SLUGS } from '@solucky/client';
+import { GAME_SLUGS, JACKPOT_BPS, JACKPOT_ODDS, JACKPOT_SHARE_BPS } from '@solucky/client';
 
 /**
- * The strip across the top of the roulette's table: the game and its minute,
- * the round's pot (a chip floats off it each time it grows) and the weekly
- * pot. The minute's clock is not here: it runs round the wheel and in its
- * middle, where the eye is when it matters; who is at the table and the bets
- * are beside it (LiveBar.vue, BetsPanel.vue).
+ * The strip over the top of the roulette's table: the game and its minute;
+ * the jackpot, front and center (a chip floats off it each time a bet feeds
+ * it); and the house's bank, which pays every bet, with the most it can
+ * still owe this spin. The minute's clock is not here: it runs on the wheel,
+ * where the eye is when it matters.
  */
 const { t } = useI18n();
 const chipsText = useChipsText();
 const intl = useIntlLocale();
 const localePath = useLocalePath();
-const { kind, period, pot, prize, loading } = useLottery();
+const { kind, period, pot, jackpot, bankChips, room, loading } = useLottery();
 
 const slug = computed(() => GAME_SLUGS[kind.value]);
-const potShown = useTween(() => Number(pot.value), 1_600);
+const jackpotShown = useTween(() => Number(jackpot.value.pot), 1_600);
+const bankShown = useTween(() => Number(bankChips.value ?? 0n), 1_200);
+const percent = (bps: number) =>
+  new Intl.NumberFormat(intl.value, { style: 'percent', maximumFractionDigits: 2 }).format(bps / 10_000);
 
-// When the pot grows, a chip with the difference floats off the counter.
+// When the jackpot grows, a chip with the difference floats off the counter.
 const gains = ref<{ id: number; amount: bigint }[]>([]);
 let gainId = 0;
-watch(pot, (to, from) => {
-  if (from === undefined || to <= from || loading.value) return;
-  const id = gainId++;
-  gains.value = [...gains.value, { id, amount: to - from }];
-  setTimeout(() => (gains.value = gains.value.filter((g) => g.id !== id)), 2_400);
-});
+watch(
+  () => jackpot.value.pot,
+  (to, from) => {
+    if (from === undefined || to <= from || loading.value) return;
+    const id = gainId++;
+    gains.value = [...gains.value, { id, amount: to - from }];
+    setTimeout(() => (gains.value = gains.value.filter((g) => g.id !== id)), 2_400);
+  },
+);
 </script>
 
 <template>
-  <div class="grid grid-cols-2 items-center gap-x-6 gap-y-4 lg:flex lg:gap-x-8">
+  <!-- One row over the table on a wide screen (the game, the jackpot, the bank); on a phone the jackpot takes a row of its own. -->
+  <div class="grid grid-cols-2 items-center gap-x-4 gap-y-1.5 lg:grid-cols-[1fr_auto_1fr] lg:gap-x-8">
     <!-- The game and its minute, with its rules a tap away. -->
-    <div class="col-span-2 flex min-w-0 items-center gap-3 lg:me-auto lg:shrink-0">
-      <span class="grid size-10 shrink-0 place-items-center rounded-full shadow-(--neu-in-sm)">
-        <LandingGameEmblem :kind="kind" size="size-6" />
+    <div class="flex min-w-0 items-center gap-2.5">
+      <span class="grid size-8 shrink-0 place-items-center rounded-full shadow-(--neu-in-sm) sm:size-10">
+        <LandingGameEmblem :kind="kind" size="size-5 sm:size-6" />
       </span>
       <div class="min-w-0">
-        <h1 class="text-lg leading-tight font-light tracking-tight text-highlighted">
+        <h1 class="truncate text-base leading-tight font-light tracking-tight text-highlighted sm:text-lg">
           {{ t(`games.${slug}.name`) }}
         </h1>
-        <p class="kicker truncate text-[0.6rem]">
+        <p class="kicker truncate text-[0.55rem] sm:text-[0.6rem]">
           {{ period === null ? '…' : t('stage.round', { round: roundTitle(kind, period) }) }}
         </p>
       </div>
@@ -50,38 +57,65 @@ watch(pot, (to, from) => {
           :aria-label="t('home.howItWorks')"
           color="neutral"
           variant="outline"
-          size="sm"
-          class="shrink-0 rounded-full p-2 max-lg:ms-auto"
+          size="xs"
+          class="shrink-0 rounded-full p-1.5"
         />
       </UTooltip>
     </div>
 
-    <!-- The round's pot; a chip floats off it each time it grows. -->
-    <div class="min-w-0 lg:shrink-0">
-      <p class="kicker">{{ t('pot.title') }}</p>
+    <!-- The house's bank: what it holds, the most it can still owe this spin, and this minute's bets. -->
+    <section class="min-w-0 text-end lg:order-last" :aria-label="t('roulette.bank.title')">
+      <UTooltip :text="t('roulette.bank.rules')" :content="{ side: 'bottom' }">
+        <p class="kicker ms-auto w-fit text-[0.55rem] sm:text-[0.6rem]">{{ t('roulette.bank.title') }}</p>
+      </UTooltip>
+      <p class="readout text-lg leading-none sm:text-2xl" dir="ltr">
+        <template v-if="bankChips === null">—</template>
+        <template v-else><ChipsGlyph class="me-0.5" />{{ formatNumber(Math.round(bankShown)) }}</template>
+      </p>
+      <p class="mt-1 flex flex-wrap items-baseline justify-end gap-x-2 text-[0.65rem] max-sm:hidden">
+        <span v-if="room !== null" class="text-muted">{{ t('roulette.bank.room', { amount: chipsText(room) }) }}</span>
+        <span v-else class="text-warning">{{ t('roulette.bank.closed') }}</span>
+        <span class="text-dimmed" aria-hidden="true">·</span>
+        <span class="text-muted">{{ t('roulette.bank.bets', { amount: chipsText(pot) }) }}</span>
+      </p>
+    </section>
+
+    <!-- The jackpot, the table's centerpiece; a chip floats off it each time it grows. -->
+    <section class="relative col-span-2 text-center lg:col-span-1" :aria-label="t('roulette.jackpot.title')">
+      <UTooltip
+        :text="
+          t('roulette.jackpot.rules', {
+            feed: percent(JACKPOT_BPS),
+            odds: formatNumber(JACKPOT_ODDS),
+            share: percent(JACKPOT_SHARE_BPS),
+          })
+        "
+        :content="{ side: 'bottom' }"
+      >
+        <p class="kicker mx-auto flex w-fit items-center gap-2 text-[0.55rem] sm:text-[0.6rem]">
+          <span class="led-dot animate-breathe text-secondary" aria-hidden="true" />
+          {{ t('roulette.jackpot.title') }}
+        </p>
+      </UTooltip>
       <div class="relative">
-        <p class="readout mt-1 text-3xl leading-none" dir="ltr">
-          <ChipsGlyph class="me-0.5" />{{ formatNumber(Math.round(potShown)) }}
+        <p class="readout text-lucky text-3xl leading-none sm:text-5xl" dir="ltr">
+          <ChipsGlyph class="me-1" />{{ formatNumber(Math.round(jackpotShown)) }}
         </p>
         <span v-for="g in gains" :key="g.id" class="gain font-mono text-sm text-secondary" aria-hidden="true">
           +<ChipsGlyph class="me-0.5" />{{ formatNumber(g.amount) }}
         </span>
       </div>
-      <p class="mt-1.5 flex flex-wrap items-baseline gap-x-2 text-xs">
-        <span class="font-mono text-toned tabular-nums">{{ formatChipsUsd(pot, intl) }}</span>
-        <span class="text-dimmed" aria-hidden="true">·</span>
-        <span class="text-muted">{{ t('stage.winnerTakes', { prize: chipsText(prize) }) }}</span>
+      <p class="mt-1 text-[0.65rem] text-pretty text-muted max-sm:hidden">
+        {{ t('roulette.jackpot.odds', { odds: formatNumber(JACKPOT_ODDS), prize: chipsText(jackpot.prize) }) }}
       </p>
-    </div>
-
-    <RouletteWeeklyPot />
+    </section>
   </div>
 </template>
 
 <style scoped>
 .gain {
   position: absolute;
-  inset-inline-start: 0;
+  inset-inline-start: 50%;
   top: -0.75rem;
   animation: gain 2.4s ease-out forwards;
 }
@@ -98,6 +132,13 @@ watch(pot, (to, from) => {
   100% {
     opacity: 0;
     transform: translateY(-2.5rem) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gain {
+    animation: none;
+    opacity: 0;
   }
 }
 </style>

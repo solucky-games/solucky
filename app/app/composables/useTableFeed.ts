@@ -79,8 +79,8 @@ export function useTableFeed() {
               cc: countryFromBytes(bet.data.country),
               at: Date.now(),
               owner: bet.data.owner,
-              number: bet.data.stakes.findIndex((stake) => stake > 0n),
-              count: bet.data.stakes.filter((stake) => stake > 0n).length,
+              number: bet.data.wins.findIndex((win) => win > 0n),
+              count: bet.data.wins.filter((win) => win > 0n).length,
               mine: bet.data.owner === address.value,
             });
           }

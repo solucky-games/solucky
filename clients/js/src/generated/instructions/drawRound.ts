@@ -36,6 +36,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from '@solana/kit/program-client-core';
+import { findBankPda } from '../pdas';
 import { SOLUCKY_PROGRAM_ADDRESS } from '../programs';
 
 export const DRAW_ROUND_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([193, 98, 43, 206, 179, 168, 227, 135]);
@@ -49,6 +50,7 @@ export type DrawRoundInstruction<
   TAccountRound extends string | AccountMeta<string> = string,
   TAccountGame extends string | AccountMeta<string> = string,
   TAccountSlotHashes extends string | AccountMeta<string> = 'SysvarS1otHashes111111111111111111111111111',
+  TAccountBank extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
@@ -57,6 +59,7 @@ export type DrawRoundInstruction<
       TAccountRound extends string ? WritableAccount<TAccountRound> : TAccountRound,
       TAccountGame extends string ? WritableAccount<TAccountGame> : TAccountGame,
       TAccountSlotHashes extends string ? ReadonlyAccount<TAccountSlotHashes> : TAccountSlotHashes,
+      TAccountBank extends string ? WritableAccount<TAccountBank> : TAccountBank,
       ...TRemainingAccounts,
     ]
   >;
@@ -83,35 +86,45 @@ export function getDrawRoundInstructionDataCodec(): FixedSizeCodec<
   return combineCodec(getDrawRoundInstructionDataEncoder(), getDrawRoundInstructionDataDecoder());
 }
 
-export type DrawRoundInput<
+export type DrawRoundAsyncInput<
   TAccountRound extends InstructionAccountInput = InstructionAccountInput,
   TAccountGame extends InstructionAccountInput = InstructionAccountInput,
   TAccountSlotHashes extends InstructionAccountInput = InstructionAccountInput,
+  TAccountBank extends InstructionAccountInput = InstructionAccountInput,
 > = {
   round: TAccountRound;
   /**
    * Hands its carry to the round when a winner is found (the roulette 90%
-   * of it, when a weekend draw hits its weekly pot), and keeps what the
-   * winner and the fee leave of the pot.
+   * of it, when a spin hits its jackpot), and keeps what the winner and the
+   * fee leave of the pot.
    */
   game: TAccountGame;
   /** deserialize on-chain. */
   slotHashes?: TAccountSlotHashes;
+  /**
+   * The roulette's bank, which only holds what the spin owes from now on;
+   * the other games leave it out.
+   */
+  bank?: TAccountBank;
 };
 
-export function getDrawRoundInstruction<
+export async function getDrawRoundInstructionAsync<
   TAccountRound extends InstructionAccountInput,
   TAccountGame extends InstructionAccountInput,
   TAccountSlotHashes extends InstructionAccountInput,
+  TAccountBank extends InstructionAccountInput,
   TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
 >(
-  input: DrawRoundInput<TAccountRound, TAccountGame, TAccountSlotHashes>,
+  input: DrawRoundAsyncInput<TAccountRound, TAccountGame, TAccountSlotHashes, TAccountBank>,
   config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
-): DrawRoundInstruction<
-  TProgramAddress,
-  ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
-  ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
-  ResolvedInstructionAccountMeta<TAccountSlotHashes, InstructionAccountInputAddress<TAccountSlotHashes>>
+): Promise<
+  DrawRoundInstruction<
+    TProgramAddress,
+    ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
+    ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
+    ResolvedInstructionAccountMeta<TAccountSlotHashes, InstructionAccountInputAddress<TAccountSlotHashes>>,
+    ResolvedInstructionAccountMeta<TAccountBank, InstructionAccountInputAddress<TAccountBank>>
+  >
 > {
   // Program address.
   const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
@@ -125,6 +138,88 @@ export function getDrawRoundInstruction<
     round: { value: input.round ?? null, isSigner: false, isWritable: true },
     game: { value: input.game ?? null, isSigner: false, isWritable: true },
     slotHashes: { value: input.slotHashes ?? null, isSigner: false, isWritable: false },
+    bank: { value: input.bank ?? null, isSigner: false, isWritable: true },
+  };
+  const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
+
+  // Resolve default values.
+  if (!accounts.slotHashes.value) {
+    accounts.slotHashes.value =
+      'SysvarS1otHashes111111111111111111111111111' as Address<'SysvarS1otHashes111111111111111111111111111'>;
+  }
+  if (!accounts.bank.value) {
+    accounts.bank.value = await findBankPda({ programAddress });
+  }
+
+  return Object.freeze({
+    accounts: [
+      getAccountMeta('round', accounts.round),
+      getAccountMeta('game', accounts.game),
+      getAccountMeta('slotHashes', accounts.slotHashes),
+      getAccountMeta('bank', accounts.bank),
+    ],
+    data: getDrawRoundInstructionDataEncoder().encode({}),
+    programAddress,
+  } as DrawRoundInstruction<
+    TProgramAddress,
+    ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
+    ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
+    ResolvedInstructionAccountMeta<TAccountSlotHashes, InstructionAccountInputAddress<TAccountSlotHashes>>,
+    ResolvedInstructionAccountMeta<TAccountBank, InstructionAccountInputAddress<TAccountBank>>
+  >);
+}
+
+export type DrawRoundInput<
+  TAccountRound extends InstructionAccountInput = InstructionAccountInput,
+  TAccountGame extends InstructionAccountInput = InstructionAccountInput,
+  TAccountSlotHashes extends InstructionAccountInput = InstructionAccountInput,
+  TAccountBank extends InstructionAccountInput = InstructionAccountInput,
+> = {
+  round: TAccountRound;
+  /**
+   * Hands its carry to the round when a winner is found (the roulette 90%
+   * of it, when a spin hits its jackpot), and keeps what the winner and the
+   * fee leave of the pot.
+   */
+  game: TAccountGame;
+  /** deserialize on-chain. */
+  slotHashes?: TAccountSlotHashes;
+  /**
+   * The roulette's bank, which only holds what the spin owes from now on;
+   * the other games leave it out.
+   */
+  bank?: TAccountBank;
+};
+
+export function getDrawRoundInstruction<
+  TAccountRound extends InstructionAccountInput,
+  TAccountGame extends InstructionAccountInput,
+  TAccountSlotHashes extends InstructionAccountInput,
+  TAccountBank extends InstructionAccountInput,
+  TProgramAddress extends Address = typeof SOLUCKY_PROGRAM_ADDRESS,
+>(
+  input: DrawRoundInput<TAccountRound, TAccountGame, TAccountSlotHashes, TAccountBank>,
+  config?: { programAddress?: TProgramAddress | { readonly address: TProgramAddress } },
+): DrawRoundInstruction<
+  TProgramAddress,
+  ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
+  ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
+  ResolvedInstructionAccountMeta<TAccountSlotHashes, InstructionAccountInputAddress<TAccountSlotHashes>>,
+  ResolvedInstructionAccountMeta<TAccountBank, InstructionAccountInputAddress<TAccountBank>>
+> {
+  // Program address.
+  const programAddressInput = config?.programAddress ?? SOLUCKY_PROGRAM_ADDRESS;
+  const programAddress = typeof programAddressInput === 'string' ? programAddressInput : programAddressInput.address;
+
+  // Account meta helper.
+  const getAccountMeta = getAccountMetaFactory(programAddress, 'programId');
+
+  // Original accounts.
+  const originalAccounts = {
+    round: { value: input.round ?? null, isSigner: false, isWritable: true },
+    game: { value: input.game ?? null, isSigner: false, isWritable: true },
+    slotHashes: { value: input.slotHashes ?? null, isSigner: false, isWritable: false },
+    bank: { value: input.bank ?? null, isSigner: false, isWritable: true },
   };
   const accounts = originalAccounts as Record<keyof typeof originalAccounts, ResolvedInstructionAccount>;
 
@@ -139,6 +234,7 @@ export function getDrawRoundInstruction<
       getAccountMeta('round', accounts.round),
       getAccountMeta('game', accounts.game),
       getAccountMeta('slotHashes', accounts.slotHashes),
+      getAccountMeta('bank', accounts.bank),
     ],
     data: getDrawRoundInstructionDataEncoder().encode({}),
     programAddress,
@@ -146,7 +242,8 @@ export function getDrawRoundInstruction<
     TProgramAddress,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
     ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
-    ResolvedInstructionAccountMeta<TAccountSlotHashes, InstructionAccountInputAddress<TAccountSlotHashes>>
+    ResolvedInstructionAccountMeta<TAccountSlotHashes, InstructionAccountInputAddress<TAccountSlotHashes>>,
+    ResolvedInstructionAccountMeta<TAccountBank, InstructionAccountInputAddress<TAccountBank>>
   >);
 }
 
@@ -159,12 +256,17 @@ export type ParsedDrawRoundInstruction<
     round: TAccountMetas[0];
     /**
      * Hands its carry to the round when a winner is found (the roulette 90%
-     * of it, when a weekend draw hits its weekly pot), and keeps what the
-     * winner and the fee leave of the pot.
+     * of it, when a spin hits its jackpot), and keeps what the winner and the
+     * fee leave of the pot.
      */
     game: TAccountMetas[1];
     /** deserialize on-chain. */
     slotHashes: TAccountMetas[2];
+    /**
+     * The roulette's bank, which only holds what the spin owes from now on;
+     * the other games leave it out.
+     */
+    bank?: TAccountMetas[3] | undefined;
   };
   data: DrawRoundInstructionData;
 };
@@ -172,10 +274,10 @@ export type ParsedDrawRoundInstruction<
 export function parseDrawRoundInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
   instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedDrawRoundInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 3) {
+  if (instruction.accounts.length < 4) {
     throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, {
       actualAccountMetas: instruction.accounts.length,
-      expectedAccountMetas: 3,
+      expectedAccountMetas: 4,
     });
   }
   let accountIndex = 0;
@@ -184,9 +286,18 @@ export function parseDrawRoundInstruction<TProgram extends string, TAccountMetas
     accountIndex += 1;
     return accountMeta;
   };
+  const getNextOptionalAccount = () => {
+    const accountMeta = getNextAccount();
+    return accountMeta.address === SOLUCKY_PROGRAM_ADDRESS ? undefined : accountMeta;
+  };
   return {
     programAddress: instruction.programAddress,
-    accounts: { round: getNextAccount(), game: getNextAccount(), slotHashes: getNextAccount() },
+    accounts: {
+      round: getNextAccount(),
+      game: getNextAccount(),
+      slotHashes: getNextAccount(),
+      bank: getNextOptionalAccount(),
+    },
     data: getDrawRoundInstructionDataDecoder().decode(instruction.data),
   };
 }

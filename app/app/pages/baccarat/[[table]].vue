@@ -213,7 +213,7 @@ onBeforeUnmount(stopInvites);
               <LotterySurface
                 class="mt-5 p-4 sm:p-5"
                 :class="{
-                  'buy-bar max-lg:sticky max-lg:bottom-3 max-lg:z-30':
+                  'buy-bar max-lg:sticky max-lg:bottom-[calc(var(--app-dock)+0.75rem)] max-lg:z-30':
                     (view.status === 'open' && sides.length) || startable,
                 }"
               >

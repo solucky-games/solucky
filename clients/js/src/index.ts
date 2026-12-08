@@ -6,7 +6,7 @@
  *
  * Copyright (c) 2022-2026 Nexow, Inc. (https://nexow.studio). MIT License.
  */
-import { ROULETTE_MAX_NUMBER, ROULETTE_WINNER_SHARE_BPS } from './generated';
+import { ROULETTE_MAX_NUMBER } from './generated';
 import { GameKind } from './time';
 
 export * from './generated';
@@ -39,21 +39,14 @@ export function feeFor(pot: bigint, feeBps: number): bigint {
   return (pot * BigInt(feeBps)) / 10_000n;
 }
 
-/**
- * The winner's 80% of a pot, or what the roulette's winners share: 50% of
- * the round's bets. Rounded down like the program.
- */
-export function prizeFor(pot: bigint, kind?: number): bigint {
-  return (pot * (kind === GameKind.Roulette ? BigInt(ROULETTE_WINNER_SHARE_BPS) : 8_000n)) / 10_000n;
+/** The winner's 80% of a lottery pot, rounded down like the program. */
+export function prizeFor(pot: bigint): bigint {
+  return (pot * 8_000n) / 10_000n;
 }
 
-/**
- * What a pot leaves for the game's next round, or a roulette round's bets
- * for the weekly pot: what the winner and the house fee don't take. The
- * roulette's also keeps what splitting the prize rounds off.
- */
-export function carryFor(pot: bigint, feeBps: number, kind?: number): bigint {
-  return pot - prizeFor(pot, kind) - feeFor(pot, feeBps);
+/** What a lottery pot leaves for the game's next round: what the winner and the house fee don't take. */
+export function carryFor(pot: bigint, feeBps: number): bigint {
+  return pot - prizeFor(pot) - feeFor(pot, feeBps);
 }
 
 /**
@@ -66,8 +59,8 @@ export function maxNumberFor(kind: number, configMax: number): number {
 
 /**
  * The part of a game's carry that joins its next round drawn: the whole
- * carry. The roulette's is its weekly pot, which only a weekend draw that
- * hits it pays (`weeklyFor`).
+ * carry. The roulette's is its jackpot, which only a spin that hits it pays
+ * (`jackpotFor`).
  */
 export function carryInFor(kind: number, carry: bigint): bigint {
   return kind === GameKind.Roulette ? 0n : carry;

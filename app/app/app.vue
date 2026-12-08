@@ -22,9 +22,15 @@ useHead(() => ({
   meta: localeHead.value.meta,
 }));
 
-// A phone's browser bar takes the page's color (main.css's --ui-bg), in the theme in use.
+// The theme on the page (main.css), and a phone's browser bar in its page's color, day or night.
 const colorMode = useColorMode();
-useHead({ meta: [{ name: 'theme-color', content: () => (colorMode.value === 'light' ? '#e7eaef' : '#1c1e23') }] });
+const { theme } = useTheme();
+useHead({
+  htmlAttrs: { 'data-theme': () => theme.value },
+  meta: [
+    { name: 'theme-color', content: () => THEME_PAGE[theme.value][colorMode.value === 'light' ? 'light' : 'dark'] },
+  ],
+});
 
 // A game's pages (its own page, its table, its rounds) share its card, and a table game's room, tables or matches theirs; the other pages, the home page's.
 const game = useGame();
@@ -62,7 +68,6 @@ useSeoMeta({
       <!-- The live table on every page: its toasts, and the profile form a connected wallet opens. -->
       <AppLive />
       <WalletProfileModal />
-      <AppMusic />
     </ClientOnly>
   </UApp>
 </template>

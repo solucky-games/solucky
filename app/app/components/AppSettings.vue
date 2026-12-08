@@ -3,25 +3,26 @@ import { LOCALES } from '~~/i18n/languages';
 
 /**
  * The settings in the header: one round button, its dot the network's color,
- * opening the network, the light or dark theme, sound effects and the
- * language. The languages are a second view of the same popover, each a link
+ * opening the network, the theme (THEMES, each shown in its own colors), the
+ * light or dark mode, sound effects and the language. The languages are a second view of the same popover, each a link
  * to this page in it, so no menu ever opens over another.
  */
 const { t, locale } = useI18n();
 const switchLocalePath = useSwitchLocalePath();
 const colorMode = useColorMode();
+const { theme, set: setTheme, fade } = useTheme();
 const sound = useSound();
 const { isMainnet } = useSolana();
 
 const open = ref(false);
 const view = ref<'settings' | 'languages'>('settings');
 const language = computed(() => LOCALES.find((l) => l.code === locale.value) ?? LOCALES[0]);
-const themes = computed(() => [
+const modes = computed(() => [
   { value: 'light', label: t('settings.light'), icon: 'i-lucide-sun' },
   { value: 'dark', label: t('settings.dark'), icon: 'i-lucide-moon' },
 ]);
 
-const ids = { theme: useId(), sound: useId() };
+const ids = { theme: useId(), mode: useId(), sound: useId() };
 const languagesButton = useTemplateRef('languagesButton');
 const backButton = useTemplateRef('backButton');
 
@@ -66,25 +67,45 @@ function choose(code: string) {
         <AppNetwork />
 
         <div class="mt-2 grid grid-cols-1 gap-0.5">
+          <div class="row">
+            <UIcon name="i-lucide-palette" class="icon" />
+            <span :id="ids.theme" class="flex-1">{{ t('settings.theme') }}</span>
+          </div>
+          <!-- Each swatch carries its theme (main.css), so it shows that theme's page and colors. -->
+          <div role="group" :aria-labelledby="ids.theme" class="grid grid-cols-5 gap-1 px-1 pb-2">
+            <button
+              v-for="name in THEMES"
+              :key="name"
+              type="button"
+              class="swatch"
+              :data-theme="name"
+              :aria-pressed="theme === name"
+              @click="setTheme(name)"
+            >
+              <span class="swatch-page" aria-hidden="true"><span class="swatch-colors" /></span>
+              <span class="w-full truncate">{{ t(`settings.themes.${name}`) }}</span>
+            </button>
+          </div>
+
           <!-- A long translation sends the two sides to a line of their own. -->
           <div class="row flex-wrap">
             <UIcon name="i-lucide-sun-moon" class="icon" />
-            <span :id="ids.theme" class="flex-1">{{ t('settings.theme') }}</span>
+            <span :id="ids.mode" class="flex-1">{{ t('settings.mode') }}</span>
             <div
               role="group"
-              :aria-labelledby="ids.theme"
+              :aria-labelledby="ids.mode"
               class="ms-auto flex gap-1 rounded-full p-1 shadow-(--neu-in-sm)"
             >
               <button
-                v-for="theme in themes"
-                :key="theme.value"
+                v-for="mode in modes"
+                :key="mode.value"
                 type="button"
                 class="segment"
-                :aria-pressed="colorMode.value === theme.value"
-                @click="colorMode.preference = theme.value"
+                :aria-pressed="colorMode.value === mode.value"
+                @click="fade(() => (colorMode.preference = mode.value))"
               >
-                <UIcon :name="theme.icon" class="size-3.5" />
-                {{ theme.label }}
+                <UIcon :name="mode.icon" class="size-3.5" />
+                {{ mode.label }}
               </button>
             </div>
           </div>
@@ -185,7 +206,61 @@ function choose(code: string) {
   color: var(--ui-text-muted);
 }
 
-/* The theme's two sides: the one in use stands out of the track, the other lies in it. */
+/*
+ * A theme: its page, raised, around its three colors, and its name in its
+ * own muted text; the one in use is pressed in, ringed in its accent.
+ */
+.swatch {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 0.75rem;
+  padding: 0.25rem 0.125rem;
+  font-size: 0.65rem;
+  color: var(--ui-text-muted);
+  outline: none;
+  transition: color 0.2s;
+}
+
+.swatch-page {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 9999px;
+  background: var(--ui-bg);
+  box-shadow:
+    var(--neu-xs),
+    0 0 0 1px color-mix(in oklab, var(--ui-text) 12%, transparent);
+  transition: box-shadow 0.2s;
+}
+
+.swatch-colors {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  background: conic-gradient(var(--ui-primary) 0 120deg, var(--ui-secondary) 0 240deg, var(--ui-tertiary) 0);
+}
+
+.swatch[aria-pressed='true'] .swatch-page {
+  box-shadow:
+    var(--neu-in-sm),
+    0 0 0 2px var(--ui-primary);
+}
+
+@media (hover: hover) {
+  .swatch:hover {
+    color: var(--ui-text-highlighted);
+  }
+}
+
+.swatch:focus-visible .swatch-page {
+  box-shadow: 0 0 0 2px var(--ui-primary);
+}
+
+/* The mode's two sides: the one in use stands out of the track, the other lies in it. */
 .segment {
   display: inline-flex;
   align-items: center;

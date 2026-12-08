@@ -25,6 +25,7 @@ import {
 } from './generated';
 import { POKER, seatedAt } from './poker';
 import { QUEENS } from './queens';
+import { GameKind } from './time';
 
 /** Won, lost or drew. */
 export type ResultOf = 'w' | 'l' | 'd';
@@ -41,12 +42,13 @@ export interface GameResult {
 const DEFAULT_KEY = '11111111111111111111111111111111';
 
 /**
- * A paid lottery, Guess or roulette round: its winner only, since the
- * other tickets are not worth listing. A roulette tie paid more than one
- * winner; the round names the first.
+ * A paid lottery or Guess round: its winner only, since the other tickets
+ * are not worth listing. A roulette round can pay many bets: the crank
+ * reports them as it pays them (`settle.ts`).
  */
 export function resultOfRound(address: Address, round: Round): GameResult | null {
-  if (round.status !== RoundStatus.Settled || round.winner === DEFAULT_KEY) return null;
+  if (round.status !== RoundStatus.Settled || round.winner === DEFAULT_KEY || round.kind === GameKind.Roulette)
+    return null;
   return { g: round.kind, ref: address, players: [{ a: round.winner, o: 'w', won: Number(round.payout) }] };
 }
 

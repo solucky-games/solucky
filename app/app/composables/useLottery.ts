@@ -1,5 +1,7 @@
 import { type Account, type Address, getAddressDecoder, getBase64Encoder } from '@solana/kit';
 import {
+  type Bank,
+  bankRoom,
   type Bet,
   type Board,
   carryInFor,
@@ -10,10 +12,12 @@ import {
   emptyBoard,
   fetchBets,
   fetchBoard,
+  fetchMaybeBank,
   fetchRoundHeader,
   fetchRounds,
   fetchRoundTickets,
   fetchTicketByIndex,
+  findBankPda,
   findCashierPda,
   findConfigPda,
   findGamePda,
@@ -25,21 +29,21 @@ import {
   GameKind,
   getBuyTicketsWithTicketsInstruction,
   getClaimBetInstruction,
+  getDrawInstruction,
   getCloseBetInstruction,
   getPlaceBetsWithAccountsInstruction,
   isLottery,
   isPinnedSlotExpired,
-  leadShare,
+  jackpotFor,
   maxNumberFor,
   periodOf,
   prizeFor,
   type Round,
   RoundStatus,
   stakeEntries,
+  type Tap,
   type Ticket,
   TICKET_OFFSETS,
-  weekendMinutesLeft,
-  weeklyFor,
   winShare,
 } from '@solucky/client';
 
@@ -52,7 +56,7 @@ function createState() {
     period: ref<number | null>(null),
     round: shallowRef<Account<Round> | null>(null),
     tickets: shallowRef<Account<Ticket>[]>([]),
-    /** Roulette: the round's board (the top stake on each number) and every player's bet. */
+    /** Roulette: the round's board (what its bets win on each number) and every player's bet. */
     board: shallowRef<Board | null>(null),
     bets: shallowRef<Account<Bet>[]>([]),
     rounds: shallowRef<Account<Round>[]>([]),
@@ -66,6 +70,8 @@ type State = ReturnType<typeof createState>;
 
 const states = new Map<GameKind, State>();
 const config = shallowRef<Account<Config> | null>(null);
+/** The roulette's bank, which pays its bets; `null` until it is funded. */
+const bank = shallowRef<Account<Bank> | null>(null);
 const configMissing = ref(false);
 /** One wallet, one transaction at a time, whatever the game. */
 const busy = ref(false);
@@ -117,6 +123,12 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
     const account = await client.solucky.accounts.game.fetchMaybe(address, { commitment: 'confirmed' });
     state.game.value = account.exists ? account : null;
     state.gameMissing.value = !account.exists;
+    if (k === GameKind.Roulette) {
+      const read = await fetchMaybeBank(client.rpc, (await findBankPda({ programAddress }))[0], {
+        commitment: 'confirmed',
+      });
+      bank.value = read.exists ? read : null;
+    }
     // A Guess round ends when a guess finds the number; the next one is on sale at once.
     if (!isLottery(k) && account.exists && state.period.value !== account.data.currentRound) {
       // The first load reads the round itself; after it (even a failed one),
@@ -288,11 +300,11 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
   const lottery = computed(() => isLottery(kind.value));
   const round = computed(() => s.value.round.value);
   const tickets = computed(() => s.value.tickets.value);
-  /** Roulette: the board of the round on sale, every bet in it, and the wallet's stakes by number. */
+  /** Roulette: the board of the round on sale, every bet in it, and what the wallet's bets win by number. */
   const board = computed(() => s.value.board.value ?? emptyBoard());
   const bets = computed(() => s.value.bets.value);
   const myBet = computed(() => bets.value.find((bet) => bet.data.owner === wallet.value) ?? null);
-  const myStakes = computed(() => myBet.value?.data.stakes ?? emptyBoard().top);
+  const myWins = computed(() => myBet.value?.data.wins ?? emptyBoard().owed);
   const entries = computed(() => (kind.value === GameKind.Roulette ? bets.value : tickets.value));
   const owners = computed(() => new Set(entries.value.map((t) => t.data.owner)));
   const countries = computed(() => new Set(entries.value.map((t) => countryFromBytes(t.data.country)).filter(Boolean)));
@@ -305,24 +317,19 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
   );
   /**
    * What the last draw of this game left; it joins the pot of the next round
-   * drawn. The roulette's is its weekly pot, which only a weekend draw pays.
+   * drawn. The roulette's is its jackpot, which only a spin that hits it pays.
    */
   const carry = computed(() => gameData.value?.carry ?? 0n);
   /** The part of the carry the next draw adds to the round's pot. */
   const carryIn = computed(() => carryInFor(kind.value, carry.value));
   /** The round's tickets plus the carry joining them: what the winner will share. */
   const pot = computed(() => (round.value?.data.pot ?? 0n) + carryIn.value);
-  const prize = computed(() => prizeFor(pot.value, kind.value));
-  /**
-   * The roulette's weekly pot: what it holds, what a draw that hits it pays
-   * (90%), and at the weekend (UTC) the rounds it has left, this one
-   * included: the draw hits with one chance in that many. `null` on weekdays.
-   */
-  const weekly = computed(() => ({
-    pot: carry.value,
-    prize: weeklyFor(carry.value),
-    left: s.value.period.value === null ? null : weekendMinutesLeft(s.value.period.value),
-  }));
+  const prize = computed(() => prizeFor(pot.value));
+  /** The roulette's jackpot: what it holds, and the 90% a spin that hits it pays its winning bets. */
+  const jackpot = computed(() => ({ pot: carry.value, prize: jackpotFor(carry.value) }));
+  /** The roulette's bank: its chips, and how much more it can owe right now (`null` until it is funded). */
+  const bankChips = computed(() => bank.value?.data.chips ?? null);
+  const room = computed(() => (bank.value ? bankRoom(bank.value.data) : null));
   const takenNumbers = computed(() => new Set(tickets.value.map((t) => t.data.number)));
   /** Guess: guesses already checked, guesses waiting for the next check, and numbers not tried yet. */
   const checked = computed(() => round.value?.data.checked ?? 0);
@@ -333,7 +340,9 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
    * Guess: the chance that your guesses waiting for a check hold the number.
    */
   const myChance = computed(() => {
-    if (kind.value === GameKind.Roulette) return myBet.value ? leadShare(board.value.top, myStakes.value) : null;
+    // The roulette: the share of the wheel where your bets win.
+    if (kind.value === GameKind.Roulette)
+      return myBet.value ? myWins.value.filter((win) => win > 0n).length / myWins.value.length : null;
     if (!myTickets.value.length) return null;
     if (lottery.value) {
       const mine = new Set(myTickets.value.map((ticket) => ticket.data.number));
@@ -370,17 +379,17 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
   }
 
   /**
-   * Stakes a slip (chips by number) in the roulette's round on sale, in one
-   * transaction, from the purse: bonus chips first.
+   * Stakes a slip (the taps on the felt) in the roulette's round on sale, in
+   * one transaction, from the purse: bonus chips first.
    */
-  async function placeBets(slip: ReadonlyMap<number, bigint>, country: string | null) {
+  async function placeBets(taps: readonly Tap[], country: string | null) {
     const period = s.value.period.value;
     const owner = wallet.value;
-    const bets = stakeEntries(slip);
+    const bets = stakeEntries(taps);
     if (busy.value || !owner || period === null || bets.length === 0) return null;
     busy.value = true;
     try {
-      const staked = [...slip.values()].reduce((a, b) => a + b, 0n);
+      const staked = bets.reduce((sum, bet) => sum + BigInt(bet.stake), 0n);
       const amount = chipsText(staked);
       const signature = await chips.send(
         t('roulette.placing', { amount }),
@@ -532,8 +541,11 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
         await waitForSlot(current.data.targetSlot);
         const [game] = await findGamePda({ kind: k }, { programAddress });
         if (
-          !(await run(t('tx.drawing', { day: label }), (config) =>
-            ix.drawRound({ round: current.address, game }).sendTransaction(config),
+          !(await run(t('tx.drawing', { day: label }), async (config) =>
+            client.sendTransaction(
+              [await getDrawInstruction({ round: current.address, game, kind: k }, { programAddress })],
+              config,
+            ),
           ))
         )
           return;
@@ -541,13 +553,14 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
       }
       if (current.data.status === RoundStatus.Drawn && k === GameKind.Roulette) {
         // Every bet of the round: the ones that lost get their rent back,
-        // then the top stakes on the winning number are paid.
-        const [all, drawn] = await Promise.all([
-          fetchBets(client.rpc, { round: current.address }, programAddress),
-          fetchBoard(client.rpc, current.address),
-        ]);
+        // then the ones that win on the drawn number are paid.
+        const all = await fetchBets(client.rpc, { round: current.address }, programAddress);
         const number = current.data.winningNumber;
-        const won = (bet: Account<Bet>) => bet.data.stakes[number] === drawn?.top[number];
+        const won = (bet: Account<Bet>) => bet.data.wins[number]! > 0n;
+        const [[cashier], [bankAddress]] = await Promise.all([
+          findCashierPda({ programAddress }),
+          findBankPda({ programAddress }),
+        ]);
         const steps = await Promise.all(
           [...all.filter((bet) => !won(bet)), ...all.filter(won)].map(async (bet) =>
             won(bet)
@@ -556,14 +569,12 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
                     round: current.address,
                     bet: bet.address,
                     purse: (await findPursePda({ owner: bet.data.owner }, { programAddress }))[0],
-                    cashier: (await findCashierPda({ programAddress }))[0],
+                    cashier,
+                    bank: bankAddress,
                   },
                   { programAddress },
                 )
-              : getCloseBetInstruction(
-                  { round: current.address, bet: bet.address, cashier: (await findCashierPda({ programAddress }))[0] },
-                  { programAddress },
-                ),
+              : getCloseBetInstruction({ round: current.address, bet: bet.address, cashier }, { programAddress }),
           ),
         );
         for (const batch of chunk(steps, 8)) {
@@ -604,12 +615,14 @@ export function useLottery(game?: MaybeRefOrGetter<GameKind>) {
     loading: computed(() => s.value.loading.value),
     error: computed(() => s.value.error.value),
     busy: computed(() => busy.value),
-    /** Roulette: the round's board, its bets, the wallet's stakes by number, and the weekly pot. */
+    /** Roulette: the round's board, its bets, what the wallet's bets win by number, the jackpot and the bank. */
     board,
     bets,
     myBet,
-    myStakes,
-    weekly,
+    myWins,
+    jackpot,
+    bankChips,
+    room,
     players: computed(() => owners.value.size),
     countries: computed(() => countries.value.size),
     myTickets,

@@ -43,7 +43,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from '@solana/kit/program-client-core';
-import { findCashierPda, findConfigPda } from '../pdas';
+import { findBankPda, findCashierPda, findConfigPda } from '../pdas';
 import { SOLUCKY_PROGRAM_ADDRESS } from '../programs';
 import { getStakeDecoder, getStakeEncoder, type Stake, type StakeArgs } from '../types';
 
@@ -60,6 +60,7 @@ export type PlaceBetsInstruction<
   TAccountCashier extends string | AccountMeta<string> = string,
   TAccountConfig extends string | AccountMeta<string> = string,
   TAccountGame extends string | AccountMeta<string> = string,
+  TAccountBank extends string | AccountMeta<string> = string,
   TAccountRound extends string | AccountMeta<string> = string,
   TAccountBet extends string | AccountMeta<string> = string,
   TAccountSystemProgram extends string | AccountMeta<string> = '11111111111111111111111111111111',
@@ -74,7 +75,8 @@ export type PlaceBetsInstruction<
       TAccountPurse extends string ? WritableAccount<TAccountPurse> : TAccountPurse,
       TAccountCashier extends string ? WritableAccount<TAccountCashier> : TAccountCashier,
       TAccountConfig extends string ? ReadonlyAccount<TAccountConfig> : TAccountConfig,
-      TAccountGame extends string ? ReadonlyAccount<TAccountGame> : TAccountGame,
+      TAccountGame extends string ? WritableAccount<TAccountGame> : TAccountGame,
+      TAccountBank extends string ? WritableAccount<TAccountBank> : TAccountBank,
       TAccountRound extends string ? WritableAccount<TAccountRound> : TAccountRound,
       TAccountBet extends string ? WritableAccount<TAccountBet> : TAccountBet,
       TAccountSystemProgram extends string ? ReadonlyAccount<TAccountSystemProgram> : TAccountSystemProgram,
@@ -122,6 +124,7 @@ export type PlaceBetsAsyncInput<
   TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountGame extends InstructionAccountInput = InstructionAccountInput,
+  TAccountBank extends InstructionAccountInput = InstructionAccountInput,
   TAccountRound extends InstructionAccountInput = InstructionAccountInput,
   TAccountBet extends InstructionAccountInput = InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
@@ -136,7 +139,10 @@ export type PlaceBetsAsyncInput<
   /** Pays the rent of the bet and of a new round's board. */
   cashier?: TAccountCashier;
   config?: TAccountConfig;
+  /** Its carry is the jackpot, which takes `JACKPOT_BPS` of every bet. */
   game: TAccountGame;
+  /** The house's side: takes the chips staked and holds the worst case. */
+  bank?: TAccountBank;
   /** Opened by the round's first bet, which also adds its board. */
   round: TAccountRound;
   /** checked and opened by hand because its owner is the purse's. */
@@ -153,6 +159,7 @@ export async function getPlaceBetsInstructionAsync<
   TAccountCashier extends InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountGame extends InstructionAccountInput,
+  TAccountBank extends InstructionAccountInput,
   TAccountRound extends InstructionAccountInput,
   TAccountBet extends InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput,
@@ -164,6 +171,7 @@ export async function getPlaceBetsInstructionAsync<
     TAccountCashier,
     TAccountConfig,
     TAccountGame,
+    TAccountBank,
     TAccountRound,
     TAccountBet,
     TAccountSystemProgram
@@ -177,6 +185,7 @@ export async function getPlaceBetsInstructionAsync<
     ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
+    ResolvedInstructionAccountMeta<TAccountBank, InstructionAccountInputAddress<TAccountBank>>,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
     ResolvedInstructionAccountMeta<TAccountBet, InstructionAccountInputAddress<TAccountBet>>,
     ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
@@ -195,7 +204,8 @@ export async function getPlaceBetsInstructionAsync<
     purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
     cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
-    game: { value: input.game ?? null, isSigner: false, isWritable: false },
+    game: { value: input.game ?? null, isSigner: false, isWritable: true },
+    bank: { value: input.bank ?? null, isSigner: false, isWritable: true },
     round: { value: input.round ?? null, isSigner: false, isWritable: true },
     bet: { value: input.bet ?? null, isSigner: false, isWritable: true },
     systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
@@ -212,6 +222,9 @@ export async function getPlaceBetsInstructionAsync<
   if (!accounts.config.value) {
     accounts.config.value = await findConfigPda({ programAddress });
   }
+  if (!accounts.bank.value) {
+    accounts.bank.value = await findBankPda({ programAddress });
+  }
   if (!accounts.systemProgram.value) {
     accounts.systemProgram.value = '11111111111111111111111111111111' as Address<'11111111111111111111111111111111'>;
   }
@@ -223,6 +236,7 @@ export async function getPlaceBetsInstructionAsync<
       getAccountMeta('cashier', accounts.cashier),
       getAccountMeta('config', accounts.config),
       getAccountMeta('game', accounts.game),
+      getAccountMeta('bank', accounts.bank),
       getAccountMeta('round', accounts.round),
       getAccountMeta('bet', accounts.bet),
       getAccountMeta('systemProgram', accounts.systemProgram),
@@ -236,6 +250,7 @@ export async function getPlaceBetsInstructionAsync<
     ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
+    ResolvedInstructionAccountMeta<TAccountBank, InstructionAccountInputAddress<TAccountBank>>,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
     ResolvedInstructionAccountMeta<TAccountBet, InstructionAccountInputAddress<TAccountBet>>,
     ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
@@ -248,6 +263,7 @@ export type PlaceBetsInput<
   TAccountCashier extends InstructionAccountInput = InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput = InstructionAccountInput,
   TAccountGame extends InstructionAccountInput = InstructionAccountInput,
+  TAccountBank extends InstructionAccountInput = InstructionAccountInput,
   TAccountRound extends InstructionAccountInput = InstructionAccountInput,
   TAccountBet extends InstructionAccountInput = InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput = InstructionAccountInput,
@@ -262,7 +278,10 @@ export type PlaceBetsInput<
   /** Pays the rent of the bet and of a new round's board. */
   cashier: TAccountCashier;
   config: TAccountConfig;
+  /** Its carry is the jackpot, which takes `JACKPOT_BPS` of every bet. */
   game: TAccountGame;
+  /** The house's side: takes the chips staked and holds the worst case. */
+  bank: TAccountBank;
   /** Opened by the round's first bet, which also adds its board. */
   round: TAccountRound;
   /** checked and opened by hand because its owner is the purse's. */
@@ -279,6 +298,7 @@ export function getPlaceBetsInstruction<
   TAccountCashier extends InstructionAccountInput,
   TAccountConfig extends InstructionAccountInput,
   TAccountGame extends InstructionAccountInput,
+  TAccountBank extends InstructionAccountInput,
   TAccountRound extends InstructionAccountInput,
   TAccountBet extends InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput,
@@ -290,6 +310,7 @@ export function getPlaceBetsInstruction<
     TAccountCashier,
     TAccountConfig,
     TAccountGame,
+    TAccountBank,
     TAccountRound,
     TAccountBet,
     TAccountSystemProgram
@@ -302,6 +323,7 @@ export function getPlaceBetsInstruction<
   ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
   ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
   ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
+  ResolvedInstructionAccountMeta<TAccountBank, InstructionAccountInputAddress<TAccountBank>>,
   ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
   ResolvedInstructionAccountMeta<TAccountBet, InstructionAccountInputAddress<TAccountBet>>,
   ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
@@ -319,7 +341,8 @@ export function getPlaceBetsInstruction<
     purse: { value: input.purse ?? null, isSigner: false, isWritable: true },
     cashier: { value: input.cashier ?? null, isSigner: false, isWritable: true },
     config: { value: input.config ?? null, isSigner: false, isWritable: false },
-    game: { value: input.game ?? null, isSigner: false, isWritable: false },
+    game: { value: input.game ?? null, isSigner: false, isWritable: true },
+    bank: { value: input.bank ?? null, isSigner: false, isWritable: true },
     round: { value: input.round ?? null, isSigner: false, isWritable: true },
     bet: { value: input.bet ?? null, isSigner: false, isWritable: true },
     systemProgram: { value: input.systemProgram ?? null, isSigner: false, isWritable: false },
@@ -341,6 +364,7 @@ export function getPlaceBetsInstruction<
       getAccountMeta('cashier', accounts.cashier),
       getAccountMeta('config', accounts.config),
       getAccountMeta('game', accounts.game),
+      getAccountMeta('bank', accounts.bank),
       getAccountMeta('round', accounts.round),
       getAccountMeta('bet', accounts.bet),
       getAccountMeta('systemProgram', accounts.systemProgram),
@@ -354,6 +378,7 @@ export function getPlaceBetsInstruction<
     ResolvedInstructionAccountMeta<TAccountCashier, InstructionAccountInputAddress<TAccountCashier>>,
     ResolvedInstructionAccountMeta<TAccountConfig, InstructionAccountInputAddress<TAccountConfig>>,
     ResolvedInstructionAccountMeta<TAccountGame, InstructionAccountInputAddress<TAccountGame>>,
+    ResolvedInstructionAccountMeta<TAccountBank, InstructionAccountInputAddress<TAccountBank>>,
     ResolvedInstructionAccountMeta<TAccountRound, InstructionAccountInputAddress<TAccountRound>>,
     ResolvedInstructionAccountMeta<TAccountBet, InstructionAccountInputAddress<TAccountBet>>,
     ResolvedInstructionAccountMeta<TAccountSystemProgram, InstructionAccountInputAddress<TAccountSystemProgram>>
@@ -376,12 +401,15 @@ export type ParsedPlaceBetsInstruction<
     /** Pays the rent of the bet and of a new round's board. */
     cashier: TAccountMetas[2];
     config: TAccountMetas[3];
+    /** Its carry is the jackpot, which takes `JACKPOT_BPS` of every bet. */
     game: TAccountMetas[4];
+    /** The house's side: takes the chips staked and holds the worst case. */
+    bank: TAccountMetas[5];
     /** Opened by the round's first bet, which also adds its board. */
-    round: TAccountMetas[5];
+    round: TAccountMetas[6];
     /** checked and opened by hand because its owner is the purse's. */
-    bet: TAccountMetas[6];
-    systemProgram: TAccountMetas[7];
+    bet: TAccountMetas[7];
+    systemProgram: TAccountMetas[8];
   };
   data: PlaceBetsInstructionData;
 };
@@ -389,10 +417,10 @@ export type ParsedPlaceBetsInstruction<
 export function parsePlaceBetsInstruction<TProgram extends string, TAccountMetas extends readonly AccountMeta[]>(
   instruction: Instruction<TProgram> & InstructionWithAccounts<TAccountMetas> & InstructionWithData<ReadonlyUint8Array>,
 ): ParsedPlaceBetsInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 8) {
+  if (instruction.accounts.length < 9) {
     throw new SolanaError(SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS, {
       actualAccountMetas: instruction.accounts.length,
-      expectedAccountMetas: 8,
+      expectedAccountMetas: 9,
     });
   }
   let accountIndex = 0;
@@ -409,6 +437,7 @@ export function parsePlaceBetsInstruction<TProgram extends string, TAccountMetas
       cashier: getNextAccount(),
       config: getNextAccount(),
       game: getNextAccount(),
+      bank: getNextAccount(),
       round: getNextAccount(),
       bet: getNextAccount(),
       systemProgram: getNextAccount(),

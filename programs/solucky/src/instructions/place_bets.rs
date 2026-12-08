@@ -6,14 +6,14 @@ use solana_sha256_hasher::hashv;
 
 use crate::{
     constants::{
-        BET_SEED, CASHIER_SEED, CONFIG_SEED, GAME_SEED, MAX_BET_ENTRIES, POCKETS, ROULETTE,
-        ROUND_SEED,
+        BANK_RISK_BPS, BANK_SEED, BET_SEED, CASHIER_SEED, CONFIG_SEED, GAME_SEED, JACKPOT_BPS,
+        MAX_BET_ENTRIES, POCKETS, ROULETTE, ROUND_SEED,
     },
     error::SoluckyError,
     events::BetPlaced,
     instructions::buy_tickets::prepare_round,
-    state::{Bet, Cashier, Config, Game, Purse, Round, Stake},
-    utils::{is_valid_country, pay_from_cashier, Board, BOARD_LEN},
+    state::{Bank, Bet, Cashier, Config, Game, Purse, Round, Stake},
+    utils::{bonus_part, is_valid_country, odds_win, pay_from_cashier, share, Board, BOARD_LEN},
 };
 
 #[derive(Accounts)]
@@ -31,8 +31,12 @@ pub struct PlaceBets<'info> {
     pub cashier: Account<'info, Cashier>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
     pub config: Account<'info, Config>,
-    #[account(seeds = [GAME_SEED, &[ROULETTE]], bump = game.bump)]
+    /// Its carry is the jackpot, which takes `JACKPOT_BPS` of every bet.
+    #[account(mut, seeds = [GAME_SEED, &[ROULETTE]], bump = game.bump)]
     pub game: Account<'info, Game>,
+    /// The house's side: takes the chips staked and holds the worst case.
+    #[account(mut, seeds = [BANK_SEED], bump = bank.bump)]
+    pub bank: Account<'info, Bank>,
     /// Opened by the round's first bet, which also adds its board.
     #[account(
         init_if_needed,
@@ -49,9 +53,11 @@ pub struct PlaceBets<'info> {
     pub system_program: Program<'info, System>,
 }
 
-/// Stakes chips on numbers of the roulette's round on sale: each entry
-/// puts its stake on every number of its mask, on top of what the player
-/// already has there. The whole call must reach the round's minimum bet.
+/// Stakes chips on numbers of the roulette's round on sale, against the
+/// house: each entry stakes its chips on the numbers of its mask and wins
+/// its odds (`odds_win`) if the ball stops on one of them. The whole call
+/// must reach the round's minimum bet, and the bank must be able to pay the
+/// round's worst case.
 pub fn handle_place_bets(
     ctx: Context<PlaceBets>,
     period: u32,
@@ -137,34 +143,35 @@ pub fn handle_place_bets(
             round: round_key,
             owner,
             country,
-            stakes: [0; POCKETS],
+            wins: [0; POCKETS],
+            staked: 0,
+            bonus: 0,
             bump,
         })
     };
 
     let mut staked: u64 = 0;
-    {
+    let risen = {
         let mut data = round_info.try_borrow_mut_data()?;
         let mut board = Board(&mut data[8 + Round::INIT_SPACE..]);
+        let worst = board.worst();
         for entry in &bets {
             require!(
                 entry.stake > 0 && entry.mask != 0 && entry.mask >> POCKETS == 0,
                 SoluckyError::InvalidBet
             );
+            let win = odds_win(entry.stake, entry.mask.count_ones(), round.fee_bps)?;
             for n in (0..POCKETS).filter(|n| entry.mask >> n & 1 == 1) {
-                let stake = bet.stakes[n]
-                    .checked_add(entry.stake)
-                    .ok_or(SoluckyError::Overflow)?;
-                bet.stakes[n] = stake;
-                board.raise(n, stake);
-                staked = staked
-                    .checked_add(entry.stake)
-                    .ok_or(SoluckyError::Overflow)?;
+                bet.wins[n] = bet.wins[n].checked_add(win).ok_or(SoluckyError::Overflow)?;
+                board.add(n, win)?;
             }
+            staked = staked
+                .checked_add(entry.stake)
+                .ok_or(SoluckyError::Overflow)?;
         }
-    }
+        board.worst() - worst
+    };
     require!(staked >= round.ticket_price, SoluckyError::BetTooLow);
-    bet.try_serialize(&mut &mut bet_info.try_borrow_mut_data()?[..])?;
 
     round.ticket_count = round
         .ticket_count
@@ -187,6 +194,29 @@ pub fn handle_place_bets(
     .to_bytes();
     let bonus = accounts.purse.spend(staked, true)?;
     round.bonus += bonus;
+    bet.staked += staked;
+    bet.bonus += bonus;
+    bet.try_serialize(&mut &mut bet_info.try_borrow_mut_data()?[..])?;
+
+    // The jackpot takes its share in the stake's own mix; the bank the rest
+    // of the chips (the rest of the bonus burns: a win pays it back as
+    // bonus). The bank must cover the worst case, all it owes included.
+    let jackpot = share(staked, JACKPOT_BPS);
+    let jackpot_bonus = bonus_part(jackpot, staked, bonus);
+    round.fee += jackpot;
+    let game = &mut accounts.game;
+    game.carry += jackpot;
+    game.carry_bonus += jackpot_bonus;
+    let bank = &mut accounts.bank;
+    bank.chips = bank
+        .chips
+        .checked_add(staked - bonus - (jackpot - jackpot_bonus))
+        .ok_or(SoluckyError::Overflow)?;
+    bank.held = bank.held.checked_add(risen).ok_or(SoluckyError::Overflow)?;
+    require!(
+        bank.held <= share(bank.chips, BANK_RISK_BPS),
+        SoluckyError::BankLimit
+    );
     let pot = round.pot;
 
     // After the last system call: the cashier pays the bet's rent and a new

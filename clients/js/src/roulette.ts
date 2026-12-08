@@ -1,65 +1,74 @@
 /**
- * The roulette's stakes, mirrored from the program (`utils.rs`, `draw_round.rs`):
- * the board a round stores after its fields, who wins on it, and the weekly
- * pot's weekend draw.
+ * The roulette against the house, mirrored from the program (`utils.rs`,
+ * `place_bets.rs`, `draw_round.rs`, `claim_bet.rs`): what a stake wins at
+ * its odds, the board a round stores after its fields, the bank's room and
+ * the jackpot.
  */
 import type { Address, Instruction, ReadonlyUint8Array, TransactionSigner } from '@solana/kit';
 
 import {
+  BANK_RISK_BPS,
   findBetPda,
   findGamePda,
   findPursePda,
   findRoundPda,
   getPlaceBetsInstructionAsync,
   getRoundSize,
+  JACKPOT_ODDS,
+  JACKPOT_SHARE_BPS,
   ROULETTE_MAX_NUMBER,
   SOLUCKY_PROGRAM_ADDRESS,
   type StakeArgs,
-  WEEKLY_SHARE_BPS,
 } from './generated';
 import { GameKind } from './time';
 
 /** Pockets on the wheel: the numbers 0 to 99. */
 export const POCKETS = ROULETTE_MAX_NUMBER + 1;
 
-const BOARD_LEN = POCKETS * 12 + 16;
+const BOARD_LEN = POCKETS * 8 + 32;
 
 /** Bytes of a roulette round's account: its fields, then its board. */
 export const ROULETTE_ROUND_SIZE = getRoundSize() + BOARD_LEN;
-const DAY_MINUTES = 1_440;
 
 /**
- * A roulette round's board. For each number, the highest stake a player has
- * on it and how many players have exactly that; then, set by the draw, the
- * winners, how many of them were paid, and the share of the weekly pot each
- * one gets.
+ * A roulette round's board: what its bets win, all together, if the ball
+ * stops on each number; the most on one number (the bank's worst case);
+ * what the winning bets were paid so far; and the jackpot the spin pays
+ * them, with the bonus chips in it.
  */
-export type Board = { top: bigint[]; ties: number[]; winners: number; claimed: number; weekly: bigint };
+export type Board = { owed: bigint[]; worst: bigint; paid: bigint; jackpot: bigint; jackpotBonus: bigint };
 
 /** An empty board: a round nobody bet in yet. */
 export function emptyBoard(): Board {
-  return {
-    top: Array<bigint>(POCKETS).fill(0n),
-    ties: Array<number>(POCKETS).fill(0),
-    winners: 0,
-    claimed: 0,
-    weekly: 0n,
-  };
+  return { owed: Array<bigint>(POCKETS).fill(0n), worst: 0n, paid: 0n, jackpot: 0n, jackpotBonus: 0n };
 }
 
 /** The board of a roulette round, from the account's full data; `null` if the round has none. */
 export function readBoard(data: ReadonlyUint8Array): Board | null {
-  const at = getRoundSize();
   if (data.byteLength !== ROULETTE_ROUND_SIZE) return null;
-  const view = new DataView(data.buffer, data.byteOffset + at, BOARD_LEN);
-  const pockets = Array.from({ length: POCKETS }, (_, n) => n);
+  const view = new DataView(data.buffer, data.byteOffset + getRoundSize(), BOARD_LEN);
+  const at = (offset: number) => view.getBigUint64(offset, true);
   return {
-    top: pockets.map((n) => view.getBigUint64(n * 8, true)),
-    ties: pockets.map((n) => view.getUint32(POCKETS * 8 + n * 4, true)),
-    winners: view.getUint32(POCKETS * 12, true),
-    claimed: view.getUint32(POCKETS * 12 + 4, true),
-    weekly: view.getBigUint64(POCKETS * 12 + 8, true),
+    owed: Array.from({ length: POCKETS }, (_, n) => at(n * 8)),
+    worst: at(POCKETS * 8),
+    paid: at(POCKETS * 8 + 8),
+    jackpot: at(POCKETS * 8 + 16),
+    jackpotBonus: at(POCKETS * 8 + 24),
   };
+}
+
+/**
+ * What `stake` on `count` numbers wins if the ball stops on one of them:
+ * its fair odds, `POCKETS / count` times, less the house's `edgeBps`,
+ * rounded down like the program.
+ */
+export function oddsWin(stake: bigint, count: number, edgeBps: number): bigint {
+  return (stake * BigInt(POCKETS) * BigInt(10_000 - edgeBps)) / (BigInt(count) * 10_000n);
+}
+
+/** The multiple a stake on `count` numbers pays, to show: 98 for one number at a 2% edge. */
+export function oddsOf(count: number, edgeBps: number): number {
+  return (POCKETS * (10_000 - edgeBps)) / (count * 10_000);
 }
 
 /** A bet's mask: a bit for each of `numbers`. */
@@ -69,82 +78,56 @@ export function maskOf(numbers: Iterable<number>): bigint {
   return mask;
 }
 
-/**
- * The entries of `place_bets` for a slip of lamports by number: one entry
- * for each different stake, with every number that takes it.
- */
-export function stakeEntries(slip: ReadonlyMap<number, bigint>): StakeArgs[] {
+/** A tap on the felt: a stake on some numbers (one, a section, a colour). */
+export type Tap = { numbers: readonly number[]; stake: bigint };
+
+/** The entries of `place_bets` for a slip of taps: one per set of numbers, its stakes added up. */
+export function stakeEntries(taps: readonly Tap[]): StakeArgs[] {
   const masks = new Map<bigint, bigint>();
-  for (const [n, stake] of slip) if (stake > 0n) masks.set(stake, (masks.get(stake) ?? 0n) | (1n << BigInt(n)));
-  return [...masks].map(([stake, mask]) => ({ mask, stake }));
-}
-
-/**
- * The number with a stake closest to `target` around the wheel; a tie goes
- * to the number before `target`. `null` on an empty board.
- */
-export function closestStaked(top: readonly bigint[], target: number): number | null {
-  for (let d = 0; d <= POCKETS / 2; d++) {
-    for (const n of [(target + POCKETS - d) % POCKETS, (target + d) % POCKETS]) if (top[n]! > 0n) return n;
+  for (const { numbers, stake } of taps) {
+    if (stake <= 0n || !numbers.length) continue;
+    const mask = maskOf(numbers);
+    masks.set(mask, (masks.get(mask) ?? 0n) + stake);
   }
-  return null;
+  return [...masks].map(([mask, stake]) => ({ mask, stake }));
 }
 
-/** The board once a player's stakes go from `before` to `after` (they only go up). */
-export function raised(board: Board, before: readonly bigint[], after: readonly bigint[]): Board {
-  const top = [...board.top];
-  const ties = [...board.ties];
-  after.forEach((stake, n) => {
-    if (stake === before[n]) return;
-    if (stake > top[n]!) [top[n], ties[n]] = [stake, 1];
-    else if (stake === top[n]) ties[n]!++;
-  });
-  return { ...board, top, ties };
-}
-
-/**
- * Chance that the draw lands closest to a number `mine` leads: the share of
- * the wheel's pockets that go to a number where `mine` is the top stake.
- */
-export function leadShare(top: readonly bigint[], mine: readonly bigint[]): number {
-  let owned = 0;
-  for (let pocket = 0; pocket < POCKETS; pocket++) {
-    const n = closestStaked(top, pocket);
-    if (n !== null && mine[n] === top[n]) owned++;
+/** What `entries` win on each number, added up like the program does. */
+export function winsOf(entries: readonly StakeArgs[], edgeBps: number): bigint[] {
+  const wins = Array<bigint>(POCKETS).fill(0n);
+  for (const { mask, stake } of entries) {
+    const numbers = wins.flatMap((_, n) => ((BigInt(mask) >> BigInt(n)) & 1n ? [n] : []));
+    const win = oddsWin(BigInt(stake), numbers.length, edgeBps);
+    for (const n of numbers) wins[n]! += win;
   }
-  return owned / POCKETS;
+  return wins;
 }
 
 /**
- * Roulette rounds left in the weekend, this one included, or `null` from
- * Monday to Friday (UTC). A weekend draw hits the weekly pot with one chance
- * in this many.
+ * How much more the bank can owe right now: the share of its chips it may
+ * hold, less what it holds. The program also counts the chips about to be
+ * staked, so a bet a little bigger can still pass.
  */
-export function weekendMinutesLeft(period: number): number | null {
-  const minute = period % DAY_MINUTES;
-  // Day 0 was a Thursday; 0 is Sunday here.
-  const day = (Math.floor(period / DAY_MINUTES) + 4) % 7;
-  if (day === 6) return 2 * DAY_MINUTES - minute;
-  return day === 0 ? DAY_MINUTES - minute : null;
+export function bankRoom({ chips, held }: { chips: bigint; held: bigint }): bigint {
+  const room = (chips * BigInt(BANK_RISK_BPS)) / 10_000n - held;
+  return room > 0n ? room : 0n;
 }
 
-/** The 90% of the weekly pot a weekend draw pays when it hits, rounded down like the program. */
-export function weeklyFor(carry: bigint): bigint {
-  return (carry * BigInt(WEEKLY_SHARE_BPS)) / 10_000n;
+/** The 90% of the jackpot a hit pays, rounded down like the program. */
+export function jackpotFor(carry: bigint): bigint {
+  return (carry * BigInt(JACKPOT_SHARE_BPS)) / 10_000n;
 }
 
-/** Whether a round's draw hit the weekly pot: its randomness's second u64 LE, modulo the minutes left. */
-export function hitsWeekly(randomness: ReadonlyUint8Array, period: number): boolean {
-  const left = weekendMinutesLeft(period);
-  if (left === null) return false;
-  const y = new DataView(randomness.buffer, randomness.byteOffset + 8, 8).getBigUint64(0, true);
-  return y % BigInt(left) === 0n;
+/** Whether a round's spin hit the jackpot: its randomness's second u64 LE, modulo `JACKPOT_ODDS`. */
+export function hitsJackpot(randomness: ReadonlyUint8Array): boolean {
+  return new DataView(randomness.buffer, randomness.byteOffset + 8, 8).getBigUint64(0, true) % JACKPOT_ODDS === 0n;
 }
 
 /**
- * A `place_bets` instruction with its game, round, purse and bet accounts.
- * `owner`'s purse pays and the bet is theirs; `buyer` signs: the owner, or
- * the browser key their purse lets play.
+ * A `place_bets` instruction with its game, round, purse and bet accounts
+ * (the bank's is found by the generated builder). `owner`'s purse pays and
+ * the bet is theirs; `buyer` signs: the owner, or the browser key their
+ * purse lets play.
  */
 export async function getPlaceBetsWithAccountsInstruction(
   input: {

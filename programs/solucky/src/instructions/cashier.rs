@@ -39,9 +39,52 @@ pub struct SetCashier<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn handle_set_cashier(ctx: Context<SetCashier>, chests: u8) -> Result<()> {
+pub fn handle_set_cashier(ctx: Context<SetCashier>, chests: u16) -> Result<()> {
     ctx.accounts.cashier.chests = chests;
     ctx.accounts.cashier.bump = ctx.bumps.cashier;
+    Ok(())
+}
+
+/// The authority widens a cashier opened when its chests fitted in a byte.
+#[derive(Accounts)]
+pub struct WidenCashier<'info> {
+    pub authority: Signer<'info>,
+    #[account(
+        seeds = [CONFIG_SEED],
+        bump = config.bump,
+        has_one = authority @ SoluckyError::Unauthorized
+    )]
+    pub config: Account<'info, Config>,
+    /// CHECK: the cashier as it was, read by hand: it no longer reads as a `Cashier`.
+    #[account(mut, seeds = [CASHIER_SEED], bump, owner = crate::ID)]
+    pub cashier: UncheckedAccount<'info>,
+}
+
+/// Grows the cashier's account a byte, its chests now two: those on sale
+/// stay on sale, the two added since (7 and 8) start off. The cashier's own
+/// lamports pay the byte's rent. A cashier already wide is left as it is.
+pub fn handle_widen_cashier(ctx: Context<WidenCashier>) -> Result<()> {
+    let info = ctx.accounts.cashier.to_account_info();
+    let wide = 8 + Cashier::INIT_SPACE;
+    if info.data_len() >= wide {
+        return Ok(());
+    }
+    let (chests, bump) = {
+        let data = info.try_borrow_data()?;
+        require!(
+            data.len() == wide - 1 && &data[..8] == Cashier::DISCRIMINATOR,
+            ErrorCode::AccountDidNotDeserialize
+        );
+        (data[8], data[9])
+    };
+    require!(
+        info.lamports() >= Rent::get()?.minimum_balance(wide),
+        SoluckyError::CashierLow
+    );
+    info.resize(wide)?;
+    let mut data = info.try_borrow_mut_data()?;
+    data[8..10].copy_from_slice(&u16::from(chests).to_le_bytes());
+    data[10] = bump;
     Ok(())
 }
 

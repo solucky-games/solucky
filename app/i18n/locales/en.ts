@@ -16,7 +16,7 @@ const en = {
   meta: {
     title: 'S☉Lucky: lottery games on Solana',
     description:
-      'Spin the roulette every minute, pick a number in the daily or hourly lottery, or hunt down the hidden number. Lottery winners take 80% of the pot; the roulette pays half of each round’s bets and fills a weekly pot. Every ticket, bet, pot and draw lives on Solana and can be checked by anyone.',
+      'Spin the roulette every minute, pick a number in the daily or hourly lottery, or hunt down the hidden number. Lottery winners take 80% of the pot; the roulette pays fixed odds from the house’s bank and grows a jackpot. Every ticket, bet, pot and draw lives on Solana and can be checked by anyone.',
     ogImageAlt: 'S☉Lucky, lottery games on Solana',
   },
 
@@ -24,6 +24,9 @@ const en = {
     play: 'Play',
     // The keyboard's first stop on every page: past the header to the page itself.
     skip: 'Skip to content',
+    // The sidebar's toggle (the games' menu, from md up): it folds the menu to its marks, or opens it again.
+    collapse: 'Collapse the menu',
+    expand: 'Expand the menu',
   },
 
   lang: {
@@ -45,6 +48,14 @@ const en = {
     theme: 'Theme',
     light: 'Light',
     dark: 'Dark',
+    mode: 'Mode',
+    themes: {
+      classic: 'Classic',
+      neon: 'Neon',
+      jade: 'Jade',
+      sakura: 'Sakura',
+      aurora: 'Aurora',
+    },
     sound: 'Sound',
     back: 'Back',
   },
@@ -120,7 +131,7 @@ const en = {
   },
 
   home: {
-    lead: 'A roulette that spins every minute, a draw every day, a draw every hour, and a hidden number to hunt down. Lottery winners take 80% of the pot, and the rest carries over to the next round; the roulette pays half of each round’s bets and fills a weekly pot. Every chip, every ticket and every draw lives on Solana, where anyone can check it.',
+    lead: 'A roulette that spins every minute, a draw every day, a draw every hour, and a hidden number to hunt down. Lottery winners take 80% of the pot, and the rest carries over to the next round; the roulette pays fixed odds from the house’s bank and grows a jackpot. Every chip, every ticket and every draw lives on Solana, where anyone can check it.',
     playNow: 'Play now',
     howItWorks: 'How it works',
 
@@ -137,7 +148,7 @@ const en = {
         locked: {
           title: 'The pot is locked in the program',
           description:
-            'Staked chips go into the round’s pot, counted in the round’s own account. The program only ever pays the winners their share of it (80% in the lotteries, 50% on the roulette), takes the house fee, and puts the rest in the game’s next round or, on the roulette, its weekly pot. Nobody can take chips out of a pot.',
+            'Staked chips go into the round’s pot, counted in the round’s own account. The program only ever pays the winners their share of it (80% in the lotteries), takes the house fee, and puts the rest in the game’s next round. On the roulette, the house’s bank takes the bets and pays each winning bet its odds, and 1% of every bet goes to the jackpot. Nobody can take chips out of a pot.',
         },
         draw: {
           title: 'A draw nobody can predict',
@@ -157,7 +168,7 @@ const en = {
         limits: {
           title: 'Hard limits on the house',
           description:
-            'The program always pays the winner 80% of a lottery pot, or the winners 50% of a roulette round’s bets, and caps the fee at 20%. Price and fee changes only apply to rounds opened afterwards, and a buyer never pays more than the price they were shown.',
+            'The program always pays the winner 80% of a lottery pot, pays every winning roulette bet its odds, and caps the fee at 20%. Price and fee changes only apply to rounds opened afterwards, and a buyer never pays more than the price they were shown.',
         },
         guessDraw: {
           title: 'A check nobody can predict',
@@ -184,11 +195,11 @@ const en = {
       items: {
         what: {
           q: 'What is S☉Lucky?',
-          a: 'S☉Lucky is a set of four lottery games on Solana, made by Nexow, Inc.: a roulette, a daily lottery, an hourly lottery and Guess the number. Every ticket, bet, pot and draw is an account of an open-source Solana program, so anyone can check it. In the lotteries and Guess the number, the winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the game’s next round. On the roulette, the winners take 50% of the round’s bets; the house fee comes out of the other half, and what is left goes to its weekly pot.',
+          a: 'S☉Lucky is a set of four lottery games on Solana, made by Nexow, Inc.: a roulette, a daily lottery, an hourly lottery and Guess the number. Every ticket, bet, pot and draw is an account of an open-source Solana program, so anyone can check it. In the lotteries and Guess the number, the winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the game’s next round. On the roulette, you bet against the house: its bank pays every winning bet fixed odds, less a small edge, and a slice of every bet grows a jackpot.',
         },
         roulette: {
           q: 'How does the roulette work?',
-          a: 'A new round opens every minute (UTC), on a wheel of the numbers 0 to 99 in order, where 99 sits next to 0. You choose how much to stake on each number; a bet on a section or a colour puts the same stake on every number it covers, and several players can bet on the same number. Seconds after the minute ends, a number is drawn at random, and the number with a bet closest to it around the wheel wins; a tie goes to the number before the drawn one. On the winning number, the highest stake takes 50% of the round’s bets, and equal highest stakes split it. The house fee comes out of the other half, and what is left goes to the weekly pot. On Saturday and Sunday (UTC), each draw has one chance in the minutes the weekend has left to hit the weekly pot, so the last round of Sunday always does: that round’s winners also take 90% of it, and 10% stays for the next week. An hour after the round ends, its account is closed.',
+          a: 'A new round opens every minute (UTC), on a wheel of the numbers 0 to 99 in order, where 99 sits next to 0. You bet against the house: stake what you choose on a number, a section or a colour. Seconds after the minute ends, the ball stops on a random number, and every bet covering it wins its stake times 100 divided by the numbers the bet covers, less the house’s 2% edge: 98 times the stake on a single number. The house’s bank pays the wins, and it never takes bets it could not pay. 1% of every bet feeds the jackpot: a spin that pays a win has one chance in 1,440 to hit it, and then its winning bets share 90% of it, in proportion to their wins. An hour after the round ends, its account is closed.',
         },
         guess: {
           q: 'How does Guess the number work?',
@@ -205,7 +216,7 @@ const en = {
         },
         odds: {
           q: 'How are my odds calculated?',
-          a: 'In the lotteries, the ticket closest to the drawn number wins, so your chance is the share of the number range that lies closer to your numbers than to anyone else’s: a number far from the other tickets covers more of it. On the roulette, the number with a bet closest to the drawn one wins, around a wheel where 99 is next to 0, and on that number the highest stake wins: your chance is the share of the wheel that lies closest to the numbers where your stake is the highest. In Guess the number, each check finds the number with odds of the new guesses over the numbers not tried yet.',
+          a: 'In the lotteries, the ticket closest to the drawn number wins, so your chance is the share of the number range that lies closer to your numbers than to anyone else’s: a number far from the other tickets covers more of it. On the roulette, the ball stops on one of 100 numbers, each as likely: a bet covering n numbers wins n times in 100, and pays 100 divided by n times its stake, less the house’s edge. In Guess the number, each check finds the number with odds of the new guesses over the numbers not tried yet.',
         },
         draw: {
           q: 'What if nobody draws the round?',
@@ -229,10 +240,12 @@ const en = {
 
     split: {
       title: 'of every pot goes to the winner',
-      rouletteTitle: 'of every round’s bets goes to the winners',
+      rouletteTitle: 'of every bet comes back in wins, on average',
       lead: 'The program credits it in chips to the winning ticket’s owner when the round is settled. The house fee comes out of the other {rest}, and what is left carries over to the game’s next round.',
       rouletteLead:
-        'The program pays it to the highest stake on the winning number, shared between equal highest stakes, when the round is settled. The house fee comes out of the other {rest}, and what is left goes to the weekly pot.',
+        'Every bet pays its fair odds, 100 divided by the numbers it covers, less the house’s {rest} edge, from the house’s bank, as soon as the round is drawn. On top of that, 1% of every bet feeds the jackpot.',
+      back: 'Paid back',
+      edge: 'House edge',
       winner: 'Winner',
       fee: 'House fee',
       carry: 'Next round',
@@ -386,7 +399,7 @@ const en = {
       kicker: 'Roulette · a spin every minute',
       title: 'Pick a number.',
       titleEnd: 'Win every minute.',
-      lead: 'A new round every minute (UTC), on a wheel of the numbers 0 to 99. Stake what you choose on numbers, sections or colours: seconds after the minute ends, a number is drawn at random, and the highest stake on the number closest to it around the wheel wins 50% of the round’s bets. The rest, less the house fee, fills a weekly pot that a weekend draw pays.',
+      lead: 'A new round every minute (UTC), on a wheel of the numbers 0 to 99. Bet against the house on numbers, sections or colours: seconds after the minute ends, the ball stops on a random number, and the house’s bank pays every bet covering it its odds, up to 98 times the stake on a single number. 1% of every bet grows a jackpot that a winning spin can hit.',
       how: {
         title: 'Four steps, one spin a minute',
         description:
@@ -402,26 +415,26 @@ const en = {
         number: {
           title: 'Pick your numbers',
           description:
-            'Pick a chip and tap numbers, sections or colours of the wheel, from 0 to 99. Several players can bet on the same number: the highest stake on it leads.',
+            'Pick a chip and tap numbers, sections or colours of the wheel, from 0 to 99. The felt shows what each bet pays.',
           when: 'Until the minute ends',
         },
         pot: {
-          title: 'The weekly pot grows',
+          title: 'The jackpot grows',
           description:
-            'Every stake goes into the round’s pot. Half of it is for the winners; the other half, less the house fee, goes to the weekly pot.',
+            'The house’s bank takes every bet and holds what it could pay. 1% of every bet feeds the jackpot.',
           when: 'All minute',
         },
         win: {
           title: 'Win when the wheel stops',
           description:
-            'A random number is drawn, and the highest stake on the number closest to it around the wheel wins 50% of the round’s bets; equal highest stakes split it. On Saturday and Sunday (UTC), a draw can also pay 90% of the weekly pot.',
+            'The ball stops on a random number, and every bet covering it is paid its odds. A spin that pays a win has 1 chance in 1,440 to hit the jackpot: its winning bets share 90% of it.',
           when: 'Seconds after the minute',
         },
       },
       cta: {
         kicker: 'Spun every minute',
         title: 'The wheel spins again soon',
-        description: 'Pick a number nobody has taken this minute. Good luck!',
+        description: 'Place your bets before the minute ends. Good luck!',
       },
     },
   },
@@ -541,7 +554,6 @@ const en = {
     title: 'SOLPOT',
     carried: 'Includes {carry} carried over from the last round',
     split: '80% to the winner · {fee} house fee · the rest to the next round',
-    splitRoulette: '50% to the winners · {fee} house fee · the rest to the weekly pot',
     inPlay: 'Numbers in play',
     empty: 'No tickets yet',
     beFirst: 'Be the first to pick a number in this round.',
@@ -555,7 +567,7 @@ const en = {
     tag: 'Games',
     title: 'Four ways to play',
     description:
-      'Numbers from 0 to {max} in the lotteries and Guess the number, and from 0 to 99 on the roulette’s wheel. In the lotteries and Guess the number, the winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the next round. The roulette pays its winners half of each round’s bets and fills a weekly pot.',
+      'Numbers from 0 to {max} in the lotteries and Guess the number, and from 0 to 99 on the roulette’s wheel. In the lotteries and Guess the number, the winner takes 80% of the pot; the house fee comes out of the rest, and what is left carries over to the next round. The roulette pays fixed odds from the house’s bank and grows a jackpot.',
     /** On a game's page, over the cards of the three others. */
     others: 'Three more ways to play',
     discover: 'Discover',
@@ -590,7 +602,7 @@ const en = {
       name: 'Roulette',
       short: 'Roulette',
       description:
-        'A draw every minute on a wheel of 100 numbers. Stake what you choose: the highest stake on the number closest to the draw wins half of the round’s bets, and the rest, less the house fee, fills a weekly pot paid at the weekend.',
+        'A spin every minute on a wheel of 100 numbers. Bet against the house: a single number pays 98 times the stake, and 1% of every bet grows a jackpot.',
     },
     daily: {
       name: 'Daily lottery',
@@ -626,28 +638,36 @@ const en = {
     perGuess: 'Each guess: 1 in {n} at the next check',
   },
 
-  /** The roulette's casino table on its play page: the wheel, the felt, your chips and the weekly pot. */
+  /** The roulette's casino table on its play page: the wheel, the felt, your chips, the jackpot and the house's bank. */
   roulette: {
     placeBets: 'Place your bets',
     noMoreBets: 'No more bets',
     spinning: 'Spinning…',
-    last: 'Last spin',
     landed: 'The ball stopped on {number}',
-    closestWins:
-      'Closest bet: {number}. Its top stake takes {prize} | Closest bet: {number}. {n} top stakes take {prize} each',
-    weeklyWon: 'Including {amount} from the weekly pot',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
     paid: 'Added to your chips.',
     paying: 'Added to your chips when the round is settled.',
+    /** Under the wheel after a spin you had no bets on, and on the round's page. */
+    paidOut: 'The house paid {amount} to the winning bets.',
+    nobody: 'No bet won this spin.',
+    /** Under the wheel, after a spin you had bets on and did not win. */
+    lost: 'Not this time.',
     table: 'Roulette table, numbers 0 to {max}',
-    free: '{number}, no bets',
-    taken: '{number}, top stake {stake} by {who}',
-    mine: '{number}, you lead with {stake}',
-    tied: '{number}, you share the lead with {stake}',
-    outbid: '{number}, you are behind with {mine} against {stake}',
-    selected: '{number}, {stake} to place',
+    /** A number or an outside bet on the felt, read out: its odds, then what you placed and what it wins you. */
+    number: '{number}, pays {odds}',
+    area: '{label}, pays {odds}',
+    selected: '{stake} to place',
+    yourWin: 'wins you {amount}',
+    /** Over the felt: what a single number pays. */
+    straight: 'A number pays',
     tapHint: 'Pick a chip, then tap the felt.',
-    hint: 'Pick a chip, then tap numbers, a section or a colour: each tap adds the chip to every number it covers. The number with a bet closest to the ball, around the wheel, wins. On it, the highest stake takes the prize, and equal highest stakes split it.',
+    hint: 'Pick a chip, then tap numbers, a section or a colour: each tap stakes the chip once on all the numbers it covers. If the ball stops on one of them, the house pays the stake times 100 divided by the numbers it covers, less its {edge} edge.',
+    /** The dock: the chips about to be placed, the most they can win, and the fine print. */
+    slip: '{amount} to place',
+    upTo: 'Wins up to',
+    fine: 'A bet pays its fair odds less the house’s {edge} edge, and {jackpot} of it feeds the jackpot. Bonus chips win bonus chips.',
+    /** Hovering a bet on the felt: what the chip in hand would win there. */
+    preview: '{stake} here wins {amount}',
     place: 'Place {price}',
     minimum: 'Minimum bet: {price}',
     tooMany: 'Too many different stakes: use fewer chip sizes',
@@ -655,35 +675,30 @@ const en = {
     placed: 'Bet placed: {amount}.',
     clear: 'Clear',
     undo: 'Undo',
-    /** Under the wheel, after a spin you had bets on and did not win. */
-    lost: 'Closest bet: {number}, not yours. Your chance was {chance}.',
-    takes: 'Closest bet: {number}. {who} takes {prize}',
     repeat: 'Repeat last bet',
     double: 'Double',
-    best: 'Best spot',
-    bestHint: 'Adds your chip where it wins the most of the wheel right now; later bets can change it.',
-    preview: '{number}: {chance} chance',
-    /** Over your chance, in the dock's help: the wheel's band and the felt's tints. */
-    territory:
-      'Each number is tinted by the bet that wins if the ball stops there: gold where it is yours, ivory where it is another player’s.',
-    watch: 'Watch the spin',
+    neighbours: 'Neighbours',
+    neighboursHint:
+      'Neighbours: each number you tap also takes a chip on its two neighbours each side of the wheel, five chips in all.',
     chips: 'Chip',
     chip: '{amount} chip',
     custom: 'Other amount (chips)',
-    leading: 'Leading',
-    sharing: 'Sharing the lead',
-    behind: 'Behind',
     noBets: 'No bets yet this minute. Be the first.',
     connect: 'Connect a wallet to play. Your bets show up here.',
     yourNone: 'Your stakes of this round show here, number by number.',
+    /** In your bets: what a number wins you if the ball stops on it. */
+    wins: 'Wins',
     numbers: '{n} number | {n} numbers',
     outside: 'Outside bets',
     red: 'Red',
     black: 'Black',
     even: 'Even',
     odd: 'Odd',
-    /** The numbers the ball stopped on, spin after spin, under the wheel. */
+    /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
     recent: 'Last spins',
+    hot: 'Hot',
+    cold: '{n} numbers not seen in the last spin | {n} numbers not seen in the last {spins} spins',
+    /** On the roulette's share card (`bun run og`). */
     everyMinute: 'Every minute',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
@@ -697,14 +712,24 @@ const en = {
       at: '{round}, number {number}',
       fair: 'Each spin is drawn on its own: the spins before it don’t change the next one.',
     },
-    /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
-    weekly: {
-      title: 'Weekly pot',
-      grows: 'Half of every round, less the house fee, goes in. A draw on Saturday or Sunday (UTC) pays 90% of it.',
-      opens: 'The weekend starts in',
-      live: 'This round: 1 chance in {n} to pay {prize} on top',
-      sure: 'The weekend’s last round: its winners take {prize} on top',
-      split: '90% to that round’s winners · 10% stays for next week',
+    /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    jackpot: {
+      title: 'Jackpot',
+      rules:
+        '{feed} of every bet feeds it. A spin that pays a win has 1 chance in {odds} to hit it: that spin’s winning bets share {share} of it, in proportion to their wins, and the rest stays.',
+      odds: '1 chance in {odds} on each winning spin to pay {prize}',
+      won: 'Including {amount} from the jackpot',
+      hit: 'Jackpot! The winning bets shared {amount}.',
+    },
+    /** The house's bank, which takes the bets and pays the wins. */
+    bank: {
+      title: 'House bank',
+      rules:
+        'The house pays every winning bet from its bank, counted on-chain. It never owes more than a tenth of its chips at once: a bet that would go past that is refused.',
+      room: 'Can still cover {amount}',
+      closed: 'The bank is not open yet',
+      bets: 'This minute: {amount} staked',
+      short: 'The bank cannot cover this bet: bet less',
     },
   },
 
@@ -1489,7 +1514,8 @@ const en = {
     randomness: 'Randomness',
     winning: 'Winning ticket',
     winningFormula: 'first 8 bytes as u64 mod {count} = {drawn}; the closest ticket holds {number}',
-    winningFormulaRoulette: 'first 8 bytes as u64 mod {count} = {drawn}; the closest number with a bet is {number}',
+    winningFormulaRoulette: 'first 8 bytes as u64 mod {count} = {drawn}; the ball stopped on {number}',
+    ball: 'The ball stopped on',
     guessFormula:
       'first 8 bytes as u64 mod {left} (numbers not tried yet) = {r}, below {batch} (guesses in the check): purchase #{index} found the number',
     ok: 'The draw checks out.',
@@ -1709,8 +1735,8 @@ const en = {
           'A ticket is one number, from 0 to the highest number set in the program’s configuration, or from 0 to 99 on the roulette. Each number can be held by one ticket per round.',
         price:
           'Each game has its own ticket price and house fee. They are copied, with the highest number, when a round opens, and stay fixed for that round. The fee can never be more than 20% of the pot. When you buy, you never pay more than the price you were shown.',
-        pot: 'Every ticket’s price goes into the round’s pot, counted in chips in the round’s own account on Solana. In the lotteries, a random number from 0 to the highest number is drawn and the ticket closest to it wins; a tie goes to the lower number. On the roulette, players stake the amounts they choose on the numbers 0 to 99, and several players can bet on the same number; a random number from 0 to 99 is drawn and the number with a bet closest to it around the wheel wins, where 99 is next to 0; a tie goes to the number before the drawn one. On the winning number the highest stake wins, and equal highest stakes share the prize equally. In Guess the number, new guesses are checked in batches: a batch holds the number with odds of its guesses over the numbers not tried yet, the same odds as for a number hidden when the round opened.',
-        draw: 'Once a lottery round has ended, or as soon as new guesses wait for a check, anyone can close the round, draw it and pay it. The winning ticket’s owner receives 80% of the pot, the house keeps its fee, and the rest stays in the program for the game’s next round to be drawn. On the roulette, the winners receive 50% of the round’s bets, the house keeps its fee, and the rest goes to the roulette’s weekly pot, held by the program. On Saturdays and Sundays (UTC), each roulette draw hits the weekly pot with one chance in the number of minutes left in the weekend, that round’s minute included; the winners of a round that hits it also receive 90% of the weekly pot, and 10% stays in it.',
+        pot: 'Every ticket’s price goes into the round’s pot, counted in chips in the round’s own account on Solana. In the lotteries, a random number from 0 to the highest number is drawn and the ticket closest to it wins; a tie goes to the lower number. On the roulette, players bet against the operator’s bank the amounts they choose on the numbers 0 to 99; a random number from 0 to 99 is drawn, and every bet covering it wins its stake times 100 divided by the numbers it covers, less the house edge set in the game’s account, rounded down. The bank takes no bet that would make what it may owe exceed a tenth of its chips. 1% of every bet goes to the roulette’s jackpot. In Guess the number, new guesses are checked in batches: a batch holds the number with odds of its guesses over the numbers not tried yet, the same odds as for a number hidden when the round opened.',
+        draw: 'Once a lottery round has ended, or as soon as new guesses wait for a check, anyone can close the round, draw it and pay it. The winning ticket’s owner receives 80% of the pot, the house keeps its fee, and the rest stays in the program for the game’s next round to be drawn. On the roulette, the bank pays every winning bet its win, in the same proportion of bonus chips as its stake, and keeps the losing stakes. A roulette draw that pays a win hits the jackpot with one chance in 1,440; the winning bets of a draw that hits it share 90% of the jackpot in proportion to their wins, and 10% stays in it.',
         rent: 'The cashier gets the rent of the games’ accounts back when they close: tickets and bets once their round is paid, a roulette round an hour after it ends. A lottery round’s account stays on Solana for good, as the round’s public record.',
         queens:
           'Queens is played between two players, not in rounds. Both stake the same entry in chips, held by the match’s own account on Solana. The program deals each player a king, one to three queens and a wildcard from a block hash nobody knows when the second player joins, checks every move and both clocks, and pays: the winner receives both entries minus the house fee, and a draw returns each entry with no fee. A player whose clock runs out loses, unless the other player has no queen, rook or pawn left, which is a draw. A match nobody joined returns its entry to the player who opened it.',
@@ -1732,7 +1758,7 @@ const en = {
           'pause and resume new rounds and chest sales. A pause stops new rounds from opening and chests from selling: a round already on sale keeps selling until it ends, every round can still be drawn and paid, and chips can still be sold back;',
         other: 'change the treasury, the highest number, and the authority itself.',
         cannot:
-          'The program’s code does not let the authority, or anyone else, take chips out of a round’s pot or credit them anywhere but to its winners, the house fee and the game’s next round or weekly pot, take more than the fee, move a player’s chips, or charge a buyer more than the price they were shown.',
+          'The program’s code does not let the authority, or anyone else, take chips out of a round’s pot or credit them anywhere but to its winners, the house fee, the house’s bank and the game’s next round or jackpot, take more than the fee, move a player’s chips, or charge a buyer more than the price they were shown.',
         upgrade:
           'The program is upgradeable: whoever holds its upgrade authority could deploy different code, so you are trusting them until the program is made immutable or handed to a multisig. The source of every version is public, and a deployed program can be checked against it as the README’s “Verifiable builds” section explains.',
 
@@ -1895,6 +1921,10 @@ const en = {
           holds: 'Your light or dark theme.',
           when: 'When you switch the theme.',
         },
+        look: {
+          holds: 'The theme you picked: the colors of the site.',
+          when: 'When you pick a theme.',
+        },
         wallet: {
           holds: 'The name of the wallet you last connected and its address, so the app can reconnect it.',
           when: 'When you connect a wallet; removed when you disconnect it.',
@@ -1949,9 +1979,9 @@ const en = {
       },
       odds: {
         title: 'Know the odds',
-        same: 'In the lotteries, the ticket closest to a random number wins: your chance is the share of the number range that lies closer to your numbers than to anyone else’s. On the roulette, the highest stake on the number closest to a random number wins: your chance is the share of the wheel closest to the numbers where your stake is the highest, and a higher stake from another player takes a number from you. In Guess the number, each check finds the number with odds of the new guesses over the numbers not tried yet.',
+        same: 'In the lotteries, the ticket closest to a random number wins: your chance is the share of the number range that lies closer to your numbers than to anyone else’s. On the roulette, a bet covering n of the 100 numbers wins with a chance of n in 100. In Guess the number, each check finds the number with odds of the new guesses over the numbers not tried yet.',
         label: 'No number is luckier than another: the drawn number is equally likely to be any number in the range.',
-        fee: 'The winner receives 80% of the pot. The house fee, which the program caps at 20%, comes out of the rest, and what is left goes to the game’s next round. On the roulette, the winners receive 50% of a round’s bets, and what the fee leaves of the other half goes to the weekly pot, paid to the winners of a weekend round. So, taken over all players, tickets and bets pay back the money spent on them minus that fee: on average, a ticket or a bet returns less than it costs.',
+        fee: 'The winner receives 80% of the pot. The house fee, which the program caps at 20%, comes out of the rest, and what is left goes to the game’s next round. On the roulette, a bet pays its fair odds less the house edge, and 1% of it feeds the jackpot. So, taken over all players, tickets and bets pay back the money spent on them minus that fee or edge: on average, a ticket or a bet returns less than it costs.',
         nothing: 'Nothing on the site changes these odds.',
       },
       final: {
@@ -1996,6 +2026,13 @@ const en = {
     title: 'Cashier',
     description: 'Buy chips with SOL, or sell them back.',
     close: 'Close the cashier',
+    theme: 'Cashier style',
+    themes: {
+      chinese: 'Chinese',
+      vegas: 'Vegas',
+      pirate: 'Pirate',
+      bitcoin: 'Bitcoin',
+    },
     yours: 'Your chips',
     chips: 'Chips',
     bonus: 'Bonus',

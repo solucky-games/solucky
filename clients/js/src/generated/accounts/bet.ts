@@ -57,7 +57,9 @@ export type Bet = {
   owner: Address;
   /** ISO 3166-1 alpha-2 code in uppercase ASCII, or `[0, 0]` if undisclosed. */
   country: ReadonlyUint8Array;
-  stakes: Array<bigint>;
+  wins: Array<bigint>;
+  staked: bigint;
+  bonus: bigint;
   bump: number;
 };
 
@@ -66,7 +68,9 @@ export type BetArgs = {
   owner: Address | HasAddress;
   /** ISO 3166-1 alpha-2 code in uppercase ASCII, or `[0, 0]` if undisclosed. */
   country: ReadonlyUint8Array;
-  stakes: Array<number | bigint>;
+  wins: Array<number | bigint>;
+  staked: number | bigint;
+  bonus: number | bigint;
   bump: number;
 };
 
@@ -78,7 +82,9 @@ export function getBetEncoder(): FixedSizeEncoder<BetArgs> {
       ['round', getAddressEncoder()],
       ['owner', getAddressEncoder()],
       ['country', fixEncoderSize(getBytesEncoder(), 2)],
-      ['stakes', getArrayEncoder(getU64Encoder(), { size: 100 })],
+      ['wins', getArrayEncoder(getU64Encoder(), { size: 100 })],
+      ['staked', getU64Encoder()],
+      ['bonus', getU64Encoder()],
       ['bump', getU8Encoder()],
     ]),
     (value) => ({ ...value, discriminator: BET_DISCRIMINATOR }),
@@ -92,7 +98,9 @@ export function getBetDecoder(): FixedSizeDecoder<Bet> {
     ['round', getAddressDecoder()],
     ['owner', getAddressDecoder()],
     ['country', fixDecoderSize(getBytesDecoder(), 2)],
-    ['stakes', getArrayDecoder(getU64Decoder(), { size: 100 })],
+    ['wins', getArrayDecoder(getU64Decoder(), { size: 100 })],
+    ['staked', getU64Decoder()],
+    ['bonus', getU64Decoder()],
     ['bump', getU8Decoder()],
   ]);
 }
@@ -161,5 +169,5 @@ export async function fetchAllMaybeBet(
 }
 
 export function getBetSize(): number {
-  return 875;
+  return 891;
 }

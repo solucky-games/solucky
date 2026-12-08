@@ -122,6 +122,10 @@ const links = computed(() =>
         </ULink>
         <span aria-hidden="true" class="hidden h-5 w-px bg-(--ui-border) sm:block" />
       </div>
+      <!-- The music player: the layout's footer stays from page to page, so the music plays on. -->
+      <ClientOnly>
+        <AppMusic />
+      </ClientOnly>
       <UButton
         v-for="link in links"
         :key="link.label"
