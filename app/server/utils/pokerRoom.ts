@@ -13,15 +13,32 @@
  * Cloudflare, memory on Node): the object sleeps between messages. Seats are
  * held by wallets, so a player who comes back on another socket is still at
  * their seat. The clock is the object's alarm (`wakeBy`).
+ *
+ * The house plays too, with its own key (`NUXT_HOUSE_KEYPAIR`) and purse:
+ * it keeps a table open with itself seated, so there is always a game to
+ * join, and moves at its seats as server/utils/pokerBot.ts decides, from the
+ * table as its seat sees it.
  */
-import { address as toAddress, createClient, createKeyPairSignerFromBytes, createSolanaRpc } from '@solana/kit';
+import {
+  address as toAddress,
+  createClient,
+  createKeyPairSignerFromBytes,
+  createSolanaRpc,
+  type KeyPairSigner,
+} from '@solana/kit';
 import { solanaRpc } from '@solana/kit-plugin-rpc';
 import { payer } from '@solana/kit-plugin-signer';
 import {
   fetchMaybePokerTable,
   fetchPokerTables,
+  findConfigPda,
+  findGamePda,
+  findPokerTablePda,
+  getBuyPokerChipsInstructionAsync,
+  getOpenPokerTableInstructionAsync,
   getSettlePokerTableInstructionAsync,
   NO_SEAT,
+  POKER,
   PokerStatus,
   type PokerTable as ChainTable,
   prizeSplit,
@@ -31,7 +48,17 @@ import {
   findPursePda,
 } from '@solucky/client';
 
-import type { PokerChat, PokerHand, PokerMove, PokerNews, PokerSummary } from '../../app/utils/poker';
+import {
+  chainTerms,
+  POKER_HOUSE_NAME,
+  POKER_TURN_SECONDS,
+  type PokerChat,
+  type PokerHand,
+  type PokerMove,
+  type PokerNews,
+  type PokerSummary,
+  type PokerTerms,
+} from '../../app/utils/poker';
 import type { Who } from '../../app/utils/profile';
 import { chatLine } from './chat';
 import { liveSockets, wakeBy } from './durable';
@@ -53,6 +80,7 @@ import {
   pokerView,
   wakeAt,
 } from './poker';
+import { botMove } from './pokerBot';
 import { whoOf } from './profile';
 import { serverRpcUrl } from './rpc';
 
@@ -69,6 +97,8 @@ interface Room extends PokerTable {
   retryAt: number | null;
   /** When a paid table leaves the lobby. */
   removeAt: number | null;
+  /** The house's seat, -1 (or missing, in tables kept before it played) when it has none. */
+  house?: number;
 }
 
 const NO_KEY = '11111111111111111111111111111111';
@@ -82,6 +112,10 @@ const KEEP_MS = 600_000;
 const CHAT_KEPT = 50;
 const LOBBY_REFRESH_MS = 60_000;
 const LOBBY = 'lobby';
+/** The house moves this long after its turn comes, give or take a second and a half: as long as a person might think. */
+const THINK_MS = 1_500;
+/** After the house could not open a table (no chips, a pause, the chain), it tries again this much later. */
+const HOUSE_RETRY_MS = 300_000;
 
 const store = () => useStorage('poker');
 const { watchersOf, watcherOf, toAll: toTable, mark } = roomWatchers(store);
@@ -104,18 +138,38 @@ export function chain() {
   return { config, programAddress, rpcUrl: serverRpcUrl(config) };
 }
 
-/** A client that signs as the dealer, or null when the site has no key for it. */
-export async function dealerClient() {
-  const { config, programAddress, rpcUrl } = chain();
-  // Nuxt parses a JSON array in an environment variable into an array.
-  const key: unknown = config.dealerKeypair || config.crankKeypair;
+/** The signer of a key from the config, or null when it is not set. */
+async function signerOf(key: unknown) {
   if (!key) return null;
+  // Nuxt parses a JSON array in an environment variable into an array.
   const bytes = (Array.isArray(key) ? key : JSON.parse(String(key))) as number[];
-  const signer = await createKeyPairSignerFromBytes(new Uint8Array(bytes));
+  return createKeyPairSignerFromBytes(new Uint8Array(bytes));
+}
+
+function clientOf(signer: KeyPairSigner) {
+  const { programAddress, rpcUrl } = chain();
   return createClient()
     .use(payer(signer))
     .use(solanaRpc({ rpcUrl, transactionConfig: { version: 0 } }))
     .use(soluckyProgram({ programAddress }));
+}
+
+/** A client that signs as the dealer, or null when the site has no key for it. */
+export async function dealerClient() {
+  const { config } = chain();
+  const signer = await signerOf(config.dealerKeypair || config.crankKeypair);
+  return signer && clientOf(signer);
+}
+
+let houseKey: Promise<KeyPairSigner | null> | undefined;
+/** The house's player's key, or null when the site has none (then the house does not play). */
+const houseSigner = () => (houseKey ??= signerOf(useRuntimeConfig().houseKeypair).catch(() => null));
+
+/** How a player shows up at the tables: the house by its name, anyone else by their profile. */
+async function playerWho(address: string): Promise<Who> {
+  return address === (await houseSigner())?.address
+    ? { a: address, name: POKER_HOUSE_NAME, cc: null, av: null }
+    : whoOf(address);
 }
 
 /** The table's account, `false` if the chain has none, or null when it could not be read. */
@@ -169,6 +223,8 @@ function snapshot(table: Room, now: number) {
  * player in a hand gets theirs when it ends: a stack does not grow mid-hand.
  */
 async function reconcile(table: Room, data: ChainTable) {
+  const house = (await houseSigner())?.address;
+  table.house = house ? data.seats.indexOf(house) : -1;
   for (let i = 0; i < table.seats.length; i++) {
     const owner = data.seats[i]!;
     const seat = table.seats[i];
@@ -182,7 +238,7 @@ async function reconcile(table: Room, data: ChainTable) {
     if (seat && seat.a === owner && table.street !== null && seat.cards.length && !seat.folded)
       table.pending[i]! += delta;
     else {
-      const who = await whoOf(owner);
+      const who = await playerWho(owner);
       if (addChips(table, i, { a: owner, who, cc: who.cc }, delta)) table.credited[i]! += delta;
     }
   }
@@ -209,12 +265,20 @@ function givePending(table: Room, now: number) {
   });
 }
 
+/** Whether it is the house's move. */
+const houseTurn = (table: Room) => table.status === 'playing' && table.turn !== null && table.turn === table.house;
+
+/** When the house moves: a moment after its turn came, a little longer on some streets than others. */
+const houseAt = (table: Room) =>
+  table.deadline - POKER_TURN_SECONDS * 1000 + THINK_MS + ((table.hand * 7 + (table.street ?? 0) * 3) % 5) * 400;
+
 /** When the table next needs the clock. */
 function nextWake(table: Room): number | null {
   if (table.removeAt !== null) return table.removeAt;
   if (table.retryAt !== null) return table.retryAt;
   if (table.status === 'open') return table.startAt;
-  return table.status === 'over' ? null : wakeAt(table);
+  if (table.status === 'over') return null;
+  return houseTurn(table) ? houseAt(table) : wakeAt(table);
 }
 
 /** After any change: keeps the table, sets its clock, and tells its watchers, the lobby and the toasts. */
@@ -320,7 +384,7 @@ export function syncPoker(id: string) {
       };
       table = {
         ...newTable(id, data.creator, terms),
-        creatorWho: await whoOf(data.creator),
+        creatorWho: await playerWho(data.creator),
         credited: Array(terms.seats).fill(0),
         pending: Array(terms.seats).fill(0),
         lateSynced: false,
@@ -435,6 +499,15 @@ function step(id: string) {
       conclude(table, now);
       return true;
     }
+    if (houseTurn(table) && now >= houseAt(table)) {
+      const seat = table.turn!;
+      const house = (await houseSigner())?.address;
+      if (house === table.seats[seat]!.a && playPoker(table, seat, botMove(pokerView(table, house, now)), now))
+        return true;
+      // The site no longer has the house's key, or the move was refused: the clock plays the seat.
+      table.house = -1;
+      return true;
+    }
     return tick(table, now);
   });
 }
@@ -453,6 +526,89 @@ export async function wakePoker() {
     else next = Math.min(next, wake);
   }
   if (next !== Infinity) await wakeBy(next, wakePoker);
+  // A house table that just started leaves none open: the house opens the next.
+  await ensureHouseTable();
+}
+
+let houseRetryAt = 0;
+
+/**
+ * The house's sit-and-go: six seats, the game's lowest buy-in to five times
+ * it, blinds that double every five minutes, ten minutes of late entry, and
+ * no royalty: the winner takes the prize.
+ */
+export function houseTerms(ticketPrice: number): PokerTerms {
+  return {
+    seats: 6,
+    minBuy: ticketPrice,
+    maxBuy: ticketPrice * 5,
+    smallBlind: Math.max(1, Math.round(ticketPrice / 100)),
+    levelSeconds: 300,
+    lateSeconds: 600,
+    royaltyBps: 0,
+    payoutBps: [10_000, 0, 0],
+  };
+}
+
+/**
+ * Keeps a table open with the house sitting at it, so a player always has a
+ * game: when there is none, the house opens one and buys in at its first
+ * seat, in one transaction, with the lowest buy-in.
+ */
+function ensureHouseTable(now = Date.now()) {
+  return inTurn('house', async () => {
+    const signer = await houseSigner();
+    if (!signer || now < houseRetryAt) return;
+    const tables = await Promise.all((await store().getKeys('t:')).map((key) => store().getItem<Room>(key)));
+    const waiting = (table: Room | null) =>
+      !!table &&
+      table.creator === signer.address &&
+      table.status === 'open' &&
+      seatOf(table, signer.address) !== -1 &&
+      table.seats.some((seat) => !seat);
+    if (tables.some(waiting)) return;
+    // ponytail: a read of the new table that fails right after it opens can open a second one, until refreshLobby finds the first.
+    houseRetryAt = now + HOUSE_RETRY_MS;
+    try {
+      const { programAddress } = chain();
+      const client = clientOf(signer);
+      const [[gameAddress], [configAddress], [purse]] = await Promise.all([
+        findGamePda({ kind: POKER }, { programAddress }),
+        findConfigPda({ programAddress }),
+        findPursePda({ owner: signer.address }, { programAddress }),
+      ]);
+      const [game, config, chips] = await Promise.all([
+        client.solucky.accounts.game.fetch(gameAddress, { commitment: 'confirmed' }),
+        client.solucky.accounts.config.fetch(configAddress, { commitment: 'confirmed' }),
+        client.solucky.accounts.purse.fetchMaybe(purse, { commitment: 'confirmed' }),
+      ]);
+      if (config.data.paused) return;
+      const terms = houseTerms(Number(game.data.ticketPrice));
+      if (!chips.exists || chips.data.chips < BigInt(terms.minBuy)) {
+        console.warn(`poker: the house's purse (${signer.address}) has too few chips to sit`);
+        return;
+      }
+      const nonce = BigInt.asUintN(64, BigInt(now) * 1_000n + BigInt(Math.floor(Math.random() * 1_000)));
+      const [table] = await findPokerTablePda({ creator: signer.address, nonce }, { programAddress });
+      const onChain = chainTerms(terms);
+      await client.sendTransaction([
+        await getOpenPokerTableInstructionAsync(
+          { signer, purse, game: gameAddress, pokerTable: table, nonce, terms: onChain },
+          { programAddress },
+        ),
+        await getBuyPokerChipsInstructionAsync(
+          { buyer: signer, purse, pokerTable: table, seat: 0, amount: BigInt(terms.minBuy), terms: onChain },
+          { programAddress },
+        ),
+      ]);
+      houseRetryAt = 0;
+      await syncPoker(table);
+    } catch (error) {
+      console.warn(
+        `poker: the house could not open a table: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  });
 }
 
 let lobbyReadAt = 0;
@@ -484,6 +640,7 @@ export async function lobbyPoker(peer: string) {
   await mark(peer, LOBBY, null);
   send(peer, { t: 'pk', l: await summaries(now) });
   await refreshLobby(now);
+  await ensureHouseTable(now);
 }
 
 /** A socket opens a table, as the wallet it proved or as a spectator: it gets the table and its chat. */

@@ -746,6 +746,10 @@ const nl: Dict = {
 
   poker: {
     table: 'Pokertafel, Texas Hold’em',
+    house: 'Huis',
+    playHouse: 'Speel tegen het huis',
+    houseHint:
+      'Het huis van S☉Lucky speelt aan deze tafel als elke speler: het beslist op zijn eigen twee kaarten en het bord, nooit op die van een ander.',
     tag: 'Texas Hold’em · toernooitafels',
     intro:
       'Open een tafel met je eigen voorwaarden, of neem plaats aan een tafel. De buy-ins zijn de prijs, die in chips naar de winnaars gaat als de tafel afgelopen is.',

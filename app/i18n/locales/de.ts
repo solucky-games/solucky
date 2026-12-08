@@ -749,6 +749,10 @@ const de: Dict = {
 
   poker: {
     table: 'Pokertisch, Texas Hold’em',
+    house: 'Haus',
+    playHouse: 'Gegen das Haus spielen',
+    houseHint:
+      'Das Haus von S☉Lucky spielt an diesem Tisch wie jeder Spieler: Es entscheidet nur nach seinen zwei Karten und dem Board, nie nach den Karten anderer.',
     tag: 'Texas Hold’em · Turniertische',
     intro:
       'Eröffne einen Tisch zu deinen eigenen Bedingungen oder nimm an einem Platz. Die Buy-ins sind der Preis, der den Gewinnern in Chips ausgezahlt wird, wenn der Tisch endet.',

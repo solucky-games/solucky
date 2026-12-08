@@ -158,6 +158,12 @@ export default defineNuxtConfig({
      * named on-chain (a secret). Empty falls back on the crank's key.
      */
     dealerKeypair: '',
+    /**
+     * Poker's house player (server/utils/pokerRoom.ts): the byte array of the
+     * key whose purse keeps a table open and plays at it (a secret). Empty:
+     * the house does not play.
+     */
+    houseKeypair: '',
     crankPriorityFee: 0,
     /**
      * Where the site's RPC proxy (server/api/rpc.post.ts) and its crank send
