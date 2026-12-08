@@ -1985,6 +1985,13 @@ const ru: Dict = {
     title: 'Касса',
     description: 'Покупайте фишки за SOL или продавайте их обратно.',
     close: 'Закрыть кассу',
+    theme: 'Стиль кассы',
+    themes: {
+      chinese: 'Китай',
+      vegas: 'Вегас',
+      pirate: 'Пираты',
+      bitcoin: 'Биткоин',
+    },
     yours: 'Ваши фишки',
     chips: 'Фишки',
     bonus: 'Бонус',

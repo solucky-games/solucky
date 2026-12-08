@@ -1954,6 +1954,13 @@ const he: Dict = {
     title: 'קופת הצ׳יפים',
     description: 'קנו צ׳יפים ב־SOL, או מכרו אותם בחזרה.',
     close: 'סגירת קופת הצ׳יפים',
+    theme: 'סגנון הקופה',
+    themes: {
+      chinese: 'סיני',
+      vegas: 'וגאס',
+      pirate: 'פיראטים',
+      bitcoin: 'ביטקוין',
+    },
     yours: 'הצ׳יפים שלכם',
     chips: 'צ׳יפים',
     bonus: 'בונוס',

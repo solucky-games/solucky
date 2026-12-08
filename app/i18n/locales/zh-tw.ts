@@ -1934,6 +1934,13 @@ const zhtw: Dict = {
     title: '收銀台',
     description: '用 SOL 購買籌碼，或把籌碼賣回。',
     close: '關閉收銀台',
+    theme: '收銀台風格',
+    themes: {
+      chinese: '中式',
+      vegas: '拉斯維加斯',
+      pirate: '海盜',
+      bitcoin: '比特幣',
+    },
     yours: '你的籌碼',
     chips: '籌碼',
     bonus: '獎勵',

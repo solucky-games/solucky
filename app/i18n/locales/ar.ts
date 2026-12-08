@@ -1965,6 +1965,13 @@ const ar: Dict = {
     title: 'الصرّاف',
     description: 'اشترِ الرقائق بـSOL، أو بِعها مجددًا.',
     close: 'أغلق الصرّاف',
+    theme: 'طراز الصرّاف',
+    themes: {
+      chinese: 'صيني',
+      vegas: 'فيغاس',
+      pirate: 'قراصنة',
+      bitcoin: 'بيتكوين',
+    },
     yours: 'رقائقك',
     chips: 'الرقائق',
     bonus: 'المكافأة',

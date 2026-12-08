@@ -1980,6 +1980,13 @@ const uk: Dict = {
     title: 'Каса',
     description: 'Купуйте фішки за SOL або продавайте їх назад.',
     close: 'Закрити касу',
+    theme: 'Стиль каси',
+    themes: {
+      chinese: 'Китай',
+      vegas: 'Вегас',
+      pirate: 'Пірати',
+      bitcoin: 'Біткоїн',
+    },
     yours: 'Ваші фішки',
     chips: 'Фішки',
     bonus: 'Бонус',

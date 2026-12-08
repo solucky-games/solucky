@@ -79,8 +79,79 @@ export const DENOMINATIONS: readonly ChipLook[] = [
 
 export const SMALLEST_CHIP = 10;
 
-export function lookOf(value: number): ChipLook {
-  return DENOMINATIONS.find((d) => d.value === value) ?? DENOMINATIONS[DENOMINATIONS.length - 1]!;
+/**
+ * The cashier's themes, each a room, its chests and a set of chips: Chinese
+ * (cinnabar lacquer, gold and jade), Vegas (the site's own chips, black
+ * lacquer and marquee lights), Pirate (sea-worn wood, iron and doubloon
+ * gold) and Bitcoin (brushed steel and orange). The one picked is kept in
+ * the browser (`CHIP_THEME_KEY`).
+ */
+export const CHIP_THEMES = ['chinese', 'vegas', 'pirate', 'bitcoin'] as const;
+export type ChipTheme = (typeof CHIP_THEMES)[number];
+export const DEFAULT_CHIP_THEME: ChipTheme = 'chinese';
+export const CHIP_THEME_KEY = 'solucky:chips-theme';
+
+type Row = [
+  value: number,
+  body: string,
+  insert: string,
+  ink: string,
+  spots: number,
+  spot: ChipLook['spot'],
+  foil?: boolean,
+  body2?: string,
+];
+const set = (rows: Row[]): ChipLook[] =>
+  rows.map(([value, body, insert, ink, spots, spot, foil = false, body2 = null]) => ({
+    value,
+    body,
+    body2,
+    insert,
+    ink,
+    spots,
+    spot,
+    foil,
+  }));
+
+/** Each theme's chips, largest first like `DENOMINATIONS`, which are Vegas's. */
+export const THEME_CHIPS: Record<ChipTheme, readonly ChipLook[]> = {
+  // Cinnabar to gold, imperial gold, jade, black lacquer, cinnabar, blue and white porcelain, ivory.
+  chinese: set([
+    [50_000, '#b3121c', '#ffe9a8', '#fff6d8', 8, 'diamond', true, '#e9b544'],
+    [10_000, '#d4a12a', '#8c1414', '#5a0b0b', 8, 'block', true],
+    [1_000, '#0f7a5a', '#f3e2b0', '#fff8e6', 12, 'stripe', true],
+    [500, '#151012', '#d9a441', '#f0c868', 8, 'diamond'],
+    [100, '#c3121f', '#f6d27a', '#fff3d6', 8, 'stripe'],
+    [50, '#1f4e9a', '#f4f1e8', '#ffffff', 6, 'block'],
+    [10, '#f1e6cc', '#b3121c', '#7a0d12', 4, 'block'],
+  ]),
+  vegas: DENOMINATIONS,
+  // Blood red to gold, doubloon gold, deep sea, tar and brass, sea green, rust, bone.
+  pirate: set([
+    [50_000, '#6b0f0f', '#f1dfb1', '#fff2d0', 8, 'diamond', true, '#c9952b'],
+    [10_000, '#b8862b', '#4a2c0a', '#3a2205', 8, 'block', true],
+    [1_000, '#123d52', '#e8d8b0', '#f6ead0', 12, 'stripe', true],
+    [500, '#1b1a17', '#b08d57', '#d9b878', 8, 'diamond'],
+    [100, '#2f6b4f', '#e8dcc0', '#f4ecd8', 8, 'stripe'],
+    [50, '#8e2b1d', '#ead7b5', '#f8ecd6', 6, 'block'],
+    [10, '#e6d8b8', '#5b3a1e', '#3d2612', 4, 'block'],
+  ]),
+  // Black to orange, orange, graphite, black, silver, burnt orange, gunmetal.
+  bitcoin: set([
+    [50_000, '#141414', '#ffffff', '#ffffff', 8, 'block', true, '#f7931a'],
+    [10_000, '#f7931a', '#1a1a1a', '#1a1a1a', 8, 'diamond', true],
+    [1_000, '#4d4d4d', '#f7931a', '#ffb54a', 12, 'stripe', true],
+    [500, '#111214', '#f7931a', '#f7931a', 8, 'diamond'],
+    [100, '#e4e6ea', '#f7931a', '#1a1a1a', 8, 'stripe'],
+    [50, '#c2410c', '#fff1e0', '#ffffff', 6, 'block'],
+    [10, '#2a2d34', '#c7cbd3', '#e8eaee', 4, 'block'],
+  ]),
+};
+
+/** A denomination's look: the site's (`DENOMINATIONS`), or a cashier theme's. */
+export function lookOf(value: number, theme?: ChipTheme): ChipLook {
+  const looks = theme ? THEME_CHIPS[theme] : DENOMINATIONS;
+  return looks.find((d) => d.value === value) ?? looks[looks.length - 1]!;
 }
 
 /** What each chest holds, by denomination, largest first (`CHESTS` in the client: index = chest id). */
@@ -129,6 +200,23 @@ export const CHEST_MIX: readonly (readonly (readonly [value: number, count: numb
     [100, 150],
     [50, 60],
     [10, 200],
+  ],
+  [
+    [10_000, 3],
+    [1_000, 14],
+    [500, 8],
+    [100, 10],
+    [50, 10],
+    [10, 50],
+  ],
+  [
+    [50_000, 6],
+    [10_000, 15],
+    [1_000, 33],
+    [500, 20],
+    [100, 50],
+    [50, 20],
+    [10, 100],
   ],
 ];
 

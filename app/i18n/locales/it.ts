@@ -1986,6 +1986,13 @@ const it: Dict = {
     title: 'Cassa',
     description: 'Compra fiches con SOL, o rivendile.',
     close: 'Chiudi la cassa',
+    theme: 'Stile della cassa',
+    themes: {
+      chinese: 'Cinese',
+      vegas: 'Las Vegas',
+      pirate: 'Pirata',
+      bitcoin: 'Bitcoin',
+    },
     yours: 'Le tue fiches',
     chips: 'Fiches',
     bonus: 'Bonus',

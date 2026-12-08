@@ -1996,6 +1996,13 @@ const de: Dict = {
     title: 'Kasse',
     description: 'Kauf Chips mit SOL oder verkaufe sie zurück.',
     close: 'Kasse schließen',
+    theme: 'Stil der Kasse',
+    themes: {
+      chinese: 'Chinesisch',
+      vegas: 'Vegas',
+      pirate: 'Piraten',
+      bitcoin: 'Bitcoin',
+    },
     yours: 'Deine Chips',
     chips: 'Chips',
     bonus: 'Bonus',

@@ -1980,6 +1980,13 @@ const tr: Dict = {
     title: 'Vezne',
     description: 'SOL ile jeton alın ya da jetonlarınızı geri satın.',
     close: 'Vezneyi kapat',
+    theme: 'Veznenin tarzı',
+    themes: {
+      chinese: 'Çin',
+      vegas: 'Vegas',
+      pirate: 'Korsan',
+      bitcoin: 'Bitcoin',
+    },
     yours: 'Jetonlarınız',
     chips: 'Jeton',
     bonus: 'Bonus',

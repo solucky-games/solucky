@@ -1984,6 +1984,13 @@ const nl: Dict = {
     title: 'Kassa',
     description: 'Koop chips met SOL, of verkoop ze terug.',
     close: 'Sluit de kassa',
+    theme: 'Stijl van de kassa',
+    themes: {
+      chinese: 'Chinees',
+      vegas: 'Vegas',
+      pirate: 'Piraten',
+      bitcoin: 'Bitcoin',
+    },
     yours: 'Je chips',
     chips: 'Chips',
     bonus: 'Bonus',

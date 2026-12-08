@@ -1934,6 +1934,13 @@ const zhcn: Dict = {
     title: '收银台',
     description: '用 SOL 购买筹码，或把筹码卖回。',
     close: '关闭收银台',
+    theme: '收银台风格',
+    themes: {
+      chinese: '中式',
+      vegas: '拉斯维加斯',
+      pirate: '海盗',
+      bitcoin: '比特币',
+    },
     yours: '你的筹码',
     chips: '筹码',
     bonus: '奖励',

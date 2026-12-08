@@ -1934,6 +1934,13 @@ const th: Dict = {
     title: 'แคชเชียร์',
     description: 'ซื้อชิปด้วย SOL หรือขายคืน',
     close: 'ปิดแคชเชียร์',
+    theme: 'สไตล์แคชเชียร์',
+    themes: {
+      chinese: 'จีน',
+      vegas: 'เวกัส',
+      pirate: 'โจรสลัด',
+      bitcoin: 'บิตคอยน์',
+    },
     yours: 'ชิปของคุณ',
     chips: 'ชิป',
     bonus: 'โบนัส',

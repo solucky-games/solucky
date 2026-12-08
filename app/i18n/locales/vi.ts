@@ -1972,6 +1972,13 @@ const vi: Dict = {
     title: 'Quầy thu ngân',
     description: 'Mua chip bằng SOL, hoặc bán lại.',
     close: 'Đóng quầy thu ngân',
+    theme: 'Phong cách quầy thu ngân',
+    themes: {
+      chinese: 'Trung Hoa',
+      vegas: 'Vegas',
+      pirate: 'Cướp biển',
+      bitcoin: 'Bitcoin',
+    },
     yours: 'Chip của bạn',
     chips: 'Chip',
     bonus: 'Bonus',

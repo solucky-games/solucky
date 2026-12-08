@@ -1970,6 +1970,13 @@ const ko: Dict = {
     title: '캐셔',
     description: 'SOL로 칩을 사거나 되팔아요.',
     close: '캐셔 닫기',
+    theme: '캐셔 스타일',
+    themes: {
+      chinese: '차이나',
+      vegas: '베가스',
+      pirate: '해적',
+      bitcoin: '비트코인',
+    },
     yours: '내 칩',
     chips: '칩',
     bonus: '보너스',

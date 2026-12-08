@@ -1957,6 +1957,13 @@ const hi: Dict = {
     title: 'कैशियर',
     description: 'SOL से चिप्स ख़रीदें, या उन्हें वापस बेचें।',
     close: 'कैशियर बंद करें',
+    theme: 'कैशियर की शैली',
+    themes: {
+      chinese: 'चीनी',
+      vegas: 'वेगास',
+      pirate: 'समुद्री डाकू',
+      bitcoin: 'बिटकॉइन',
+    },
     yours: 'आपके चिप्स',
     chips: 'चिप्स',
     bonus: 'बोनस',

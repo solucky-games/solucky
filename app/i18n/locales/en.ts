@@ -2023,6 +2023,13 @@ const en = {
     title: 'Cashier',
     description: 'Buy chips with SOL, or sell them back.',
     close: 'Close the cashier',
+    theme: 'Cashier style',
+    themes: {
+      chinese: 'Chinese',
+      vegas: 'Vegas',
+      pirate: 'Pirate',
+      bitcoin: 'Bitcoin',
+    },
     yours: 'Your chips',
     chips: 'Chips',
     bonus: 'Bonus',

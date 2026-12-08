@@ -1988,6 +1988,13 @@ const id: Dict = {
     title: 'Kasir',
     description: 'Beli chip dengan SOL, atau jual kembali.',
     close: 'Tutup kasir',
+    theme: 'Gaya kasir',
+    themes: {
+      chinese: 'Tiongkok',
+      vegas: 'Vegas',
+      pirate: 'Bajak laut',
+      bitcoin: 'Bitcoin',
+    },
     yours: 'Chip-mu',
     chips: 'Chip',
     bonus: 'Bonus',

@@ -1995,6 +1995,13 @@ const fr: Dict = {
     title: 'Caisse',
     description: 'Achète des jetons en SOL, ou revends-les.',
     close: 'Fermer la caisse',
+    theme: 'Style de la caisse',
+    themes: {
+      chinese: 'Chinois',
+      vegas: 'Vegas',
+      pirate: 'Pirate',
+      bitcoin: 'Bitcoin',
+    },
     yours: 'Tes jetons',
     chips: 'Jetons',
     bonus: 'Bonus',

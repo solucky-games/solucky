@@ -1981,6 +1981,13 @@ const ja: Dict = {
     title: 'キャッシャー',
     description: 'SOLでチップを購入、または売り戻します。',
     close: 'キャッシャーを閉じる',
+    theme: 'キャッシャーのスタイル',
+    themes: {
+      chinese: 'チャイナ',
+      vegas: 'ベガス',
+      pirate: '海賊',
+      bitcoin: 'ビットコイン',
+    },
     yours: 'あなたのチップ',
     chips: 'チップ',
     bonus: 'ボーナス',
