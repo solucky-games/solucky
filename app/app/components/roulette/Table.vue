@@ -564,7 +564,7 @@ onBeforeUnmount(() => sizer?.disconnect());
         color="warning"
         variant="subtle"
         icon="i-lucide-construction"
-        class="glass pointer-events-auto mx-auto max-w-4xl"
+        class="glass pointer-events-auto mx-auto max-w-6xl"
         :title="t('pick.notSetUp')"
       />
       <UAlert
@@ -572,12 +572,12 @@ onBeforeUnmount(() => sizer?.disconnect());
         color="warning"
         variant="subtle"
         icon="i-lucide-pause"
-        class="glass pointer-events-auto mx-auto max-w-4xl"
+        class="glass pointer-events-auto mx-auto max-w-6xl"
         :title="t('pick.paused')"
       />
 
       <div
-        class="buy-bar roulette-dock glass pointer-events-auto mx-auto max-w-4xl space-y-2 rounded-[1.5rem] p-2.5 sm:p-3"
+        class="buy-bar roulette-dock glass pointer-events-auto mx-auto max-w-6xl space-y-2 rounded-[1.5rem] p-2.5 sm:p-3"
       >
         <!-- The minute: a groove filling as it runs. -->
         <div class="flex items-center gap-3 px-1">
