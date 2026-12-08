@@ -28,7 +28,11 @@ const FEED_ID = 'ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56
 /** A chest: its chips, of which `cash` can be sold back; the rest, its discount, is bonus. */
 export type Chest = { id: number; chips: bigint; cash: bigint; bonus: bigint };
 
-/** The chests in the cashier's order: chest `id` is on sale while bit `id` of `Cashier.chests` is set. */
+/**
+ * The chests by id: chest `id` is on sale while bit `id` of `Cashier.chests`
+ * is set. The 50,000 and 500,000 came after the first seven (7 and 8): sort
+ * by `chips` to show them in order.
+ */
 export const CHESTS: readonly Chest[] = (
   [
     [10n, 10n],
@@ -38,6 +42,8 @@ export const CHESTS: readonly Chest[] = (
     [100_000n, 70_000n],
     [1_000_000n, 600_000n],
     [10_000_000n, 5_000_000n],
+    [50_000n, 37_500n],
+    [500_000n, 325_000n],
   ] as const
 ).map(([chips, cash], id) => ({ id, chips, cash, bonus: chips - cash }));
 
