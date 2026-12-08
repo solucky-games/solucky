@@ -358,7 +358,7 @@ onMounted(async () => {
     for (const [id, room] of rooms) {
       const label = labels.get(id);
       if (!label) continue;
-      point.set(room.group.position.x, room.group.position.y + 1.15, room.group.position.z).project(camera);
+      point.set(room.group.position.x, room.group.position.y + 2.05, room.group.position.z).project(camera);
       label.style.transform = `translate(${((point.x + 1) / 2) * px.w}px, ${((1 - point.y) / 2) * px.h}px) translate(-50%, -100%)`;
       label.style.visibility = point.z < 1 ? 'visible' : 'hidden';
     }
@@ -372,9 +372,16 @@ onMounted(async () => {
     px.h = h;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    // On a wide screen the list stands at the right: the room is framed in what it leaves.
-    camera.setViewOffset(w, h, wide.matches ? Math.min(200, w * 0.14) : 0, -h * 0.06, w, h);
+    // On a wide screen the title stands over the top and the list at the end: the room is framed in
+    // the box they leave, and the canvas shows the box and what lies round it.
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const rtl = getComputedStyle(element!.parentElement ?? element!).direction === 'rtl';
+    const [list, title] = [24 * rem, Math.min(h * 0.6, Math.max(h * 0.4, 22 * rem))];
+    const box = wide.matches
+      ? { x: rtl ? list : 0, y: title, w: w - list, h: h - title }
+      : { x: 0, y: h * 0.1, w, h: h * 0.9 };
+    camera.aspect = box.w / box.h;
+    camera.setViewOffset(box.w, box.h, -box.x, -box.y, w, h);
     camera.updateProjectionMatrix();
     frameRoom();
     queue();
