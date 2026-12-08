@@ -179,7 +179,8 @@ async function roomCard(url: string, words: RoomWords, file: string) {
 
 /** Runs in the page: the room's words on the left, its tab's icon large on a raised disc on the right. */
 function layOutRoom(words: RoomWords) {
-  const tab = document.querySelector(`header a[href="/${words.slug}"]`);
+  // The game's tab, in the dock at the bottom edge.
+  const tab = document.querySelector(`[data-dock] a[href="/${words.slug}"]`);
   const icon = tab?.querySelector('.iconify, svg')?.cloneNode(true) as HTMLElement | undefined;
   const logo = document.querySelector('header a[href="/"]')?.cloneNode(true) as HTMLElement | undefined;
   const text = document.querySelector('[data-og-text]')?.cloneNode(true) as HTMLElement | undefined;
