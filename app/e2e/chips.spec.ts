@@ -66,11 +66,13 @@ test('a player buys a chest, plays from it with no wallet prompt and sells chips
   if (left < 25_000) await page.waitForTimeout(left + 1_500);
   const number = 10 + Math.floor(Math.random() * 80);
   await felt(page)
-    .getByRole('button', { name: `${number}, no bets` })
-    .click();
+    .getByRole('button', { name: `${number}, pays ×98`, exact: true })
+    .press('Enter');
   await page.getByRole('button', { name: 'Place 10 chips' }).click();
   await expect(toasts(page).getByText('Paid from your chips: no wallet prompt.')).toBeVisible();
-  await expect(felt(page).getByRole('button', { name: `${number}, you lead with 10 chips` })).toBeVisible();
+  await expect(
+    felt(page).getByRole('button', { name: `${number}, pays ×98, wins you 980 chips`, exact: true }),
+  ).toBeAttached();
   await expect.poll(() => chipsOf(wallet.address)).toEqual({ chips: 7_900n, bonus: 1_990n });
   expect(errors).toEqual([]);
 });
