@@ -24,7 +24,7 @@ custom-heap = []
 custom-panic = []
 
 [dependencies]
-anchor-lang = { version = "1.2.1", features = ["init-if-needed"] }
+anchor-lang = { version = "1.2.1", features = ["init-if-needed", "allow-missing-optionals"] }
 solana-sha256-hasher = { version = "3.1.0", features = ["sha2"] }
 
 [dev-dependencies]

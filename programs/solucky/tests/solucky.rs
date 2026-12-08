@@ -14,7 +14,8 @@ use {
             instruction::{AccountMeta, Instruction},
             system_program,
         },
-        AccountDeserialize, AccountSerialize, InstructionData, Space, ToAccountMetas,
+        AccountDeserialize, AccountSerialize, Discriminator, InstructionData, Space,
+        ToAccountMetas,
     },
     litesvm::{
         types::{FailedTransactionMetadata, TransactionMetadata},
@@ -33,10 +34,10 @@ use {
         accounts,
         error::SoluckyError,
         instruction,
-        utils::{guess_outcome, Board, BOARD_LEN},
-        Bet, Cashier, Config, ConfigUpdate, Game, Purse, Round, RoundStatus, Stake, Ticket,
-        Username, BET_SEED, CASHIER_SEED, CHEST_CASH, CHEST_CHIPS, CONFIG_SEED, DAILY, DAY_SECONDS,
-        DEFAULT_CHESTS, DRAW_DELAY_SLOTS, DRAW_WINDOW_SLOTS, GAME_SEED, GUESS, HOURLY,
+        utils::{guess_outcome, odds_win, Board, BOARD_LEN},
+        Bank, Bet, Cashier, Config, ConfigUpdate, Game, Purse, Round, RoundStatus, Stake, Ticket,
+        Username, BANK_SEED, BET_SEED, CASHIER_SEED, CHEST_CASH, CHEST_CHIPS, CONFIG_SEED, DAILY,
+        DAY_SECONDS, DEFAULT_CHESTS, DRAW_DELAY_SLOTS, DRAW_WINDOW_SLOTS, GAME_SEED, GUESS, HOURLY,
         HOUR_SECONDS, MAX_LOTTERY_TICKETS, MAX_SESSION_SECONDS, MINUTE_SECONDS, MIN_TICKET_PRICE,
         NO_COUNTRY, PRICE_MAX_AGE_SECONDS, PRUNE_DELAY_SECONDS, PURSE_SEED, PYTH_RECEIVER,
         ROULETTE, ROULETTE_MAX_NUMBER, ROUND_SEED, SLOT_HASHES_ID, SOL_USD_FEED_ID, SOL_USD_PRICE,
@@ -58,6 +59,8 @@ const SOL: u64 = 1_000_000_000;
 const TX_FEE: u64 = 5_000;
 /// The chips in a player's purse.
 const CHIPS: u64 = 1_000_000;
+/// The chips the roulette's bank opens with: it may owe a tenth of them.
+const BANK: u64 = 10_000_000;
 /// Pyth's SOL/USD price: $60.00 ± $0.30, as (price, confidence, exponent).
 const SOL_PRICE: (i64, u64, i32) = (6_000_000_000, 30_000_000, -8);
 const COMPUTE_BUDGET_ID: Pubkey =
@@ -75,6 +78,10 @@ fn cashier_pda() -> Pubkey {
 
 fn purse_pda(owner: &Pubkey) -> Pubkey {
     Pubkey::find_program_address(&[PURSE_SEED, owner.as_ref()], &solucky::ID).0
+}
+
+fn bank_pda() -> Pubkey {
+    Pubkey::find_program_address(&[BANK_SEED], &solucky::ID).0
 }
 
 fn game_pda(kind: u8) -> Pubkey {
@@ -241,7 +248,7 @@ impl Env {
     }
 
     /// A deployed and initialized program, with the cashier and the four
-    /// games open.
+    /// games open, and `BANK` chips in the roulette's bank.
     fn new() -> Self {
         let mut env = Self::deployed();
         let admin = env.admin.insecure_clone();
@@ -250,6 +257,8 @@ impl Env {
         for kind in [DAILY, HOURLY, GUESS, ROULETTE] {
             assert_ok(env.set_game(&admin, kind, PRICE, FEE_BPS));
         }
+        env.give_chips(&admin.pubkey(), BANK, 0);
+        assert_ok(env.fund_bank(&admin, BANK));
         env
     }
 
@@ -558,7 +567,7 @@ impl Env {
         ));
     }
 
-    fn set_cashier(&mut self, authority: &Keypair, chests: u8) -> TxResult {
+    fn set_cashier(&mut self, authority: &Keypair, chests: u16) -> TxResult {
         self.send(
             ix(
                 instruction::SetCashier { chests },
@@ -567,6 +576,21 @@ impl Env {
                     config: config_pda(),
                     cashier: cashier_pda(),
                     system_program: system_program::ID,
+                },
+            ),
+            authority,
+            &[],
+        )
+    }
+
+    fn widen_cashier(&mut self, authority: &Keypair) -> TxResult {
+        self.send(
+            ix(
+                instruction::WidenCashier {},
+                accounts::WidenCashier {
+                    authority: authority.pubkey(),
+                    config: config_pda(),
+                    cashier: cashier_pda(),
                 },
             ),
             authority,
@@ -832,6 +856,7 @@ impl Env {
                     cashier: cashier_pda(),
                     config: config_pda(),
                     game: game_pda(ROULETTE),
+                    bank: bank_pda(),
                     round: round_pda(ROULETTE, period),
                     bet: bet_pda(period, &owner),
                     system_program: system_program::ID,
@@ -849,6 +874,42 @@ impl Env {
     /// Stakes `stake` on one number of the roulette.
     fn stake(&mut self, buyer: &Keypair, period: u32, number: u32, stake: u64) -> TxResult {
         self.bet(buyer, None, period, &[(mask([number]), stake)])
+    }
+
+    fn fund_bank(&mut self, funder: &Keypair, amount: u64) -> TxResult {
+        self.send(
+            ix(
+                instruction::FundBank { amount },
+                accounts::FundBank {
+                    funder: funder.pubkey(),
+                    purse: purse_pda(&funder.pubkey()),
+                    bank: bank_pda(),
+                    system_program: system_program::ID,
+                },
+            ),
+            funder,
+            &[],
+        )
+    }
+
+    fn withdraw_bank(&mut self, authority: &Keypair, amount: u64) -> TxResult {
+        self.send(
+            ix(
+                instruction::WithdrawBank { amount },
+                accounts::WithdrawBank {
+                    authority: authority.pubkey(),
+                    config: config_pda(),
+                    bank: bank_pda(),
+                    purse: purse_pda(&authority.pubkey()),
+                },
+            ),
+            authority,
+            &[],
+        )
+    }
+
+    fn bank(&self) -> Bank {
+        self.fetch(&bank_pda())
     }
 
     fn board(&self, period: u32) -> Board<Vec<u8>> {
@@ -869,6 +930,7 @@ impl Env {
                 bet: bet_pda(period, &owner),
                 purse,
                 cashier: cashier_pda(),
+                bank: bank_pda(),
             },
         ))
     }
@@ -889,7 +951,7 @@ impl Env {
     }
 
     /// Ends a roulette round, draws it from randomness whose first number
-    /// passes `wanted`, pays its winners and closes the other bets. Returns
+    /// passes `wanted`, pays its winning bets and closes the others. Returns
     /// the winners.
     fn settle_roulette(&mut self, period: u32, wanted: impl Fn(u64) -> bool) -> Vec<Pubkey> {
         self.settle_roulette_bytes(period, |bytes| wanted(first_u64(bytes)))
@@ -904,7 +966,6 @@ impl Env {
         assert_ok(self.close(ROULETTE, period));
         assert_ok(self.draw_bytes_where(ROULETTE, period, wanted));
         let number = self.round(ROULETTE, period).winning_number as usize;
-        let top = self.board(period).top(number);
         let bettors: Vec<Pubkey> = self
             .bettors
             .iter()
@@ -913,7 +974,7 @@ impl Env {
             .collect();
         let mut winners = Vec::new();
         for owner in bettors {
-            if self.bet_of(period, &owner).stakes[number] == top {
+            if self.bet_of(period, &owner).wins[number] > 0 {
                 assert_ok(self.claim_bet(period, owner));
                 winners.push(owner);
             } else {
@@ -975,6 +1036,7 @@ impl Env {
                 round: round_pda(kind, period),
                 game: game_pda(kind),
                 slot_hashes: SLOT_HASHES_ID,
+                bank: (kind == ROULETTE).then(bank_pda),
             },
         ))
     }
@@ -1270,6 +1332,31 @@ fn a_pause_stops_new_rounds_but_lets_rounds_on_sale_finish() {
 
     env.pause(false);
     assert_ok(env.buy(&alice, DAILY, DAY + 1, 1));
+}
+
+/// A crank built before the roulette's bank sends a draw its first three
+/// accounts only: a lottery still draws without the bank.
+#[test]
+fn a_lottery_draws_without_the_bank_account() {
+    let mut env = Env::new();
+    let alice = env.player();
+    assert_ok(env.buy(&alice, DAILY, DAY, 7));
+    env.end_of(DAILY, DAY);
+    assert_ok(env.close(DAILY, DAY));
+    let target = env.round(DAILY, DAY).target_slot;
+    env.set_slot(target + 2, &[target + 1, target, target - 1]);
+    let mut draw = ix(
+        instruction::DrawRound {},
+        accounts::DrawRound {
+            round: round_pda(DAILY, DAY),
+            game: game_pda(DAILY),
+            slot_hashes: SLOT_HASHES_ID,
+            bank: None,
+        },
+    );
+    draw.accounts.pop();
+    assert_ok(env.crank(draw));
+    assert_eq!(env.round(DAILY, DAY).status, RoundStatus::Drawn);
 }
 
 #[test]
@@ -2266,7 +2353,7 @@ fn a_batch_into_a_crowded_round_stays_cheap() {
 }
 
 #[test]
-fn the_roulette_takes_stakes_every_minute_on_a_wheel_of_100() {
+fn the_roulette_takes_bets_every_minute_against_the_house() {
     let mut env = Env::new();
     let alice = env.player();
     let bob = env.player();
@@ -2315,38 +2402,57 @@ fn the_roulette_takes_stakes_every_minute_on_a_wheel_of_100() {
     let round = env.round(ROULETTE, MINUTE);
     assert_eq!(round.max_number, ROULETTE_MAX_NUMBER);
     assert_eq!((round.pot, round.ticket_count), (2 * PRICE, 2));
+
+    // A number pays 95 times the stake at the tests' 5% edge. The jackpot
+    // takes 1% of each bet and the bank the rest, holding the worst case:
+    // one number's win.
+    let win = odds_win(PRICE, 1, FEE_BPS).unwrap();
+    assert_eq!(win, 95 * PRICE);
     let board = env.board(MINUTE);
-    assert_eq!((board.top(10), board.ties(10)), (PRICE, 1));
-    assert_eq!((board.top(11), board.ties(11)), (0, 0));
-    assert_eq!(env.bet_of(MINUTE, &bob.pubkey()).stakes[80], PRICE);
+    assert_eq!(
+        (
+            board.owed(10),
+            board.owed(80),
+            board.owed(11),
+            board.worst()
+        ),
+        (win, win, 0, win)
+    );
+    assert_eq!(env.bet_of(MINUTE, &bob.pubkey()).wins[80], win);
+    let slice = PRICE / 100;
+    assert_eq!(
+        (round.fee, env.game(ROULETTE).carry),
+        (2 * slice, 2 * slice)
+    );
+    let bank = env.bank();
+    assert_eq!((bank.chips, bank.held), (BANK + 2 * (PRICE - slice), win));
     assert_error(env.close(ROULETTE, MINUTE), SoluckyError::RoundNotOver);
     assert_error(
         env.close_bet(MINUTE, bob.pubkey()),
         SoluckyError::RoundNotDrawn,
     );
 
-    // A minute later, the next round is on sale.
+    // A minute later, the next round is on sale; the bank holds both.
     env.end_of(ROULETTE, MINUTE);
     assert_error(
         env.stake(&alice, MINUTE, 20, PRICE),
         SoluckyError::WrongRound,
     );
     assert_ok(env.stake(&alice, MINUTE + 1, 20, PRICE));
+    assert_eq!(env.bank().held, 2 * win);
 
-    // 98 is 12 steps from 10 past the top of the wheel, and 18 from 80: 10
-    // wins. Its player takes half of the bets; the fee comes out of the
-    // other half and the rest starts the weekly pot.
+    // The ball stops on 10: Alice wins her odds.
     assert_ok(env.close(ROULETTE, MINUTE));
-    assert_ok(env.draw_where(ROULETTE, MINUTE, |x| x % 100 == 98));
+    assert_ok(env.draw_where(ROULETTE, MINUTE, |x| x % 100 == 10));
     let round = env.round(ROULETTE, MINUTE);
-    assert_eq!((round.drawn_number, round.winning_number), (98, 10));
-    assert_eq!(round.payout, PRICE);
-    assert_eq!(round.fee, fee_of(2 * PRICE, FEE_BPS));
-    assert_eq!(env.board(MINUTE).winners(), 1);
-    assert_eq!(env.game(ROULETTE).carry, PRICE - round.fee);
+    assert_eq!(
+        (round.drawn_number, round.winning_number, round.payout),
+        (10, 10, win)
+    );
+    assert_eq!(round.status, RoundStatus::Drawn);
     env.assert_balanced(ROULETTE);
 
-    // Anyone sends the claim and the closes: the prize goes to the winner's
+    // Anyone sends the claim and the closes: the win goes to the winner's
     // purse, the bets' rent back to the cashier.
     assert_error(
         env.claim_bet(MINUTE, bob.pubkey()),
@@ -2362,8 +2468,7 @@ fn the_roulette_takes_stakes_every_minute_on_a_wheel_of_100() {
     assert_eq!(env.cashier_balance(), cashier + bet_rent);
     assert_ok(env.claim_bet(MINUTE, alice.pubkey()));
     assert_eq!(env.cashier_balance(), cashier + 2 * bet_rent);
-    // Two stakes in, the prize back.
-    assert_eq!(env.chips(&alice.pubkey()), (CHIPS - PRICE, 0));
+    assert_eq!(env.chips(&alice.pubkey()), (CHIPS - 2 * PRICE + win, 0));
     assert_eq!(env.chips(&bob.pubkey()), (CHIPS - PRICE, 0));
     assert!(env.claim_bet(MINUTE, alice.pubkey()).is_err());
     let round = env.round(ROULETTE, MINUTE);
@@ -2373,63 +2478,65 @@ fn the_roulette_takes_stakes_every_minute_on_a_wheel_of_100() {
         (alice.pubkey(), *b"PT")
     );
     assert_eq!(env.balance(&round_pda(ROULETTE, MINUTE)), round_rent);
+
+    // The bank paid her from the stakes and its own chips, and now holds
+    // the next round alone. No chip was made or lost on the way.
+    let bank = env.bank();
+    assert_eq!(
+        (bank.chips, bank.held),
+        (BANK + 3 * (PRICE - slice) - win, win)
+    );
+    let carry = env.game(ROULETTE).carry;
+    assert_eq!(carry, 3 * slice);
+    assert_eq!(
+        env.chips(&alice.pubkey()).0 + env.chips(&bob.pubkey()).0 + bank.chips + carry,
+        2 * CHIPS + BANK
+    );
 }
 
 #[test]
-fn the_highest_stake_takes_the_number_and_equal_stakes_split() {
+fn every_winning_bet_is_paid_its_odds_and_the_last_claim_settles() {
     let mut env = Env::new();
     let alice = env.player();
     let bob = env.player();
     let carol = env.player();
-    let dave = env.player();
-    // Alice and Bob end level on 7, Bob in two bets; Carol is below them
-    // there, and her bigger stake on 50 is further from the draw.
-    assert_ok(env.stake(&alice, MINUTE, 7, 2 * PRICE + 1));
+    let odds = |stake| odds_win(stake, 1, FEE_BPS).unwrap();
+    // Alice and Bob on 7, Bob in two bets; Carol's bigger stake on 50.
+    assert_ok(env.stake(&alice, MINUTE, 7, 2 * PRICE));
     assert_ok(env.stake(&bob, MINUTE, 7, PRICE));
-    assert_ok(env.stake(&carol, MINUTE, 7, 2 * PRICE));
-    assert_ok(env.stake(&carol, MINUTE, 50, 5 * PRICE));
-    let board = env.board(MINUTE);
-    assert_eq!((board.top(7), board.ties(7)), (2 * PRICE + 1, 1));
     assert_ok(env.stake(&bob, MINUTE, 7, PRICE + 1));
+    assert_ok(env.stake(&carol, MINUTE, 50, 5 * PRICE));
+    let on_7 = odds(2 * PRICE) + odds(PRICE) + odds(PRICE + 1);
     let board = env.board(MINUTE);
-    assert_eq!((board.top(7), board.ties(7)), (2 * PRICE + 1, 2));
-    // Dave outbids them, then they catch up.
-    assert_ok(env.stake(&dave, MINUTE, 7, 3 * PRICE));
-    assert_eq!(env.board(MINUTE).ties(7), 1);
-    assert_ok(env.stake(&alice, MINUTE, 7, PRICE));
-    assert_ok(env.stake(&bob, MINUTE, 7, PRICE));
-    assert_ok(env.stake(&dave, MINUTE, 7, 1 + PRICE));
-    assert_ok(env.stake(&alice, MINUTE, 7, PRICE));
-    assert_ok(env.stake(&bob, MINUTE, 7, PRICE));
-    let board = env.board(MINUTE);
-    assert_eq!((board.top(7), board.ties(7)), (4 * PRICE + 1, 3));
+    assert_eq!((board.owed(7), board.owed(50)), (on_7, odds(5 * PRICE)));
+    // The worst case is Carol's number, not the sum of both.
+    assert_eq!(board.worst(), odds(5 * PRICE));
+    assert_eq!(env.bank().held, odds(5 * PRICE));
 
+    // The ball stops on 7: the bank lets go of the rest.
     env.end_of(ROULETTE, MINUTE);
     assert_ok(env.close(ROULETTE, MINUTE));
-    assert_ok(env.draw_where(ROULETTE, MINUTE, |x| x % 100 == 8));
-    let round = env.round(ROULETTE, MINUTE);
-    let pot = 19 * PRICE + 3;
-    assert_eq!((round.winning_number, round.pot), (7, pot));
-    assert_eq!(env.board(MINUTE).winners(), 3);
-    let each = pot / 2 / 3;
-    assert_eq!(round.payout, each);
-    // What the split rounds off joins the weekly pot.
-    let fee = fee_of(pot, FEE_BPS);
-    assert_eq!(env.game(ROULETTE).carry, pot - 3 * each - fee);
-    env.assert_balanced(ROULETTE);
-
+    assert_ok(env.draw_where(ROULETTE, MINUTE, |x| x % 100 == 7));
+    assert_eq!(env.round(ROULETTE, MINUTE).payout, on_7);
+    assert_eq!(env.bank().held, on_7);
     assert_error(
         env.claim_bet(MINUTE, carol.pubkey()),
         SoluckyError::NotWinningBet,
     );
-    for (paid, winner) in [&alice, &bob, &dave].into_iter().enumerate() {
+    let mut paid = 0;
+    for (winner, win) in [
+        (&alice, odds(2 * PRICE)),
+        (&bob, odds(PRICE) + odds(PRICE + 1)),
+    ] {
         assert_eq!(env.round(ROULETTE, MINUTE).status, RoundStatus::Drawn);
-        assert_eq!(env.board(MINUTE).claimed(), paid as u32);
+        assert_eq!(env.board(MINUTE).paid(), paid);
         let (chips, bonus) = env.chips(&winner.pubkey());
         assert_ok(env.claim_bet(MINUTE, winner.pubkey()));
-        assert_eq!(env.chips(&winner.pubkey()), (chips + each, bonus));
+        assert_eq!(env.chips(&winner.pubkey()), (chips + win, bonus));
+        paid += win;
     }
     assert_eq!(env.round(ROULETTE, MINUTE).status, RoundStatus::Settled);
+    assert_eq!(env.bank().held, 0);
     assert_ok(env.close_bet(MINUTE, carol.pubkey()));
     assert_eq!(
         env.balance(&round_pda(ROULETTE, MINUTE)),
@@ -2438,132 +2545,205 @@ fn the_highest_stake_takes_the_number_and_equal_stakes_split() {
 }
 
 #[test]
-fn a_colour_bet_puts_its_stake_on_each_of_its_numbers() {
+fn a_colour_bet_stakes_once_and_pays_its_odds_on_each_of_its_numbers() {
     let mut env = Env::new();
     let alice = env.player();
     let bob = env.player();
-    // Red is the 50 odd numbers: one entry, one transaction.
+    // Red is the 50 odd numbers: one entry, one stake, one transaction.
     let red = mask((1..=ROULETTE_MAX_NUMBER).step_by(2));
-    let each = PRICE / 50;
     let (before, cashier) = (env.balance(&bob.pubkey()), env.cashier_balance());
-    let meta = assert_ok(env.bet(&bob, None, MINUTE, &[(red, each), (mask([0]), each)]));
+    let meta = assert_ok(env.bet(&bob, None, MINUTE, &[(red, PRICE), (mask([0]), PRICE)]));
     println!("bet on red: {} CU", meta.compute_units_consumed);
     assert!(meta.compute_units_consumed < 200_000);
     let rents = env.min_rent(8 + Round::INIT_SPACE + BOARD_LEN) + env.min_rent(8 + Bet::INIT_SPACE);
     assert_eq!(env.balance(&bob.pubkey()), before - TX_FEE);
-    assert_eq!(env.chips(&bob.pubkey()), (CHIPS - 51 * each, 0));
+    assert_eq!(env.chips(&bob.pubkey()), (CHIPS - 2 * PRICE, 0));
     assert_eq!(cashier - env.cashier_balance(), rents);
+    // 1.9 times on each red number, 95 times on 0.
+    let on_red = odds_win(PRICE, 50, FEE_BPS).unwrap();
+    let on_zero = odds_win(PRICE, 1, FEE_BPS).unwrap();
+    assert_eq!(on_red, 190);
     let board = env.board(MINUTE);
     assert_eq!(
-        (board.top(99), board.top(98), board.top(0)),
-        (each, 0, each)
+        (board.owed(99), board.owed(98), board.owed(0)),
+        (on_red, 0, on_zero)
     );
-    assert_eq!(env.round(ROULETTE, MINUTE).pot, 51 * each);
+    assert_eq!(env.round(ROULETTE, MINUTE).pot, 2 * PRICE);
 
-    // A stake on one number beats the colour there, and nowhere else.
+    // A number on top of its colour adds up.
     assert_ok(env.stake(&alice, MINUTE, 3, PRICE));
-    let board = env.board(MINUTE);
-    assert_eq!((board.top(3), board.ties(3)), (PRICE, 1));
+    assert_eq!(env.board(MINUTE).owed(3), on_red + on_zero);
     assert_eq!(
-        env.settle_roulette(MINUTE, |x| x % 100 == 4),
-        [alice.pubkey()]
+        env.settle_roulette(MINUTE, |x| x % 100 == 3),
+        [bob.pubkey(), alice.pubkey()]
     );
+    assert_eq!(env.chips(&bob.pubkey()).0, CHIPS - 2 * PRICE + on_red);
+    assert_eq!(env.chips(&alice.pubkey()).0, CHIPS - PRICE + on_zero);
 
+    // A spin nobody wins is settled by its draw.
     let next = env.minute();
-    assert_ok(env.bet(&bob, None, next, &[(red, each)]));
+    assert_ok(env.bet(&bob, None, next, &[(red, PRICE)]));
     assert_ok(env.stake(&alice, next, 3, PRICE));
-    assert_eq!(env.settle_roulette(next, |x| x % 100 == 6), [bob.pubkey()]);
+    assert_eq!(env.settle_roulette(next, |x| x % 100 == 4), []);
+    let round = env.round(ROULETTE, next);
+    assert_eq!((round.payout, round.status), (0, RoundStatus::Settled));
+    assert_eq!(env.bank().held, 0);
     env.assert_balanced(ROULETTE);
 }
 
 #[test]
-fn the_weekly_pot_grows_all_week_and_a_weekend_draw_pays_90_percent() {
+fn the_jackpot_grows_with_every_bet_and_a_hit_pays_its_winners_90_percent() {
     let mut env = Env::new();
     let alice = env.player();
     let bob = env.player();
-    let round_rent = env.min_rent(8 + Round::INIT_SPACE + BOARD_LEN);
-    let left = PRICE - PRICE / 2 - fee_of(PRICE, FEE_BPS);
+    let carol = env.player();
+    let funder = env.wallet();
+    env.give_chips(&funder.pubkey(), 10_000, 0);
+    assert_ok(env.fund_pot(&funder, ROULETTE, 10_000));
+    let hits = |number: u64, hit: bool| {
+        move |r: &[u8; 32]| {
+            first_u64(r) % 100 == number && second_u64(r).is_multiple_of(1_440) == hit
+        }
+    };
 
-    // `DAY` is a Friday: the round leaves the pot what its winner and the
-    // fee don't take, even when the draw would hit at a weekend.
-    assert_ok(env.stake(&alice, MINUTE, 1, PRICE));
-    env.settle_roulette_bytes(MINUTE, |r| second_u64(r).is_multiple_of(2_880));
-    assert_eq!(env.round(ROULETTE, MINUTE).payout, PRICE / 2);
-    assert_eq!(env.board(MINUTE).weekly(), 0);
-    let mut carry = left;
-    assert_eq!(env.game(ROULETTE).carry, carry);
+    // 1% of every bet feeds it. A spin that misses it pays the odds alone.
+    assert_ok(env.stake(&alice, MINUTE, 1, 10 * PRICE));
+    assert_ok(env.stake(&bob, MINUTE, 1, 30 * PRICE));
+    assert_ok(env.stake(&carol, MINUTE, 2, PRICE));
+    assert_eq!(env.game(ROULETTE).carry, 10_000 + 41 * PRICE / 100);
+    let winners = env.settle_roulette_bytes(MINUTE, hits(1, false));
+    assert_eq!(winners, [alice.pubkey(), bob.pubkey()]);
+    assert_eq!(env.board(MINUTE).jackpot(), (0, 0));
 
-    // The cashier fronts every round's rent: the pot keeps its chips.
-    let friday = env.minute();
-    assert_ok(env.stake(&bob, friday, 30, PRICE));
-    assert_eq!(env.game(ROULETTE).carry, carry);
-    env.assert_balanced(ROULETTE);
-    assert_ok(env.stake(&alice, friday, 60, PRICE));
-    env.settle_roulette(friday, |_| true);
-    carry += 2 * left;
-    assert_eq!(env.game(ROULETTE).carry, carry);
-
-    // Saturday, 00:10 UTC: 2,870 minutes of weekend left. A draw that
-    // misses pays the round alone.
-    let saturday = (DAY + 1) * 1_440 + 10;
-    env.set_time(i64::from(saturday) * MINUTE_SECONDS);
-    assert_ok(env.stake(&alice, saturday, 1, PRICE));
-    env.settle_roulette_bytes(saturday, |r| second_u64(r) % 2_870 == 1);
-    assert_eq!(env.round(ROULETTE, saturday).payout, PRICE / 2);
-    carry += left;
-    assert_eq!(env.game(ROULETTE).carry, carry);
-
-    // One that hits pays its winners 90% of the pot on top; 10% stays, with
-    // what the round leaves.
-    let saturday = saturday + 1;
-    assert_ok(env.stake(&alice, saturday, 1, PRICE));
-    assert_ok(env.stake(&bob, saturday, 1, PRICE));
-    let before = [&alice, &bob].map(|player| env.chips(&player.pubkey()).0);
-    let winners = env.settle_roulette_bytes(saturday, |r| second_u64(r).is_multiple_of(2_869));
-    assert_eq!(winners.len(), 2);
-    let weekly = carry * 9 / 10 / 2;
-    let round = env.round(ROULETTE, saturday);
-    assert_eq!(env.board(saturday).weekly(), weekly);
-    assert_eq!(round.payout, PRICE / 2 + weekly);
-    assert_eq!(round.pot, 2 * PRICE + 2 * weekly);
-    assert_eq!(round.fee, fee_of(2 * PRICE, FEE_BPS));
-    for (player, before) in [&alice, &bob].into_iter().zip(before) {
-        assert_eq!(env.chips(&player.pubkey()).0, before + PRICE / 2 + weekly);
-    }
-    carry = carry - 2 * weekly + 2 * left;
-    assert_eq!(env.game(ROULETTE).carry, carry);
-    env.assert_balanced(ROULETTE);
-
-    // Sunday's last round always hits.
-    let sunday = (DAY + 3) * 1_440 - 1;
-    env.set_time(i64::from(sunday) * MINUTE_SECONDS);
-    assert_ok(env.stake(&bob, sunday, 99, PRICE));
-    env.settle_roulette(sunday, |_| true);
-    let weekly = carry * 9 / 10;
-    assert_eq!(env.round(ROULETTE, sunday).payout, PRICE / 2 + weekly);
-    carry = carry - weekly + left;
-    assert_eq!(env.game(ROULETTE).carry, carry);
-
-    // Monday's first one never does.
-    let monday = sunday + 1;
-    assert_ok(env.stake(&bob, monday, 99, PRICE));
-    env.settle_roulette_bytes(monday, |r| second_u64(r).is_multiple_of(2_880));
-    assert_eq!(env.round(ROULETTE, monday).payout, PRICE / 2);
-    env.assert_balanced(ROULETTE);
-
-    // The record stays an hour after the round ends; then its rent goes
-    // back to the cashier.
+    // A spin that hits it with no winning bet leaves it whole.
+    let next = env.minute();
+    assert_ok(env.stake(&carol, next, 2, PRICE));
     let carry = env.game(ROULETTE).carry;
-    let ends = i64::from(monday + 1) * MINUTE_SECONDS;
-    env.set_time(ends + PRUNE_DELAY_SECONDS - 1);
-    assert_error(env.prune(ROULETTE, monday), SoluckyError::PruneTooEarly);
-    env.set_time(ends + PRUNE_DELAY_SECONDS);
-    let cashier = env.cashier_balance();
-    assert_ok(env.prune(ROULETTE, monday));
-    assert_eq!(env.balance(&round_pda(ROULETTE, monday)), 0);
-    assert_eq!(env.cashier_balance(), cashier + round_rent);
+    assert_eq!(env.settle_roulette_bytes(next, hits(3, true)), []);
     assert_eq!(env.game(ROULETTE).carry, carry);
+
+    // One with winning bets pays them 90% of it, by what they win; 10% stays.
+    let next = env.minute();
+    assert_ok(env.stake(&alice, next, 1, 10 * PRICE));
+    assert_ok(env.stake(&bob, next, 1, 30 * PRICE));
+    assert_ok(env.stake(&carol, next, 2, PRICE));
+    let carry = env.game(ROULETTE).carry;
+    let before = [&alice, &bob].map(|player| env.chips(&player.pubkey()).0);
+    let winners = env.settle_roulette_bytes(next, hits(1, true));
+    assert_eq!(winners, [alice.pubkey(), bob.pubkey()]);
+    let jackpot = carry * 9 / 10;
+    assert_eq!(env.board(next).jackpot(), (jackpot, 0));
+    let wins = [10 * PRICE, 30 * PRICE].map(|stake| odds_win(stake, 1, FEE_BPS).unwrap());
+    assert_eq!(env.round(ROULETTE, next).payout, wins[0] + wins[1]);
+    // Alice wins a quarter of the odds, so a quarter of the jackpot; Bob
+    // the rest, rounding included.
+    let shares = [jackpot / 4, jackpot - jackpot / 4];
+    for (i, player) in [&alice, &bob].into_iter().enumerate() {
+        assert_eq!(
+            env.chips(&player.pubkey()).0,
+            before[i] + wins[i] + shares[i]
+        );
+    }
+    assert_eq!(env.game(ROULETTE).carry, carry - jackpot);
     env.assert_balanced(ROULETTE);
+}
+
+#[test]
+fn the_bank_never_owes_more_than_a_tenth_of_its_chips() {
+    let mut env = Env::new();
+    let alice = env.player();
+    // A number pays 95 times: 11,000 on one is more than a tenth of the bank
+    // with the stake in it, 10,000 is not.
+    assert_error(
+        env.stake(&alice, MINUTE, 7, 11_000),
+        SoluckyError::BankLimit,
+    );
+    assert_ok(env.stake(&alice, MINUTE, 7, 10_000));
+    // On another number it only adds its stake: the worst case is one
+    // number. On the same one it adds up.
+    assert_ok(env.stake(&alice, MINUTE, 8, 10_000));
+    assert_eq!(env.bank().held, 950_000);
+    assert_error(env.stake(&alice, MINUTE, 7, 1_000), SoluckyError::BankLimit);
+
+    // Anyone can add chips to the bank, never bonus; then it covers more.
+    let funder = env.wallet();
+    env.give_chips(&funder.pubkey(), 1_000_000, 500);
+    assert_ok(env.fund_bank(&funder, 1_000_000));
+    assert_eq!(env.chips(&funder.pubkey()), (0, 500));
+    assert_error(env.fund_bank(&funder, 1), SoluckyError::NotEnoughChips);
+    assert_ok(env.stake(&alice, MINUTE, 7, 1_000));
+    assert_eq!(env.bank().held, 1_045_000);
+
+    // The draw lets go of all the spin does not owe; the bank keeps the
+    // stakes less the jackpot's 1%.
+    assert_eq!(env.settle_roulette(MINUTE, |x| x % 100 == 9), []);
+    let bank = env.bank();
+    assert_eq!(
+        (bank.chips, bank.held),
+        (BANK + 1_000_000 + 21_000 - 210, 0)
+    );
+}
+
+#[test]
+fn the_authority_takes_the_bank_s_winnings_but_never_what_its_bets_need() {
+    let mut env = Env::new();
+    let alice = env.player();
+    let admin = env.admin.insecure_clone();
+    // 10,000 on 7 pays 950,000: the bank holds it, so it keeps ten times that.
+    assert_ok(env.stake(&alice, MINUTE, 7, 10_000));
+    let bank = env.bank();
+    assert_eq!(bank.held, 950_000);
+    let spare = bank.chips - 9_500_000;
+
+    // Only the authority, and never into what the bets need.
+    assert_error(env.withdraw_bank(&alice, 1), SoluckyError::Unauthorized);
+    assert_error(env.withdraw_bank(&admin, spare + 1), SoluckyError::BankHeld);
+    let before = env.chips(&admin.pubkey());
+    assert_ok(env.withdraw_bank(&admin, spare));
+    assert_eq!(env.chips(&admin.pubkey()), (before.0 + spare, before.1));
+    assert_eq!(env.bank().chips, 9_500_000);
+
+    // Once the spin has let go of what it held (the stake was the bank's
+    // from the bet), all of it can go.
+    assert_eq!(env.settle_roulette(MINUTE, |x| x % 100 != 7), []);
+    let left = env.bank().chips;
+    assert_eq!((left, env.bank().held), (9_500_000, 0));
+    assert_error(env.withdraw_bank(&admin, left + 1), SoluckyError::BankHeld);
+    assert_ok(env.withdraw_bank(&admin, left));
+    assert_eq!(env.bank().chips, 0);
+}
+
+#[test]
+fn bonus_chips_win_in_bonus_and_never_reach_the_bank() {
+    let mut env = Env::new();
+    let alice = env.wallet();
+    env.give_chips(&alice.pubkey(), PRICE, 3 * PRICE);
+    // Bonus chips go first: her first bet is all bonus, and only feeds the
+    // jackpot its share.
+    assert_ok(env.stake(&alice, MINUTE, 5, 2 * PRICE));
+    assert_eq!(env.chips(&alice.pubkey()), (PRICE, PRICE));
+    assert_eq!(env.bank().chips, BANK);
+    let game = env.game(ROULETTE);
+    assert_eq!((game.carry, game.carry_bonus), (2, 2));
+    // Her second is half bonus.
+    assert_ok(env.stake(&alice, MINUTE, 5, 2 * PRICE));
+    assert_eq!(env.chips(&alice.pubkey()), (0, 0));
+    let bet = env.bet_of(MINUTE, &alice.pubkey());
+    assert_eq!((bet.staked, bet.bonus), (4 * PRICE, 3 * PRICE));
+    let game = env.game(ROULETTE);
+    assert_eq!((game.carry, game.carry_bonus), (4, 3));
+    assert_eq!(env.bank().chips, BANK + PRICE - 1);
+
+    // She wins 95 times her stakes, three quarters of it in bonus: the bank
+    // pays the chips.
+    assert_eq!(
+        env.settle_roulette(MINUTE, |x| x % 100 == 5),
+        [alice.pubkey()]
+    );
+    let win = odds_win(4 * PRICE, 1, FEE_BPS).unwrap();
+    let bonus = win * 3 / 4;
+    assert_eq!(env.chips(&alice.pubkey()), (win - bonus, bonus));
+    assert_eq!(env.bank().chips, BANK + PRICE - 1 - (win - bonus));
 }
 
 #[test]
@@ -2571,6 +2751,8 @@ fn only_settled_roulette_rounds_are_pruned() {
     let mut env = Env::new();
     let alice = env.player();
     let bob = env.player();
+    let carol = env.player();
+    let round_rent = env.min_rent(8 + Round::INIT_SPACE + BOARD_LEN);
     // The other games keep their records.
     assert_ok(env.buy(&alice, HOURLY, HOUR, 1));
     env.settle(HOURLY, HOUR);
@@ -2580,16 +2762,27 @@ fn only_settled_roulette_rounds_are_pruned() {
     let minute = env.minute();
     assert_ok(env.stake(&alice, minute, 1, PRICE));
     assert_ok(env.stake(&bob, minute, 1, 2 * PRICE));
+    assert_ok(env.stake(&carol, minute, 2, PRICE));
     assert_error(env.prune(ROULETTE, minute), SoluckyError::RoundNotSettled);
     env.end_of(ROULETTE, minute);
     assert_ok(env.close(ROULETTE, minute));
-    let target = env.round(ROULETTE, minute).target_slot;
-    env.set_slot(target + 1, &[target, target - 1]);
-    assert_ok(env.draw(ROULETTE, minute));
-    env.set_time(env.now() + 2 * PRUNE_DELAY_SECONDS);
+    assert_ok(env.draw_where(ROULETTE, minute, |x| x % 100 == 1));
+    let ends = i64::from(minute + 1) * MINUTE_SECONDS;
+    env.set_time(ends + PRUNE_DELAY_SECONDS);
     assert_error(env.prune(ROULETTE, minute), SoluckyError::RoundNotSettled);
     assert_ok(env.claim_bet(minute, bob.pubkey()));
+    assert_error(env.prune(ROULETTE, minute), SoluckyError::RoundNotSettled);
+    assert_ok(env.claim_bet(minute, alice.pubkey()));
+
+    // The record stays an hour after the round ends; then its rent goes
+    // back to the cashier.
+    env.set_time(ends + PRUNE_DELAY_SECONDS - 1);
+    assert_error(env.prune(ROULETTE, minute), SoluckyError::PruneTooEarly);
+    env.set_time(ends + PRUNE_DELAY_SECONDS);
+    let cashier = env.cashier_balance();
     assert_ok(env.prune(ROULETTE, minute));
+    assert_eq!(env.balance(&round_pda(ROULETTE, minute)), 0);
+    assert_eq!(env.cashier_balance(), cashier + round_rent);
     assert!(env.prune(ROULETTE, minute).is_err());
     env.assert_balanced(ROULETTE);
 
@@ -2597,7 +2790,7 @@ fn only_settled_roulette_rounds_are_pruned() {
     // someone sends lamports to the round's old address.
     env.svm.airdrop(&round_pda(ROULETTE, minute), SOL).unwrap();
     let cashier = env.cashier_balance();
-    assert_ok(env.close_bet(minute, alice.pubkey()));
+    assert_ok(env.close_bet(minute, carol.pubkey()));
     assert_eq!(
         env.cashier_balance(),
         cashier + env.min_rent(8 + Bet::INIT_SPACE)
@@ -2623,20 +2816,22 @@ fn a_browser_key_bets_for_its_owner_and_only_spends_network_fees() {
     ));
     assert_eq!(env.balance(&key.pubkey()), key_before - TX_FEE);
     assert_eq!(cashier - env.cashier_balance(), round_rent + bet_rent);
-    assert_eq!(env.chips(&alice.pubkey()), (CHIPS - 2 * PRICE, 0));
+    assert_eq!(env.chips(&alice.pubkey()), (CHIPS - PRICE, 0));
+    let split = odds_win(PRICE, 2, FEE_BPS).unwrap();
     let bet = env.bet_of(MINUTE, &alice.pubkey());
-    assert_eq!((bet.owner, bet.stakes[50]), (alice.pubkey(), PRICE));
+    assert_eq!((bet.owner, bet.wins[50]), (alice.pubkey(), split));
     // A second bet adds to the same account.
     let cashier = env.cashier_balance();
     assert_ok(env.bet(&key, Some(alice.pubkey()), MINUTE, &[(mask([5]), PRICE)]));
     assert_eq!(env.cashier_balance(), cashier);
-    assert_eq!(env.bet_of(MINUTE, &alice.pubkey()).stakes[5], 2 * PRICE);
-    // Alone at the wheel, she wins half her stakes back.
-    assert_eq!(env.settle_roulette(MINUTE, |_| true), [alice.pubkey()]);
+    let on_5 = split + odds_win(PRICE, 1, FEE_BPS).unwrap();
+    assert_eq!(env.bet_of(MINUTE, &alice.pubkey()).wins[5], on_5);
+    // The ball stops on 5.
     assert_eq!(
-        env.chips(&alice.pubkey()),
-        (CHIPS - 3 * PRICE + 3 * PRICE / 2, 0)
+        env.settle_roulette(MINUTE, |x| x % 100 == 5),
+        [alice.pubkey()]
     );
+    assert_eq!(env.chips(&alice.pubkey()), (CHIPS - 2 * PRICE + on_5, 0));
 
     // Another wallet's key cannot spend Alice's chips.
     let mallory = env.player();
@@ -2700,16 +2895,18 @@ fn each_chest_costs_its_dollars_at_the_bid_and_gives_its_discount_as_bonus() {
     env.svm.airdrop(&alice.pubkey(), 200 * SOL).unwrap();
     // At $60.00 ± $0.30 a SOL the cashier sells at the bid, $59.70, rounding up.
     let costs = [
-        1_675_042,
-        16_750_419,
-        150_753_769,
-        1_340_033_501,
-        11_725_293_133,
-        100_502_512_563,
+        (0, 1_675_042),
+        (1, 16_750_419),
+        (2, 150_753_769),
+        (3, 1_340_033_501),
+        (7, 6_281_407_036),
+        (4, 11_725_293_133),
+        (8, 54_438_860_972),
+        (5, 100_502_512_563),
     ];
     let purse_rent = env.min_rent(8 + Purse::INIT_SPACE);
     let (mut chips, mut bonus) = (0, 0);
-    for (chest, cost) in costs.into_iter().enumerate() {
+    for (chest, cost) in costs {
         // Never more than the buyer accepted.
         assert_error(
             env.buy_chest_with(&alice, chest as u8, cost - 1, SOL_USD_PRICE),
@@ -2726,7 +2923,7 @@ fn each_chest_costs_its_dollars_at_the_bid_and_gives_its_discount_as_bonus() {
         bonus += CHEST_CHIPS[chest] - CHEST_CASH[chest];
         assert_eq!(env.chips(&alice.pubkey()), (chips, bonus));
     }
-    assert_eq!((chips, bonus), (679_010, 432_100));
+    assert_eq!((chips, bonus), (1_041_510, 619_600));
     let purse = env.purse(&alice.pubkey());
     assert_eq!(
         (purse.owner, purse.delegate, purse.expires_at),
@@ -2746,12 +2943,12 @@ fn the_premium_chest_is_sold_only_while_the_admin_opens_it() {
 
     let stranger = env.player();
     assert_error(
-        env.set_cashier(&stranger, u8::MAX),
+        env.set_cashier(&stranger, u16::MAX),
         SoluckyError::Unauthorized,
     );
-    // Every bit set: there are seven chests all the same.
-    assert_ok(env.set_cashier(&admin, u8::MAX));
-    assert_error(env.buy_chest(&alice, 7), SoluckyError::ChestNotOnSale);
+    // Every bit set: there are nine chests all the same.
+    assert_ok(env.set_cashier(&admin, u16::MAX));
+    assert_error(env.buy_chest(&alice, 9), SoluckyError::ChestNotOnSale);
 
     // Ten million chips for the dollars of half as many.
     let (before, cashier) = (env.balance(&alice.pubkey()), env.cashier_balance());
@@ -2770,6 +2967,44 @@ fn the_premium_chest_is_sold_only_while_the_admin_opens_it() {
     assert_error(env.buy_chest(&alice, 6), SoluckyError::ChestNotOnSale);
     assert_error(env.buy_chest(&alice, 0), SoluckyError::ChestNotOnSale);
     assert_ok(env.buy_chest(&alice, 1));
+}
+
+#[test]
+fn a_cashier_opened_with_seven_chests_widens_and_keeps_those_on_sale() {
+    let mut env = Env::new();
+    let admin = env.admin.insecure_clone();
+    let alice = env.wallet();
+    env.svm.airdrop(&alice.pubkey(), 200 * SOL).unwrap();
+    // The cashier as the first chips release wrote it: its chests in a byte, then its bump.
+    let mut account = env.svm.get_account(&cashier_pda()).unwrap();
+    let bump = account.data[10];
+    account.data = [Cashier::DISCRIMINATOR, &[0b0011_1111, bump][..]].concat();
+    env.svm.set_account(cashier_pda(), account).unwrap();
+    // Until it widens, it no longer reads.
+    assert!(env.buy_chest(&alice, 1).is_err());
+
+    let stranger = env.player();
+    assert_error(env.widen_cashier(&stranger), SoluckyError::Unauthorized);
+    let before = env.cashier_balance();
+    assert_ok(env.widen_cashier(&admin));
+    let cashier: Cashier = env.fetch(&cashier_pda());
+    assert_eq!((cashier.chests, cashier.bump), (0b0011_1111, bump));
+    assert_eq!(
+        env.svm.get_account(&cashier_pda()).unwrap().data.len(),
+        8 + Cashier::INIT_SPACE
+    );
+    // Its own lamports paid the byte's rent.
+    assert_eq!(env.cashier_balance(), before);
+    // Twice is the same as once.
+    assert_ok(env.widen_cashier(&admin));
+    assert_eq!(env.fetch::<Cashier>(&cashier_pda()).chests, 0b0011_1111);
+
+    // The chests on sale sell; the new ones wait for the authority.
+    assert_ok(env.buy_chest(&alice, 1));
+    assert_error(env.buy_chest(&alice, 7), SoluckyError::ChestNotOnSale);
+    assert_ok(env.set_cashier(&admin, DEFAULT_CHESTS));
+    assert_ok(env.buy_chest(&alice, 7));
+    assert_eq!(env.chips(&alice.pubkey()), (100 + 37_500, 12_500));
 }
 
 #[test]
@@ -2956,15 +3191,21 @@ fn bonus_chips_only_ever_win_back_bonus_chips() {
     let game = env.game(DAILY);
     assert_eq!((game.carry, game.carry_bonus), (carry, carry));
 
-    // The same at the roulette, staking on every number.
+    // The same at the roulette, staking on every number: the house pays the
+    // stake back less its edge, all of it bonus.
     let minute = env.minute();
-    assert_ok(env.bet(&alice, None, minute, &[(mask(0..=ROULETTE_MAX_NUMBER), 1)]));
+    assert_ok(env.bet(
+        &alice,
+        None,
+        minute,
+        &[(mask(0..=ROULETTE_MAX_NUMBER), PRICE)],
+    ));
     assert_eq!(env.settle_roulette(minute, |_| true), [alice.pubkey()]);
-    let round = env.round(ROULETTE, minute);
-    assert_eq!((round.payout, round.payout_bonus), (PRICE / 2, PRICE / 2));
+    let win = odds_win(PRICE, 100, FEE_BPS).unwrap();
+    assert_eq!(env.round(ROULETTE, minute).payout, win);
     assert_eq!(
         env.chips(&alice.pubkey()),
-        (0, 8 * PRICE + payout - PRICE / 2)
+        (0, 8 * PRICE + payout - PRICE + win)
     );
     assert_error(env.sell_chips(&alice, 1, 0), SoluckyError::NotEnoughChips);
 }

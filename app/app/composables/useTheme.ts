@@ -1,0 +1,42 @@
+const theme = ref<Theme>(DEFAULT_THEME);
+let loaded = false;
+
+/**
+ * Changes the page's look with a cross-fade (main.css's view transition)
+ * where motion is welcome; at once elsewhere.
+ */
+function fade(change: () => void) {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+  document.startViewTransition(async () => {
+    change();
+    await nextTick();
+  });
+}
+
+/** The theme in use (utils/themes.ts), kept in the browser; app.vue puts it on the page. */
+export function useTheme() {
+  if (import.meta.client && !loaded) {
+    loaded = true;
+    try {
+      const stored = localStorage.getItem(THEME_KEY) as Theme;
+      if (THEMES.includes(stored)) theme.value = stored;
+    } catch {
+      // The default, for this visit.
+    }
+  }
+
+  function set(next: Theme) {
+    fade(() => {
+      theme.value = next;
+      // At once, for the fade's new picture; app.vue's head sets the same.
+      document.documentElement.setAttribute('data-theme', next);
+    });
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // Applied for this visit only.
+    }
+  }
+
+  return { theme: readonly(theme), set, fade };
+}

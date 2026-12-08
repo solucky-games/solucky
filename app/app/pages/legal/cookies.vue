@@ -11,6 +11,7 @@ const sections = computed(() =>
 // Every key the app writes to local storage; what each holds is under legal.cookies.keys.
 const keys = [
   { key: 'nuxt-color-mode', id: 'theme' },
+  { key: 'solucky:theme', id: 'look' },
   { key: 'solucky:wallet', id: 'wallet' },
   { key: 'solucky:session', id: 'session' },
   { key: 'solucky:country', id: 'country' },

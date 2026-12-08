@@ -19,14 +19,13 @@
 //! house fee comes out of the rest, and what is left carries over to the
 //! game's next round.
 //!
-//! In the roulette, a round every minute, players stake what they choose on
-//! the numbers 0 to 99 of a wheel. The closest number with a stake wins,
-//! the distance wrapping around the wheel; on it, the highest stake takes
-//! 50% of the round's bets, and equal highest stakes split it. The house fee
-//! comes out of the other half and the rest joins the weekly pot. On
-//! Saturday and Sunday (UTC) each draw hits the weekly pot with one chance
-//! in the minutes the weekend has left: the round's winners then take 90% of
-//! it. Every step after a purchase is permissionless.
+//! In the roulette, a round every minute, players bet against the house on
+//! the numbers 0 to 99 of a wheel: a stake on some of them wins its fair
+//! odds, 100 to the numbers it covers, less the house's edge, if the ball
+//! stops on one. The house's bank pays the wins and takes the stakes, and
+//! never owes more than a tenth of its chips. 1% of every bet feeds the
+//! jackpot: one spin in 1,440 hits it, and its winning bets share 90% of it.
+//! Every step after a purchase is permissionless.
 //!
 //! Baccarat is played one side against the other: a creator opens a table
 //! with an entry and the seats of Player and of Banker, players pay the
@@ -78,8 +77,14 @@ pub mod solucky {
     }
 
     /// Opens the cashier, or sets the chests it sells (bit `i` for chest `i`).
-    pub fn set_cashier(ctx: Context<SetCashier>, chests: u8) -> Result<()> {
+    pub fn set_cashier(ctx: Context<SetCashier>, chests: u16) -> Result<()> {
         instructions::cashier::handle_set_cashier(ctx, chests)
+    }
+
+    /// Widens a cashier opened with seven chests, whose chests on sale were
+    /// a byte, to the two bytes of nine, keeping those on sale.
+    pub fn widen_cashier(ctx: Context<WidenCashier>) -> Result<()> {
+        instructions::cashier::handle_widen_cashier(ctx)
     }
 
     /// Buys a chest of chips with SOL at Pyth's price, opening the buyer's
@@ -160,8 +165,8 @@ pub mod solucky {
     }
 
     /// Roulette: stakes the purse's chips on numbers of the round on sale,
-    /// opening the round if needed. Each entry puts its stake on every number
-    /// of its mask.
+    /// against the house, opening the round if needed. Each entry stakes its
+    /// chips on the numbers of its mask, at their odds.
     pub fn place_bets(
         ctx: Context<PlaceBets>,
         period: u32,
@@ -171,7 +176,8 @@ pub mod solucky {
         instructions::place_bets::handle_place_bets(ctx, period, bets, country)
     }
 
-    /// Roulette: pays a winning bet's purse; its rent goes to the cashier.
+    /// Roulette: pays a winning bet's purse from the bank, with its share of
+    /// a jackpot the spin hit; its rent goes to the cashier.
     pub fn claim_bet(ctx: Context<ClaimBet>) -> Result<()> {
         instructions::claim_bet::handle_claim_bet(ctx)
     }
@@ -188,9 +194,21 @@ pub mod solucky {
     }
 
     /// Adds chips (not bonus) from the funder's purse to a lottery game's
-    /// carry: the roulette's weekly pot, or the next draw's pot.
+    /// carry: the roulette's jackpot, or the next draw's pot.
     pub fn fund_pot(ctx: Context<FundPot>, amount: u64) -> Result<()> {
         instructions::fund_pot::handle_fund_pot(ctx, amount)
+    }
+
+    /// Adds chips (not bonus) from the funder's purse to the roulette's bank,
+    /// opening it the first time.
+    pub fn fund_bank(ctx: Context<FundBank>, amount: u64) -> Result<()> {
+        instructions::fund_pot::handle_fund_bank(ctx, amount)
+    }
+
+    /// The authority takes chips from the roulette's bank into its purse,
+    /// never so many that the bank could not cover the bets it holds.
+    pub fn withdraw_bank(ctx: Context<WithdrawBank>, amount: u64) -> Result<()> {
+        instructions::fund_pot::handle_withdraw_bank(ctx, amount)
     }
 
     /// Opens a baccarat table with its terms; with a `side`, its creator

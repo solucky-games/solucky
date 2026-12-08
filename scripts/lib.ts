@@ -128,13 +128,17 @@ export async function createSoluckyClient() {
 
 export type SoluckyClient = ReturnType<typeof clientFor>;
 
+/** The roulette's house edge, its game's fee: a number pays 98 times the stake. */
+export const ROULETTE_EDGE_BPS = 200;
+
 const BPF_LOADER_UPGRADEABLE = address('BPFLoaderUpgradeab1e11111111111111111111111');
 
 /**
  * Creates the config, opens the cashier with its usual chests, and opens the
  * games at one price in chips (a ticket, baccarat's minimum entry, Queens'
  * entry, poker's lowest buy-in, blackjack's entry) and fee, the roulette's
- * minimum stake at the lowest price, in one transaction. The client's payer
+ * minimum stake at the lowest price and its house edge at 2%, in one
+ * transaction. The roulette takes bets once its bank is funded (`fund_bank`). The client's payer
  * must be the program's upgrade authority.
  */
 export async function initialize(
@@ -162,7 +166,7 @@ export async function initialize(
           authority: client.payer,
           kind,
           ticketPrice: kind === GameKind.Roulette ? MIN_TICKET_PRICE : setup.ticketPrice,
-          feeBps: setup.feeBps,
+          feeBps: kind === GameKind.Roulette ? ROULETTE_EDGE_BPS : setup.feeBps,
         }),
       ),
     )),

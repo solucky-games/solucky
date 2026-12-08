@@ -4,7 +4,6 @@ use crate::{
     constants::{BET_SEED, CASHIER_SEED},
     error::SoluckyError,
     state::{Bet, Cashier, Round, RoundStatus},
-    utils::Board,
 };
 
 /// Once a roulette round is drawn, anyone can close a bet that did not win:
@@ -41,10 +40,8 @@ pub fn handle_close_bet(ctx: Context<CloseBet>) -> Result<()> {
         // Every winner of a settled round was paid too.
         RoundStatus::Settled => Ok(()),
         RoundStatus::Drawn => {
-            let number = state.winning_number as usize;
-            let board = Board(&data[8 + Round::INIT_SPACE..]);
             require!(
-                ctx.accounts.bet.stakes[number] != board.top(number),
+                ctx.accounts.bet.wins[state.winning_number as usize] == 0,
                 SoluckyError::BetWon
             );
             Ok(())

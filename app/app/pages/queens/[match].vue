@@ -287,7 +287,7 @@ async function join() {
       <div
         class="space-y-2"
         :class="{
-          'buy-bar max-lg:sticky max-lg:bottom-3 max-lg:z-30 max-lg:rounded-[2rem] max-lg:bg-default max-lg:p-3 max-lg:shadow-(--neu)':
+          'buy-bar max-lg:sticky max-lg:bottom-[calc(var(--app-dock)+0.75rem)] max-lg:z-30 max-lg:rounded-[2rem] max-lg:bg-default max-lg:p-3 max-lg:shadow-(--neu)':
             playing && seat !== null,
         }"
       >

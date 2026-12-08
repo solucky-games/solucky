@@ -5,13 +5,15 @@ const fr: Dict = {
   meta: {
     title: 'S☉Lucky : des jeux de loterie sur Solana',
     description:
-      'Fais tourner la roulette chaque minute, choisis un numéro à la loterie quotidienne ou horaire, ou traque le numéro caché. Aux loteries, le gagnant remporte 80 % de la cagnotte ; la roulette verse la moitié des mises de chaque manche et alimente une cagnotte hebdomadaire. Chaque ticket, chaque mise, chaque cagnotte et chaque tirage vivent sur Solana et peuvent être vérifiés par n’importe qui.',
+      'Fais tourner la roulette chaque minute, choisis un numéro à la loterie quotidienne ou horaire, ou traque le numéro caché. Aux loteries, le gagnant remporte 80 % de la cagnotte ; la roulette paie des cotes fixes depuis la banque de la maison et fait grossir un jackpot. Chaque ticket, chaque mise, chaque cagnotte et chaque tirage vivent sur Solana et peuvent être vérifiés par n’importe qui.',
     ogImageAlt: 'S☉Lucky, des jeux de loterie sur Solana',
   },
 
   nav: {
     play: 'Jouer',
     skip: 'Aller au contenu',
+    collapse: 'Réduire le menu',
+    expand: 'Développer le menu',
   },
 
   lang: {
@@ -33,6 +35,14 @@ const fr: Dict = {
     theme: 'Thème',
     light: 'Clair',
     dark: 'Sombre',
+    mode: 'Mode',
+    themes: {
+      classic: 'Classique',
+      neon: 'Néon',
+      jade: 'Jade',
+      sakura: 'Sakura',
+      aurora: 'Aurore',
+    },
     sound: 'Son',
     back: 'Retour',
   },
@@ -109,7 +119,7 @@ const fr: Dict = {
   },
 
   home: {
-    lead: 'Une roulette qui tourne chaque minute, un tirage chaque jour, un tirage chaque heure, et un numéro caché à débusquer. Aux loteries, le gagnant remporte 80 % de la cagnotte, et le reste est reporté sur la manche suivante ; la roulette verse la moitié des mises de chaque manche et alimente une cagnotte hebdomadaire. Chaque jeton, chaque ticket et chaque tirage vivent sur Solana, où n’importe qui peut les vérifier.',
+    lead: 'Une roulette qui tourne chaque minute, un tirage chaque jour, un tirage chaque heure, et un numéro caché à débusquer. Aux loteries, le gagnant remporte 80 % de la cagnotte, et le reste est reporté sur la manche suivante ; la roulette paie des cotes fixes depuis la banque de la maison et fait grossir un jackpot. Chaque jeton, chaque ticket et chaque tirage vivent sur Solana, où n’importe qui peut les vérifier.',
     playNow: 'Jouer maintenant',
     howItWorks: 'Comment ça marche',
 
@@ -126,7 +136,7 @@ const fr: Dict = {
         locked: {
           title: 'La cagnotte est verrouillée dans le programme',
           description:
-            'Les jetons misés vont dans la cagnotte de la manche, comptés dans le compte propre de la manche. Le programme ne verse jamais que leur part aux gagnants (80 % dans les loteries, 50 % à la roulette), prélève la commission de la maison, et met le reste dans la manche suivante du jeu ou, à la roulette, dans sa cagnotte hebdomadaire. Personne ne peut retirer de jetons d’une cagnotte.',
+            'Les jetons misés vont dans la cagnotte de la manche, comptés dans le compte propre de la manche. Le programme ne verse jamais que leur part aux gagnants (80 % dans les loteries), prélève la commission de la maison, et met le reste dans la manche suivante du jeu. À la roulette, la banque de la maison prend les mises et paie à chaque mise gagnante sa cote, et 1 % de chaque mise va au jackpot. Personne ne peut retirer de jetons d’une cagnotte.',
         },
         draw: {
           title: 'Un tirage que personne ne peut prédire',
@@ -146,7 +156,7 @@ const fr: Dict = {
         limits: {
           title: 'Des limites strictes pour la maison',
           description:
-            'Le programme verse toujours au gagnant 80 % de la cagnotte d’une loterie, ou aux gagnants 50 % des mises d’une manche de roulette, et plafonne la commission à 20 %. Les changements de prix et de commission ne s’appliquent qu’aux manches ouvertes ensuite, et un acheteur ne paie jamais plus que le prix qui lui a été affiché.',
+            'Le programme verse toujours au gagnant 80 % de la cagnotte d’une loterie, paie à chaque mise gagnante de la roulette sa cote, et plafonne la commission à 20 %. Les changements de prix et de commission ne s’appliquent qu’aux manches ouvertes ensuite, et un acheteur ne paie jamais plus que le prix qui lui a été affiché.',
         },
         guessDraw: {
           title: 'Une vérification que personne ne peut prédire',
@@ -174,11 +184,11 @@ const fr: Dict = {
       items: {
         what: {
           q: 'Qu’est-ce que S☉Lucky ?',
-          a: 'S☉Lucky, ce sont quatre jeux de loterie sur Solana, créés par Nexow, Inc. : une roulette, une loterie quotidienne, une loterie horaire et Devine le numéro. Chaque ticket, chaque mise, chaque cagnotte et chaque tirage est un compte d’un programme Solana open source, que n’importe qui peut vérifier. Dans les loteries et Devine le numéro, le gagnant remporte 80 % de la cagnotte ; la commission de la maison est prélevée sur le reste, et le solde est reporté sur la manche suivante du jeu. À la roulette, les gagnants remportent 50 % des mises de la manche ; la commission de la maison est prélevée sur l’autre moitié, et le solde va à sa cagnotte hebdomadaire.',
+          a: 'S☉Lucky, ce sont quatre jeux de loterie sur Solana, créés par Nexow, Inc. : une roulette, une loterie quotidienne, une loterie horaire et Devine le numéro. Chaque ticket, chaque mise, chaque cagnotte et chaque tirage est un compte d’un programme Solana open source, que n’importe qui peut vérifier. Dans les loteries et Devine le numéro, le gagnant remporte 80 % de la cagnotte ; la commission de la maison est prélevée sur le reste, et le solde est reporté sur la manche suivante du jeu. À la roulette, tu joues contre la maison : sa banque paie à chaque mise gagnante des cotes fixes, moins un petit avantage, et une part de chaque mise fait grossir un jackpot.',
         },
         roulette: {
           q: 'Comment fonctionne la roulette ?',
-          a: 'Une nouvelle manche s’ouvre chaque minute (UTC), sur une roue portant les numéros de 0 à 99 dans l’ordre, où le 99 est voisin du 0. Tu choisis combien miser sur chaque numéro ; une mise sur une section ou une couleur place le même montant sur chaque numéro qu’elle couvre, et plusieurs joueurs peuvent miser sur le même numéro. Quelques secondes après la fin de la minute, un numéro est tiré au hasard, et le numéro misé le plus proche sur la roue gagne ; en cas d’égalité, le numéro qui précède le numéro tiré l’emporte. Sur le numéro gagnant, la mise la plus élevée remporte 50 % des mises de la manche, et les mises les plus élevées à égalité se les partagent. La commission de la maison est prélevée sur l’autre moitié, et le solde va à la cagnotte hebdomadaire. Le samedi et le dimanche (UTC), chaque tirage a une chance sur le nombre de minutes qu’il reste au week-end de décrocher la cagnotte hebdomadaire, si bien que la dernière manche du dimanche la décroche toujours : les gagnants de cette manche en remportent aussi 90 %, et 10 % restent pour la semaine suivante. Une heure après la fin de la manche, son compte est fermé.',
+          a: 'Une nouvelle manche s’ouvre chaque minute (UTC), sur une roue portant les numéros de 0 à 99 dans l’ordre, où le 99 est voisin du 0. Tu joues contre la maison : mise ce que tu veux sur un numéro, une section ou une couleur. Quelques secondes après la fin de la minute, la bille s’arrête sur un numéro au hasard, et chaque mise qui le couvre gagne son montant multiplié par 100 divisé par le nombre de numéros que la mise couvre, moins l’avantage de la maison de 2 % : 98 fois la mise sur un numéro seul. La banque de la maison paie les gains, et elle n’accepte jamais de mises qu’elle ne pourrait pas payer. 1 % de chaque mise alimente le jackpot : un tour qui paie un gain a une chance sur 1 440 de le décrocher, et ses mises gagnantes se partagent alors 90 % du jackpot, au prorata de leurs gains. Une heure après la fin de la manche, son compte est fermé.',
         },
         guess: {
           q: 'Comment fonctionne Devine le numéro ?',
@@ -195,7 +205,7 @@ const fr: Dict = {
         },
         odds: {
           q: 'Comment mes chances sont-elles calculées ?',
-          a: 'Dans les loteries, le ticket le plus proche du numéro tiré gagne : ta chance est donc la part de la plage de numéros plus proche de tes numéros que de ceux de n’importe qui d’autre. Un numéro éloigné des autres tickets en couvre une plus grande part. À la roulette, le numéro misé le plus proche du numéro tiré gagne, sur une roue où le 99 est voisin du 0, et sur ce numéro la mise la plus élevée l’emporte : ta chance est la part de la roue la plus proche des numéros où ta mise est la plus élevée. Dans Devine le numéro, chaque vérification trouve le numéro avec une probabilité égale aux nouvelles propositions divisées par les numéros pas encore essayés.',
+          a: 'Dans les loteries, le ticket le plus proche du numéro tiré gagne : ta chance est donc la part de la plage de numéros plus proche de tes numéros que de ceux de n’importe qui d’autre. Un numéro éloigné des autres tickets en couvre une plus grande part. À la roulette, la bille s’arrête sur l’un des 100 numéros, tous aussi probables : une mise qui couvre n numéros gagne n fois sur 100, et paie sa mise multipliée par 100 divisé par n, moins l’avantage de la maison. Dans Devine le numéro, chaque vérification trouve le numéro avec une probabilité égale aux nouvelles propositions divisées par les numéros pas encore essayés.',
         },
         draw: {
           q: 'Et si personne ne tire la manche ?',
@@ -219,10 +229,12 @@ const fr: Dict = {
 
     split: {
       title: 'de chaque cagnotte va au gagnant',
-      rouletteTitle: 'des mises de chaque manche vont aux gagnants',
+      rouletteTitle: 'de chaque mise revient en gains, en moyenne',
       lead: 'Le programme les crédite en jetons au propriétaire du ticket gagnant quand la manche est réglée. La commission de la maison est prélevée sur les {rest} restants, et le solde est reporté sur la manche suivante du jeu.',
       rouletteLead:
-        'Le programme les verse à la mise la plus élevée sur le numéro gagnant, partagés entre les mises les plus élevées à égalité, quand la manche est réglée. La commission de la maison est prélevée sur les {rest} restants, et le solde va à la cagnotte hebdomadaire.',
+        'Chaque mise paie sa cote juste, 100 divisé par le nombre de numéros qu’elle couvre, moins l’avantage de la maison de {rest}, depuis la banque de la maison, dès que la manche est tirée. En plus, 1 % de chaque mise alimente le jackpot.',
+      back: 'Rendu',
+      edge: 'Avantage de la maison',
       winner: 'Gagnant',
       fee: 'Commission',
       carry: 'Manche suivante',
@@ -378,7 +390,7 @@ const fr: Dict = {
       kicker: 'Roulette · un tour chaque minute',
       title: 'Choisis un numéro.',
       titleEnd: 'Gagne chaque minute.',
-      lead: 'Une nouvelle manche chaque minute (UTC), sur une roue portant les numéros de 0 à 99. Mise ce que tu veux sur des numéros, des sections ou des couleurs : quelques secondes après la fin de la minute, un numéro est tiré au hasard, et la mise la plus élevée sur le numéro le plus proche sur la roue remporte 50 % des mises de la manche. Le reste, moins la commission de la maison, alimente une cagnotte hebdomadaire qu’un tirage du week-end verse.',
+      lead: 'Une nouvelle manche chaque minute (UTC), sur une roue portant les numéros de 0 à 99. Mise contre la maison sur des numéros, des sections ou des couleurs : quelques secondes après la fin de la minute, la bille s’arrête sur un numéro au hasard, et la banque de la maison paie à chaque mise qui le couvre sa cote, jusqu’à 98 fois la mise sur un numéro seul. 1 % de chaque mise fait grossir un jackpot qu’un tour gagnant peut décrocher.',
       how: {
         title: 'Quatre étapes, un tour par minute',
         description:
@@ -394,26 +406,26 @@ const fr: Dict = {
         number: {
           title: 'Choisis tes numéros',
           description:
-            'Choisis un jeton et touche des numéros, des sections ou des couleurs de la roue, de 0 à 99. Plusieurs joueurs peuvent miser sur le même numéro : la mise la plus élevée y est en tête.',
+            'Choisis un jeton et touche des numéros, des sections ou des couleurs de la roue, de 0 à 99. Le tapis indique ce que paie chaque mise.',
           when: 'Jusqu’à la fin de la minute',
         },
         pot: {
-          title: 'La cagnotte hebdomadaire grossit',
+          title: 'Le jackpot grossit',
           description:
-            'Chaque mise va dans la cagnotte de la manche. La moitié est pour les gagnants ; l’autre moitié, moins la commission de la maison, va à la cagnotte hebdomadaire.',
+            'La banque de la maison prend chaque mise et réserve ce qu’elle pourrait payer. 1 % de chaque mise alimente le jackpot.',
           when: 'Toute la minute',
         },
         win: {
           title: 'Gagne quand la roue s’arrête',
           description:
-            'Un numéro est tiré au hasard, et la mise la plus élevée sur le numéro le plus proche sur la roue remporte 50 % des mises de la manche ; les mises les plus élevées à égalité se les partagent. Le samedi et le dimanche (UTC), un tirage peut aussi verser 90 % de la cagnotte hebdomadaire.',
+            'La bille s’arrête sur un numéro au hasard, et chaque mise qui le couvre reçoit sa cote. Un tour qui paie un gain a 1 chance sur 1 440 de décrocher le jackpot : ses mises gagnantes s’en partagent 90 %.',
           when: 'Quelques secondes après la minute',
         },
       },
       cta: {
         kicker: 'Elle tourne chaque minute',
         title: 'La roue va bientôt tourner à nouveau',
-        description: 'Choisis un numéro que personne n’a encore pris cette minute-ci. Bonne chance !',
+        description: 'Place tes mises avant la fin de la minute. Bonne chance !',
       },
     },
   },
@@ -534,7 +546,6 @@ const fr: Dict = {
     title: 'SOLPOT',
     carried: 'Dont {carry} reportés de la manche précédente',
     split: '80 % au gagnant · {fee} de commission de la maison · le reste à la manche suivante',
-    splitRoulette: '50 % aux gagnants · {fee} de commission de la maison · le reste à la cagnotte hebdomadaire',
     inPlay: 'Numéros en jeu',
     empty: 'Aucun ticket pour l’instant',
     beFirst: 'Sois la première personne à choisir un numéro dans cette manche.',
@@ -548,7 +559,7 @@ const fr: Dict = {
     tag: 'Jeux',
     title: 'Quatre façons de jouer',
     description:
-      'Des numéros de 0 à {max} dans les loteries et Devine le numéro, et de 0 à 99 sur la roue de la roulette. Dans les loteries et Devine le numéro, le gagnant remporte 80 % de la cagnotte ; la commission de la maison est prélevée sur le reste, et le solde est reporté sur la manche suivante. La roulette verse à ses gagnants la moitié des mises de chaque manche et alimente une cagnotte hebdomadaire.',
+      'Des numéros de 0 à {max} dans les loteries et Devine le numéro, et de 0 à 99 sur la roue de la roulette. Dans les loteries et Devine le numéro, le gagnant remporte 80 % de la cagnotte ; la commission de la maison est prélevée sur le reste, et le solde est reporté sur la manche suivante. La roulette paie des cotes fixes depuis la banque de la maison et fait grossir un jackpot.',
     /** On a game's page, over the cards of the three others. */
     others: 'Trois autres façons de jouer',
     discover: 'Découvrir',
@@ -581,7 +592,7 @@ const fr: Dict = {
       name: 'Roulette',
       short: 'Roulette',
       description:
-        'Un tirage chaque minute sur une roue de 100 numéros. Mise ce que tu veux : la mise la plus élevée sur le numéro le plus proche du tirage remporte la moitié des mises de la manche, et le reste, moins la commission de la maison, alimente une cagnotte hebdomadaire versée le week-end.',
+        'Un tour chaque minute sur une roue de 100 numéros. Mise contre la maison : un numéro seul paie 98 fois la mise, et 1 % de chaque mise fait grossir un jackpot.',
     },
     daily: {
       name: 'Loterie quotidienne',
@@ -618,27 +629,36 @@ const fr: Dict = {
     perGuess: 'Chaque essai : 1 sur {n} à la prochaine vérification',
   },
 
-  /** The roulette's casino table on its play page: the wheel, the felt, your chips and the weekly pot. */
+  /** The roulette's casino table on its play page: the wheel, the felt, your chips, the jackpot and the house's bank. */
   roulette: {
     placeBets: 'Faites vos jeux',
     noMoreBets: 'Rien ne va plus',
     spinning: 'La roue tourne…',
-    last: 'Dernier tour',
     landed: 'La bille s’est arrêtée sur le {number}',
-    closestWins:
-      'Mise la plus proche : le {number}. Sa mise la plus élevée remporte {prize} | Mise la plus proche : le {number}. Ses {n} mises les plus élevées remportent {prize} chacune',
-    weeklyWon: 'Dont {amount} de la cagnotte hebdomadaire',
+    /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
     paid: 'Ajouté à tes jetons.',
     paying: 'Ajouté à tes jetons quand la manche est réglée.',
+    /** Under the wheel after a spin you had no bets on, and on the round's page. */
+    paidOut: 'La maison a versé {amount} aux mises gagnantes.',
+    nobody: 'Aucune mise n’a gagné ce tour-ci.',
+    /** Under the wheel, after a spin you had bets on and did not win. */
+    lost: 'Pas cette fois.',
     table: 'Table de roulette, numéros de 0 à {max}',
-    free: '{number}, aucune mise',
-    taken: '{number}, mise la plus élevée de {stake}, par {who}',
-    mine: '{number}, tu es en tête avec {stake}',
-    tied: '{number}, tu partages la tête avec {stake}',
-    outbid: '{number}, tu es derrière avec {mine} contre {stake}',
-    selected: '{number}, {stake} à miser',
+    /** A number or an outside bet on the felt, read out: its odds, then what you placed and what it wins you. */
+    number: '{number}, paie {odds}',
+    area: '{label}, paie {odds}',
+    selected: '{stake} à miser',
+    yourWin: 'te rapporte {amount}',
+    /** Over the felt: what a single number pays. */
+    straight: 'Un numéro paie',
     tapHint: 'Choisissez un jeton, puis touchez le tapis.',
-    hint: 'Choisis un jeton, puis touche des numéros, une section ou une couleur : chaque touche ajoute le jeton à chaque numéro couvert. Le numéro misé le plus proche de la bille, autour de la roue, gagne. Sur ce numéro, la mise la plus élevée remporte le lot, et les mises les plus élevées à égalité se le partagent.',
+    hint: 'Choisis un jeton, puis touche des numéros, une section ou une couleur : chaque touche mise le jeton une fois sur tous les numéros couverts. Si la bille s’arrête sur l’un d’eux, la maison paie la mise multipliée par 100 divisé par le nombre de numéros couverts, moins son avantage de {edge}.',
+    /** The dock: the chips about to be placed, the most they can win, and the fine print. */
+    slip: '{amount} à miser',
+    upTo: 'Gagne jusqu’à',
+    fine: 'Une mise paie sa cote juste moins l’avantage de la maison de {edge}, et {jackpot} de la mise alimente le jackpot. Les jetons bonus gagnent des jetons bonus.',
+    /** Hovering a bet on the felt: what the chip in hand would win there. */
+    preview: 'Avec {stake} ici, tu gagnes {amount}',
     place: 'Miser {price}',
     minimum: 'Mise minimale : {price}',
     tooMany: 'Trop de montants différents : utilise moins de tailles de jeton',
@@ -646,35 +666,32 @@ const fr: Dict = {
     placed: 'Mise placée : {amount}.',
     clear: 'Effacer',
     undo: 'Annuler',
-    lost: 'Mise la plus proche : le {number}, pas la tienne. Ta chance était de {chance}.',
-    takes: 'Mise la plus proche : le {number}. {who} remporte {prize}',
     repeat: 'Rejouer la dernière mise',
     double: 'Doubler',
-    best: 'Meilleure place',
-    bestHint:
-      'Place ton jeton là où il gagne la plus grande part de la roue en ce moment ; des mises plus tardives peuvent changer cela.',
-    preview: '{number} : {chance} de chance',
-    territory:
-      'Chaque numéro prend la teinte de la mise qui gagne si la bille s’y arrête : or si c’est la tienne, ivoire si c’est celle d’un autre joueur.',
-    watch: 'Voir le tour',
+    neighbours: 'Voisins',
+    neighboursHint:
+      'Voisins : chaque numéro touché met aussi un jeton sur ses deux voisins de chaque côté de la roue, cinq jetons en tout.',
     chips: 'Jeton',
     chip: 'Jeton de {amount}',
     custom: 'Autre montant (jetons)',
-    leading: 'En tête',
-    sharing: 'En tête à égalité',
-    behind: 'Derrière',
     noBets: 'Aucune mise pour cette minute. Sois la première personne à miser.',
     connect: 'Connecte un portefeuille pour jouer. Tes mises s’affichent ici.',
     yourNone: 'Tes mises de cette manche s’affichent ici, numéro par numéro.',
+    /** In your bets: what a number wins you if the ball stops on it. */
+    wins: 'Gagne',
     numbers: '{n} numéro | {n} numéros',
     outside: 'Mises extérieures',
     red: 'Rouge',
     black: 'Noir',
     even: 'Pair',
     odd: 'Impair',
+    /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
     recent: 'Derniers tours',
+    hot: 'Chauds',
+    cold: '{n} numéros pas sortis au dernier tour | {n} numéros pas sortis lors des {spins} derniers tours',
+    /** On the roulette's share card (`bun run og`). */
     everyMinute: 'Chaque minute',
-    /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
       tab: 'Tours',
       title: 'Les tours en chiffres',
@@ -686,14 +703,24 @@ const fr: Dict = {
       at: '{round}, numéro {number}',
       fair: 'Chaque tour est tiré à part : les précédents ne changent rien au suivant.',
     },
-    weekly: {
-      title: 'Cagnotte hebdomadaire',
-      grows:
-        'La moitié de chaque manche, moins la commission de la maison, y entre. Un tirage du samedi ou du dimanche (UTC) en verse 90 %.',
-      opens: 'Le week-end commence dans',
-      live: 'Cette manche : 1 chance sur {n} de verser {prize} en plus',
-      sure: 'La dernière manche du week-end : ses gagnants remportent {prize} en plus',
-      split: '90 % aux gagnants de cette manche · 10 % restent pour la semaine suivante',
+    /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    jackpot: {
+      title: 'Jackpot',
+      rules:
+        '{feed} de chaque mise l’alimente. Un tour qui paie un gain a 1 chance sur {odds} de le décrocher : les mises gagnantes de ce tour s’en partagent {share}, au prorata de leurs gains, et le reste y demeure.',
+      odds: '1 chance sur {odds} à chaque tour gagnant de verser {prize}',
+      won: 'Dont {amount} du jackpot',
+      hit: 'Jackpot ! Les mises gagnantes se sont partagé {amount}.',
+    },
+    /** The house's bank, which takes the bets and pays the wins. */
+    bank: {
+      title: 'Banque de la maison',
+      rules:
+        'La maison paie chaque mise gagnante depuis sa banque, comptée on-chain. Elle ne doit jamais plus d’un dixième de ses jetons à la fois : une mise qui dépasserait ce seuil est refusée.',
+      room: 'Peut encore couvrir {amount}',
+      closed: 'La banque n’est pas encore ouverte',
+      bets: 'Cette minute : {amount} misés',
+      short: 'La banque ne peut pas couvrir cette mise : mise moins',
     },
   },
 
@@ -1443,7 +1470,8 @@ const fr: Dict = {
     winning: 'Ticket gagnant',
     winningFormula: 'les 8 premiers octets en u64 mod {count} = {drawn} ; le ticket le plus proche détient le {number}',
     winningFormulaRoulette:
-      'les 8 premiers octets en u64 mod {count} = {drawn} ; le numéro misé le plus proche est le {number}',
+      'les 8 premiers octets en u64 mod {count} = {drawn} ; la bille s’est arrêtée sur le {number}',
+    ball: 'La bille s’est arrêtée sur',
     guessFormula:
       'les 8 premiers octets en u64 mod {left} (numéros pas encore essayés) = {r}, inférieur à {batch} (propositions de la vérification) : l’achat #{index} a trouvé le numéro',
     ok: 'Le tirage est conforme.',
@@ -1669,8 +1697,8 @@ const fr: Dict = {
           'Un ticket correspond à un numéro, de 0 au numéro le plus élevé fixé dans la configuration du programme, ou de 0 à 99 à la roulette. Chaque numéro ne peut être détenu que par un seul ticket par manche.',
         price:
           'Chaque jeu a son propre prix de ticket et sa propre commission de la maison. Ils sont copiés, avec le numéro le plus élevé, à l’ouverture d’une manche, et restent fixes pour cette manche. La commission ne peut jamais dépasser 20 % de la cagnotte. Quand tu achètes, tu ne paies jamais plus que le prix qui t’a été affiché.',
-        pot: 'Le prix de chaque ticket va dans la cagnotte de la manche, comptée en jetons dans le compte propre de la manche sur Solana. Dans les loteries, un numéro aléatoire entre 0 et le numéro le plus élevé est tiré, et le ticket le plus proche gagne ; en cas d’égalité, le numéro le plus bas l’emporte. À la roulette, les joueurs misent les montants de leur choix sur les numéros de 0 à 99, et plusieurs joueurs peuvent miser sur le même numéro ; un numéro aléatoire entre 0 et 99 est tiré, et le numéro misé le plus proche sur la roue gagne, le 99 étant voisin du 0 ; en cas d’égalité, le numéro qui précède le numéro tiré l’emporte. Sur le numéro gagnant, la mise la plus élevée gagne, et les mises les plus élevées à égalité se partagent le lot à parts égales. Dans Devine le numéro, les nouvelles propositions sont vérifiées par lots : un lot contient le numéro avec une probabilité égale à ses propositions divisées par les numéros pas encore essayés, la même que pour un numéro caché à l’ouverture de la manche.',
-        draw: 'Une fois qu’une manche de loterie est terminée, ou dès que de nouvelles propositions attendent une vérification, n’importe qui peut clôturer la manche, la tirer et la payer. Le propriétaire du ticket gagnant reçoit 80 % de la cagnotte, la maison garde sa commission, et le reste demeure dans le programme pour être tiré lors de la manche suivante du jeu. À la roulette, les gagnants reçoivent 50 % des mises de la manche, la maison garde sa commission, et le reste va à la cagnotte hebdomadaire de la roulette, détenue par le programme. Les samedis et dimanches (UTC), chaque tirage de la roulette décroche la cagnotte hebdomadaire avec une chance sur le nombre de minutes qu’il reste au week-end, la minute de cette manche comprise ; les gagnants d’une manche qui la décroche reçoivent aussi 90 % de la cagnotte hebdomadaire, et 10 % y restent.',
+        pot: 'Le prix de chaque ticket va dans la cagnotte de la manche, comptée en jetons dans le compte propre de la manche sur Solana. Dans les loteries, un numéro aléatoire entre 0 et le numéro le plus élevé est tiré, et le ticket le plus proche gagne ; en cas d’égalité, le numéro le plus bas l’emporte. À la roulette, les joueurs misent contre la banque de l’opérateur les montants de leur choix sur les numéros de 0 à 99 ; un numéro aléatoire entre 0 et 99 est tiré, et chaque mise qui le couvre gagne son montant multiplié par 100 divisé par le nombre de numéros qu’elle couvre, moins l’avantage de la maison fixé dans le compte du jeu, arrondi à l’inférieur. La banque n’accepte aucune mise qui porterait ce qu’elle peut devoir au-delà d’un dixième de ses jetons. 1 % de chaque mise va au jackpot de la roulette. Dans Devine le numéro, les nouvelles propositions sont vérifiées par lots : un lot contient le numéro avec une probabilité égale à ses propositions divisées par les numéros pas encore essayés, la même que pour un numéro caché à l’ouverture de la manche.',
+        draw: 'Une fois qu’une manche de loterie est terminée, ou dès que de nouvelles propositions attendent une vérification, n’importe qui peut clôturer la manche, la tirer et la payer. Le propriétaire du ticket gagnant reçoit 80 % de la cagnotte, la maison garde sa commission, et le reste demeure dans le programme pour être tiré lors de la manche suivante du jeu. À la roulette, la banque paie à chaque mise gagnante son gain, avec la même proportion de jetons bonus que sa mise, et garde les mises perdantes. Un tirage de la roulette qui paie un gain décroche le jackpot avec une chance sur 1 440 ; les mises gagnantes d’un tirage qui le décroche se partagent 90 % du jackpot au prorata de leurs gains, et 10 % y restent.',
         rent: 'La caisse récupère le loyer des comptes des jeux quand ils ferment : les tickets et les mises une fois leur manche payée, une manche de la roulette une heure après sa fin. Le compte d’une manche de loterie reste sur Solana pour de bon, comme registre public de la manche.',
         queens:
           'Queens se joue entre deux joueurs, pas en manches. Les deux engagent la même mise en jetons, détenue par le compte propre à la partie sur Solana. Le programme distribue à chaque joueur un roi, une à trois dames et un joker à partir d’un hash de bloc que personne ne connaît quand le second joueur rejoint, vérifie chaque coup et les deux pendules, et paie : le gagnant reçoit les deux mises moins la commission de la maison, et une nulle rend chaque mise sans commission. Un joueur dont la pendule tombe perd, sauf si l’autre joueur n’a plus de dame, de tour ni de pion, auquel cas la partie est nulle. Une partie que personne n’a rejointe rend sa mise au joueur qui l’a ouverte.',
@@ -1692,7 +1720,7 @@ const fr: Dict = {
           'suspendre et reprendre l’ouverture de nouvelles manches et la vente de coffres. Une pause empêche l’ouverture de nouvelles manches et la vente de coffres : une manche déjà en vente continue jusqu’à sa fin, toute manche peut toujours être tirée et payée, et les jetons peuvent toujours être revendus ;',
         other: 'changer la trésorerie, le numéro le plus élevé, et l’autorité elle-même.',
         cannot:
-          'Le code du programme ne permet ni à l’autorité ni à personne d’autre de retirer des jetons de la cagnotte d’une manche ou de les créditer ailleurs qu’à ses gagnants, à la commission de la maison et à la manche suivante ou à la cagnotte hebdomadaire du jeu, de prélever plus que la commission, de déplacer les jetons d’un joueur, ou de faire payer à un acheteur plus que le prix qui lui a été affiché.',
+          'Le code du programme ne permet ni à l’autorité ni à personne d’autre de retirer des jetons de la cagnotte d’une manche ou de les créditer ailleurs qu’à ses gagnants, à la commission de la maison, à la banque de la maison et à la manche suivante ou au jackpot du jeu, de prélever plus que la commission, de déplacer les jetons d’un joueur, ou de faire payer à un acheteur plus que le prix qui lui a été affiché.',
         upgrade:
           'Le programme peut être mis à niveau : quiconque détient son autorité de mise à niveau pourrait déployer un code différent, tu fais donc confiance à cette personne jusqu’à ce que le programme soit rendu immuable ou confié à un multisig. Le code source de chaque version est public, et un programme déployé peut être vérifié par rapport à lui, comme l’explique la section « Verifiable builds » du README.',
 
@@ -1860,6 +1888,10 @@ const fr: Dict = {
           holds: 'Ton thème clair ou sombre.',
           when: 'Quand tu changes de thème.',
         },
+        look: {
+          holds: 'Le thème que tu as choisi : les couleurs du site.',
+          when: 'Quand tu choisis un thème.',
+        },
         wallet: {
           holds:
             'Le nom du dernier portefeuille que tu as connecté et son adresse, pour que l’appli puisse le reconnecter.',
@@ -1916,10 +1948,10 @@ const fr: Dict = {
       },
       odds: {
         title: 'Connais tes chances',
-        same: 'Dans les loteries, le ticket le plus proche d’un numéro aléatoire gagne : ta chance est la part de la plage de numéros plus proche de tes numéros que de ceux de n’importe qui d’autre. À la roulette, la mise la plus élevée sur le numéro le plus proche d’un numéro aléatoire gagne : ta chance est la part de la roue la plus proche des numéros où ta mise est la plus élevée, et une mise plus élevée d’un autre joueur te prend un numéro. Dans Devine le numéro, chaque vérification trouve le numéro avec une probabilité égale aux nouvelles propositions divisées par les numéros pas encore essayés.',
+        same: 'Dans les loteries, le ticket le plus proche d’un numéro aléatoire gagne : ta chance est la part de la plage de numéros plus proche de tes numéros que de ceux de n’importe qui d’autre. À la roulette, une mise qui couvre n des 100 numéros gagne avec une chance de n sur 100. Dans Devine le numéro, chaque vérification trouve le numéro avec une probabilité égale aux nouvelles propositions divisées par les numéros pas encore essayés.',
         label:
           'Aucun numéro ne porte plus chance qu’un autre : le numéro tiré a autant de chances d’être n’importe quel numéro de la plage.',
-        fee: 'Le gagnant reçoit 80 % de la cagnotte. La commission de la maison, que le programme plafonne à 20 %, est prélevée sur le reste, et le solde va à la manche suivante du jeu. À la roulette, les gagnants reçoivent 50 % des mises d’une manche, et ce que la commission laisse de l’autre moitié va à la cagnotte hebdomadaire, versée aux gagnants d’une manche du week-end. Donc, sur l’ensemble des joueurs, les tickets et les mises rendent l’argent dépensé pour eux moins cette commission : en moyenne, un ticket ou une mise rapporte moins que ce qu’il a coûté.',
+        fee: 'Le gagnant reçoit 80 % de la cagnotte. La commission de la maison, que le programme plafonne à 20 %, est prélevée sur le reste, et le solde va à la manche suivante du jeu. À la roulette, une mise paie sa cote juste moins l’avantage de la maison, et 1 % de la mise alimente le jackpot. Donc, sur l’ensemble des joueurs, les tickets et les mises rendent l’argent dépensé pour eux moins cette commission ou cet avantage : en moyenne, un ticket ou une mise rapporte moins que ce qu’il a coûté.',
         nothing: 'Rien sur le site ne change ces chances.',
       },
       final: {
@@ -1965,6 +1997,13 @@ const fr: Dict = {
     title: 'Caisse',
     description: 'Achète des jetons en SOL, ou revends-les.',
     close: 'Fermer la caisse',
+    theme: 'Style de la caisse',
+    themes: {
+      chinese: 'Chinois',
+      vegas: 'Vegas',
+      pirate: 'Pirate',
+      bitcoin: 'Bitcoin',
+    },
     yours: 'Tes jetons',
     chips: 'Jetons',
     bonus: 'Bonus',

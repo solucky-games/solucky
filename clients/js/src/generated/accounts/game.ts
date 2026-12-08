@@ -56,13 +56,15 @@ export type Game = {
   kind: number;
   /** Price of one ticket, in chips. */
   ticketPrice: bigint;
-  /** House fee, in basis points of the pot. Capped at `MAX_FEE_BPS`. */
+  /**
+   * House fee, in basis points of the pot. Capped at `MAX_FEE_BPS`. The
+   * roulette's is its edge: its bets pay their fair odds less this.
+   */
   feeBps: number;
   /**
    * Chips left over by the last draw. They join the pot of the next round
-   * drawn. The roulette's is its weekly pot: every round leaves it what
-   * the winners and the fee don't take, and a weekend draw can pay 90% of
-   * it.
+   * drawn. The roulette's is its jackpot: every bet adds `JACKPOT_BPS` of
+   * its stake, and a spin that hits it pays 90% of it.
    */
   carry: bigint;
   /** Guess only: the number of the round on sale. */
@@ -76,13 +78,15 @@ export type GameArgs = {
   kind: number;
   /** Price of one ticket, in chips. */
   ticketPrice: number | bigint;
-  /** House fee, in basis points of the pot. Capped at `MAX_FEE_BPS`. */
+  /**
+   * House fee, in basis points of the pot. Capped at `MAX_FEE_BPS`. The
+   * roulette's is its edge: its bets pay their fair odds less this.
+   */
   feeBps: number;
   /**
    * Chips left over by the last draw. They join the pot of the next round
-   * drawn. The roulette's is its weekly pot: every round leaves it what
-   * the winners and the fee don't take, and a weekend draw can pay 90% of
-   * it.
+   * drawn. The roulette's is its jackpot: every bet adds `JACKPOT_BPS` of
+   * its stake, and a spin that hits it pays 90% of it.
    */
   carry: number | bigint;
   /** Guess only: the number of the round on sale. */

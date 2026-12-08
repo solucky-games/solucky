@@ -1,5 +1,5 @@
 /**
- * Where the page stands, for the header's game tabs and links: at a game's
+ * Where the page stands, for the dock's game tabs and links: at a game's
  * table or one of its rounds (`play`: `/`, `/hourly`, `/guess`…), on a
  * game's own page (`info`: `/info`, `/info/hourly`, `/info/guess`), or
  * anywhere else (`null`: the legal pages). The game itself is `useGame()`.

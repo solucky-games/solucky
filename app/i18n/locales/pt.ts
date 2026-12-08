@@ -5,13 +5,15 @@ const pt: Dict = {
   meta: {
     title: 'S☉Lucky: jogos de loteria na Solana',
     description:
-      'Gire a roleta a cada minuto, escolha um número na loteria diária ou na horária, ou descubra o número escondido. Os vencedores das loterias levam 80% do pote; a roleta paga metade das apostas de cada rodada e enche um pote semanal. Cada bilhete, cada aposta, cada pote e cada sorteio fica na Solana e pode ser conferido por qualquer pessoa.',
+      'Gire a roleta a cada minuto, escolha um número na loteria diária ou na horária, ou descubra o número escondido. Os vencedores das loterias levam 80% do pote; a roleta paga odds fixas com a banca da casa e faz crescer um jackpot. Cada bilhete, cada aposta, cada pote e cada sorteio fica na Solana e pode ser conferido por qualquer pessoa.',
     ogImageAlt: 'S☉Lucky, jogos de loteria na Solana',
   },
 
   nav: {
     play: 'Jogar',
     skip: 'Pular para o conteúdo',
+    collapse: 'Recolher o menu',
+    expand: 'Expandir o menu',
   },
 
   lang: {
@@ -33,6 +35,14 @@ const pt: Dict = {
     theme: 'Tema',
     light: 'Claro',
     dark: 'Escuro',
+    mode: 'Modo',
+    themes: {
+      classic: 'Clássico',
+      neon: 'Neon',
+      jade: 'Jade',
+      sakura: 'Sakura',
+      aurora: 'Aurora',
+    },
     sound: 'Som',
     back: 'Voltar',
   },
@@ -109,7 +119,7 @@ const pt: Dict = {
   },
 
   home: {
-    lead: 'Uma roleta que gira a cada minuto, um sorteio todo dia, um sorteio toda hora e um número escondido para descobrir. Os vencedores das loterias levam 80% do pote, e o resto passa para a próxima rodada; a roleta paga metade das apostas de cada rodada e enche um pote semanal. Cada ficha, cada bilhete e cada sorteio fica na Solana, onde qualquer pessoa pode conferir.',
+    lead: 'Uma roleta que gira a cada minuto, um sorteio todo dia, um sorteio toda hora e um número escondido para descobrir. Os vencedores das loterias levam 80% do pote, e o resto passa para a próxima rodada; a roleta paga odds fixas com a banca da casa e faz crescer um jackpot. Cada ficha, cada bilhete e cada sorteio fica na Solana, onde qualquer pessoa pode conferir.',
     playNow: 'Jogar agora',
     howItWorks: 'Como funciona',
 
@@ -126,7 +136,7 @@ const pt: Dict = {
         locked: {
           title: 'O pote fica travado no programa',
           description:
-            'As fichas apostadas vão para o pote da rodada, contadas na própria conta da rodada. O programa só paga aos vencedores a parte deles (80% nas loterias, 50% na roleta), fica com a taxa da casa e põe o resto na próxima rodada do jogo ou, na roleta, no pote semanal dela. Ninguém pode tirar fichas de um pote.',
+            'As fichas apostadas vão para o pote da rodada, contadas na própria conta da rodada. O programa só paga aos vencedores a parte deles (80% nas loterias), fica com a taxa da casa e põe o resto na próxima rodada do jogo. Na roleta, a banca da casa recebe as apostas e paga a cada aposta vencedora as suas odds, e 1% de cada aposta vai para o jackpot. Ninguém pode tirar fichas de um pote.',
         },
         draw: {
           title: 'Um sorteio que ninguém pode prever',
@@ -146,7 +156,7 @@ const pt: Dict = {
         limits: {
           title: 'Limites rígidos para a casa',
           description:
-            'O programa sempre paga ao vencedor 80% do pote de uma loteria, ou aos vencedores 50% das apostas de uma rodada da roleta, e limita a taxa a 20%. Mudanças de preço e de taxa só valem para as rodadas abertas depois, e um comprador nunca paga mais do que o preço que lhe foi mostrado.',
+            'O programa sempre paga ao vencedor 80% do pote de uma loteria, paga a cada aposta vencedora da roleta as suas odds e limita a taxa a 20%. Mudanças de preço e de taxa só valem para as rodadas abertas depois, e um comprador nunca paga mais do que o preço que lhe foi mostrado.',
         },
         guessDraw: {
           title: 'Uma verificação que ninguém pode prever',
@@ -173,11 +183,11 @@ const pt: Dict = {
       items: {
         what: {
           q: 'O que é o S☉Lucky?',
-          a: 'O S☉Lucky é um conjunto de quatro jogos de loteria na Solana, criado pela Nexow, Inc.: uma roleta, uma loteria diária, uma loteria horária e Adivinhe o número. Cada bilhete, cada aposta, cada pote e cada sorteio é uma conta de um programa de código aberto na Solana, então qualquer pessoa pode conferir. Nas loterias e no Adivinhe o número, o vencedor leva 80% do pote; a taxa da casa sai do restante, e o que sobra passa para a próxima rodada do jogo. Na roleta, os vencedores levam 50% das apostas da rodada; a taxa da casa sai da outra metade, e o que sobra vai para o pote semanal dela.',
+          a: 'O S☉Lucky é um conjunto de quatro jogos de loteria na Solana, criado pela Nexow, Inc.: uma roleta, uma loteria diária, uma loteria horária e Adivinhe o número. Cada bilhete, cada aposta, cada pote e cada sorteio é uma conta de um programa de código aberto na Solana, então qualquer pessoa pode conferir. Nas loterias e no Adivinhe o número, o vencedor leva 80% do pote; a taxa da casa sai do restante, e o que sobra passa para a próxima rodada do jogo. Na roleta, você aposta contra a casa: a banca dela paga a cada aposta vencedora odds fixas, menos uma pequena vantagem, e uma parte de cada aposta faz crescer um jackpot.',
         },
         roulette: {
           q: 'Como funciona a roleta?',
-          a: 'Uma nova rodada abre a cada minuto (UTC), numa roda com os números de 0 a 99 em ordem, em que o 99 fica ao lado do 0. Você escolhe quanto apostar em cada número; uma aposta em uma seção ou em uma cor coloca o mesmo valor em cada número que ela cobre, e vários jogadores podem apostar no mesmo número. Segundos depois que o minuto termina, um número aleatório é sorteado, e vence o número com aposta mais próximo dele ao redor da roda; em caso de empate, vence o número anterior ao sorteado. No número vencedor, a maior aposta leva 50% das apostas da rodada, e maiores apostas iguais dividem esse valor. A taxa da casa sai da outra metade, e o que sobra vai para o pote semanal. No sábado e no domingo (UTC), cada sorteio tem uma chance no número de minutos que restam do fim de semana de acertar o pote semanal, então a última rodada do domingo sempre acerta: os vencedores dessa rodada também levam 90% dele, e 10% ficam para a semana seguinte. Uma hora depois que a rodada termina, a conta dela é fechada.',
+          a: 'Uma nova rodada abre a cada minuto (UTC), numa roda com os números de 0 a 99 em ordem, em que o 99 fica ao lado do 0. Você aposta contra a casa: aposte quanto quiser em um número, uma seção ou uma cor. Segundos depois que o minuto termina, a bola para em um número aleatório, e cada aposta que o cobre ganha o valor apostado vezes 100 dividido pelos números que a aposta cobre, menos a vantagem da casa de 2%: 98 vezes o valor apostado em um único número. A banca da casa paga os prêmios, e nunca aceita apostas que não poderia pagar. 1% de cada aposta alimenta o jackpot: um giro que paga um prêmio tem uma chance em 1.440 de acertá-lo, e então as apostas vencedoras desse giro dividem 90% dele, na proporção dos seus prêmios. Uma hora depois que a rodada termina, a conta dela é fechada.',
         },
         guess: {
           q: 'Como funciona o Adivinhe o número?',
@@ -194,7 +204,7 @@ const pt: Dict = {
         },
         odds: {
           q: 'Como são calculadas minhas chances?',
-          a: 'Nas loterias, vence o bilhete mais próximo do número sorteado, então sua chance é a parte do intervalo de números que fica mais perto dos seus números do que dos de qualquer outra pessoa: um número longe dos outros bilhetes cobre uma parte maior. Na roleta, vence o número com aposta mais próximo do sorteado, ao redor de uma roda em que o 99 fica ao lado do 0, e nesse número vence a maior aposta: sua chance é a parte da roda que fica mais perto dos números em que a sua aposta é a maior. No Adivinhe o número, cada verificação encontra o número com chance igual aos novos palpites divididos pelos números ainda não tentados.',
+          a: 'Nas loterias, vence o bilhete mais próximo do número sorteado, então sua chance é a parte do intervalo de números que fica mais perto dos seus números do que dos de qualquer outra pessoa: um número longe dos outros bilhetes cobre uma parte maior. Na roleta, a bola para em um de 100 números, todos com a mesma chance: uma aposta que cobre n números ganha n vezes em 100, e paga o valor apostado vezes 100 dividido por n, menos a vantagem da casa. No Adivinhe o número, cada verificação encontra o número com chance igual aos novos palpites divididos pelos números ainda não tentados.',
         },
         draw: {
           q: 'E se ninguém sortear a rodada?',
@@ -218,10 +228,12 @@ const pt: Dict = {
 
     split: {
       title: 'de cada pote vai para o vencedor',
-      rouletteTitle: 'das apostas de cada rodada vai para os vencedores',
+      rouletteTitle: 'de cada aposta volta em prêmios, em média',
       lead: 'O programa credita isso em fichas ao dono do bilhete vencedor quando a rodada é liquidada. A taxa da casa sai dos outros {rest}, e o que sobra passa para a próxima rodada do jogo.',
       rouletteLead:
-        'O programa paga à maior aposta no número vencedor, dividindo entre maiores apostas iguais, quando a rodada é liquidada. A taxa da casa sai dos outros {rest}, e o que sobra vai para o pote semanal.',
+        'Cada aposta paga as suas odds justas, 100 dividido pelos números que cobre, menos a vantagem da casa de {rest}, com a banca da casa, assim que a rodada é sorteada. Além disso, 1% de cada aposta alimenta o jackpot.',
+      back: 'Devolvido',
+      edge: 'Vantagem da casa',
       winner: 'Vencedor',
       fee: 'Taxa da casa',
       carry: 'Próxima rodada',
@@ -377,7 +389,7 @@ const pt: Dict = {
       kicker: 'Roleta · um giro a cada minuto',
       title: 'Escolha um número.',
       titleEnd: 'Ganhe a cada minuto.',
-      lead: 'Uma nova rodada a cada minuto (UTC), numa roda com os números de 0 a 99. Aposte quanto quiser em números, seções ou cores: segundos depois que o minuto termina, um número aleatório é sorteado, e a maior aposta no número mais próximo dele ao redor da roda leva 50% das apostas da rodada. O resto, menos a taxa da casa, enche um pote semanal que um sorteio do fim de semana paga.',
+      lead: 'Uma nova rodada a cada minuto (UTC), numa roda com os números de 0 a 99. Aposte contra a casa em números, seções ou cores: segundos depois que o minuto termina, a bola para em um número aleatório, e a banca da casa paga a cada aposta que o cobre as suas odds, até 98 vezes o valor apostado em um único número. 1% de cada aposta faz crescer um jackpot que um giro vencedor pode acertar.',
       how: {
         title: 'Quatro passos, um giro por minuto',
         description:
@@ -393,26 +405,26 @@ const pt: Dict = {
         number: {
           title: 'Escolha seus números',
           description:
-            'Escolha uma ficha e toque em números, seções ou cores da roda, de 0 a 99. Vários jogadores podem apostar no mesmo número: a maior aposta nele fica na frente.',
+            'Escolha uma ficha e toque em números, seções ou cores da roda, de 0 a 99. A mesa mostra quanto cada aposta paga.',
           when: 'Até o fim do minuto',
         },
         pot: {
-          title: 'O pote semanal cresce',
+          title: 'O jackpot cresce',
           description:
-            'Cada aposta vai para o pote da rodada. Metade dele é dos vencedores; a outra metade, menos a taxa da casa, vai para o pote semanal.',
+            'A banca da casa recebe cada aposta e reserva o que poderia pagar. 1% de cada aposta alimenta o jackpot.',
           when: 'O minuto todo',
         },
         win: {
           title: 'Ganhe quando a roda parar',
           description:
-            'Um número aleatório é sorteado, e a maior aposta no número mais próximo dele ao redor da roda leva 50% das apostas da rodada; maiores apostas iguais dividem esse valor. No sábado e no domingo (UTC), um sorteio também pode pagar 90% do pote semanal.',
+            'A bola para em um número aleatório, e cada aposta que o cobre recebe as suas odds. Um giro que paga um prêmio tem 1 chance em 1.440 de acertar o jackpot: as apostas vencedoras desse giro dividem 90% dele.',
           when: 'Segundos após o fim do minuto',
         },
       },
       cta: {
         kicker: 'Gira a cada minuto',
         title: 'A roda gira de novo em breve',
-        description: 'Escolha um número que ninguém pegou neste minuto. Boa sorte!',
+        description: 'Faça suas apostas antes que o minuto termine. Boa sorte!',
       },
     },
   },
@@ -533,7 +545,6 @@ const pt: Dict = {
     title: 'SOLPOT',
     carried: 'Inclui {carry} que vieram da rodada anterior',
     split: '80% para o vencedor · {fee} de taxa da casa · o resto para a próxima rodada',
-    splitRoulette: '50% para os vencedores · {fee} de taxa da casa · o resto para o pote semanal',
     inPlay: 'Números em jogo',
     empty: 'Nenhum bilhete ainda',
     beFirst: 'Escolha o primeiro número desta rodada.',
@@ -547,7 +558,7 @@ const pt: Dict = {
     tag: 'Jogos',
     title: 'Quatro jeitos de jogar',
     description:
-      'Números de 0 a {max} nas loterias e no Adivinhe o número, e de 0 a 99 na roda da roleta. Nas loterias e no Adivinhe o número, o vencedor leva 80% do pote; a taxa da casa sai do restante, e o que sobra passa para a próxima rodada. A roleta paga aos vencedores metade das apostas de cada rodada e enche um pote semanal.',
+      'Números de 0 a {max} nas loterias e no Adivinhe o número, e de 0 a 99 na roda da roleta. Nas loterias e no Adivinhe o número, o vencedor leva 80% do pote; a taxa da casa sai do restante, e o que sobra passa para a próxima rodada. A roleta paga odds fixas com a banca da casa e faz crescer um jackpot.',
     /** On a game's page, over the cards of the three others. */
     others: 'Mais três jeitos de jogar',
     discover: 'Descobrir',
@@ -580,7 +591,7 @@ const pt: Dict = {
       name: 'Roleta',
       short: 'Roleta',
       description:
-        'Um sorteio a cada minuto numa roda de 100 números. Aposte quanto quiser: a maior aposta no número mais próximo do sorteado leva metade das apostas da rodada, e o resto, menos a taxa da casa, enche um pote semanal pago no fim de semana.',
+        'Um giro a cada minuto numa roda de 100 números. Aposte contra a casa: um único número paga 98 vezes o valor apostado, e 1% de cada aposta faz crescer um jackpot.',
     },
     daily: {
       name: 'Loteria diária',
@@ -617,27 +628,36 @@ const pt: Dict = {
     perGuess: 'Cada palpite: 1 em {n} na próxima verificação',
   },
 
-  /** The roulette's casino table on its play page: the wheel, the felt, your chips and the weekly pot. */
+  /** The roulette's casino table on its play page: the wheel, the felt, your chips, the jackpot and the house's bank. */
   roulette: {
     placeBets: 'Façam suas apostas',
     noMoreBets: 'Apostas encerradas',
     spinning: 'Girando…',
-    last: 'Último giro',
     landed: 'A bola parou no {number}',
-    closestWins:
-      'Aposta mais próxima: {number}. A maior aposta nele leva {prize} | Aposta mais próxima: {number}. As {n} maiores apostas levam {prize} cada',
-    weeklyWon: 'Inclui {amount} do pote semanal',
+    /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
     paid: 'Adicionado às suas fichas.',
     paying: 'Adicionado às suas fichas quando a rodada for liquidada.',
+    /** Under the wheel after a spin you had no bets on, and on the round's page. */
+    paidOut: 'A casa pagou {amount} às apostas vencedoras.',
+    nobody: 'Nenhuma aposta ganhou neste giro.',
+    /** Under the wheel, after a spin you had bets on and did not win. */
+    lost: 'Não foi desta vez.',
     table: 'Mesa de roleta, números de 0 a {max}',
-    free: '{number}, sem apostas',
-    taken: '{number}, maior aposta de {stake}, por {who}',
-    mine: '{number}, você está na frente com {stake}',
-    tied: '{number}, você divide a liderança com {stake}',
-    outbid: '{number}, você está atrás com {mine} contra {stake}',
-    selected: '{number}, {stake} a apostar',
+    /** A number or an outside bet on the felt, read out: its odds, then what you placed and what it wins you. */
+    number: '{number}, paga {odds}',
+    area: '{label}, paga {odds}',
+    selected: '{stake} a apostar',
+    yourWin: 'você ganha {amount}',
+    /** Over the felt: what a single number pays. */
+    straight: 'Um número paga',
     tapHint: 'Escolha uma ficha e toque na mesa.',
-    hint: 'Escolha uma ficha e toque em números, em uma seção ou em uma cor: cada toque soma a ficha a cada número coberto. Vence o número com aposta mais próximo da bola, ao redor da roda. Nele, a maior aposta leva o prêmio, e maiores apostas iguais o dividem.',
+    hint: 'Escolha uma ficha e toque em números, em uma seção ou em uma cor: cada toque aposta a ficha uma vez em todos os números cobertos. Se a bola parar em um deles, a casa paga o valor apostado vezes 100 dividido pelos números cobertos, menos a vantagem dela de {edge}.',
+    /** The dock: the chips about to be placed, the most they can win, and the fine print. */
+    slip: '{amount} a apostar',
+    upTo: 'Ganha até',
+    fine: 'Uma aposta paga as suas odds justas menos a vantagem da casa de {edge}, e {jackpot} dela alimenta o jackpot. Fichas de bônus ganham fichas de bônus.',
+    /** Hovering a bet on the felt: what the chip in hand would win there. */
+    preview: 'Com {stake} aqui, você ganha {amount}',
     place: 'Apostar {price}',
     minimum: 'Aposta mínima: {price}',
     tooMany: 'Valores de aposta diferentes demais: use menos tamanhos de ficha',
@@ -645,34 +665,32 @@ const pt: Dict = {
     placed: 'Aposta feita: {amount}.',
     clear: 'Limpar',
     undo: 'Desfazer',
-    lost: 'Aposta mais próxima: {number}, não é sua. Sua chance era de {chance}.',
-    takes: 'Aposta mais próxima: {number}. {who} leva {prize}',
     repeat: 'Repetir a última aposta',
     double: 'Dobrar',
-    best: 'Melhor lugar',
-    bestHint: 'Coloca sua ficha onde ela ganha a maior parte da roda agora; apostas feitas depois podem mudar isso.',
-    preview: '{number}: {chance} de chance',
-    territory:
-      'Cada número tem a cor da aposta que ganha se a bola parar ali: dourado se for sua, marfim se for de outro jogador.',
-    watch: 'Ver o giro',
+    neighbours: 'Vizinhos',
+    neighboursHint:
+      'Vizinhos: cada número que você toca também recebe uma ficha nos seus dois vizinhos de cada lado da roda, cinco fichas no total.',
     chips: 'Ficha',
     chip: 'Ficha de {amount}',
     custom: 'Outro valor (fichas)',
-    leading: 'Na frente',
-    sharing: 'Dividindo a liderança',
-    behind: 'Atrás',
     noBets: 'Nenhuma aposta ainda neste minuto. Seja o primeiro.',
     connect: 'Conecte uma carteira para jogar. Suas apostas aparecem aqui.',
     yourNone: 'Suas apostas desta rodada aparecem aqui, número por número.',
+    /** In your bets: what a number wins you if the ball stops on it. */
+    wins: 'Ganha',
     numbers: '{n} número | {n} números',
     outside: 'Apostas externas',
     red: 'Vermelho',
     black: 'Preto',
     even: 'Par',
     odd: 'Ímpar',
+    /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
     recent: 'Últimos giros',
+    hot: 'Quentes',
+    cold: '{n} números que não saíram no último giro | {n} números que não saíram nos últimos {spins} giros',
+    /** On the roulette's share card (`bun run og`). */
     everyMinute: 'A cada minuto',
-    /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
       tab: 'Giros',
       title: 'Os giros em números',
@@ -684,14 +702,24 @@ const pt: Dict = {
       at: '{round}, número {number}',
       fair: 'Cada giro é sorteado por si só: os anteriores não mudam o próximo.',
     },
-    weekly: {
-      title: 'Pote semanal',
-      grows:
-        'Metade de cada rodada, menos a taxa da casa, entra nele. Um sorteio no sábado ou no domingo (UTC) paga 90% dele.',
-      opens: 'O fim de semana começa em',
-      live: 'Esta rodada: 1 chance em {n} de pagar mais {prize}',
-      sure: 'A última rodada do fim de semana: os vencedores levam mais {prize}',
-      split: '90% para os vencedores dessa rodada · 10% ficam para a próxima semana',
+    /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    jackpot: {
+      title: 'Jackpot',
+      rules:
+        '{feed} de cada aposta o alimenta. Um giro que paga um prêmio tem 1 chance em {odds} de acertá-lo: as apostas vencedoras desse giro dividem {share} dele, na proporção dos seus prêmios, e o resto fica.',
+      odds: '1 chance em {odds} a cada giro vencedor de pagar {prize}',
+      won: 'Inclui {amount} do jackpot',
+      hit: 'Jackpot! As apostas vencedoras dividiram {amount}.',
+    },
+    /** The house's bank, which takes the bets and pays the wins. */
+    bank: {
+      title: 'Banca da casa',
+      rules:
+        'A casa paga cada aposta vencedora com a sua banca, contada on-chain. Ela nunca deve mais de um décimo das suas fichas de uma vez: uma aposta que passaria disso é recusada.',
+      room: 'Ainda pode cobrir {amount}',
+      closed: 'A banca ainda não está aberta',
+      bets: 'Neste minuto: {amount} apostados',
+      short: 'A banca não pode cobrir esta aposta: aposte menos',
     },
   },
 
@@ -1437,8 +1465,8 @@ const pt: Dict = {
     randomness: 'Aleatoriedade',
     winning: 'Bilhete vencedor',
     winningFormula: 'primeiros 8 bytes como u64 mod {count} = {drawn}; o bilhete mais próximo tem o {number}',
-    winningFormulaRoulette:
-      'primeiros 8 bytes como u64 mod {count} = {drawn}; o número com aposta mais próximo é o {number}',
+    winningFormulaRoulette: 'primeiros 8 bytes como u64 mod {count} = {drawn}; a bola parou no {number}',
+    ball: 'A bola parou no',
     guessFormula:
       'primeiros 8 bytes como u64 mod {left} (números ainda não tentados) = {r}, abaixo de {batch} (palpites na verificação): a compra #{index} acertou o número',
     ok: 'O sorteio confere.',
@@ -1659,8 +1687,8 @@ const pt: Dict = {
           'Um bilhete é um número, de 0 até o maior número definido na configuração do programa, ou de 0 a 99 na roleta. Cada número só pode estar em um bilhete por rodada.',
         price:
           'Cada jogo tem seu próprio preço de bilhete e sua própria taxa da casa. Eles são copiados, junto com o maior número, quando uma rodada abre, e ficam fixos durante essa rodada. A taxa nunca pode passar de 20% do pote. Ao comprar, você nunca paga mais do que o preço que lhe foi mostrado.',
-        pot: 'O preço de cada bilhete vai para o pote da rodada, contado em fichas na própria conta da rodada na Solana. Nas loterias, um número aleatório de 0 até o maior número é sorteado e vence o bilhete mais próximo dele; em caso de empate, vence o número menor. Na roleta, os jogadores apostam os valores que escolhem nos números de 0 a 99, e vários jogadores podem apostar no mesmo número; um número aleatório de 0 a 99 é sorteado e vence o número com aposta mais próximo dele ao redor da roda, em que o 99 fica ao lado do 0; em caso de empate, vence o número anterior ao sorteado. No número vencedor, vence a maior aposta, e maiores apostas iguais dividem o prêmio igualmente. No Adivinhe o número, os novos palpites são verificados em lotes: um lote contém o número com chance igual aos palpites dele divididos pelos números ainda não tentados, a mesma chance de um número escondido na abertura da rodada.',
-        draw: 'Depois que uma rodada de loteria termina, ou assim que novos palpites aguardam uma verificação, qualquer pessoa pode fechar a rodada, sorteá-la e pagá-la. O dono do bilhete vencedor recebe 80% do pote, a casa fica com a taxa dela, e o resto fica no programa para ser sorteado na próxima rodada do jogo. Na roleta, os vencedores recebem 50% das apostas da rodada, a casa fica com a taxa dela, e o resto vai para o pote semanal da roleta, guardado pelo programa. Aos sábados e domingos (UTC), cada sorteio da roleta acerta o pote semanal com uma chance no número de minutos que restam do fim de semana, incluído o minuto dessa rodada; os vencedores de uma rodada que o acerta também recebem 90% do pote semanal, e 10% ficam nele.',
+        pot: 'O preço de cada bilhete vai para o pote da rodada, contado em fichas na própria conta da rodada na Solana. Nas loterias, um número aleatório de 0 até o maior número é sorteado e vence o bilhete mais próximo dele; em caso de empate, vence o número menor. Na roleta, os jogadores apostam contra a banca do operador os valores que escolhem nos números de 0 a 99; um número aleatório de 0 a 99 é sorteado, e cada aposta que o cobre ganha o valor apostado vezes 100 dividido pelos números que cobre, menos a vantagem da casa definida na conta do jogo, arredondado para baixo. A banca não aceita nenhuma aposta que faria o que ela pode dever passar de um décimo das suas fichas. 1% de cada aposta vai para o jackpot da roleta. No Adivinhe o número, os novos palpites são verificados em lotes: um lote contém o número com chance igual aos palpites dele divididos pelos números ainda não tentados, a mesma chance de um número escondido na abertura da rodada.',
+        draw: 'Depois que uma rodada de loteria termina, ou assim que novos palpites aguardam uma verificação, qualquer pessoa pode fechar a rodada, sorteá-la e pagá-la. O dono do bilhete vencedor recebe 80% do pote, a casa fica com a taxa dela, e o resto fica no programa para ser sorteado na próxima rodada do jogo. Na roleta, a banca paga a cada aposta vencedora o seu prêmio, na mesma proporção de fichas de bônus que o valor apostado, e fica com as apostas perdedoras. Um sorteio da roleta que paga um prêmio acerta o jackpot com uma chance em 1.440; as apostas vencedoras de um sorteio que o acerta dividem 90% do jackpot na proporção dos seus prêmios, e 10% ficam nele.',
         rent: 'O caixa recebe de volta o aluguel das contas dos jogos quando elas são fechadas: bilhetes e apostas depois que a rodada deles é paga, uma rodada da roleta uma hora depois que termina. A conta de uma rodada de loteria fica na Solana para sempre, como registro público da rodada.',
         queens:
           'Queens é jogado entre dois jogadores, não em rodadas. Os dois apostam a mesma entrada em fichas, guardada pela conta da própria partida na Solana. O programa sorteia para cada jogador um rei, de uma a três damas e um curinga a partir de um hash de bloco que ninguém conhece quando o segundo jogador entra, confere cada lance e os dois relógios, e paga: o vencedor recebe as duas entradas menos a taxa da casa, e um empate devolve cada entrada, sem taxa. O jogador cujo relógio se esgota perde, a menos que o outro jogador não tenha mais dama, torre nem peão, o que é um empate. Uma partida em que ninguém entrou devolve a entrada ao jogador que a abriu.',
@@ -1682,7 +1710,7 @@ const pt: Dict = {
           'pausar e retomar novas rodadas e a venda de baús. Uma pausa impede que novas rodadas abram e que baús sejam vendidos: uma rodada já à venda continua vendendo até terminar, toda rodada ainda pode ser sorteada e paga, e as fichas ainda podem ser vendidas de volta;',
         other: 'alterar a tesouraria, o maior número e a própria autoridade.',
         cannot:
-          'O código do programa não permite que a autoridade, ou qualquer outra pessoa, tire fichas do pote de uma rodada ou as credite em outro lugar que não sejam os vencedores dela, a taxa da casa e a próxima rodada ou o pote semanal do jogo, fique com mais do que a taxa, movimente as fichas de um jogador ou cobre de um comprador mais do que o preço que lhe foi mostrado.',
+          'O código do programa não permite que a autoridade, ou qualquer outra pessoa, tire fichas do pote de uma rodada ou as credite em outro lugar que não sejam os vencedores dela, a taxa da casa, a banca da casa e a próxima rodada ou o jackpot do jogo, fique com mais do que a taxa, movimente as fichas de um jogador ou cobre de um comprador mais do que o preço que lhe foi mostrado.',
         upgrade:
           'O programa é atualizável: quem detém a autoridade de atualização dele poderia implantar um código diferente, então você está confiando em quem a detém até que o programa se torne imutável ou seja entregue a uma multisig. O código-fonte de cada versão é público, e um programa implantado pode ser conferido com ele, como explica a seção “Verifiable builds” do README.',
 
@@ -1848,6 +1876,10 @@ const pt: Dict = {
           holds: 'Seu tema claro ou escuro.',
           when: 'Quando você troca o tema.',
         },
+        look: {
+          holds: 'O tema que você escolheu: as cores do site.',
+          when: 'Quando você escolhe um tema.',
+        },
         wallet: {
           holds: 'O nome da última carteira que você conectou e o endereço dela, para que o app possa reconectá-la.',
           when: 'Quando você conecta uma carteira; removido quando você a desconecta.',
@@ -1903,10 +1935,10 @@ const pt: Dict = {
       },
       odds: {
         title: 'Conheça as chances',
-        same: 'Nas loterias, vence o bilhete mais próximo de um número aleatório: sua chance é a parte do intervalo de números que fica mais perto dos seus números do que dos de qualquer outra pessoa. Na roleta, vence a maior aposta no número mais próximo de um número aleatório: sua chance é a parte da roda mais próxima dos números em que a sua aposta é a maior, e uma aposta maior de outro jogador tira um número de você. No Adivinhe o número, cada verificação encontra o número com chance igual aos novos palpites divididos pelos números ainda não tentados.',
+        same: 'Nas loterias, vence o bilhete mais próximo de um número aleatório: sua chance é a parte do intervalo de números que fica mais perto dos seus números do que dos de qualquer outra pessoa. Na roleta, uma aposta que cobre n dos 100 números ganha com uma chance de n em 100. No Adivinhe o número, cada verificação encontra o número com chance igual aos novos palpites divididos pelos números ainda não tentados.',
         label:
           'Nenhum número dá mais sorte que outro: o número sorteado tem a mesma chance de ser qualquer número do intervalo.',
-        fee: 'O vencedor recebe 80% do pote. A taxa da casa, que o programa limita a 20%, sai do restante, e o que sobra vai para a próxima rodada do jogo. Na roleta, os vencedores recebem 50% das apostas de uma rodada, e o que a taxa deixa da outra metade vai para o pote semanal, pago aos vencedores de uma rodada do fim de semana. Assim, considerando todos os jogadores, os bilhetes e as apostas devolvem o dinheiro gasto neles menos essa taxa: em média, um bilhete ou uma aposta retorna menos do que custa.',
+        fee: 'O vencedor recebe 80% do pote. A taxa da casa, que o programa limita a 20%, sai do restante, e o que sobra vai para a próxima rodada do jogo. Na roleta, uma aposta paga as suas odds justas menos a vantagem da casa, e 1% dela alimenta o jackpot. Assim, considerando todos os jogadores, os bilhetes e as apostas devolvem o dinheiro gasto neles menos essa taxa ou essa vantagem: em média, um bilhete ou uma aposta retorna menos do que custa.',
         nothing: 'Nada no site muda essas chances.',
       },
       final: {
@@ -1951,6 +1983,13 @@ const pt: Dict = {
     title: 'Caixa',
     description: 'Compre fichas com SOL, ou venda-as de volta.',
     close: 'Fechar o caixa',
+    theme: 'Estilo do caixa',
+    themes: {
+      chinese: 'Chinês',
+      vegas: 'Vegas',
+      pirate: 'Pirata',
+      bitcoin: 'Bitcoin',
+    },
     yours: 'Suas fichas',
     chips: 'Fichas',
     bonus: 'Bônus',

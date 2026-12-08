@@ -20,7 +20,7 @@ import { fetchSysvarClock } from '@solana/sysvars';
 
 import { dealTableInstruction, isClosable, isDealable } from './baccarat';
 import { isBlackjackClosable, isBlackjackRefundable } from './blackjack';
-import { isPinnedSlotExpired } from './draw';
+import { getDrawInstruction, isPinnedSlotExpired } from './draw';
 import { describeError } from './errors';
 import {
   findGamePda,
@@ -70,8 +70,8 @@ export type SettleClient = {
   solucky: SoluckyPlugin;
   /** Signs for the steps that take a signer (sending an expired Queens match back). */
   payer?: TransactionSigner;
-  /** Sends instructions built by hand: a refund or a deal that pays purses listed after its accounts, closed tickets. */
-  sendTransaction?: (instructions: Instruction[]) => Promise<unknown>;
+  /** Sends instructions built by hand: a draw, a refund or a deal that pays purses listed after its accounts, closed tickets. */
+  sendTransaction: (instructions: Instruction[]) => Promise<unknown>;
 };
 
 export type SettleOptions = {
@@ -151,7 +151,9 @@ async function step(
         return `${label}: slot ${targetSlot} expired, pinned a new one`;
       }
       const [game] = await findGamePda({ kind }, { programAddress });
-      await ix.drawRound({ round: round.address, game }).sendTransaction();
+      await client.sendTransaction([
+        await getDrawInstruction({ round: round.address, game, kind }, { programAddress }),
+      ]);
       const drawn = await client.solucky.accounts.round.fetch(round.address);
       if (drawn.data.status === RoundStatus.Open) return `${label}: no guess found the number`;
       await onDraw?.(drawn.data);
@@ -160,11 +162,7 @@ async function step(
         : `${label}: guess #${drawn.data.winningIndex} found the number`;
     }
     case RoundStatus.Drawn: {
-      if (kind === GameKind.Roulette) {
-        const paid = await payBets(client, round, programAddress, onPaid);
-        await reportSettled(client, round.address, onResult);
-        return paid;
-      }
+      if (kind === GameKind.Roulette) return payBets(client, round, programAddress, onPaid, onResult);
       const ticket = await winningTicket(client, round, programAddress);
       if (!ticket) throw new Error('the winning ticket was not found');
       const { owner, number } = ticket.data;
@@ -179,15 +177,16 @@ async function step(
 
 /**
  * A drawn roulette round: gives the bets that lost their rent back, then
- * pays every bet with the top stake on the winning number, which settles the
- * round. The losers first, so that a round is only settled once none of its
- * bets is left open.
+ * pays every bet that wins on the drawn number, which settles the round.
+ * The losers first, so that a round is only settled once none of its bets
+ * is left open.
  */
 async function payBets(
   client: SettleClient,
   round: Account<Round>,
   programAddress: Address,
   onPaid: SettleOptions['onPaid'],
+  onResult: SettleOptions['onResult'],
 ) {
   const { kind, period, payout, winningNumber: number } = round.data;
   const [bets, board] = await Promise.all([
@@ -196,7 +195,7 @@ async function payBets(
   ]);
   if (!board) throw new Error('the round has no board');
   const ix = client.solucky.instructions;
-  const won = (bet: (typeof bets)[number]) => bet.data.stakes[number] === board.top[number];
+  const won = (bet: (typeof bets)[number]) => bet.data.wins[number]! > 0n;
   // ponytail: a transaction a bet; batch them when a round has hundreds of players.
   await Promise.all(
     bets
@@ -204,14 +203,19 @@ async function payBets(
       .map((bet) => ix.closeBet({ round: round.address, bet: bet.address }).sendTransaction()),
   );
   const winners = bets.filter(won);
-  await Promise.all(
-    winners.map(async ({ address: bet, data: { owner } }) => {
+  const paid = await Promise.all(
+    winners.map(async ({ address: bet, data: { owner, wins } }) => {
       const [purse] = await findPursePda({ owner }, { programAddress });
       await ix.claimBet({ round: round.address, bet, purse }).sendTransaction();
-      await onPaid?.({ kind, period, payout, owner, number });
+      // With its share of a jackpot the spin hit (the last bet paid also gets what that rounds off).
+      const win = wins[number]!;
+      const total = win + (board.jackpot * win) / payout;
+      await onPaid?.({ kind, period, payout: total, owner, number });
+      return { a: owner, o: 'w' as const, won: Number(total) };
     }),
   );
-  return `${roundLabel(round.data)}: paid ${winners.length} winner(s) on number ${number}, ${payout} chips each`;
+  if (paid.length) onResult?.({ g: kind, ref: round.address, players: paid });
+  return `${roundLabel(round.data)}: paid ${winners.length} winning bet(s) on number ${number}, ${payout} chips in all`;
 }
 
 /**

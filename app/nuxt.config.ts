@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { GAME_SLUGS } from '@solucky/client';
 
 import { HOME_GAME, playPath } from './app/utils/play';
+import { THEME_SCRIPT } from './app/utils/themes';
 import { DEFAULT_LOCALE, LOCALES } from './i18n/languages';
 
 /**
@@ -99,8 +100,8 @@ export default defineNuxtConfig({
       // Edge to edge on phones: main.css keeps the page clear of the notch and the home indicator.
       viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
       meta: [
-        // The night page's color; app.vue follows the theme in use.
-        { name: 'theme-color', content: '#1c1e23' },
+        // The default theme's night page (THEME_PAGE.neon); app.vue follows the theme in use.
+        { name: 'theme-color', content: '#150f26' },
         { property: 'og:type', content: 'website' },
         { property: 'og:site_name', content: 'S☉Lucky' },
         { name: 'twitter:card', content: 'summary_large_image' },
@@ -112,6 +113,8 @@ export default defineNuxtConfig({
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png?v=2' },
         { rel: 'manifest', href: '/manifest.webmanifest' },
       ],
+      // The stored theme, before the page paints (app.vue keeps it after).
+      script: [{ innerHTML: THEME_SCRIPT }],
     },
   },
 

@@ -182,4 +182,10 @@ pub enum SoluckyError {
     PriceStale,
     #[msg("The SOL price is too uncertain right now: try again shortly")]
     PriceUncertain,
+    #[msg("The bank cannot cover these bets right now: bet less")]
+    BankLimit,
+    #[msg("The roulette's bank is missing")]
+    WrongBank,
+    #[msg("The bank needs these chips for the bets it holds")]
+    BankHeld,
 }

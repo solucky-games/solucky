@@ -264,7 +264,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
               <!-- On a phone your moves stay at the bottom of the screen while you play (main.css lifts what floats there). -->
               <LotterySurface
                 class="mt-6 p-4 sm:p-6"
-                :class="{ 'buy-bar max-lg:sticky max-lg:bottom-3 max-lg:z-30': view.status === 'playing' && mine }"
+                :class="{
+                  'buy-bar max-lg:sticky max-lg:bottom-[calc(var(--app-dock)+0.75rem)] max-lg:z-30':
+                    view.status === 'playing' && mine,
+                }"
               >
                 <div v-if="view.status === 'over'" class="space-y-1 text-center" data-testid="blackjack-result">
                   <p class="text-lucky text-xl">

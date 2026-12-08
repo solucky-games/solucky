@@ -87,13 +87,29 @@ pub struct BetPlaced {
     pub pot: u64,
 }
 
-/// Chips were added to a lottery game's carry (the roulette's weekly pot).
+/// Chips were added to a lottery game's carry (the roulette's jackpot).
 #[event]
 pub struct PotFunded {
     pub kind: u8,
     pub funder: Pubkey,
     pub amount: u64,
     pub carry: u64,
+}
+
+/// Chips were added to the roulette's bank.
+#[event]
+pub struct BankFunded {
+    pub funder: Pubkey,
+    pub amount: u64,
+    pub chips: u64,
+}
+
+/// The authority took chips out of the roulette's bank into its purse.
+#[event]
+pub struct BankWithdrawn {
+    pub authority: Pubkey,
+    pub amount: u64,
+    pub chips: u64,
 }
 
 /// A settled roulette round was closed; its rent went back to the cashier.

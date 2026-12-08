@@ -5,7 +5,9 @@ import { chipsToUsd } from '@solucky/client';
  * denomination has its own colours (the 3D chips, the roulette's rack and the
  * stacks in the cashier all read them here). `body2` makes the body a
  * gradient (the 50,000 wears the brand's red to gold), `insert` colours the
- * edge's inserts and `ink` the value.
+ * edge's inserts and `ink` the value. The 3D chip also reads its pattern:
+ * `spots` inserts round the edge, each a `spot` (a block, three stripes or a
+ * diamond), and `foil` stamps its ring and lettering in metal.
  */
 export interface ChipLook {
   value: number;
@@ -13,23 +15,143 @@ export interface ChipLook {
   body2: string | null;
   insert: string;
   ink: string;
+  spots: number;
+  spot: 'block' | 'stripe' | 'diamond';
+  foil: boolean;
 }
 
 /** Every denomination, largest first. */
 export const DENOMINATIONS: readonly ChipLook[] = [
-  { value: 50_000, body: '#d3302b', body2: '#f2a93b', insert: '#fff6e0', ink: '#ffffff' },
-  { value: 10_000, body: '#d8a425', body2: null, insert: '#5c3c07', ink: '#3b2500' },
-  { value: 1_000, body: '#6b3fc2', body2: null, insert: '#f1e8ff', ink: '#ffffff' },
-  { value: 500, body: '#1e1e25', body2: null, insert: '#d8ab45', ink: '#ecc86c' },
-  { value: 100, body: '#1d8a5a', body2: null, insert: '#effff7', ink: '#ffffff' },
-  { value: 50, body: '#c52f2b', body2: null, insert: '#fff1ef', ink: '#ffffff' },
-  { value: 10, body: '#f2efe7', body2: null, insert: '#2c5ed2', ink: '#1c3a89' },
+  // The 50,000 keeps eight blocks: the glyph (`ChipsGlyph`) draws it.
+  {
+    value: 50_000,
+    body: '#d3302b',
+    body2: '#f2a93b',
+    insert: '#fff6e0',
+    ink: '#ffffff',
+    spots: 8,
+    spot: 'block',
+    foil: true,
+  },
+  {
+    value: 10_000,
+    body: '#d8a425',
+    body2: null,
+    insert: '#5c3c07',
+    ink: '#3b2500',
+    spots: 8,
+    spot: 'diamond',
+    foil: true,
+  },
+  {
+    value: 1_000,
+    body: '#6b3fc2',
+    body2: null,
+    insert: '#f1e8ff',
+    ink: '#ffffff',
+    spots: 12,
+    spot: 'stripe',
+    foil: true,
+  },
+  {
+    value: 500,
+    body: '#1e1e25',
+    body2: null,
+    insert: '#d8ab45',
+    ink: '#ecc86c',
+    spots: 8,
+    spot: 'diamond',
+    foil: false,
+  },
+  {
+    value: 100,
+    body: '#1d8a5a',
+    body2: null,
+    insert: '#effff7',
+    ink: '#ffffff',
+    spots: 8,
+    spot: 'stripe',
+    foil: false,
+  },
+  { value: 50, body: '#c52f2b', body2: null, insert: '#fff1ef', ink: '#ffffff', spots: 6, spot: 'block', foil: false },
+  { value: 10, body: '#f2efe7', body2: null, insert: '#2c5ed2', ink: '#1c3a89', spots: 4, spot: 'block', foil: false },
 ];
 
 export const SMALLEST_CHIP = 10;
 
-export function lookOf(value: number): ChipLook {
-  return DENOMINATIONS.find((d) => d.value === value) ?? DENOMINATIONS[DENOMINATIONS.length - 1]!;
+/**
+ * The cashier's themes, each a room, its chests and a set of chips: Chinese
+ * (cinnabar lacquer, gold and jade), Vegas (the site's own chips, black
+ * lacquer and marquee lights), Pirate (sea-worn wood, iron and doubloon
+ * gold) and Bitcoin (brushed steel and orange). The one picked is kept in
+ * the browser (`CHIP_THEME_KEY`).
+ */
+export const CHIP_THEMES = ['chinese', 'vegas', 'pirate', 'bitcoin'] as const;
+export type ChipTheme = (typeof CHIP_THEMES)[number];
+export const DEFAULT_CHIP_THEME: ChipTheme = 'chinese';
+export const CHIP_THEME_KEY = 'solucky:chips-theme';
+
+type Row = [
+  value: number,
+  body: string,
+  insert: string,
+  ink: string,
+  spots: number,
+  spot: ChipLook['spot'],
+  foil?: boolean,
+  body2?: string,
+];
+const set = (rows: Row[]): ChipLook[] =>
+  rows.map(([value, body, insert, ink, spots, spot, foil = false, body2 = null]) => ({
+    value,
+    body,
+    body2,
+    insert,
+    ink,
+    spots,
+    spot,
+    foil,
+  }));
+
+/** Each theme's chips, largest first like `DENOMINATIONS`, which are Vegas's. */
+export const THEME_CHIPS: Record<ChipTheme, readonly ChipLook[]> = {
+  // Cinnabar to gold, imperial gold, jade, black lacquer, cinnabar, blue and white porcelain, ivory.
+  chinese: set([
+    [50_000, '#b3121c', '#ffe9a8', '#fff6d8', 8, 'diamond', true, '#e9b544'],
+    [10_000, '#d4a12a', '#8c1414', '#5a0b0b', 8, 'block', true],
+    [1_000, '#0f7a5a', '#f3e2b0', '#fff8e6', 12, 'stripe', true],
+    [500, '#151012', '#d9a441', '#f0c868', 8, 'diamond'],
+    [100, '#c3121f', '#f6d27a', '#fff3d6', 8, 'stripe'],
+    [50, '#1f4e9a', '#f4f1e8', '#ffffff', 6, 'block'],
+    [10, '#f1e6cc', '#b3121c', '#7a0d12', 4, 'block'],
+  ]),
+  vegas: DENOMINATIONS,
+  // Blood red to gold, doubloon gold, deep sea, tar and brass, sea green, rust, bone.
+  pirate: set([
+    [50_000, '#6b0f0f', '#f1dfb1', '#fff2d0', 8, 'diamond', true, '#c9952b'],
+    [10_000, '#b8862b', '#4a2c0a', '#3a2205', 8, 'block', true],
+    [1_000, '#123d52', '#e8d8b0', '#f6ead0', 12, 'stripe', true],
+    [500, '#1b1a17', '#b08d57', '#d9b878', 8, 'diamond'],
+    [100, '#2f6b4f', '#e8dcc0', '#f4ecd8', 8, 'stripe'],
+    [50, '#8e2b1d', '#ead7b5', '#f8ecd6', 6, 'block'],
+    [10, '#e6d8b8', '#5b3a1e', '#3d2612', 4, 'block'],
+  ]),
+  // Black to orange, orange, graphite, black, silver, burnt orange, gunmetal.
+  bitcoin: set([
+    [50_000, '#141414', '#ffffff', '#ffffff', 8, 'block', true, '#f7931a'],
+    [10_000, '#f7931a', '#1a1a1a', '#1a1a1a', 8, 'diamond', true],
+    [1_000, '#4d4d4d', '#f7931a', '#ffb54a', 12, 'stripe', true],
+    [500, '#111214', '#f7931a', '#f7931a', 8, 'diamond'],
+    [100, '#e4e6ea', '#f7931a', '#1a1a1a', 8, 'stripe'],
+    [50, '#c2410c', '#fff1e0', '#ffffff', 6, 'block'],
+    [10, '#2a2d34', '#c7cbd3', '#e8eaee', 4, 'block'],
+  ]),
+};
+
+/** A denomination's look: the site's (`DENOMINATIONS`), or a cashier theme's. */
+export function lookOf(value: number, theme?: ChipTheme): ChipLook {
+  const looks = theme ? THEME_CHIPS[theme] : DENOMINATIONS;
+  return looks.find((d) => d.value === value) ?? looks[looks.length - 1]!;
 }
 
 /** What each chest holds, by denomination, largest first (`CHESTS` in the client: index = chest id). */
@@ -78,6 +200,23 @@ export const CHEST_MIX: readonly (readonly (readonly [value: number, count: numb
     [100, 150],
     [50, 60],
     [10, 200],
+  ],
+  [
+    [10_000, 3],
+    [1_000, 14],
+    [500, 8],
+    [100, 10],
+    [50, 10],
+    [10, 50],
+  ],
+  [
+    [50_000, 6],
+    [10_000, 15],
+    [1_000, 33],
+    [500, 20],
+    [100, 50],
+    [50, 20],
+    [10, 100],
   ],
 ];
 

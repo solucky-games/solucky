@@ -6,6 +6,7 @@
  * @see https://github.com/codama-idl/codama
  */
 
+export * from './bank';
 export * from './bet';
 export * from './blackjackTable';
 export * from './cashier';

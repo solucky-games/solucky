@@ -5,9 +5,13 @@
  */
 import { type Account, type Address, generateKeyPairSigner, type KeyPairSigner, lamports } from '@solana/kit';
 import {
+  CHESTS,
   type Config,
   encodeSolPrice,
+  fetchMaybeBank,
+  findBankPda,
   findCashierPda,
+  findPursePda,
   findConfigPda,
   PYTH_RECEIVER,
   SOL_USD_PRICE,
@@ -88,7 +92,8 @@ export async function localOperator(): Promise<KeyPairSigner> {
 /**
  * Gets a local Surfpool ready to play: the program from `target/deploy` (with
  * `operator` as upgrade authority), Pyth's price, a config with a funded
- * treasury, a cashier with SOL to front rent, and the games.
+ * treasury, a cashier with SOL to front rent, the games, and the roulette's
+ * bank with the operator's 1,000,000 chest's chips.
  */
 export async function prepareLocalnet(operator: KeyPairSigner): Promise<Account<Config>> {
   const client = clientFor(operator);
@@ -108,16 +113,34 @@ export async function prepareLocalnet(operator: KeyPairSigner): Promise<Account<
 
   await setSolPrice();
   const [configAddress] = await findConfigPda({ programAddress: PROGRAM_ADDRESS });
-  const existing = await client.solucky.accounts.config.fetchMaybe(configAddress);
-  if (existing.exists) return existing;
+  if (!(await client.solucky.accounts.config.fetchMaybe(configAddress)).exists) await openGames(client, operator);
+  await openBank(client, operator);
+  return client.solucky.accounts.config.fetch(configAddress);
+}
 
+async function openGames(client: SoluckyClient, operator: KeyPairSigner) {
   const treasury = await generateKeyPairSigner();
   await fund(client, treasury.address, SOL);
   await initialize(client, { treasury: treasury.address, maxNumber: MAX_NUMBER, ticketPrice: 100n, feeBps: 500 });
   const [cashier] = await findCashierPda({ programAddress: PROGRAM_ADDRESS });
   await fund(client, cashier, 10n * SOL);
-  log(`opened the eight games: 100-chip tickets, 5% fee, numbers 0 to ${MAX_NUMBER}, treasury ${treasury.address}`);
+  log(
+    `opened the eight games: 100-chip tickets, 5% fee (the roulette's edge 2%), numbers 0 to ${MAX_NUMBER}, treasury ${treasury.address}`,
+  );
   // Locally the operator deals poker too: the app's server signs with the same key.
   await client.solucky.instructions.setDealer({ authority: client.payer, key: operator.address }).sendTransaction();
-  return client.solucky.accounts.config.fetch(configAddress);
+}
+
+/** Funds the roulette's bank, if it has none, with the cash chips of a 1,000,000 chest the operator buys. */
+async function openBank(client: SoluckyClient, operator: KeyPairSigner) {
+  const [bank] = await findBankPda({ programAddress: PROGRAM_ADDRESS });
+  if ((await fetchMaybeBank(client.rpc, bank)).exists) return;
+  const chest = CHESTS[5]!;
+  await fund(client, operator.address, 200n * SOL);
+  await client.solucky.instructions
+    .buyChips({ owner: operator, chest: chest.id, maxLamports: 100n * SOL })
+    .sendTransaction();
+  const [purse] = await findPursePda({ owner: operator.address }, { programAddress: PROGRAM_ADDRESS });
+  await client.solucky.instructions.fundBank({ funder: operator, purse, amount: chest.cash }).sendTransaction();
+  log(`funded the roulette's bank with ${chest.cash.toLocaleString('en-US')} chips`);
 }

@@ -195,11 +195,19 @@ export const SOLUCKY_ERROR__BAD_PRICE = 0x17c7; // 6087
 export const SOLUCKY_ERROR__PRICE_STALE = 0x17c8; // 6088
 /** PriceUncertain: The SOL price is too uncertain right now: try again shortly */
 export const SOLUCKY_ERROR__PRICE_UNCERTAIN = 0x17c9; // 6089
+/** BankLimit: The bank cannot cover these bets right now: bet less */
+export const SOLUCKY_ERROR__BANK_LIMIT = 0x17ca; // 6090
+/** WrongBank: The roulette's bank is missing */
+export const SOLUCKY_ERROR__WRONG_BANK = 0x17cb; // 6091
+/** BankHeld: The bank needs these chips for the bets it holds */
+export const SOLUCKY_ERROR__BANK_HELD = 0x17cc; // 6092
 
 export type SoluckyError =
   | typeof SOLUCKY_ERROR__ALL_TAKEN
   | typeof SOLUCKY_ERROR__ALREADY_SEATED
   | typeof SOLUCKY_ERROR__BAD_PRICE
+  | typeof SOLUCKY_ERROR__BANK_HELD
+  | typeof SOLUCKY_ERROR__BANK_LIMIT
   | typeof SOLUCKY_ERROR__BATCH_SEALED
   | typeof SOLUCKY_ERROR__BET_TOO_LOW
   | typeof SOLUCKY_ERROR__BET_WON
@@ -283,6 +291,7 @@ export type SoluckyError =
   | typeof SOLUCKY_ERROR__TARGET_SLOT_NOT_REACHED
   | typeof SOLUCKY_ERROR__TICKETS_MISMATCH
   | typeof SOLUCKY_ERROR__UNAUTHORIZED
+  | typeof SOLUCKY_ERROR__WRONG_BANK
   | typeof SOLUCKY_ERROR__WRONG_PURSE
   | typeof SOLUCKY_ERROR__WRONG_ROUND
   | typeof SOLUCKY_ERROR__WRONG_SEATS
@@ -294,6 +303,8 @@ if (process.env['NODE_ENV'] !== 'production') {
     [SOLUCKY_ERROR__ALL_TAKEN]: `Every number was already taken`,
     [SOLUCKY_ERROR__ALREADY_SEATED]: `You already sit at this table`,
     [SOLUCKY_ERROR__BAD_PRICE]: `This is not Pyth's SOL/USD price`,
+    [SOLUCKY_ERROR__BANK_HELD]: `The bank needs these chips for the bets it holds`,
+    [SOLUCKY_ERROR__BANK_LIMIT]: `The bank cannot cover these bets right now: bet less`,
     [SOLUCKY_ERROR__BATCH_SEALED]: `The latest guesses are being checked; try again in a few seconds`,
     [SOLUCKY_ERROR__BET_TOO_LOW]: `The bet is below the table's minimum`,
     [SOLUCKY_ERROR__BET_WON]: `This bet won: claim it instead`,
@@ -377,6 +388,7 @@ if (process.env['NODE_ENV'] !== 'production') {
     [SOLUCKY_ERROR__TARGET_SLOT_NOT_REACHED]: `The pinned slot has not been reached yet`,
     [SOLUCKY_ERROR__TICKETS_MISMATCH]: `Give one ticket account for each number, and at least one number`,
     [SOLUCKY_ERROR__UNAUTHORIZED]: `Only the authority can do this`,
+    [SOLUCKY_ERROR__WRONG_BANK]: `The roulette's bank is missing`,
     [SOLUCKY_ERROR__WRONG_PURSE]: `A chip account does not belong to its player`,
     [SOLUCKY_ERROR__WRONG_ROUND]: `Tickets can only be bought for the round on sale`,
     [SOLUCKY_ERROR__WRONG_SEATS]: `The accounts must be the table's seated players, in seat order`,

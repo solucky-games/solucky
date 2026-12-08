@@ -28,13 +28,19 @@ pub const CHIPS_PER_USD: u64 = 100;
 /// The chests the cashier sells: each gives `CHEST_CHIPS[i]` chips for the
 /// dollar price of `CHEST_CASH[i]` chips. That many are chips; the rest, the
 /// discount, are bonus chips, which play the house games and are never sold.
-pub const CHEST_CHIPS: [u64; 7] = [10, 100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000];
-pub const CHEST_CASH: [u64; 7] = [10, 100, 900, 8_000, 70_000, 600_000, 5_000_000];
+/// The 50,000 and 500,000 chests came after the first seven, as 7 and 8, so
+/// the ids already sold keep their chests.
+pub const CHEST_CHIPS: [u64; 9] = [
+    10, 100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000, 50_000, 500_000,
+];
+pub const CHEST_CASH: [u64; 9] = [
+    10, 100, 900, 8_000, 70_000, 600_000, 5_000_000, 37_500, 325_000,
+];
 
-/// The chests on sale when the cashier opens: every one but the last, which
-/// the authority puts on sale now and then.
+/// The chests on sale when the cashier opens: every one but the 10,000,000
+/// (6), which the authority puts on sale now and then.
 #[constant]
-pub const DEFAULT_CHESTS: u8 = 0b0011_1111;
+pub const DEFAULT_CHESTS: u16 = 0b1_1011_1111;
 
 /// What the cashier keeps when it buys chips back: 10%.
 #[constant]
@@ -105,16 +111,28 @@ pub const ROULETTE_MAX_NUMBER: u32 = 99;
 /// Pockets on the roulette's wheel.
 pub const POCKETS: usize = ROULETTE_MAX_NUMBER as usize + 1;
 
-/// Share of a roulette round's bets paid to its winners: 50%. The house fee
-/// comes out of the other half, and what is left joins the weekly pot (the
-/// game's carry).
+/// Share of every roulette bet that feeds the jackpot (the roulette game's
+/// carry): 1%. It comes out of the house's edge, `Game.fee_bps`.
 #[constant]
-pub const ROULETTE_WINNER_SHARE_BPS: u16 = 5_000;
+pub const JACKPOT_BPS: u16 = 100;
 
-/// Share of the weekly pot a weekend round's winners take when the draw
-/// hits it: 90%. The rest stays for the next week.
+/// One roulette spin in this many hits the jackpot; it pays when the spin
+/// has winning bets, and otherwise keeps growing.
 #[constant]
-pub const WEEKLY_SHARE_BPS: u16 = 9_000;
+pub const JACKPOT_ODDS: u64 = 1_440;
+
+/// Share of the jackpot a hit pays its spin's winning bets: 90%. The rest
+/// seeds the next one.
+#[constant]
+pub const JACKPOT_SHARE_BPS: u16 = 9_000;
+
+/// The most the roulette's bank may owe at once (the worst case of rounds
+/// not drawn yet, and the wins not paid yet): 10% of its chips.
+#[constant]
+pub const BANK_RISK_BPS: u16 = 1_000;
+
+#[constant]
+pub const BANK_SEED: &[u8] = b"bank";
 
 /// Most entries in one `place_bets`.
 #[constant]

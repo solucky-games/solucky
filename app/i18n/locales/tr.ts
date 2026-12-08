@@ -5,13 +5,15 @@ const tr: Dict = {
   meta: {
     title: 'S☉Lucky: Solana’da piyango oyunları',
     description:
-      'Her dakika ruleti çevirin, günlük ya da saatlik piyangoda bir sayı seçin veya gizli sayının peşine düşün. Piyangoları kazananlar havuzun %80’ini alır; rulet ise her turun bahislerinin yarısını öder ve haftalık bir havuzu doldurur. Her bilet, bahis, havuz ve çekiliş Solana’da yer alır ve herkes tarafından kontrol edilebilir.',
+      'Her dakika ruleti çevirin, günlük ya da saatlik piyangoda bir sayı seçin veya gizli sayının peşine düşün. Piyangoları kazananlar havuzun %80’ini alır; rulet ise kasanın bankasından sabit oranlarla öder ve bir büyük ikramiyeyi büyütür. Her bilet, bahis, havuz ve çekiliş Solana’da yer alır ve herkes tarafından kontrol edilebilir.',
     ogImageAlt: 'S☉Lucky, Solana’da piyango oyunları',
   },
 
   nav: {
     play: 'Oyna',
     skip: 'İçeriğe geç',
+    collapse: 'Menüyü daralt',
+    expand: 'Menüyü genişlet',
   },
 
   lang: {
@@ -33,6 +35,14 @@ const tr: Dict = {
     theme: 'Tema',
     light: 'Açık',
     dark: 'Koyu',
+    mode: 'Mod',
+    themes: {
+      classic: 'Klasik',
+      neon: 'Neon',
+      jade: 'Yeşim',
+      sakura: 'Sakura',
+      aurora: 'Aurora',
+    },
     sound: 'Ses',
     back: 'Geri',
   },
@@ -108,7 +118,7 @@ const tr: Dict = {
   },
 
   home: {
-    lead: 'Her dakika dönen bir rulet, her gün bir çekiliş, her saat bir çekiliş ve bulunmayı bekleyen gizli bir sayı. Piyangoları kazananlar havuzun %80’ini alır, kalanı bir sonraki tura aktarılır; rulet ise her turun bahislerinin yarısını öder ve haftalık bir havuzu doldurur. Her jeton, her bilet ve her çekiliş Solana’da yer alır; orada herkes kontrol edebilir.',
+    lead: 'Her dakika dönen bir rulet, her gün bir çekiliş, her saat bir çekiliş ve bulunmayı bekleyen gizli bir sayı. Piyangoları kazananlar havuzun %80’ini alır, kalanı bir sonraki tura aktarılır; rulet ise kasanın bankasından sabit oranlarla öder ve bir büyük ikramiyeyi büyütür. Her jeton, her bilet ve her çekiliş Solana’da yer alır; orada herkes kontrol edebilir.',
     playNow: 'Hemen oynayın',
     howItWorks: 'Nasıl çalışır',
 
@@ -124,7 +134,7 @@ const tr: Dict = {
         locked: {
           title: 'Havuz programda kilitli',
           description:
-            'Yatırılan jetonlar turun havuzuna girer ve turun kendi hesabında sayılır. Program bu havuzdan yalnızca kazananlara paylarını (piyangolarda %80, rulette %50) öder, kasa payını alır ve kalanını oyunun bir sonraki turuna ya da rulette haftalık havuza koyar. Kimse bir havuzdan jeton çekemez.',
+            'Yatırılan jetonlar turun havuzuna girer ve turun kendi hesabında sayılır. Program bu havuzdan yalnızca kazananlara paylarını (piyangolarda %80) öder, kasa payını alır ve kalanını oyunun bir sonraki turuna koyar. Rulette kasanın bankası bahisleri kabul eder ve kazanan her bahse kendi oranını öder; her bahsin %1’i de büyük ikramiyeye gider. Kimse bir havuzdan jeton çekemez.',
         },
         draw: {
           title: 'Kimsenin tahmin edemeyeceği bir çekiliş',
@@ -144,7 +154,7 @@ const tr: Dict = {
         limits: {
           title: 'Kasaya kesin sınırlar',
           description:
-            'Program her zaman kazanana bir piyango havuzunun %80’ini ya da kazananlara bir rulet turunun bahislerinin %50’sini öder ve kasa payını %20 ile sınırlar. Fiyat ve pay değişiklikleri yalnızca sonradan açılan turlarda geçerli olur ve bir alıcı, kendisine gösterilen fiyattan asla fazlasını ödemez.',
+            'Program her zaman kazanana bir piyango havuzunun %80’ini öder, kazanan her rulet bahsine kendi oranını öder ve kasa payını %20 ile sınırlar. Fiyat ve pay değişiklikleri yalnızca sonradan açılan turlarda geçerli olur ve bir alıcı, kendisine gösterilen fiyattan asla fazlasını ödemez.',
         },
         guessDraw: {
           title: 'Kimsenin tahmin edemeyeceği bir kontrol',
@@ -171,11 +181,11 @@ const tr: Dict = {
       items: {
         what: {
           q: 'S☉Lucky nedir?',
-          a: 'S☉Lucky, Nexow, Inc. tarafından geliştirilen ve Solana üzerinde çalışan dört piyango oyunudur: rulet, günlük piyango, saatlik piyango ve Sayıyı Tahmin Et. Her bilet, her bahis, her havuz ve her çekiliş açık kaynaklı bir Solana programının hesabıdır; bu yüzden herkes kontrol edebilir. Piyangolarda ve Sayıyı Tahmin Et oyununda kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da oyunun bir sonraki turuna aktarılır. Rulette kazananlar turun bahislerinin %50’sini alır; kasa payı diğer yarıdan düşülür, geriye kalan da ruletin haftalık havuzuna gider.',
+          a: 'S☉Lucky, Nexow, Inc. tarafından geliştirilen ve Solana üzerinde çalışan dört piyango oyunudur: rulet, günlük piyango, saatlik piyango ve Sayıyı Tahmin Et. Her bilet, her bahis, her havuz ve her çekiliş açık kaynaklı bir Solana programının hesabıdır; bu yüzden herkes kontrol edebilir. Piyangolarda ve Sayıyı Tahmin Et oyununda kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da oyunun bir sonraki turuna aktarılır. Rulette kasaya karşı oynarsınız: kasanın bankası kazanan her bahse küçük bir kasa avantajı düşülmüş sabit oranlar öder ve her bahsin bir kısmı bir büyük ikramiyeyi büyütür.',
         },
         roulette: {
           q: 'Rulet nasıl işler?',
-          a: 'Her dakika (UTC) yeni bir tur açılır; çarkta 0 ile 99 arasındaki sayılar sırayla dizilidir ve 99, 0’ın yanındadır. Her sayıya ne kadar bahis koyacağınızı siz seçersiniz; bir bölüme ya da renge yapılan bahis, kapsadığı her sayıya aynı tutarı koyar ve birkaç oyuncu aynı sayıya bahis yapabilir. Dakika bittikten birkaç saniye sonra rastgele bir sayı çekilir ve çark üzerinde ona en yakın, üzerinde bahis bulunan sayı kazanır; eşitlik durumunda çekilen sayıdan önceki sayı kazanır. Kazanan sayıda en yüksek bahis, turun bahislerinin %50’sini alır; eşit en yüksek bahisler bunu paylaşır. Kasa payı diğer yarıdan düşülür, geriye kalan da haftalık havuza gider. Cumartesi ve pazar günleri (UTC) her çekilişin haftalık havuzu vurma şansı, hafta sonundan kalan dakika sayısında birdir; bu yüzden pazar gününün son turu onu her zaman vurur: o turun kazananları ayrıca haftalık havuzun %90’ını alır, %10’u da sonraki haftaya kalır. Tur bittikten bir saat sonra turun hesabı kapatılır.',
+          a: 'Her dakika (UTC) yeni bir tur açılır; çarkta 0 ile 99 arasındaki sayılar sırayla dizilidir ve 99, 0’ın yanındadır. Kasaya karşı oynarsınız: bir sayıya, bir bölüme ya da bir renge dilediğiniz kadar bahis koyun. Dakika bittikten birkaç saniye sonra top rastgele bir sayıda durur ve o sayıyı kapsayan her bahis, bahis tutarının 100 ile çarpılıp bahsin kapsadığı sayı adedine bölünmesiyle bulunan tutarı, %2’lik kasa avantajı düşülmüş olarak kazanır: tek bir sayıdaki bahsin 98 katı. Kazançları kasanın bankası öder ve ödeyemeyeceği bahisleri asla kabul etmez. Her bahsin %1’i büyük ikramiyeyi besler: kazanç ödeyen bir dönüşün onu vurma şansı 1.440’ta birdir; o zaman bu dönüşün kazanan bahisleri, kazançlarıyla orantılı olarak ikramiyenin %90’ını paylaşır. Tur bittikten bir saat sonra turun hesabı kapatılır.',
         },
         guess: {
           q: 'Sayıyı Tahmin Et nasıl işler?',
@@ -192,7 +202,7 @@ const tr: Dict = {
         },
         odds: {
           q: 'Kazanma şansım nasıl hesaplanır?',
-          a: 'Piyangolarda çekilen sayıya en yakın bilet kazanır; bu yüzden şansınız, sayı aralığının sizin sayılarınıza başkalarınınkinden daha yakın olan payıdır: diğer biletlerden uzak bir sayı bu aralığın daha büyük bir kısmını kapsar. Rulette, 99’un 0’ın yanında olduğu çark üzerinde çekilen sayıya en yakın, üzerinde bahis bulunan sayı kazanır ve o sayıda en yüksek bahis kazanır: şansınız, çarkın, bahsinizin en yüksek olduğu sayılara en yakın olan payıdır. Sayıyı Tahmin Et oyununda her kontrol, sayıyı yeni tahminlerin henüz denenmemiş sayılara oranı kadar bir olasılıkla bulur.',
+          a: 'Piyangolarda çekilen sayıya en yakın bilet kazanır; bu yüzden şansınız, sayı aralığının sizin sayılarınıza başkalarınınkinden daha yakın olan payıdır: diğer biletlerden uzak bir sayı bu aralığın daha büyük bir kısmını kapsar. Rulette top, her biri eşit olasılıklı 100 sayıdan birinde durur: n sayıyı kapsayan bir bahis 100’de n kez kazanır ve kasa avantajı düşülerek bahis tutarının 100 bölü n katını öder. Sayıyı Tahmin Et oyununda her kontrol, sayıyı yeni tahminlerin henüz denenmemiş sayılara oranı kadar bir olasılıkla bulur.',
         },
         draw: {
           q: 'Turun çekilişini kimse yapmazsa ne olur?',
@@ -216,10 +226,12 @@ const tr: Dict = {
 
     split: {
       title: 'her havuzdan kazanana gider',
-      rouletteTitle: 'her turun bahislerinden kazananlara gider',
+      rouletteTitle: 'her bahisten ortalamada kazanç olarak geri döner',
       lead: 'Program bunu, tur sonuçlandığında kazanan biletin sahibine jeton olarak yatırır. Kasa payı kalan {rest} içinden düşülür, geriye kalan da oyunun bir sonraki turuna aktarılır.',
       rouletteLead:
-        'Program bunu, tur sonuçlandığında kazanan sayıdaki en yüksek bahse öder; eşit en yüksek bahisler bunu paylaşır. Kasa payı kalan {rest} içinden düşülür, geriye kalan da haftalık havuza gider.',
+        'Her bahis, adil oranını, yani 100’ün kapsadığı sayı adedine bölümünü, {rest} kasa avantajı düşülmüş olarak, tur çekilir çekilmez kasanın bankasından öder. Bunun üstüne her bahsin %1’i büyük ikramiyeyi besler.',
+      back: 'Geri ödenen',
+      edge: 'Kasa avantajı',
       winner: 'Kazanan',
       fee: 'Kasa payı',
       carry: 'Sonraki tur',
@@ -373,7 +385,7 @@ const tr: Dict = {
       kicker: 'Rulet · her dakika bir dönüş',
       title: 'Bir sayı seçin.',
       titleEnd: 'Her dakika kazanın.',
-      lead: 'Her dakika yeni bir tur (UTC), 0 ile 99 arasındaki sayılardan oluşan bir çarkta. Sayılara, bölümlere ya da renklere dilediğiniz kadar bahis koyun: dakika bittikten birkaç saniye sonra rastgele bir sayı çekilir ve çark üzerinde ona en yakın sayıdaki en yüksek bahis, turun bahislerinin %50’sini kazanır. Kalanı, kasa payı düşüldükten sonra, hafta sonundaki bir çekilişin ödediği haftalık havuzu doldurur.',
+      lead: 'Her dakika yeni bir tur (UTC), 0 ile 99 arasındaki sayılardan oluşan bir çarkta. Sayılara, bölümlere ya da renklere kasaya karşı bahis koyun: dakika bittikten birkaç saniye sonra top rastgele bir sayıda durur ve kasanın bankası o sayıyı kapsayan her bahse kendi oranını öder; tek bir sayıdaki bahiste bu, bahsin 98 katına kadar çıkar. Her bahsin %1’i, kazançlı bir dönüşün vurabileceği bir büyük ikramiyeyi büyütür.',
       how: {
         title: 'Dört adım, dakikada bir dönüş',
         description:
@@ -389,26 +401,26 @@ const tr: Dict = {
         number: {
           title: 'Sayılarınızı seçin',
           description:
-            'Bir jeton seçin ve çarkın 0 ile 99 arasındaki sayılarına, bölümlerine ya da renklerine dokunun. Birkaç oyuncu aynı sayıya bahis yapabilir: o sayıdaki en yüksek bahis önde olur.',
+            'Bir jeton seçin ve çarkın 0 ile 99 arasındaki sayılarına, bölümlerine ya da renklerine dokunun. Masa, her bahsin ne ödediğini gösterir.',
           when: 'Dakika bitene kadar',
         },
         pot: {
-          title: 'Haftalık havuz büyür',
+          title: 'Büyük ikramiye büyür',
           description:
-            'Her bahis turun havuzuna girer. Yarısı kazananlarındır; diğer yarısı, kasa payı düşüldükten sonra haftalık havuza gider.',
+            'Kasanın bankası her bahsi kabul eder ve ödeyebileceği tutarı ayırır. Her bahsin %1’i büyük ikramiyeyi besler.',
           when: 'Dakika boyunca',
         },
         win: {
           title: 'Çark durunca kazanın',
           description:
-            'Rastgele bir sayı çekilir ve çark üzerinde ona en yakın sayıdaki en yüksek bahis, turun bahislerinin %50’sini kazanır; eşit en yüksek bahisler bunu paylaşır. Cumartesi ve pazar günleri (UTC) bir çekiliş, haftalık havuzun %90’ını da ödeyebilir.',
+            'Top rastgele bir sayıda durur ve o sayıyı kapsayan her bahse kendi oranı ödenir. Kazanç ödeyen bir dönüşün büyük ikramiyeyi vurma şansı 1.440’ta 1’dir: o dönüşün kazanan bahisleri ikramiyenin %90’ını paylaşır.',
           when: 'Dakika bittikten saniyeler sonra',
         },
       },
       cta: {
         kicker: 'Her dakika döner',
         title: 'Çark birazdan yeniden dönecek',
-        description: 'Bu dakika henüz kimsenin almadığı bir sayı seçin. Bol şans!',
+        description: 'Dakika bitmeden bahislerinizi koyun. Bol şans!',
       },
     },
   },
@@ -528,7 +540,6 @@ const tr: Dict = {
     title: 'SOLPOT',
     carried: 'Önceki turdan aktarılan {carry} dahil',
     split: 'Kazanana %80 · {fee} kasa payı · kalanı bir sonraki tura',
-    splitRoulette: 'Kazananlara %50 · {fee} kasa payı · kalanı haftalık havuza',
     inPlay: 'Oyundaki sayılar',
     empty: 'Henüz bilet yok',
     beFirst: 'Bu turda bir sayı seçen ilk kişi siz olun.',
@@ -542,7 +553,7 @@ const tr: Dict = {
     tag: 'Oyunlar',
     title: 'Oynamanın dört yolu',
     description:
-      'Piyangolarda ve Sayıyı Tahmin Et oyununda 0 ile {max} arası, ruletin çarkında ise 0 ile 99 arası sayılar. Piyangolarda ve Sayıyı Tahmin Et oyununda kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da bir sonraki tura aktarılır. Rulet, kazananlarına her turun bahislerinin yarısını öder ve haftalık bir havuzu doldurur.',
+      'Piyangolarda ve Sayıyı Tahmin Et oyununda 0 ile {max} arası, ruletin çarkında ise 0 ile 99 arası sayılar. Piyangolarda ve Sayıyı Tahmin Et oyununda kazanan, havuzun %80’ini alır; kasa payı kalandan düşülür, geriye kalan da bir sonraki tura aktarılır. Rulet, kasanın bankasından sabit oranlarla öder ve bir büyük ikramiyeyi büyütür.',
     /** On a game's page, over the cards of the three others. */
     others: 'Oynamanın üç yolu daha',
     discover: 'Keşfedin',
@@ -575,7 +586,7 @@ const tr: Dict = {
       name: 'Rulet',
       short: 'Rulet',
       description:
-        'Her dakika 100 sayılık bir çarkta bir çekiliş. Dilediğiniz kadar bahis koyun: çekilen sayıya en yakın sayıdaki en yüksek bahis, turun bahislerinin yarısını kazanır; kalanı da kasa payı düşüldükten sonra hafta sonu ödenen haftalık havuzu doldurur.',
+        'Her dakika 100 sayılık bir çarkta bir dönüş. Kasaya karşı oynayın: tek bir sayı bahsin 98 katını öder ve her bahsin %1’i bir büyük ikramiyeyi büyütür.',
     },
     daily: {
       name: 'Günlük piyango',
@@ -612,27 +623,36 @@ const tr: Dict = {
     perGuess: 'Her tahmin: sonraki kontrolde {n} ihtimalde 1',
   },
 
-  /** The roulette's casino table on its play page: the wheel, the felt, your chips and the weekly pot. */
+  /** The roulette's casino table on its play page: the wheel, the felt, your chips, the jackpot and the house's bank. */
   roulette: {
     placeBets: 'Bahislerinizi yapın',
     noMoreBets: 'Bahisler kapandı',
     spinning: 'Dönüyor…',
-    last: 'Son dönüş',
     landed: 'Top {number} sayısında durdu',
-    closestWins:
-      'En yakın bahis: {number}. En yüksek bahis {prize} alıyor | En yakın bahis: {number}. En yüksek {n} bahsin her biri {prize} alıyor',
-    weeklyWon: 'Haftalık havuzdan gelen {amount} dahil',
+    /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
     paid: 'Jetonlarınıza eklendi.',
     paying: 'Tur sonuçlandırıldığında jetonlarınıza eklenir.',
+    /** Under the wheel after a spin you had no bets on, and on the round's page. */
+    paidOut: 'Kasa, kazanan bahislere {amount} ödedi.',
+    nobody: 'Bu dönüşte hiçbir bahis kazanmadı.',
+    /** Under the wheel, after a spin you had bets on and did not win. */
+    lost: 'Bu sefer olmadı.',
     table: 'Rulet masası, 0 ile {max} arası sayılar',
-    free: '{number}, bahis yok',
-    taken: '{number}, en yüksek bahis {stake}, {who}',
-    mine: '{number}, {stake} ile öndesiniz',
-    tied: '{number}, {stake} ile liderliği paylaşıyorsunuz',
-    outbid: '{number}, {stake} karşısında {mine} ile geridesiniz',
-    selected: '{number}, koyulacak tutar: {stake}',
+    /** A number or an outside bet on the felt, read out: its odds, then what you placed and what it wins you. */
+    number: '{number}, {odds} öder',
+    area: '{label}, {odds} öder',
+    selected: 'koyulacak tutar: {stake}',
+    yourWin: 'kazancınız: {amount}',
+    /** Over the felt: what a single number pays. */
+    straight: 'Bir sayı öder',
     tapHint: 'Bir fiş seçin, sonra masaya dokunun.',
-    hint: 'Bir jeton seçin, ardından sayılara, bir bölüme ya da bir renge dokunun: her dokunuş, jetonu kapsanan her sayıya ekler. Çarkın çevresinde topa en yakın, üzerinde bahis bulunan sayı kazanır. O sayıda en yüksek bahis ödülü alır; eşit en yüksek bahisler ödülü paylaşır.',
+    hint: 'Bir jeton seçin, ardından sayılara, bir bölüme ya da bir renge dokunun: her dokunuş, jetonu kapsanan tüm sayılara bir kez yatırır. Top bunlardan birinde durursa kasa, bahis tutarının 100 ile çarpılıp kapsanan sayı adedine bölünmesiyle bulunan tutarı, {edge} kasa avantajını düşerek öder.',
+    /** The dock: the chips about to be placed, the most they can win, and the fine print. */
+    slip: 'Koyulacak: {amount}',
+    upTo: 'En fazla kazanç',
+    fine: 'Bir bahis, adil oranını {edge} kasa avantajı düşülmüş olarak öder ve bahsin {jackpot} kadarı büyük ikramiyeyi besler. Bonus jetonlar bonus jeton kazandırır.',
+    /** Hovering a bet on the felt: what the chip in hand would win there. */
+    preview: 'Buraya {stake} koyarsanız kazancınız {amount}',
     place: '{price} koyun',
     minimum: 'Minimum bahis: {price}',
     tooMany: 'Çok fazla farklı bahis tutarı var: daha az jeton değeri kullanın',
@@ -640,33 +660,32 @@ const tr: Dict = {
     placed: 'Bahis koyuldu: {amount}.',
     clear: 'Temizle',
     undo: 'Geri al',
-    lost: 'En yakın bahis: {number}, sizin değil. Şansınız {chance} idi.',
-    takes: 'En yakın bahis: {number}. {who} {prize} alıyor',
     repeat: 'Son bahsi tekrarla',
     double: 'İkiye katla',
-    best: 'En iyi yer',
-    bestHint: 'Fişinizi şu anda çarkın en büyük kısmını kazandığı yere koyar; sonraki bahisler bunu değiştirebilir.',
-    preview: '{number}: {chance} şans',
-    territory: 'Her sayı, top orada durursa kazanan bahsin rengini alır: sizinse altın, başka bir oyuncununsa fildişi.',
-    watch: 'Dönüşü izle',
+    neighbours: 'Komşular',
+    neighboursHint:
+      'Komşular: dokunduğun her sayı, çarkta iki yanındaki ikişer komşusuna da birer jeton alır; toplam beş jeton.',
     chips: 'Jeton',
     chip: '{amount} jeton',
     custom: 'Başka tutar (jeton)',
-    leading: 'Önde',
-    sharing: 'Liderliği paylaşıyor',
-    behind: 'Geride',
     noBets: 'Bu dakika henüz bahis yok. İlk siz olun.',
     connect: 'Oynamak için bir cüzdan bağlayın. Bahisleriniz burada görünür.',
     yourNone: 'Bu turdaki bahisleriniz burada sayı sayı görünür.',
+    /** In your bets: what a number wins you if the ball stops on it. */
+    wins: 'Kazanç',
     numbers: '{n} sayı | {n} sayı',
     outside: 'Dış bahisler',
     red: 'Kırmızı',
     black: 'Siyah',
     even: 'Çift',
     odd: 'Tek',
+    /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
     recent: 'Son dönüşler',
+    hot: 'Sıcak',
+    cold: 'Son dönüşte çıkmayan {n} sayı | Son {spins} dönüşte çıkmayan {n} sayı',
+    /** On the roulette's share card (`bun run og`). */
     everyMinute: 'Her dakika',
-    /** The weekly pot: it grows all week, and a weekend draw pays 90% of it. */
+    /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
       tab: 'Dönüşler',
       title: 'Rakamlarla dönüşler',
@@ -678,14 +697,24 @@ const tr: Dict = {
       at: '{round}, {number} sayısı',
       fair: 'Her dönüş ayrı çekilir: öncekiler bir sonrakini değiştirmez.',
     },
-    weekly: {
-      title: 'Haftalık havuz',
-      grows:
-        'Her turun yarısı, kasa payı düşüldükten sonra buraya girer. Cumartesi ya da pazar günü (UTC) yapılan bir çekiliş bunun %90’ını öder.',
-      opens: 'Hafta sonunun başlamasına kalan süre',
-      live: 'Bu tur: fazladan {prize} ödeme şansı 1/{n}',
-      sure: 'Hafta sonunun son turu: kazananları fazladan {prize} alır',
-      split: '%90 o turun kazananlarına · %10 sonraki haftaya kalır',
+    /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    jackpot: {
+      title: 'Büyük ikramiye',
+      rules:
+        'Her bahsin {feed} kadarı onu besler. Kazanç ödeyen bir dönüşün onu vurma şansı 1/{odds}: o dönüşün kazanan bahisleri, kazançlarıyla orantılı olarak ikramiyenin {share} kadarını paylaşır, kalanı ikramiyede kalır.',
+      odds: 'Kazançlı her dönüşte {prize} ödeme şansı 1/{odds}',
+      won: 'Büyük ikramiyeden gelen {amount} dahil',
+      hit: 'Büyük ikramiye! Kazanan bahisler {amount} paylaştı.',
+    },
+    /** The house's bank, which takes the bets and pays the wins. */
+    bank: {
+      title: 'Kasanın bankası',
+      rules:
+        'Kasa, kazanan her bahsi zincir üstünde sayılan bankasından öder. Hiçbir zaman aynı anda jetonlarının onda birinden fazlasını borçlanmaz: bu sınırı aşacak bir bahis reddedilir.',
+      room: 'Karşılayabileceği tutar: {amount}',
+      closed: 'Banka henüz açılmadı',
+      bets: 'Bu dakika: {amount} bahis',
+      short: 'Banka bu bahsi karşılayamaz: daha az bahis koyun',
     },
   },
 
@@ -1433,8 +1462,8 @@ const tr: Dict = {
     randomness: 'Rastgelelik',
     winning: 'Kazanan bilet',
     winningFormula: 'ilk 8 bayt u64 olarak mod {count} = {drawn}; en yakın biletin sayısı {number}',
-    winningFormulaRoulette:
-      'ilk 8 bayt u64 olarak mod {count} = {drawn}; üzerinde bahis bulunan en yakın sayı {number}',
+    winningFormulaRoulette: 'ilk 8 bayt u64 olarak mod {count} = {drawn}; top {number} sayısında durdu',
+    ball: 'Topun durduğu sayı',
     guessFormula:
       'ilk 8 bayt u64 olarak mod {left} (henüz denenmemiş sayılar) = {r}, {batch} değerinin altında (kontroldeki tahminler): #{index} numaralı satın alma sayıyı buldu',
     ok: 'Çekiliş doğrulandı.',
@@ -1656,8 +1685,8 @@ const tr: Dict = {
           'Bir bilet, 0 ile programın yapılandırmasında belirlenen en yüksek sayı arasındaki, rulette ise 0 ile 99 arasındaki tek bir sayıdır. Her sayı, tur başına yalnızca bir bilete ait olabilir.',
         price:
           'Her oyunun kendi bilet fiyatı ve kasa payı vardır. Bunlar, bir tur açıldığında en yüksek sayıyla birlikte kopyalanır ve o tur boyunca sabit kalır. Kasa payı hiçbir zaman havuzun %20’sinden fazla olamaz. Satın alırken, size gösterilen fiyattan asla fazlasını ödemezsiniz.',
-        pot: 'Her biletin fiyatı turun havuzuna girer ve turun Solana’daki kendi hesabında jeton olarak sayılır. Piyangolarda 0 ile en yüksek sayı arasında rastgele bir sayı çekilir ve ona en yakın bilet kazanır; eşitlik durumunda küçük sayı kazanır. Rulette oyuncular 0 ile 99 arasındaki sayılara kendi seçtikleri tutarlarda bahis koyar ve birkaç oyuncu aynı sayıya bahis yapabilir; 0 ile 99 arasında rastgele bir sayı çekilir ve 99’un 0’ın yanında olduğu çark üzerinde ona en yakın, üzerinde bahis bulunan sayı kazanır; eşitlik durumunda çekilen sayıdan önceki sayı kazanır. Kazanan sayıda en yüksek bahis kazanır ve eşit en yüksek bahisler ödülü eşit olarak paylaşır. Sayıyı Tahmin Et oyununda yeni tahminler gruplar hâlinde kontrol edilir: bir grubun sayıyı içerme olasılığı, tahminlerinin henüz denenmemiş sayılara oranıdır; bu, tur açılırken gizlenmiş bir sayı için geçerli olasılığın aynısıdır.',
-        draw: 'Bir piyango turu sona erdiğinde ya da yeni tahminler kontrol beklemeye başlar başlamaz, herkes turu kapatabilir, çekilişini yapabilir ve ödemesini gerçekleştirebilir. Kazanan biletin sahibi havuzun %80’ini alır, kasa kendi payını alır ve kalanı, oyunun çekilecek bir sonraki turu için programda kalır. Rulette kazananlar turun bahislerinin %50’sini alır, kasa kendi payını alır ve kalanı, program tarafından tutulan ruletin haftalık havuzuna gider. Cumartesi ve pazar günleri (UTC) her rulet çekilişi, o turun dakikası dahil hafta sonundan kalan dakika sayısında bir şansla haftalık havuzu vurur; onu vuran bir turun kazananları ayrıca haftalık havuzun %90’ını alır ve %10’u havuzda kalır.',
+        pot: 'Her biletin fiyatı turun havuzuna girer ve turun Solana’daki kendi hesabında jeton olarak sayılır. Piyangolarda 0 ile en yüksek sayı arasında rastgele bir sayı çekilir ve ona en yakın bilet kazanır; eşitlik durumunda küçük sayı kazanır. Rulette oyuncular, operatörün bankasına karşı 0 ile 99 arasındaki sayılara kendi seçtikleri tutarlarda bahis koyar; 0 ile 99 arasında rastgele bir sayı çekilir ve o sayıyı kapsayan her bahis, bahis tutarının 100 ile çarpılıp kapsadığı sayı adedine bölünmesiyle bulunan tutarı, oyunun hesabında belirlenen kasa avantajı düşülmüş ve aşağı yuvarlanmış olarak kazanır. Banka, borçlu olabileceği tutarı jetonlarının onda birinin üzerine çıkaracak hiçbir bahsi kabul etmez. Her bahsin %1’i ruletin büyük ikramiyesine gider. Sayıyı Tahmin Et oyununda yeni tahminler gruplar hâlinde kontrol edilir: bir grubun sayıyı içerme olasılığı, tahminlerinin henüz denenmemiş sayılara oranıdır; bu, tur açılırken gizlenmiş bir sayı için geçerli olasılığın aynısıdır.',
+        draw: 'Bir piyango turu sona erdiğinde ya da yeni tahminler kontrol beklemeye başlar başlamaz, herkes turu kapatabilir, çekilişini yapabilir ve ödemesini gerçekleştirebilir. Kazanan biletin sahibi havuzun %80’ini alır, kasa kendi payını alır ve kalanı, oyunun çekilecek bir sonraki turu için programda kalır. Rulette banka, kazanan her bahse kazancını, bahisteki bonus jeton oranıyla aynı oranda bonus jetonla öder ve kaybeden bahisleri tutar. Kazanç ödeyen bir rulet çekilişi, büyük ikramiyeyi 1.440’ta bir şansla vurur; onu vuran bir çekilişin kazanan bahisleri, kazançlarıyla orantılı olarak büyük ikramiyenin %90’ını paylaşır ve %10’u ikramiyede kalır.',
         rent: 'Oyunların hesapları kapandığında kiraları vezneye geri döner: biletler ve bahisler turları ödendiğinde, bir rulet turu ise bittikten bir saat sonra. Bir piyango turunun hesabı, turun herkese açık kaydı olarak Solana’da kalıcı olarak kalır.',
         queens:
           'Queens turlar hâlinde değil, iki oyuncu arasında oynanır. İkisi de jeton cinsinden aynı giriş ücretini yatırır; bu ücret Solana’da maçın kendi hesabında tutulur. Program, ikinci oyuncu katıldığında kimsenin bilmediği bir blok hash’inden her oyuncuya bir şah, bir ila üç vezir ve bir joker dağıtır, her hamleyi ve iki saati denetler ve ödemeyi yapar: kazanan, kasa payı düşülerek iki giriş ücretini de alır; beraberlikte herkesin giriş ücreti kesintisiz geri verilir. Saati biten oyuncu kaybeder; ancak diğer oyuncunun veziri, kalesi ya da piyonu kalmamışsa sonuç beraberliktir. Kimsenin katılmadığı bir maç, giriş ücretini maçı açan oyuncuya geri verir.',
@@ -1679,7 +1708,7 @@ const tr: Dict = {
           'yeni turları ve sandık satışlarını duraklatmak ve yeniden başlatmak. Duraklatma, yeni turların açılmasını ve sandıkların satılmasını engeller: satışta olan bir tur bitene kadar satmaya devam eder, her turun çekilişi ve ödemesi yine yapılabilir ve jetonlar yine geri satılabilir;',
         other: 'hazineyi, en yüksek sayıyı ve yetkilinin kendisini değiştirmek.',
         cannot:
-          'Programın kodu, yetkilinin ya da başka birinin bir turun havuzundan jeton almasına veya onları kazananları, kasa payı ve oyunun bir sonraki turu ya da haftalık havuzu dışında bir yere aktarmasına, kasa payından fazlasını almasına, bir oyuncunun jetonlarını hareket ettirmesine ya da bir alıcıdan kendisine gösterilen fiyattan fazlasını tahsil etmesine izin vermez.',
+          'Programın kodu, yetkilinin ya da başka birinin bir turun havuzundan jeton almasına veya onları kazananları, kasa payı, kasanın bankası ve oyunun bir sonraki turu ya da büyük ikramiyesi dışında bir yere aktarmasına, kasa payından fazlasını almasına, bir oyuncunun jetonlarını hareket ettirmesine ya da bir alıcıdan kendisine gösterilen fiyattan fazlasını tahsil etmesine izin vermez.',
         upgrade:
           'Program yükseltilebilir: yükseltme yetkisini elinde tutan kişi farklı bir kod dağıtabilir; bu nedenle program değiştirilemez hâle getirilene ya da bir multisig’e devredilene kadar o kişiye güvenmiş olursunuz. Her sürümün kaynak kodu herkese açıktır ve dağıtılmış bir program, README’nin “Verifiable builds” bölümünde açıklandığı şekilde bu kaynakla karşılaştırılarak kontrol edilebilir.',
 
@@ -1845,6 +1874,10 @@ const tr: Dict = {
           holds: 'Açık ya da koyu temanız.',
           when: 'Temayı değiştirdiğinizde.',
         },
+        look: {
+          holds: 'Seçtiğiniz tema: sitenin renkleri.',
+          when: 'Bir tema seçtiğinizde.',
+        },
         wallet: {
           holds: 'Uygulamanın yeniden bağlanabilmesi için en son bağladığınız cüzdanın adı ve adresi.',
           when: 'Bir cüzdan bağladığınızda; bağlantısını kestiğinizde silinir.',
@@ -1899,10 +1932,10 @@ const tr: Dict = {
       },
       odds: {
         title: 'Şansınızı bilin',
-        same: 'Piyangolarda rastgele bir sayıya en yakın bilet kazanır: şansınız, sayı aralığının sizin sayılarınıza başkalarınınkinden daha yakın olan payıdır. Rulette rastgele bir sayıya en yakın sayıdaki en yüksek bahis kazanır: şansınız, çarkın, bahsinizin en yüksek olduğu sayılara en yakın olan payıdır ve başka bir oyuncunun daha yüksek bahsi bir sayıyı sizden alır. Sayıyı Tahmin Et oyununda her kontrol, sayıyı yeni tahminlerin henüz denenmemiş sayılara oranı kadar bir olasılıkla bulur.',
+        same: 'Piyangolarda rastgele bir sayıya en yakın bilet kazanır: şansınız, sayı aralığının sizin sayılarınıza başkalarınınkinden daha yakın olan payıdır. Rulette 100 sayıdan n tanesini kapsayan bir bahis, 100’de n şansla kazanır. Sayıyı Tahmin Et oyununda her kontrol, sayıyı yeni tahminlerin henüz denenmemiş sayılara oranı kadar bir olasılıkla bulur.',
         label:
           'Hiçbir sayı diğerinden daha şanslı değildir: çekilen sayının aralıktaki herhangi bir sayı olma olasılığı eşittir.',
-        fee: 'Kazanan, havuzun %80’ini alır. Program tarafından %20 ile sınırlanan kasa payı kalandan düşülür; geriye kalan da oyunun bir sonraki turuna gider. Rulette kazananlar bir turun bahislerinin %50’sini alır; diğer yarıdan kasa payı düşüldükten sonra kalan da bir hafta sonu turunun kazananlarına ödenen haftalık havuza gider. Yani tüm oyuncular birlikte ele alındığında biletler ve bahisler, onlara harcanan parayı bu pay düşülmüş olarak geri öder: ortalamada bir bilet ya da bir bahis, maliyetinden daha azını geri getirir.',
+        fee: 'Kazanan, havuzun %80’ini alır. Program tarafından %20 ile sınırlanan kasa payı kalandan düşülür; geriye kalan da oyunun bir sonraki turuna gider. Rulette bir bahis, adil oranını kasa avantajı düşülmüş olarak öder ve bahsin %1’i büyük ikramiyeyi besler. Yani tüm oyuncular birlikte ele alındığında biletler ve bahisler, onlara harcanan parayı bu pay ya da avantaj düşülmüş olarak geri öder: ortalamada bir bilet ya da bir bahis, maliyetinden daha azını geri getirir.',
         nothing: 'Sitedeki hiçbir şey bu şansı değiştirmez.',
       },
       final: {
@@ -1949,6 +1982,13 @@ const tr: Dict = {
     title: 'Vezne',
     description: 'SOL ile jeton alın ya da jetonlarınızı geri satın.',
     close: 'Vezneyi kapat',
+    theme: 'Veznenin tarzı',
+    themes: {
+      chinese: 'Çin',
+      vegas: 'Vegas',
+      pirate: 'Korsan',
+      bitcoin: 'Bitcoin',
+    },
     yours: 'Jetonlarınız',
     chips: 'Jeton',
     bonus: 'Bonus',

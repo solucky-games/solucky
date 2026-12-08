@@ -109,11 +109,13 @@ test('a player buys a guess and checks it', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-// The home is the roulette's casino table. One player stacks a chip on the
-// felt and places it from their chips; another player at the table sees
-// the chip land on their own felt, live. Early in a minute by the cluster's
-// clock, so bets stay open throughout, without moving the other tests' day.
-test('the home is the roulette: a bet one wallet places lands on every table', async ({ browser }) => {
+// The home is the roulette's casino table, against the house. One player
+// stacks a chip on a number and places it from their chips: the number then
+// shows what it wins them, 98 times the stake; another player at the table
+// hears of the bet, live. The felt under the 3D table is the keyboard's: it
+// shows once focused. Early in a minute by the cluster's clock, so bets stay
+// open throughout, without moving the other tests' day.
+test('the home is the roulette: a bet one wallet places against the house reaches every table', async ({ browser }) => {
   const player = createTestWallet();
   await airdrop(player.address, 2_000_000_000);
   await giveChips(player.address, 100_000n);
@@ -122,7 +124,7 @@ test('the home is the roulette: a bet one wallet places lands on every table', a
   const watcher = await (await browser.newContext()).newPage();
   const watcherErrors = watchForPageErrors(watcher);
   await watcher.goto('/');
-  await expect(felt(watcher)).toBeVisible();
+  await expect(felt(watcher)).toBeAttached();
 
   const page = await (await browser.newContext()).newPage();
   const errors = watchForPageErrors(page);
@@ -134,15 +136,16 @@ test('the home is the roulette: a bet one wallet places lands on every table', a
   if (left < 25_000) await page.waitForTimeout(left + 1_500);
   const number = 10 + Math.floor(Math.random() * 80);
   await felt(page)
-    .getByRole('button', { name: `${number}, no bets` })
-    .click();
-  await expect(felt(page).getByRole('button', { name: `${number}, 10 chips to place` })).toBeVisible();
+    .getByRole('button', { name: `${number}, pays ×98`, exact: true })
+    .press('Enter');
+  await expect(
+    felt(page).getByRole('button', { name: `${number}, pays ×98, 10 chips to place`, exact: true }),
+  ).toBeAttached();
   await page.getByRole('button', { name: 'Place 10 chips' }).click();
 
-  await expect(felt(page).getByRole('button', { name: `${number}, you lead with 10 chips` })).toBeVisible();
   await expect(
-    felt(watcher).getByRole('button', { name: new RegExp(`^${number}, top stake 10 chips by `) }),
-  ).toBeVisible();
+    felt(page).getByRole('button', { name: `${number}, pays ×98, wins you 980 chips`, exact: true }),
+  ).toBeAttached();
   // The whole site hears of it, read from the bet's transaction.
   await expect(watcher.getByText(`locked in ${number}`).first()).toBeVisible();
   expect(errors).toEqual([]);
@@ -170,12 +173,12 @@ test('a player buys a number in the hourly lottery', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-// The header lists the games: the roulette, the table games, and the Lottery,
+// The dock lists the games: the roulette, the table games, and the Lottery,
 // which groups the number games under a row of subtabs over their pages.
-test('the header groups the lotteries under subtabs', async ({ page }) => {
+test('the dock groups the lotteries under subtabs', async ({ page }) => {
   const errors = watchForPageErrors(page);
   await page.goto('/daily');
-  const games = page.getByRole('banner').getByRole('navigation', { name: 'Games' });
+  const games = page.getByRole('navigation', { name: 'Games', exact: true });
   await expect(games.getByRole('link')).toHaveText([/Roulette/, /Poker/, /Blackjack/, /Baccarat/, /Queens/, /Lottery/]);
   await expect(games.getByRole('link', { name: /Lottery/ })).toHaveAttribute('aria-current', 'page');
 
