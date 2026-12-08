@@ -627,6 +627,7 @@ const tr: Dict = {
   roulette: {
     placeBets: 'Bahislerinizi yapın',
     noMoreBets: 'Bahisler kapandı',
+    lastBets: 'Son bahisler',
     spinning: 'Dönüyor…',
     landed: 'Top {number} sayısında durdu',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
@@ -677,6 +678,7 @@ const tr: Dict = {
     outside: 'Dış bahisler',
     red: 'Kırmızı',
     black: 'Siyah',
+    green: 'Yeşil',
     even: 'Çift',
     odd: 'Tek',
     /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
@@ -687,7 +689,6 @@ const tr: Dict = {
     everyMinute: 'Her dakika',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
-      tab: 'Dönüşler',
       title: 'Rakamlarla dönüşler',
       from: 'Son dönüşe göre | Son {n} dönüşe göre',
       empty: 'Top birkaç kez durduktan sonra rakamlar burada görünür.',
@@ -698,6 +699,13 @@ const tr: Dict = {
       fair: 'Her dönüş ayrı çekilir: öncekiler bir sonrakini değiştirmez.',
     },
     /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    room: {
+      title: 'Salon',
+      classic: 'Klasik',
+      vegas: 'Las Vegas',
+      macau: 'Makao',
+      velvet: 'Velvet Club',
+    },
     jackpot: {
       title: 'Büyük ikramiye',
       rules:
@@ -715,6 +723,9 @@ const tr: Dict = {
       closed: 'Banka henüz açılmadı',
       bets: 'Bu dakika: {amount} bahis',
       short: 'Banka bu bahsi karşılayamaz: daha az bahis koyun',
+      upTo: 'Banka bu bahiste en fazla {amount} karşılar',
+      none: 'Banka bu dakika bu bahiste daha fazlasını karşılayamaz',
+      straight: 'Tek sayı için fazla: banka orada karşılayamaz',
     },
   },
 

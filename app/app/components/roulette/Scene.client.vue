@@ -3,6 +3,7 @@ import { oddsOf, type Tap } from '@solucky/client';
 import {
   AdditiveBlending,
   Box3,
+  CatmullRomCurve3,
   BoxGeometry,
   BufferGeometry,
   CanvasTexture,
@@ -42,6 +43,7 @@ import {
   SRGBColorSpace,
   type Texture,
   TorusGeometry,
+  TubeGeometry,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -50,6 +52,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 import type { ChipLook } from '~/utils/chips';
+import type { Room } from '~/utils/rooms';
 import type { OutsideBet } from '~/utils/roulette';
 
 /**
@@ -66,11 +69,15 @@ import type { OutsideBet } from '~/utils/roulette';
  * The camera frames the table in the band the page's overlays leave free
  * (`inset`), favouring the layout on a tall screen. While the ball runs and
  * lands it moves in on the wheel; a few seconds after the ball comes to rest
- * (`landed`) it goes back, and the dolly drops on the number. A mouse tilts it
- * a little. On the first load it flies in from high over the table. A win
+ * (`landed`) it goes back, and the dolly drops on the number. It holds
+ * still under the mouse, so a bet never slides from under it. On the first load it flies in from high over the table. A win
  * (`celebrate`) rains chips on the felt round its number. The ball's drop and
  * hops (`ball`) and each chip landing on a stack (`chip`) are emitted, for the
- * page's sounds. The dish over the turret (the default slot) follows the
+ * page's sounds. The bets placed stand on the felt too: yours as your chips
+ * under the ones about to be placed, the other players' as smaller, darker
+ * stacks at a corner of their bets. The room (`room`, utils/rooms.ts) dresses
+ * the table and what is round it: its colours (main.css's `[data-room]`), its
+ * floor, its lights and its props. The dish over the turret (the default slot) follows the
  * wheel on screen. Under reduced motion nothing moves: the camera holds the table, the
  * wheel stands still and the ball is simply in its pocket. It draws only
  * while on screen. The canvas is hidden from screen readers: the HTML felt
@@ -92,6 +99,12 @@ const props = defineProps<{
   mine: readonly bigint[];
   /** Your chips about to be placed, where you put them. */
   taps: readonly Tap[];
+  /** Your bets already placed on the round on the felt, as chips. */
+  placed: readonly Tap[];
+  /** The other players' bets on it, as chips. */
+  others: readonly Tap[];
+  /** The room the table stands in. */
+  room: Room;
   /** Bets are taken. */
   open: boolean;
   /** Where the ball rests after the last spin: the dolly stands there. */
@@ -269,13 +282,11 @@ const MARGIN = 0.04;
 const WIDE = 1.15;
 /**
  * The camera's moves: how long the close-up holds once the ball rests, how
- * fast it eases (per second), its slow sway round the wheel and the mouse's
- * tilt, in degrees.
+ * fast it eases (per second) and its slow sway round the wheel, in degrees.
  */
 const HOLD_MS = 3_000;
 const EASE = 1.6;
 const ORBIT = 8;
-const PARALLAX = 2.5;
 /** The first load's flight: from this high and this far round, this much further off than the table's frame, over this long. */
 const INTRO_ELEV = 82;
 const INTRO_TURN = 30;
@@ -330,6 +341,163 @@ const FONT = `600 32px ${MONO}`;
 const BOLD = `800 32px ${MONO}`;
 const UP = new Vector3(0, 1, 0);
 
+/**
+ * Each room's lights and what stands round its table: the lamp over it and
+ * the light from behind, a trim along the rail (brass, or a neon tube), red
+ * lanterns hanging round it, and pools of light (their colours) sweeping
+ * the floor. The carpet is `paintCarpet`'s, a tile `CARPET` units wide.
+ */
+const ROOM_LOOK: Record<
+  Room,
+  { lamp: number; back: number; trim: 'brass' | 'neon' | null; lanterns: boolean; pools: number[] }
+> = {
+  classic: { lamp: 0xfff1de, back: 0xdfe8ff, trim: null, lanterns: false, pools: [] },
+  vegas: { lamp: 0xffedd0, back: 0xe2ccff, trim: 'brass', lanterns: false, pools: [0xffcf73, 0xff6fb0, 0x6fd8ff] },
+  macau: { lamp: 0xffdcb4, back: 0xffb08a, trim: 'brass', lanterns: true, pools: [0xff9a3d, 0xffc861] },
+  velvet: { lamp: 0xffd6ee, back: 0x9fd6ff, trim: 'neon', lanterns: false, pools: [0xff3fa4, 0x7a4dff, 0x2fd4ff] },
+};
+const CARPET = 1.2;
+/**
+ * Where the lanterns hang, in halves of the table across and along from its
+ * middle (behind it and down its sides, never between it and the camera),
+ * past its rail; and a lantern's outline, as the lathe turns it.
+ */
+const LANTERN_SPOTS = [
+  [-1, 0],
+  [-1, -0.7],
+  [-0.5, -1],
+  [0, -1],
+  [0.5, -1],
+  [1, -0.7],
+  [1, 0],
+];
+const LANTERN_OUT = 0.7;
+const LANTERN = [
+  [0, -0.12],
+  [0.06, -0.115],
+  [0.1, -0.08],
+  [0.115, 0],
+  [0.1, 0.08],
+  [0.06, 0.115],
+  [0, 0.12],
+];
+
+/**
+ * A room's carpet, one seamless tile of it (what crosses an edge is drawn at
+ * both): Las Vegas's medallions and stars on plum, Macau's gold coins and
+ * clouds on red, the Velvet Club's dark dance floor with a few tiles lit.
+ */
+function paintCarpet(g: CanvasRenderingContext2D, room: Room) {
+  const s = g.canvas.width;
+  const h = s / 2;
+  const corners = [
+    [0, 0],
+    [s, 0],
+    [0, s],
+    [s, s],
+  ];
+  const edges = [
+    [h, 0],
+    [h, s],
+    [0, h],
+    [s, h],
+  ];
+  const ring = (x: number, y: number, r: number, colour: string, width: number) => {
+    g.strokeStyle = colour;
+    g.lineWidth = width;
+    g.beginPath();
+    g.arc(x, y, r, 0, 2 * Math.PI);
+    g.stroke();
+  };
+  const star = (x: number, y: number, r: number, points: number, colour: string) => {
+    g.fillStyle = colour;
+    g.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const a = (i * Math.PI) / points;
+      const d = i % 2 ? r * 0.42 : r;
+      g.lineTo(x + d * Math.sin(a), y - d * Math.cos(a));
+    }
+    g.fill();
+  };
+  if (room === 'vegas') {
+    g.fillStyle = '#26092f';
+    g.fillRect(0, 0, s, s);
+    g.globalAlpha = 0.5;
+    for (let i = -1; i <= 1; i++) {
+      g.strokeStyle = '#3d1a52';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(i * s, 0);
+      g.lineTo(i * s + s, s);
+      g.moveTo(i * s + s, 0);
+      g.lineTo(i * s, s);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    for (const [x, y] of [[h, h], ...corners] as const) {
+      ring(x, y, s * 0.2, '#b98a2e', 6);
+      ring(x, y, s * 0.14, '#1d6a73', 5);
+      star(x, y, s * 0.11, 8, '#d4a640');
+    }
+    for (const [x, y] of edges) star(x!, y!, s * 0.05, 4, '#a3245f');
+  } else if (room === 'macau') {
+    g.fillStyle = '#3a060a';
+    g.fillRect(0, 0, s, s);
+    g.globalAlpha = 0.35;
+    g.strokeStyle = '#a5742a';
+    g.lineWidth = 2;
+    for (let k = 0; k <= 8; k++) {
+      g.beginPath();
+      g.moveTo((k * s) / 8, 0);
+      g.lineTo((k * s) / 8, s);
+      g.moveTo(0, (k * s) / 8);
+      g.lineTo(s, (k * s) / 8);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    for (const [x, y] of [[h, h], ...corners] as const) {
+      g.fillStyle = '#b8892f';
+      g.beginPath();
+      g.arc(x, y, s * 0.16, 0, 2 * Math.PI);
+      g.fill();
+      ring(x, y, s * 0.13, '#7a5418', 3);
+      g.fillStyle = '#3a060a';
+      g.fillRect(x - s * 0.045, y - s * 0.045, s * 0.09, s * 0.09);
+    }
+    // Clouds: three curls on each edge's middle.
+    g.strokeStyle = '#b8892f';
+    g.lineWidth = 4;
+    for (const [x, y] of edges)
+      for (const dx of [-1, 0, 1]) {
+        g.beginPath();
+        g.arc(x! + dx * s * 0.06, y! - (dx ? 0 : s * 0.02), s * 0.04, Math.PI, 2 * Math.PI);
+        g.stroke();
+      }
+  } else if (room === 'velvet') {
+    g.fillStyle = '#0a0610';
+    g.fillRect(0, 0, s, s);
+    const tile = s / 4;
+    const lit: Record<string, string> = { '0,1': '#3a0f33', '2,0': '#0d2a3a', '3,2': '#2a1247', '1,3': '#3a0f33' };
+    for (let x = 0; x < 4; x++)
+      for (let y = 0; y < 4; y++) {
+        const colour = lit[`${x},${y}`];
+        if (!colour) continue;
+        g.fillStyle = colour;
+        g.fillRect(x * tile, y * tile, tile, tile);
+      }
+    g.strokeStyle = '#2a1440';
+    g.lineWidth = 2;
+    for (let k = 0; k <= 4; k++) {
+      g.beginPath();
+      g.moveTo(k * tile, 0);
+      g.lineTo(k * tile, s);
+      g.moveTo(0, k * tile);
+      g.lineTo(s, k * tile);
+      g.stroke();
+    }
+  }
+}
+
 /** A bet on the layout: a number's cell (`n`) or an outside bet's box (`bet`), its place from the layout's far left corner, in units. */
 interface Spot {
   numbers: number[];
@@ -350,13 +518,15 @@ interface Shot {
 }
 
 /**
- * A chip on the layout: its stack (`key`), its place, when it falls (`born`),
- * whether it has landed (`hit`) and when it is taken back (`gone`, 0 while it stays).
+ * A chip on the layout: its stack (`key`), whether it is another player's,
+ * its place, when it falls (`born`), whether it has landed (`hit`) and when
+ * it is taken back (`gone`, 0 while it stays).
  */
 interface Chip {
   mesh: Mesh;
   key: string;
   stake: bigint;
+  other: boolean;
   x: number;
   z: number;
   y: number;
@@ -385,8 +555,11 @@ const lathe = (points: number[][], segments: number, phiStart = 0, phiLength = 2
     phiStart,
     phiLength,
   );
+/** A colour of the table's room: its element's, so the room's `[data-room]` colours apply. */
 const css = (variable: string) =>
-  getComputedStyle(document.documentElement).getPropertyValue(variable).trim() || '#888';
+  getComputedStyle(root.value ?? document.documentElement)
+    .getPropertyValue(variable)
+    .trim() || '#888';
 /** A theme colour (a CSS variable, in oklch) as the renderer wants it: painted on a canvas and read back. */
 function themeColor(variable: string): Color {
   const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
@@ -715,13 +888,14 @@ onMounted(async () => {
   scene.background = dark;
   // A warm lamp over the table casting the shadows, and a cool light from behind on the rims.
   const LAMP = new Vector3(-1.6, 4, 1.8).normalize();
-  const lamp = new DirectionalLight(0xfff1de, 2.2);
+  const look = ROOM_LOOK[props.room];
+  const lamp = new DirectionalLight(look.lamp, 2.2);
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(1024, 1024);
   lamp.shadow.radius = 3;
   lamp.shadow.bias = -0.0004;
   lamp.shadow.normalBias = 0.004;
-  const back = new DirectionalLight(0xdfe8ff, 1);
+  const back = new DirectionalLight(look.back, 1);
   back.position.set(1.5, 1.6, -3);
   scene.add(lamp, lamp.target, back);
 
@@ -836,6 +1010,27 @@ onMounted(async () => {
     `#${dark.getHexString(SRGBColorSpace)}`,
   );
   const haloMap = blob('rgba(255,255,255,0.9)', 'rgba(255,255,255,0)');
+  /** The room's carpet, tiled over the floor (the classic room's floor is bare), and the dark it fades into. */
+  const carpetMap = (() => {
+    if (props.room === 'classic') return null;
+    const { c, g } = canvas(256, 256);
+    paintCarpet(g, props.room);
+    const map = texture(c);
+    map.wrapS = map.wrapT = RepeatWrapping;
+    map.repeat.set(60 / CARPET, 60 / CARPET);
+    return map;
+  })();
+  const fadeMap = (() => {
+    const { c, g } = canvas(256, 256);
+    const room = `#${dark.getHexString(SRGBColorSpace)}`;
+    const fill = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    fill.addColorStop(0, `${room}00`);
+    fill.addColorStop(0.12, `${room}00`);
+    fill.addColorStop(0.3, `${room}ff`);
+    g.fillStyle = fill;
+    g.fillRect(0, 0, 256, 256);
+    return texture(c);
+  })();
 
   // The layout's bets, from its far left corner: the numbers ten to a row, then the outside bets' rows.
   const W = COLS * CELL + LINE;
@@ -1031,7 +1226,26 @@ onMounted(async () => {
       clearcoat: 0.4,
       clearcoatRoughness: 0.35,
     }),
-    floor: new MeshBasicMaterial({ map: floorMap }),
+    floor: new MeshBasicMaterial({ map: carpetMap ?? floorMap, color: carpetMap ? 0x707070 : 0xffffff }),
+    fade: new MeshBasicMaterial({ map: fadeMap, transparent: true, depthWrite: false }),
+    neon: new MeshBasicMaterial({ color: look.pools[0] ?? 0xffffff }),
+    neonHalo: new MeshBasicMaterial({ color: look.pools[0] ?? 0xffffff, opacity: 0.22, ...additive }),
+    neonGlow: new MeshBasicMaterial({ map: haloMap, color: look.pools[0] ?? 0xffffff, opacity: 0.5, ...additive }),
+    lantern: new MeshStandardMaterial({
+      color: themeColor('--casino-red'),
+      emissive: themeColor('--casino-red'),
+      emissiveIntensity: 0.9,
+      roughness: 0.6,
+    }),
+    lanternGlow: new SpriteMaterial({
+      map: haloMap,
+      color: 0xff7a3d,
+      opacity: 0.55,
+      transparent: true,
+      blending: AdditiveBlending,
+      depthWrite: false,
+    }),
+
     print: new MeshStandardMaterial({
       map: printMap,
       roughness: 0.85,
@@ -1179,20 +1393,60 @@ onMounted(async () => {
   const floor = mesh(new PlaneGeometry(60, 60).rotateX(-Math.PI / 2), materials.floor, scene);
   floor.position.y = FLOOR;
 
-  // Your chips about to be placed, one per tap, stacked on their bets.
+  // The room round the table, laid out by `arrange`: its carpet fading into
+  // the dark, the rail's trim, the lanterns, the lights far off, the pools of light.
+  const fade = mesh(new PlaneGeometry(40, 40).rotateX(-Math.PI / 2), materials.fade, scene);
+  fade.position.y = FLOOR + 0.002;
+  fade.visible = !!carpetMap;
+  const trim = mesh(new BufferGeometry(), look.trim === 'neon' ? materials.neon : materials.brass, scene, true);
+  trim.visible = !!look.trim;
+  /** The neon's glow: round the rail's tube, and on the floor under the table. */
+  const neonGlow = mesh(new BufferGeometry(), materials.neonHalo, scene);
+  const underGlow = mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), materials.neonGlow, scene);
+  neonGlow.visible = underGlow.visible = look.trim === 'neon';
+  neonGlow.renderOrder = underGlow.renderOrder = 1;
+  const lanterns = (look.lanterns ? LANTERN_SPOTS : []).map((_, i) => {
+    const group = new Group();
+    const body = mesh(lathe(LANTERN, 24), materials.lantern, group);
+    body.scale.set(1, 0.85, 1);
+    for (const y of [-0.11, 0.11])
+      mesh(new CylinderGeometry(0.05, 0.05, 0.025, 20), materials.brass, group).position.y = y;
+    mesh(new CylinderGeometry(0.004, 0.012, 0.14, 8), materials.brass, group).position.y = -0.19;
+    mesh(new CylinderGeometry(0.003, 0.003, 2.4, 4), materials.brass, group).position.y = 1.32;
+    const glow = new Sprite(materials.lanternGlow);
+    glow.scale.setScalar(0.75);
+    group.add(glow);
+    group.userData.phase = i * 1.7;
+    scene.add(group);
+    return group;
+  });
+  const poolMaterials = look.pools.map(
+    (colour) => new MeshBasicMaterial({ map: haloMap, color: colour, opacity: 0.35, ...additive }),
+  );
+  const pools = poolMaterials.map((material) => {
+    const pool = mesh(new PlaneGeometry(3.2, 3.2).rotateX(-Math.PI / 2), material, scene);
+    pool.position.y = FLOOR + 0.004;
+    pool.renderOrder = 1;
+    return pool;
+  });
+  /** Where the room's props stand round: the table's middle, and its half sizes. */
+  const roomAt = { x: 0, z: 0, w: 1, d: 1 };
+
+  // The chips on the bets: the other players', then yours placed, then yours about to be placed, one per tap.
   const chipGeometry = new CylinderGeometry(CHIP_R, CHIP_R, CHIP_H, 40);
   const chipLooks = new Map<string, { edge: MeshPhysicalMaterial; face: MeshPhysicalMaterial; paint: () => void }>();
-  function chipMaterials(stake: bigint): Material[] {
+  /** A chip's materials; another player's are darker, so yours stand out on a shared stack. */
+  function chipMaterials(stake: bigint, other = false): Material[] {
     const look = lookOf(Number(stake));
     const label = chipLabel(stake);
-    const key = `${look.value}:${label}`;
+    const key = `${look.value}:${label}:${other}`;
     let found = chipLooks.get(key);
     if (!found) {
       const face = canvas(128, 128);
       const edge = canvas(256, 16);
       paintChipFace(face.g, look, label);
       paintChipEdge(edge.g, look);
-      const coat = { roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.25 };
+      const coat = { roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.25, color: other ? 0x6c6c74 : 0xffffff };
       const faceMap = texture(face.c);
       found = {
         edge: new MeshPhysicalMaterial({ map: texture(edge.c), ...coat }),
@@ -1216,12 +1470,16 @@ onMounted(async () => {
       leaving.push(chip);
     }
   }
-  /** The stacks as the taps are: the chips both have stay, the others are taken back, the new ones drop on. */
+  /** The stacks as the bets and taps are: the chips both have stay, the others are taken back, the new ones drop on. */
   function syncChips() {
-    const wanted = new Map<string, bigint[]>();
-    for (const tap of props.taps) {
+    const wanted = new Map<string, { stake: bigint; other: boolean }[]>();
+    const others = props.others.map((tap) => ({ tap, other: true }));
+    for (const { tap, other } of [
+      ...others,
+      ...[...props.placed, ...props.taps].map((tap) => ({ tap, other: false })),
+    ]) {
       const key = tap.numbers.join(',');
-      if (spotOf.has(key)) wanted.set(key, [...(wanted.get(key) ?? []), tap.stake]);
+      if (spotOf.has(key)) wanted.set(key, [...(wanted.get(key) ?? []), { stake: tap.stake, other }]);
     }
     const now = performance.now();
     let dropped = 0;
@@ -1229,13 +1487,19 @@ onMounted(async () => {
       const have = stacks.get(key) ?? [];
       const want = wanted.get(key) ?? [];
       let same = 0;
-      while (same < have.length && same < want.length && have[same]!.stake === want[same]) same++;
+      while (
+        same < have.length &&
+        same < want.length &&
+        have[same]!.stake === want[same]!.stake &&
+        have[same]!.other === want[same]!.other
+      )
+        same++;
       for (const chip of have.slice(same)) retire(chip);
       const kept = have.slice(0, same);
       const spot = spotOf.get(key)!;
       const [x, z] = local(spot.x + spot.w / 2, spot.z + spot.d / 2);
-      for (const stake of want.slice(same)) {
-        const chipMesh = new Mesh(chipGeometry, chipMaterials(stake));
+      for (const { stake, other } of want.slice(same)) {
+        const chipMesh = new Mesh(chipGeometry, chipMaterials(stake, other));
         chipMesh.castShadow = chipMesh.receiveShadow = true;
         chipMesh.rotation.y = Math.random() * 2 * Math.PI;
         chipMesh.visible = false;
@@ -1245,6 +1509,7 @@ onMounted(async () => {
           mesh: chipMesh,
           key,
           stake,
+          other,
           x: x + jitter(),
           z: z + jitter(),
           y: FALL,
@@ -1394,6 +1659,34 @@ onMounted(async () => {
       .translate(0, RAIL_TOP - RAIL_DEPTH - BEVEL, 0);
     const centre = tableBox.getCenter(new Vector3());
     floor.position.set(centre.x, FLOOR, centre.z);
+    fade.position.set(centre.x, fade.position.y, centre.z);
+    roomAt.x = centre.x;
+    roomAt.z = centre.z;
+    roomAt.w = (x1 - x0) / 2 + RAIL;
+    roomAt.d = (y1 - y0) / 2 + RAIL;
+    // The trim runs along the middle of the rail's top; the neon's glow, a band of light on either side of it.
+    if (look.trim) {
+      const m = BEVEL + (RAIL - BEVEL) / 2;
+      const outline = roundRect(new Path(), x0 - m, y0 - m, x1 + m, y1 + m, CORNER + m)
+        .getSpacedPoints(240)
+        .map((p) => new Vector3(p.x, RAIL_TOP + 0.004, -p.y));
+      const curve = new CatmullRomCurve3(outline, true);
+      trim.geometry.dispose();
+      trim.geometry = new TubeGeometry(curve, 480, look.trim === 'neon' ? 0.014 : 0.01, 8, true);
+      neonGlow.geometry.dispose();
+      neonGlow.geometry = new TubeGeometry(curve, 240, 0.06, 6, true);
+      underGlow.position.set(centre.x, FLOOR + 0.003, centre.z);
+      underGlow.scale.set(2 * roomAt.w + 1.6, 1, 2 * roomAt.d + 1.6);
+    }
+    // The lanterns hang behind the table and down its sides, never between it and the camera.
+    lanterns.forEach((lantern, i) => {
+      const [u, v] = LANTERN_SPOTS[i]!;
+      lantern.position.set(
+        centre.x + u! * (roomAt.w + LANTERN_OUT),
+        0.75 + 0.15 * Math.sin(i * 2.1),
+        centre.z + v! * (roomAt.d + LANTERN_OUT),
+      );
+    });
     // The lamp's shadows cover the table's contents, as tight as they fit in its view.
     lamp.position.copy(centre).addScaledVector(LAMP, 8);
     lamp.target.position.copy(centre);
@@ -1498,8 +1791,6 @@ onMounted(async () => {
   const shot: Shot = { target: new Vector3(), distance: 1, elev: 0, az: 0 };
   /** How far the camera is from the table's frame (0) to the close-up (1); unset until the first frame. */
   let closeness = -1;
-  /** The mouse over the canvas, -1 to 1 across and up, and the tilt easing after it. */
-  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
   const projected = new Vector3();
   const edge = new Vector3();
   let dishStyle = '';
@@ -1541,12 +1832,7 @@ onMounted(async () => {
         shot.az = from.az + INTRO_TURN * DEG + (shot.az - from.az - INTRO_TURN * DEG) * k;
       }
     }
-    if (!reduce) {
-      pointer.tx += (pointer.x - pointer.tx) * Math.min(1, dt * 3);
-      pointer.ty += (pointer.y - pointer.ty) * Math.min(1, dt * 3);
-    }
-    const sway = s * ORBIT * Math.sin(now / 5000);
-    aim(camera, shot, -pointer.ty * PARALLAX * DEG * (1 - s), (pointer.tx * PARALLAX * (1 - s) + sway) * DEG);
+    aim(camera, shot, 0, s * ORBIT * Math.sin(now / 5000) * DEG);
     camera.updateMatrixWorld();
 
     // The chips: dropping on with a bounce, the stack's bottom ones hidden past `STACK`, the taken-back ones lifting away.
@@ -1650,6 +1936,15 @@ onMounted(async () => {
       element.style.setProperty('--dish-size', `${(2 * Math.sqrt(rx * ry)).toFixed(1)}px`);
       element.style.setProperty('--dish-shown', 'visible');
     }
+    // The room: the lanterns swaying, the pools of light sweeping the floor, the neon breathing.
+    const t = reduce ? 0 : now / 1000;
+    for (const lantern of lanterns) lantern.rotation.z = 0.04 * Math.sin(t * 0.8 + lantern.userData.phase);
+    pools.forEach((pool, i) => {
+      const a = t * (0.25 + 0.07 * i) + (i * 2 * Math.PI) / pools.length;
+      pool.position.x = roomAt.x + Math.cos(a) * (roomAt.w + 0.6);
+      pool.position.z = roomAt.z + Math.sin(a * 1.3) * (roomAt.d + 0.6);
+    });
+    if (look.trim === 'neon') materials.neonGlow.opacity = 0.42 + 0.08 * Math.sin(t * 2.2);
     renderer.render(scene, camera);
   };
 
@@ -1697,11 +1992,7 @@ onMounted(async () => {
       press = null;
       tip.value = null;
     }
-    if (event.pointerType !== 'mouse') return;
-    const rect = view.getBoundingClientRect();
-    pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = 1 - ((event.clientY - rect.top) / rect.height) * 2;
-    hover(spotAt(event));
+    if (event.pointerType === 'mouse') hover(spotAt(event));
   }
   function onUp(event: PointerEvent) {
     const pressed = press;
@@ -1715,9 +2006,7 @@ onMounted(async () => {
     tip.value = null;
   }
   function onLeave(event: PointerEvent) {
-    if (event.pointerType !== 'mouse') return;
-    pointer.x = pointer.y = 0;
-    hover(null);
+    if (event.pointerType === 'mouse') hover(null);
   }
   const listeners = [
     ['pointerdown', onDown],
@@ -1780,7 +2069,7 @@ onMounted(async () => {
         paintGlow();
       },
     ),
-    watch(() => props.taps, syncChips),
+    watch(() => [props.taps, props.placed, props.others], syncChips),
     watch(() => props.drawn, afterSpin),
     watch(() => [props.inset?.top, props.inset?.bottom], relayout),
     // A new win rains its chips once the ball is still (at once if it is), never under reduced motion.
@@ -1808,7 +2097,7 @@ onMounted(async () => {
     draw = () => {};
     afterSpin = () => {};
     const geometries = new Set<BufferGeometry>([chipGeometry]);
-    const used = new Set<Material>(Object.values(materials));
+    const used = new Set<Material>([...Object.values(materials), ...poolMaterials]);
     for (const look of chipLooks.values()) used.add(look.edge).add(look.face);
     scene.traverse((part) => {
       if (part instanceof InstancedMesh) part.dispose();

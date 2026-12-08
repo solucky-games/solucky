@@ -6,6 +6,7 @@ import {
   GameKind,
   type GameResult,
   msUntilClose,
+  openRoulette,
   type Paid,
   periodOf,
   pruneRounds,
@@ -34,6 +35,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * finished lottery rounds and checks new Guess guesses, every 3 seconds while
  * something is due and otherwise every 10, or right after the minute turns
  * if that comes sooner, so a roulette round is drawn seconds after it ends.
+ * It opens each minute's roulette round nobody bet on, so every minute spins.
  * It notifies the players who follow a drawn game, and once a run prunes the
  * roulette rounds settled over an hour ago; deals and closes the baccarat
  * tables. It signs with
@@ -84,6 +86,14 @@ export default defineTask({
     const results: GameResult[] = [];
     const onResult = (result: GameResult) => results.push(result);
     const sendResults = () => recordResults(results.splice(0)).catch(failed('leaderboard'));
+    // Every minute spins, bets or not: the minute's round opens as soon as it
+    // starts (on the cluster's clock, so a lagging one is tried again next pass).
+    let opened = 0;
+    const openMinute = async () => {
+      if (opened >= periodOf(GameKind.Roulette)) return;
+      opened = await openRoulette(client, { programAddress, log }).catch(failed('opening the roulette'));
+    };
+    await openMinute();
     await pruneRounds(client, { programAddress, log }).catch(failed('pruning'));
     // Settled rounds' tickets: their rent goes back to the cashier, which paid it.
     await closeTickets(client, { programAddress, log }).catch(failed('closing tickets'));
@@ -100,6 +110,7 @@ export default defineTask({
     const deadline = Date.now() + RUN_MS;
     let passes = 0;
     while (Date.now() < deadline) {
+      await openMinute();
       const due = await settleRounds(client, { programAddress, log, onDraw, onPaid, onResult }).catch(failed('pass'));
       passes++;
       // The next minute's turn, plus a second for the cluster's clock to pass it.

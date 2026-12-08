@@ -626,6 +626,7 @@ const ja: Dict = {
   roulette: {
     placeBets: 'プレイス・ユア・ベット',
     noMoreBets: 'ノーモアベット',
+    lastBets: 'ラストベット',
     spinning: '回転中…',
     landed: 'ボールは{number}で止まりました',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
@@ -676,6 +677,7 @@ const ja: Dict = {
     outside: 'アウトサイドベット',
     red: '赤',
     black: '黒',
+    green: '緑',
     even: '偶数',
     odd: '奇数',
     /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
@@ -686,7 +688,6 @@ const ja: Dict = {
     everyMinute: '毎分',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
-      tab: 'スピン',
       title: 'スピンの記録',
       from: '直近{n}回のスピンから',
       empty: 'ボールが何度か止まると、ここに数字が表示されます。',
@@ -697,6 +698,13 @@ const ja: Dict = {
       fair: '各スピンは個別に抽選されます。過去の結果が次に影響することはありません。',
     },
     /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    room: {
+      title: 'ルーム',
+      classic: 'クラシック',
+      vegas: 'ラスベガス',
+      macau: 'マカオ',
+      velvet: 'ベルベットクラブ',
+    },
     jackpot: {
       title: 'ジャックポット',
       rules:
@@ -714,6 +722,9 @@ const ja: Dict = {
       closed: 'バンクはまだ開いていません',
       bets: 'この1分：{amount}のベット',
       short: 'バンクはこのベットに対応できません。額を減らしてください',
+      upTo: 'バンクがこのベットに対応できるのは {amount} まで',
+      none: 'この1分間、バンクはこのベットにこれ以上対応できません',
+      straight: '1つの数字には大きすぎます。バンクが対応できません',
     },
   },
 

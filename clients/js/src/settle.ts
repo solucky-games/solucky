@@ -23,8 +23,11 @@ import { isBlackjackClosable, isBlackjackRefundable } from './blackjack';
 import { getDrawInstruction, isPinnedSlotExpired } from './draw';
 import { describeError } from './errors';
 import {
+  fetchMaybeConfig,
+  findConfigPda,
   findGamePda,
   findPursePda,
+  findRoundPda,
   findTicketPda,
   getCloseBetInstructionAsync,
   getCloseTicketInstructionAsync,
@@ -246,6 +249,34 @@ export async function settleRounds(client: SettleClient, options: SettleOptions 
     }
   }
   return due;
+}
+
+/**
+ * Opens the roulette's round for the minute on the cluster's clock, unless a
+ * bet opened it first or the games are paused, so the wheel spins every
+ * minute, bets or not: a round nobody bet on is closed, drawn and settled
+ * like any other, then pruned an hour after it ends, its rent back to the
+ * cashier, which paid it. Returns that minute (`periodOf`); throws if the
+ * round could not be opened, so the caller tries again.
+ */
+export async function openRoulette(client: SettleClient, options: SettleOptions = {}): Promise<number> {
+  const { programAddress = SOLUCKY_PROGRAM_ADDRESS, log = console.log } = options;
+  const clock = await fetchSysvarClock(client.rpc, { commitment: 'confirmed' });
+  const kind = GameKind.Roulette;
+  const period = periodOf(kind, Number(clock.unixTimestamp) * 1000);
+  const [[round], [game], [config]] = await Promise.all([
+    findRoundPda({ kind, period }, { programAddress }),
+    findGamePda({ kind }, { programAddress }),
+    findConfigPda({ programAddress }),
+  ]);
+  const [existing, settings] = await Promise.all([
+    fetchRoundHeader(client.rpc, round),
+    fetchMaybeConfig(client.rpc, config),
+  ]);
+  if (existing.exists || !settings.exists || settings.data.paused) return period;
+  await client.solucky.instructions.openRound({ game, round, period }).sendTransaction();
+  log(`${roundLabel({ kind, period })}: opened, nobody had bet yet`);
+  return period;
 }
 
 /** Most `close_ticket` or `close_bet` instructions one transaction carries: each adds its account's address. */

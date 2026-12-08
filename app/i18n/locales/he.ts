@@ -614,6 +614,7 @@ const he: Dict = {
   roulette: {
     placeBets: 'הניחו את ההימורים',
     noMoreBets: 'אין עוד הימורים',
+    lastBets: 'הימורים אחרונים',
     spinning: 'מסתובב…',
     landed: 'הכדור נעצר על {number}',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
@@ -663,6 +664,7 @@ const he: Dict = {
     outside: 'הימורים חיצוניים',
     red: 'אדום',
     black: 'שחור',
+    green: 'ירוק',
     even: 'זוגי',
     odd: 'אי-זוגי',
     /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
@@ -673,7 +675,6 @@ const he: Dict = {
     everyMinute: 'כל דקה',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
-      tab: 'סיבובים',
       title: 'הסיבובים במספרים',
       from: 'מהסיבוב האחרון | משני הסיבובים האחרונים | מ־{n} הסיבובים האחרונים',
       empty: 'המספרים יופיעו כאן אחרי שהכדור ייעצר כמה פעמים.',
@@ -684,6 +685,13 @@ const he: Dict = {
       fair: 'כל סיבוב מוגרל בנפרד: הסיבובים הקודמים לא משנים את הבא.',
     },
     /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    room: {
+      title: 'אולם',
+      classic: 'קלאסי',
+      vegas: 'לאס וגאס',
+      macau: 'מקאו',
+      velvet: 'מועדון קטיפה',
+    },
     jackpot: {
       title: 'ג׳קפוט',
       rules:
@@ -701,6 +709,9 @@ const he: Dict = {
       closed: 'הבנק עדיין לא נפתח',
       bets: 'בדקה הזו: {amount} בהימורים',
       short: 'הבנק לא יכול לכסות את ההימור הזה: המרו פחות',
+      upTo: 'הבנק מכסה עד {amount} בהימור הזה',
+      none: 'הבנק לא יכול לכסות יותר בהימור הזה בדקה הזו',
+      straight: 'גדול מדי למספר אחד: הבנק לא יכול לכסות אותו שם',
     },
   },
 

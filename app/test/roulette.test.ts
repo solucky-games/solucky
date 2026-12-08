@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { oddsWin, POCKETS, stakeEntries, winsOf } from '@solucky/client';
 import {
+  betTaps,
   chipLabel,
   chipRack,
   easeOut,
@@ -73,5 +75,33 @@ describe('roulette', () => {
     expect(easeOut(1)).toBe(1);
     expect(easeOut(2)).toBe(1);
     expect(easeOut(0.5)).toBeCloseTo(0.875);
+  });
+
+  it('reads a bet back into the chips that win the same', () => {
+    const [thirds, chances] = outsideBets(POCKETS);
+    const taps = [
+      { numbers: chances![2]!.numbers, stake: 100n },
+      { numbers: thirds![0]!.numbers, stake: 50n },
+      { numbers: [7], stake: 10n },
+      { numbers: [64], stake: 25n },
+    ];
+    const wins = winsOf(stakeEntries(taps), 200);
+    const back = betTaps(wins, 200);
+    expect(winsOf(stakeEntries(back), 200)).toEqual(wins);
+    expect(back.map((tap) => [tap.numbers.length, tap.stake])).toEqual([
+      [50, 100n],
+      [33, 50n],
+      [1, 10n],
+      [1, 25n],
+    ]);
+    expect(betTaps(Array<bigint>(POCKETS).fill(0n), 200)).toEqual([]);
+    expect(
+      betTaps(
+        Array<bigint>(POCKETS)
+          .fill(0n)
+          .with(3, oddsWin(10n, 1, 200)),
+        200,
+      ),
+    ).toEqual([{ numbers: [3], stake: 10n }]);
   });
 });

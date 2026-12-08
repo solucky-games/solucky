@@ -620,6 +620,7 @@ const hi: Dict = {
   roulette: {
     placeBets: 'अपने दांव लगाएँ',
     noMoreBets: 'अब और दांव नहीं',
+    lastBets: 'आख़िरी दांव',
     spinning: 'घूम रहा है…',
     landed: 'बॉल {number} पर रुकी',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
@@ -670,6 +671,7 @@ const hi: Dict = {
     outside: 'बाहरी दांव',
     red: 'लाल',
     black: 'काला',
+    green: 'हरा',
     even: 'सम',
     odd: 'विषम',
     /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
@@ -680,7 +682,6 @@ const hi: Dict = {
     everyMinute: 'हर मिनट',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
-      tab: 'स्पिन',
       title: 'आंकड़ों में स्पिन',
       from: 'पिछले स्पिन से | पिछले {n} स्पिन से',
       empty: 'बॉल के कुछ बार रुकने के बाद आंकड़े यहाँ दिखेंगे।',
@@ -691,6 +692,13 @@ const hi: Dict = {
       fair: 'हर स्पिन अलग से निकाला जाता है: पिछले स्पिन अगले को नहीं बदलते।',
     },
     /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    room: {
+      title: 'कमरा',
+      classic: 'क्लासिक',
+      vegas: 'लास वेगास',
+      macau: 'मकाऊ',
+      velvet: 'वेलवेट क्लब',
+    },
     jackpot: {
       title: 'जैकपॉट',
       rules:
@@ -708,6 +716,9 @@ const hi: Dict = {
       closed: 'बैंक अभी खुला नहीं है',
       bets: 'इस मिनट: {amount} दांव पर',
       short: 'बैंक यह दांव कवर नहीं कर सकता: कम लगाएँ',
+      upTo: 'बैंक इस दांव पर {amount} तक कवर करता है',
+      none: 'इस मिनट बैंक इस दांव पर और कवर नहीं कर सकता',
+      straight: 'एक नंबर के लिए बहुत बड़ा: बैंक वहाँ इसे कवर नहीं कर सकता',
     },
   },
 

@@ -136,14 +136,14 @@ let leftAt = 0;
     <!--
       The roulette is its casino table, the whole width of the screen and the
       height between the header and the dock; under it, the table's life and
-      your bets side by side, then the past spins.
+      your bets side by side, then the past spins, as the casino's board shows them.
     -->
     <template v-if="roulette">
       <RouletteTable class="enter" style="--i: 1" />
       <UContainer class="grid grid-cols-1 gap-7 py-7 sm:py-9 lg:grid-cols-3">
         <LotteryLiveBar class="enter" style="--i: 3" :feed="feed" />
         <RouletteBetsPanel class="enter lg:col-span-2" style="--i: 4" />
-        <LotteryHistoryPanel class="enter lg:col-span-3" style="--i: 6" />
+        <RouletteSpins class="enter lg:col-span-3" style="--i: 6" />
       </UContainer>
     </template>
     <LotteryDrawReveal />

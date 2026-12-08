@@ -633,6 +633,7 @@ const it: Dict = {
   roulette: {
     placeBets: 'Fate il vostro gioco',
     noMoreBets: 'Niente va più',
+    lastBets: 'Ultime puntate',
     spinning: 'La ruota gira…',
     landed: 'La pallina si è fermata sul numero {number}',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
@@ -683,6 +684,7 @@ const it: Dict = {
     outside: 'Puntate esterne',
     red: 'Rosso',
     black: 'Nero',
+    green: 'Verde',
     even: 'Pari',
     odd: 'Dispari',
     /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
@@ -693,7 +695,6 @@ const it: Dict = {
     everyMinute: 'Ogni minuto',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
-      tab: 'Giri',
       title: 'I giri in cifre',
       from: 'Dall’ultimo giro | Dagli ultimi {n} giri',
       empty: 'Le cifre compaiono qui dopo che la pallina si è fermata qualche volta.',
@@ -704,6 +705,13 @@ const it: Dict = {
       fair: 'Ogni giro viene estratto a sé: quelli precedenti non cambiano il successivo.',
     },
     /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    room: {
+      title: 'Sala',
+      classic: 'Classica',
+      vegas: 'Las Vegas',
+      macau: 'Macao',
+      velvet: 'Velvet Club',
+    },
     jackpot: {
       title: 'Jackpot',
       rules:
@@ -721,6 +729,9 @@ const it: Dict = {
       closed: 'Il banco non è ancora aperto',
       bets: 'Questo minuto: {amount} puntate',
       short: 'Il banco non può coprire questa puntata: punta meno',
+      upTo: 'Il banco copre fino a {amount} su questa puntata',
+      none: 'Il banco non può coprire altro su questa puntata in questo minuto',
+      straight: 'Troppo per un numero: il banco non può coprirla lì',
     },
   },
 

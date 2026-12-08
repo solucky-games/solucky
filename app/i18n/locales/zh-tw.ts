@@ -603,6 +603,7 @@ const zhtw: Dict = {
   roulette: {
     placeBets: '請下注',
     noMoreBets: '停止下注',
+    lastBets: '最後下注',
     spinning: '轉動中…',
     landed: '小球停在 {number}',
     /** Under the wheel when you won the last spin: the crank (or anyone) pays the winners. */
@@ -652,6 +653,7 @@ const zhtw: Dict = {
     outside: '外圍投注',
     red: '紅',
     black: '黑',
+    green: '綠',
     even: '雙',
     odd: '單',
     /** The numbers the ball stopped on, spin after spin, under the wheel; the ones that came up most, and how many did not. */
@@ -662,7 +664,6 @@ const zhtw: Dict = {
     everyMinute: '每分鐘',
     /** The past spins in numbers, beside the table (Spins.vue). */
     stats: {
-      tab: '轉動',
       title: '轉動數據',
       from: '根據最近 {n} 次轉動',
       empty: '小球停下幾次後，數據就會顯示在這裡。',
@@ -673,6 +674,13 @@ const zhtw: Dict = {
       fair: '每次轉動都單獨開出：之前的結果不會影響下一次。',
     },
     /** The jackpot: 1% of every bet feeds it, and a winning spin can hit it. */
+    room: {
+      title: '房間',
+      classic: '經典',
+      vegas: '拉斯維加斯',
+      macau: '澳門',
+      velvet: '絲絨俱樂部',
+    },
     jackpot: {
       title: '累積大獎',
       rules:
@@ -690,6 +698,9 @@ const zhtw: Dict = {
       closed: '資金池尚未開放',
       bets: '這一分鐘：已下注 {amount}',
       short: '資金池無法承接這筆下注：請減少注額',
+      upTo: '資金池在這筆下注上最多承接 {amount}',
+      none: '本分鐘資金池無法再承接這筆下注',
+      straight: '單一號碼注額過大：資金池無法承接',
     },
   },
 

@@ -2,9 +2,9 @@
 import { countryFromBytes, flagEmoji } from '@solucky/client';
 
 /**
- * Beside the roulette's table, in two tabs: the bets of the round on sale
- * (the connected wallet's numbers, each with what it wins there, then every
- * player's bet as it lands), and the past spins in numbers.
+ * Beside the roulette's table, the bets of the round on sale: the connected
+ * wallet's numbers, each with what it wins there, then every player's bet as
+ * it lands. The past spins are under the table (Spins.vue).
  */
 const { t } = useI18n();
 const { named } = useWho();
@@ -12,12 +12,6 @@ const intl = useIntlLocale();
 const { bets, myWins, myChance, loading } = useLottery();
 const { address, connected } = useWallet();
 const { explorer } = useSolana();
-
-const tab = ref<'bets' | 'spins'>('bets');
-const tabs = computed(() => [
-  { label: t('stat.bets'), value: 'bets', badge: bets.value.length || undefined },
-  { label: t('roulette.stats.tab'), value: 'spins' },
-]);
 
 /** The numbers your bets win on, the biggest win first. */
 const stakes = computed(() =>
@@ -46,9 +40,7 @@ const rows = computed(() =>
 <template>
   <LotterySurface>
     <div class="flex h-full flex-col gap-6 p-5 sm:p-7">
-      <UTabs v-model="tab" :items="tabs" :content="false" variant="pill" size="sm" color="neutral" />
-      <RouletteSpins v-if="tab === 'spins'" />
-      <section v-if="tab === 'bets'">
+      <section>
         <header class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 class="kicker flex items-center gap-2">
             <UIcon name="i-lucide-coins" class="size-4 text-primary" />
@@ -78,7 +70,7 @@ const rows = computed(() =>
         </p>
       </section>
 
-      <section v-if="tab === 'bets'" class="flex min-h-0 flex-1 flex-col">
+      <section class="flex min-h-0 flex-1 flex-col">
         <h2 class="kicker mb-3 flex items-center gap-2">
           <span class="live-dot" aria-hidden="true" />
           {{ t('stat.bets') }}

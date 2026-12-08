@@ -2795,6 +2795,95 @@
       ]
     },
     {
+      "name": "open_round",
+      "docs": [
+        "Roulette: opens the round on sale before any bet does, so every",
+        "minute spins; a no-op once the round is open."
+      ],
+      "discriminator": [
+        66,
+        235,
+        123,
+        240,
+        8,
+        35,
+        185,
+        159
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "docs": [
+            "Anyone (the crank). It fronts the round's rent, which the cashier",
+            "pays back, so it only spends network fees."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "cashier",
+          "docs": [
+            "Pays the rent of the round and its board."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  97,
+                  115,
+                  104,
+                  105,
+                  101,
+                  114
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "game"
+        },
+        {
+          "name": "round",
+          "docs": [
+            "The minute's round, opened as its first bet would open it."
+          ],
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "period",
+          "type": "u32"
+        }
+      ]
+    },
+    {
       "name": "open_table",
       "docs": [
         "Opens a baccarat table with its terms; with a `side`, its creator",

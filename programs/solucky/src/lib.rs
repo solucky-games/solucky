@@ -176,6 +176,12 @@ pub mod solucky {
         instructions::place_bets::handle_place_bets(ctx, period, bets, country)
     }
 
+    /// Roulette: opens the round on sale before any bet does, so every
+    /// minute spins; a no-op once the round is open.
+    pub fn open_round(ctx: Context<OpenRound>, period: u32) -> Result<()> {
+        instructions::open_round::handle_open_round(ctx, period)
+    }
+
     /// Roulette: pays a winning bet's purse from the bank, with its share of
     /// a jackpot the spin hit; its rent goes to the cashier.
     pub fn claim_bet(ctx: Context<ClaimBet>) -> Result<()> {
