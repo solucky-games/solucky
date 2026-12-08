@@ -451,7 +451,8 @@ onMounted(async () => {
       const at = around(size, 0, count.value, 1.24);
       pin(mine.value, at.x, 0.1, at.z);
     }
-    pin(middle.value, 0, 0, CARD.h * 1.1);
+    // The pot and the news, just in front of the board.
+    pin(middle.value, 0, 0, CARD.h * 1.9);
     renderer.render(scene, camera);
     if (moving && !document.hidden) queue();
     else last = 0;
