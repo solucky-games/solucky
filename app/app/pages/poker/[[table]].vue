@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { isAddress } from '@solana/kit';
 
-import type { PokerNews, PokerTerms } from '~/utils/poker';
+import { isHouse, type PokerNews, type PokerTerms } from '~/utils/poker';
 
 /**
- * Poker: tournament tables of Texas Hold'em, live. `/poker` is the list of
- * tables and the way to open one; `/poker/<address>` is a table, between its
- * chat (viewers and players) and the list. Anyone watches; a wallet buys
- * chips to sit. What happens at the table comes as toasts too.
+ * Poker: tournament tables of Texas Hold'em, live. `/poker` is the card room
+ * in 3D (`PokerRoom`), the house's table in front, with the list of tables
+ * and the way to open one; `/poker/<address>` is a table in 3D
+ * (`PokerScene`), between its chat (viewers and players) and the list.
+ * Anyone watches; a wallet buys chips to sit. What happens at the table
+ * comes as toasts too. Keyboards and screen readers play on the glass table
+ * (`PokerTable`), which takes the scene's place without WebGL.
  */
 const { t } = useI18n();
 const chipsText = useChipsText();
@@ -33,6 +36,11 @@ const poker = usePoker(id);
 const { view, tables, chat, hands, game, busy, wallet, seat, mustSignIn, signedIn, status } = poker;
 
 const opening = ref(false);
+/** The room or the table could not be drawn in 3D: the list and the glass table stand alone. */
+const flat = ref(false);
+/** The house's table that waits for players, the one to send a visitor to. */
+const houseTable = computed(() => tables.value?.find((s) => isHouse(s.creator) && s.status === 'open') ?? null);
+const houseSits = computed(() => !!view.value?.seats.some((s) => isHouse(s?.who)));
 const buying = ref<number | null>(null);
 const buyOpen = computed({
   get: () => buying.value !== null,
@@ -156,171 +164,249 @@ watch(
 </script>
 
 <template>
-  <UContainer class="py-6 sm:py-10">
-    <header v-if="!id" data-og-text class="flex flex-col items-center text-center">
-      <LandingSectionTag class="rise" style="--rise: 0" :label="t('poker.tag')" />
-      <h1 class="rise mt-5 text-4xl font-light tracking-tight sm:text-6xl" style="--rise: 1">
-        <span class="text-lucky inline-block pb-1">{{ t('games.poker.name') }}</span>
-      </h1>
-      <p class="rise mt-3 max-w-xl text-pretty text-muted" style="--rise: 2">{{ t('poker.intro') }}</p>
-      <UButton
-        :to="localePath(infoPath('poker'))"
-        :label="t('home.howItWorks')"
-        color="neutral"
-        variant="link"
-        trailing-icon="i-lucide-arrow-right"
-        class="rise mt-1 rtl:[&_svg]:rotate-180"
-        style="--rise: 3"
-      />
-    </header>
-
-    <div class="mt-2 space-y-3">
-      <UAlert
-        v-if="poker.error.value"
-        :title="poker.error.value"
-        color="error"
-        variant="subtle"
-        icon="i-lucide-cloud-off"
-      />
-      <UAlert v-else-if="poker.notSetUp.value" :title="t('poker.notSetUp')" color="warning" variant="subtle" />
-      <UAlert v-else-if="poker.paused.value" :title="t('poker.paused')" color="warning" variant="subtle" />
-    </div>
-
-    <ClientOnly>
-      <!-- A table: its chat, the table and its moves, the other tables. -->
-      <div v-if="id" class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_minmax(0,19rem)]">
-        <div class="order-1 min-w-0 lg:order-2">
-          <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+  <div>
+    <!-- No table: the card room, with the house's table to sit at and every table's line beside it. -->
+    <section v-if="!id" class="room relative isolate flex flex-col lg:block">
+      <UContainer
+        class="relative z-10 pt-6 sm:pt-10 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-0"
+        :class="{ 'lg:static': flat }"
+      >
+        <header data-og-text class="flex max-w-md flex-col items-start text-start lg:pointer-events-auto">
+          <LandingSectionTag class="rise" style="--rise: 0" :label="t('poker.tag')" />
+          <h1 class="rise mt-5 text-4xl font-light tracking-tight sm:text-6xl" style="--rise: 1">
+            <span class="text-lucky inline-block pb-1">{{ t('games.poker.name') }}</span>
+          </h1>
+          <p class="rise mt-3 text-pretty text-muted" style="--rise: 2">{{ t('poker.intro') }}</p>
+          <div class="rise mt-4 flex flex-wrap items-center gap-2" style="--rise: 3">
             <UButton
-              :to="localePath('/poker')"
-              :label="t('poker.back')"
-              icon="i-lucide-arrow-left"
+              v-if="houseTable"
+              :to="localePath(`/poker/${houseTable.id}`)"
+              :label="t('poker.playHouse')"
+              icon="i-lucide-swords"
+              size="lg"
+              data-testid="poker-house"
+            />
+            <UButton
+              :to="localePath(infoPath('poker'))"
+              :label="t('home.howItWorks')"
               color="neutral"
-              variant="ghost"
-              size="sm"
+              variant="link"
+              trailing-icon="i-lucide-arrow-right"
               class="rtl:[&_svg]:rotate-180"
             />
-            <ul class="flex flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-              <li v-for="fact in facts" :key="fact">{{ fact }}</li>
-            </ul>
-            <ShareButton size="sm" />
-            <WalletNotifyButton />
+          </div>
+          <p v-if="houseTable" class="rise mt-2 text-xs text-pretty text-muted" style="--rise: 4">
+            {{ t('poker.houseHint') }}
+          </p>
+          <div class="mt-4 w-full space-y-3 empty:hidden">
+            <UAlert
+              v-if="poker.error.value"
+              :title="poker.error.value"
+              color="error"
+              variant="subtle"
+              icon="i-lucide-cloud-off"
+            />
+            <UAlert v-else-if="poker.notSetUp.value" :title="t('poker.notSetUp')" color="warning" variant="subtle" />
+            <UAlert v-else-if="poker.paused.value" :title="t('poker.paused')" color="warning" variant="subtle" />
+          </div>
+        </header>
+      </UContainer>
+
+      <ClientOnly>
+        <div v-if="!flat" class="stage relative">
+          <PokerRoom
+            class="absolute inset-0"
+            :tables="tables"
+            @pick="(table) => navigateTo(localePath(`/poker/${table}`))"
+            @unsupported="flat = true"
+          />
+        </div>
+        <template #fallback>
+          <div class="stage" />
+        </template>
+      </ClientOnly>
+
+      <UContainer
+        class="relative z-10 pb-10 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-0 lg:flex lg:justify-end lg:pt-10"
+        :class="{ 'pt-6 lg:static lg:block': flat }"
+      >
+        <div class="lists rise w-full lg:pointer-events-auto" :class="{ 'mx-auto max-w-xl': flat }" style="--rise: 3">
+          <ClientOnly>
+            <PokerLobby
+              :tables="tables"
+              :current="null"
+              :can-open="!!wallet && !!game && !poker.paused.value"
+              @open="opening = true"
+            />
+            <template #fallback>
+              <USkeleton class="h-64 rounded-3xl" aria-busy="true" />
+            </template>
+          </ClientOnly>
+          <p v-if="!wallet" class="mt-4 text-center text-sm text-muted">{{ t('poker.connect') }}</p>
+          <p class="mt-5 text-center text-xs text-pretty text-muted">{{ t('poker.rules') }}</p>
+        </div>
+      </UContainer>
+    </section>
+
+    <UContainer v-else class="py-6 sm:py-10">
+      <div class="mb-3 space-y-3 empty:hidden">
+        <UAlert
+          v-if="poker.error.value"
+          :title="poker.error.value"
+          color="error"
+          variant="subtle"
+          icon="i-lucide-cloud-off"
+        />
+        <UAlert v-else-if="poker.notSetUp.value" :title="t('poker.notSetUp')" color="warning" variant="subtle" />
+        <UAlert v-else-if="poker.paused.value" :title="t('poker.paused')" color="warning" variant="subtle" />
+      </div>
+
+      <ClientOnly>
+        <!-- A table: its chat, the table and its moves, the other tables. -->
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_minmax(0,19rem)]">
+          <div class="order-1 min-w-0 lg:order-2">
+            <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <UButton
+                :to="localePath('/poker')"
+                :label="t('poker.back')"
+                icon="i-lucide-arrow-left"
+                color="neutral"
+                variant="ghost"
+                size="sm"
+                class="rtl:[&_svg]:rotate-180"
+              />
+              <ul class="flex flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+                <li v-for="fact in facts" :key="fact">{{ fact }}</li>
+              </ul>
+              <ShareButton size="sm" />
+              <WalletNotifyButton />
+            </div>
+
+            <template v-if="view">
+              <!-- The table in 3D, and the glass table under it for keyboards and screen readers (shown when focused, or alone without WebGL). -->
+              <div class="enter relative">
+                <PokerScene
+                  v-if="!flat"
+                  class="desk3d"
+                  :view="view"
+                  :clock="poker.clock.value"
+                  :start-seconds="poker.startSeconds.value"
+                  :can-sit="canSit"
+                  @sit="buying = $event"
+                  @unsupported="flat = true"
+                />
+                <PokerTable
+                  :class="flat ? 'px-5 py-10 sm:px-16' : 'keys sr-only focus-within:not-sr-only'"
+                  :view="view"
+                  :clock="poker.clock.value"
+                  :start-seconds="poker.startSeconds.value"
+                  :can-sit="canSit"
+                  @sit="buying = $event"
+                />
+              </div>
+
+              <!-- On a phone your moves stay at the bottom of the screen while you play (main.css lifts what floats there). -->
+              <LotterySurface
+                class="mt-6 p-4 sm:p-6"
+                :class="{
+                  'poker-bar max-lg:sticky max-lg:bottom-[calc(var(--app-dock)+0.75rem)] max-lg:z-30':
+                    playing && !mustSignIn,
+                }"
+              >
+                <ol v-if="view.status === 'over'" class="space-y-1 text-center" data-testid="poker-places">
+                  <li v-for="(place, i) in places" :key="place" :class="i ? 'text-muted' : 'text-lucky text-xl'">
+                    {{ place }}
+                  </li>
+                  <li v-if="!view.paid" class="pt-2 text-sm text-muted">{{ t('poker.paying') }}</li>
+                </ol>
+                <div v-else-if="mustSignIn" class="flex flex-col items-center gap-2 text-center">
+                  <UButton :label="t('poker.signIn')" icon="i-lucide-pen-line" size="lg" @click="poker.signIn()" />
+                  <p class="text-sm text-muted">{{ t('poker.signInHint') }}</p>
+                </div>
+                <PokerActions v-else-if="playing" :view="view" @act="poker.act($event)" />
+                <p v-else-if="!wallet" class="text-center text-sm text-muted">{{ t('poker.connect') }}</p>
+                <p v-else-if="seat === null && !selling" class="text-center text-sm text-muted">
+                  {{ t('poker.buy.closed') }}
+                </p>
+                <p v-else-if="seat === null" class="text-center text-sm text-muted">{{ t('poker.waiting') }}</p>
+
+                <div v-if="view.status !== 'over'" class="mt-3 flex flex-wrap justify-center gap-2 empty:hidden">
+                  <UButton
+                    v-if="seat !== null && selling && !poker.paused.value"
+                    :label="t('poker.moreChips')"
+                    icon="i-lucide-coins"
+                    color="neutral"
+                    variant="soft"
+                    size="sm"
+                    :disabled="busy"
+                    @click="buying = seat"
+                  />
+                  <UButton
+                    v-if="seat !== null && view.status === 'open'"
+                    :label="t('poker.leave')"
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
+                    :disabled="busy"
+                    @click="poker.leave()"
+                  />
+                  <UButton
+                    v-if="view.status === 'open' && view.creator === wallet && !view.seats.some(Boolean)"
+                    :label="t('poker.cancel')"
+                    color="neutral"
+                    variant="ghost"
+                    size="sm"
+                    :disabled="busy"
+                    @click="cancelTable"
+                  />
+                </div>
+              </LotterySurface>
+              <p v-if="houseSits" class="mx-auto mt-5 max-w-xl text-center text-xs text-pretty text-muted">
+                {{ t('poker.houseHint') }}
+              </p>
+              <p class="mx-auto mt-3 max-w-xl text-center text-xs text-pretty text-muted">{{ t('poker.rules') }}</p>
+
+              <PokerBuyModal
+                v-model:open="buyOpen"
+                :terms="view.terms"
+                :fee-bps="game?.feeBps ?? 0"
+                :busy="busy"
+                @submit="buyChips"
+              />
+            </template>
+            <LotterySurface v-else class="p-10 text-center text-muted" data-testid="poker-missing">
+              {{ status !== 'live' ? t('poker.offline') : view === undefined ? t('poker.loading') : t('poker.gone') }}
+            </LotterySurface>
           </div>
 
-          <template v-if="view">
-            <PokerTable
-              class="enter px-5 py-10 sm:px-16"
-              :view="view"
-              :clock="poker.clock.value"
-              :start-seconds="poker.startSeconds.value"
-              :can-sit="canSit"
-              @sit="buying = $event"
-            />
-
-            <!-- On a phone your moves stay at the bottom of the screen while you play (main.css lifts what floats there). -->
-            <LotterySurface
-              class="mt-6 p-4 sm:p-6"
-              :class="{
-                'poker-bar max-lg:sticky max-lg:bottom-[calc(var(--app-dock)+0.75rem)] max-lg:z-30':
-                  playing && !mustSignIn,
-              }"
-            >
-              <ol v-if="view.status === 'over'" class="space-y-1 text-center" data-testid="poker-places">
-                <li v-for="(place, i) in places" :key="place" :class="i ? 'text-muted' : 'text-lucky text-xl'">
-                  {{ place }}
-                </li>
-                <li v-if="!view.paid" class="pt-2 text-sm text-muted">{{ t('poker.paying') }}</li>
-              </ol>
-              <div v-else-if="mustSignIn" class="flex flex-col items-center gap-2 text-center">
-                <UButton :label="t('poker.signIn')" icon="i-lucide-pen-line" size="lg" @click="poker.signIn()" />
-                <p class="text-sm text-muted">{{ t('poker.signInHint') }}</p>
-              </div>
-              <PokerActions v-else-if="playing" :view="view" @act="poker.act($event)" />
-              <p v-else-if="!wallet" class="text-center text-sm text-muted">{{ t('poker.connect') }}</p>
-              <p v-else-if="seat === null && !selling" class="text-center text-sm text-muted">
-                {{ t('poker.buy.closed') }}
-              </p>
-              <p v-else-if="seat === null" class="text-center text-sm text-muted">{{ t('poker.waiting') }}</p>
-
-              <div v-if="view.status !== 'over'" class="mt-3 flex flex-wrap justify-center gap-2 empty:hidden">
-                <UButton
-                  v-if="seat !== null && selling && !poker.paused.value"
-                  :label="t('poker.moreChips')"
-                  icon="i-lucide-coins"
-                  color="neutral"
-                  variant="soft"
-                  size="sm"
-                  :disabled="busy"
-                  @click="buying = seat"
-                />
-                <UButton
-                  v-if="seat !== null && view.status === 'open'"
-                  :label="t('poker.leave')"
-                  color="neutral"
-                  variant="ghost"
-                  size="sm"
-                  :disabled="busy"
-                  @click="poker.leave()"
-                />
-                <UButton
-                  v-if="view.status === 'open' && view.creator === wallet && !view.seats.some(Boolean)"
-                  :label="t('poker.cancel')"
-                  color="neutral"
-                  variant="ghost"
-                  size="sm"
-                  :disabled="busy"
-                  @click="cancelTable"
-                />
-              </div>
-            </LotterySurface>
-            <p class="mx-auto mt-5 max-w-xl text-center text-xs text-pretty text-muted">{{ t('poker.rules') }}</p>
-
-            <PokerBuyModal
-              v-model:open="buyOpen"
-              :terms="view.terms"
-              :fee-bps="game?.feeBps ?? 0"
-              :busy="busy"
-              @submit="buyChips"
-            />
-          </template>
-          <LotterySurface v-else class="p-10 text-center text-muted" data-testid="poker-missing">
-            {{ status !== 'live' ? t('poker.offline') : view === undefined ? t('poker.loading') : t('poker.gone') }}
-          </LotterySurface>
-        </div>
-
-        <PokerChat
-          class="order-2 lg:order-1"
-          :lines="chat"
-          :signed-in="signedIn"
-          :seated="!!mine"
-          :connected="!!wallet"
-          :me="wallet ?? null"
-          @say="(channel, text) => poker.say(channel, text)"
-          @sign-in="poker.signIn()"
-        />
-        <div class="order-3 flex flex-col gap-6 self-start">
-          <PokerLobby
-            :tables="tables"
-            :current="id"
-            :can-open="!!wallet && !!game && !poker.paused.value"
-            @open="opening = true"
+          <PokerChat
+            class="order-2 lg:order-1"
+            :lines="chat"
+            :signed-in="signedIn"
+            :seated="!!mine"
+            :connected="!!wallet"
+            :me="wallet ?? null"
+            @say="(channel, text) => poker.say(channel, text)"
+            @sign-in="poker.signIn()"
           />
-          <PokerHands v-if="view" :hands="hands" :me="wallet ?? null" />
+          <div class="order-3 flex flex-col gap-6 self-start">
+            <PokerLobby
+              :tables="tables"
+              :current="id"
+              :can-open="!!wallet && !!game && !poker.paused.value"
+              @open="opening = true"
+            />
+            <PokerHands v-if="view" :hands="hands" :me="wallet ?? null" />
+          </div>
         </div>
-      </div>
 
-      <!-- No table: the list, and how it works. -->
-      <div v-else class="rise mx-auto mt-8 max-w-xl" style="--rise: 3">
-        <PokerLobby
-          :tables="tables"
-          :current="null"
-          :can-open="!!wallet && !!game && !poker.paused.value"
-          @open="opening = true"
-        />
-        <p v-if="!wallet" class="mt-4 text-center text-sm text-muted">{{ t('poker.connect') }}</p>
-        <p class="mt-5 text-center text-xs text-pretty text-muted">{{ t('poker.rules') }}</p>
-      </div>
+        <template #fallback>
+          <USkeleton class="mt-6 h-[28rem] rounded-3xl" aria-busy="true" />
+        </template>
+      </ClientOnly>
+    </UContainer>
 
+    <ClientOnly>
       <PokerOpenModal
         v-if="game"
         v-model:open="opening"
@@ -329,15 +415,72 @@ watch(
         :busy="busy"
         @submit="openTable"
       />
-
-      <template #fallback>
-        <USkeleton class="mt-6 h-[28rem] rounded-3xl" aria-busy="true" />
-      </template>
     </ClientOnly>
-  </UContainer>
+  </div>
 </template>
 
 <style scoped>
+/* The room: on a phone a band under the title, on a wide screen the whole height between the header and the dock. */
+.stage {
+  height: 24rem;
+}
+
+@media (width >= 40rem) {
+  .stage {
+    height: 30rem;
+  }
+}
+
+@media (width >= 64rem) {
+  .room {
+    min-height: max(38rem, calc(100svh - var(--ui-header-height) - var(--app-dock)));
+  }
+
+  .room .stage {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+
+  .lists {
+    width: 22rem;
+    max-height: calc(100svh - var(--ui-header-height) - var(--app-dock) - 5rem);
+    overflow-y: auto;
+    padding: 0.75rem;
+    margin: -0.75rem;
+  }
+}
+
+/* The table in 3D: as tall as the glass table on a phone, most of the screen on a wide one. */
+.desk3d {
+  aspect-ratio: 4 / 5;
+}
+
+@media (width >= 40rem) {
+  .desk3d {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (width >= 64rem) {
+  .desk3d {
+    aspect-ratio: auto;
+    height: min(72vh, 46rem);
+  }
+}
+
+/* The glass table, while a key is on it: over the 3D one. */
+.keys:focus-within {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1rem;
+  overflow-y: auto;
+  border-radius: 2rem;
+  background: var(--ui-bg);
+  box-shadow: var(--neu-lg);
+}
+
 /* The table arrives like the play page's panels. */
 .enter {
   animation: enter 0.6s var(--ease-out-expo) both;

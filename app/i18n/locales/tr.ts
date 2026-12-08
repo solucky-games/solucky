@@ -743,6 +743,10 @@ const tr: Dict = {
 
   poker: {
     table: 'Poker masası, Texas Hold’em',
+    house: 'Kasa',
+    playHouse: 'Kasaya karşı oyna',
+    houseHint:
+      'S☉Lucky’nin kasası bu masada herhangi bir oyuncu gibi oynar: yalnızca kendi iki kartına ve masadaki kartlara bakarak karar verir, başkalarının kartlarını asla görmez.',
     tag: 'Texas Hold’em · turnuva masaları',
     intro:
       'Kendi koşullarınızla bir masa açın ya da bir masaya oturun. Giriş ücretleri ödüldür ve masa bittiğinde kazananlara jeton olarak ödenir.',

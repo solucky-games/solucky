@@ -22,9 +22,9 @@ async function installTestDealer() {
   await airdrop(TEST_DEALER.address, 1_000_000_000);
 }
 
-/** Buys the lowest buy-in at the free seat `seat` (from 1). */
+/** Buys the lowest buy-in at the free seat `seat` (from 1), from the glass table the keyboard plays on. */
 async function sit(page: Page, seat: number) {
-  await page.getByRole('button', { name: `Sit at seat ${seat}` }).click();
+  await page.getByRole('button', { name: `Sit at seat ${seat}` }).press('Enter');
   await page
     .getByRole('dialog', { name: 'Buy chips' })
     .getByRole('button', { name: /^Buy in for \d/ })
