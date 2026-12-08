@@ -64,23 +64,28 @@ const collapsed = useCookie<boolean>('sidebar-collapsed', { default: () => false
       -->
       <aside
         id="sidebar"
-        class="sticky top-(--ui-header-height) flex h-[calc(100dvh-var(--ui-header-height))] shrink-0 flex-col gap-2 self-start p-3 transition-[width] duration-300 max-md:hidden motion-reduce:transition-none [@media(max-height:30rem)]:top-0 [@media(max-height:30rem)]:h-dvh"
-        :class="collapsed ? 'w-[4.5rem]' : 'w-60'"
+        class="sticky top-(--ui-header-height) h-[calc(100dvh-var(--ui-header-height))] shrink-0 self-start p-3 transition-[width] duration-300 max-md:hidden motion-reduce:transition-none [@media(max-height:30rem)]:top-0 [@media(max-height:30rem)]:h-dvh"
+        :class="collapsed ? 'w-[5.5rem]' : 'w-64'"
         data-dock
       >
-        <AppGameTabs side :collapsed="collapsed" class="min-h-0" />
-        <UButton
-          :icon="collapsed ? 'i-lucide-panel-left-open' : 'i-lucide-panel-left-close'"
-          color="neutral"
-          variant="ghost"
-          square
-          :aria-label="collapsed ? t('nav.expand') : t('nav.collapse')"
-          :aria-expanded="!collapsed"
-          aria-controls="sidebar"
-          class="mt-auto rounded-full rtl:-scale-x-100"
-          :class="collapsed ? 'self-center' : 'self-end'"
-          @click="collapsed = !collapsed"
-        />
+        <!-- One raised panel: its heading and toggle on top, the games under it. -->
+        <div class="flex h-full flex-col gap-2 rounded-[1.75rem] p-2 shadow-(--neu-sm)">
+          <div class="flex h-10 shrink-0 items-center" :class="collapsed ? 'justify-center' : 'justify-between ps-3'">
+            <p v-if="!collapsed" class="kicker truncate">{{ t('games.tag') }}</p>
+            <UButton
+              :icon="collapsed ? 'i-lucide-panel-left-open' : 'i-lucide-panel-left-close'"
+              color="neutral"
+              variant="ghost"
+              square
+              :aria-label="collapsed ? t('nav.expand') : t('nav.collapse')"
+              :aria-expanded="!collapsed"
+              aria-controls="sidebar"
+              class="rounded-full text-muted hover:text-highlighted rtl:-scale-x-100"
+              @click="collapsed = !collapsed"
+            />
+          </div>
+          <AppGameTabs side :collapsed="collapsed" class="min-h-0 flex-1" />
+        </div>
       </aside>
       <UMain id="main" tabindex="-1" class="min-w-0 flex-1 outline-none">
         <!-- It scrolls away with the page; scripts/og.ts leaves it out of the share cards by its data-subtabs mark. -->

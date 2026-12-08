@@ -8,10 +8,10 @@ const game = useGame();
 const section = usePageSection();
 
 // The bar is the same on every page: logo, the player's chips in its middle,
-// every game (AppGames), the chat, the settings (network, theme, sound and
-// language) and wallet, with no menu
-// behind a toggle. The game tabs live in the layout's sidebar (a phone's
-// dock at the bottom edge). UHeader names the logo's link after the plain text in its title slot
+// the chat, the settings (network, theme, sound and language) and wallet,
+// with no menu behind a toggle. The game tabs live in the layout's sidebar
+// (a phone's dock at the bottom edge), so from md up the bar spans the whole
+// width, its logo over the sidebar. UHeader names the logo's link after the plain text in its title slot
 // (comments included, in development), so the slot holds components only:
 // the Beta badge is a UBadge.
 </script>
@@ -25,6 +25,8 @@ const section = usePageSection();
       // On a short screen (a phone on its side) it scrolls away with the page
       // instead of taking a third of it.
       root: '[@media(max-height:30rem)]:static',
+      // Beside the sidebar, the whole width, its logo over the sidebar's games.
+      container: 'md:max-w-none md:px-6',
       // Nuxt UI shows the middle from lg only; the chips show at every size.
       center: 'flex',
       // Button labels never wrap: a tight bar hides them first (below).
@@ -86,7 +88,6 @@ const section = usePageSection();
       <ClientOnly>
         <AppInstall />
       </ClientOnly>
-      <AppGames />
       <ClientOnly>
         <AppChat />
       </ClientOnly>

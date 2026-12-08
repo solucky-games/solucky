@@ -17,29 +17,33 @@ import { GAME_SLUGS, type GameKind } from '@solucky/client';
 const props = defineProps<{ sub?: boolean; side?: boolean; collapsed?: boolean }>();
 const dock = computed(() => !props.sub && !props.side);
 /**
- * Each row's track, grid, tabs and names: the subtabs in thirds, the dock's
- * tabs in sixths (each mark over its name), the sidebar's one over another
- * (collapsed, only their marks).
+ * Each row's track, grid, tabs, marks and names: the subtabs in thirds and
+ * the dock's tabs in sixths (each mark over its name), both in a pressed-in
+ * track; the sidebar's one over another in its panel, each a row of even
+ * height with its pot at the end (collapsed, only their marks).
  */
 const look = computed(() => {
   if (props.sub)
     return {
-      track: 'rounded-full',
+      track: 'rounded-full p-1 shadow-(--neu-in-sm)',
       grid: 'grid-cols-3',
       tab: 'justify-center gap-1 rounded-full px-1.5 py-1 min-[22.5rem]:gap-1.5 sm:gap-2.5 sm:ps-2.5 sm:pe-4',
+      emblem: 'size-5 min-[22.5rem]:size-6',
       name: 'text-start',
     };
   if (props.side)
     return {
-      track: 'track overflow-y-auto rounded-3xl',
+      track: 'track overflow-y-auto',
       grid: 'grid-cols-1',
-      tab: props.collapsed ? 'justify-center rounded-full py-2' : 'gap-2.5 rounded-full py-1.5 ps-2.5 pe-4',
-      name: props.collapsed ? 'sr-only' : 'text-start',
+      tab: props.collapsed ? 'justify-center rounded-2xl p-1' : 'gap-1.5 rounded-2xl p-1 pe-3',
+      emblem: 'size-10 p-2.5',
+      name: props.collapsed ? 'sr-only' : 'flex flex-1 items-baseline justify-between gap-2 text-start',
     };
   return {
-    track: 'track overflow-x-auto rounded-3xl',
+    track: 'track overflow-x-auto rounded-3xl p-1 shadow-(--neu-in-sm)',
     grid: 'grid-cols-6',
     tab: 'flex-col justify-center gap-0.5 rounded-2xl px-0.5 py-1',
+    emblem: 'size-5 min-[22.5rem]:size-6',
     name: 'w-full text-center',
   };
 });
@@ -120,7 +124,7 @@ const tabs = computed<Tab[]>(() => {
   <nav
     ref="track"
     :aria-label="props.sub ? t('games.lottery.short') : t('games.tag')"
-    class="w-full p-1 shadow-(--neu-in-sm)"
+    class="w-full"
     :class="look.track"
   >
     <ul class="grid gap-1" :class="look.grid">
@@ -130,7 +134,11 @@ const tabs = computed<Tab[]>(() => {
             :to="g.to"
             :aria-current="g.here"
             class="tab relative flex items-center"
-            :class="[look.tab, g.current ? 'text-highlighted' : 'text-toned hover:text-highlighted']"
+            :class="[
+              look.tab,
+              g.current ? 'text-highlighted' : 'text-toned hover:text-highlighted',
+              { 'hover:bg-elevated/50': props.side && !g.current },
+            ]"
           >
             <!-- The dock's pill and the subtabs' glide each on their own. -->
             <span
@@ -139,14 +147,23 @@ const tabs = computed<Tab[]>(() => {
               :style="{ viewTransitionName: props.sub ? 'sub-pill' : 'game-pill' }"
               aria-hidden="true"
             />
-            <span class="tab-emblem relative size-5 shrink-0 min-[22.5rem]:size-6" :class="{ dim: !g.current }">
+            <!-- In the sidebar, the page's game is marked by a stroke of the brand's gradient at its start. -->
+            <span
+              v-if="props.side && g.current"
+              class="absolute inset-y-3 start-0 w-1 rounded-full bg-lucky"
+              aria-hidden="true"
+            />
+            <span
+              class="tab-emblem relative shrink-0"
+              :class="[look.emblem, { dim: !g.current, 'text-primary': props.side && g.current }]"
+            >
               <UIcon v-if="g.icon" :name="g.icon" class="size-full" />
               <LandingGameEmblem v-else-if="g.kind !== undefined" :kind="g.kind" size="size-full" />
             </span>
             <span class="relative min-w-0 leading-tight" :class="look.name">
               <span
                 class="block truncate font-medium"
-                :class="dock ? 'text-[0.65rem] sm:text-[0.8rem]' : 'text-[0.8rem]'"
+                :class="dock ? 'text-[0.65rem] sm:text-[0.8rem]' : props.side ? 'text-sm' : 'text-[0.8rem]'"
                 >{{ g.label }}</span
               >
               <!-- A table game has no pot to show: its name alone. A phone's dock has no room for one. -->
@@ -156,12 +173,12 @@ const tabs = computed<Tab[]>(() => {
                   :kind="g.kind"
                   :kinds="g.kinds"
                   :live="g.current && g.kind !== undefined"
-                  :class="{ 'max-sm:hidden': dock }"
+                  :class="{ 'max-sm:hidden': dock, 'shrink-0': props.side }"
                 />
                 <template #fallback>
                   <span
                     class="block font-mono text-[0.65rem] text-muted"
-                    :class="{ 'max-sm:hidden': dock }"
+                    :class="{ 'max-sm:hidden': dock, 'shrink-0': props.side }"
                     aria-hidden="true"
                     ><ChipsGlyph class="me-0.5" />…</span
                   >
