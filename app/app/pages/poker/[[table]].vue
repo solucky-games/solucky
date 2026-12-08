@@ -215,7 +215,7 @@ watch(
       <ClientOnly>
         <div v-if="!flat" class="stage relative">
           <PokerRoom
-            class="absolute inset-0"
+            class="size-full"
             :tables="tables"
             @pick="(table) => navigateTo(localePath(`/poker/${table}`))"
             @unsupported="flat = true"
