@@ -156,7 +156,7 @@ const flatStacks = (stacks: ChipView['stacks']) =>
     :title="t('cashier.title')"
     :description="t('cashier.description')"
     :ui="{
-      content: `cashier cage-${theme} w-[90vw] max-w-none h-[90dvh] max-h-none sm:max-h-none rounded-[2rem] ring-0 shadow-none bg-transparent divide-y-0 overflow-hidden`,
+      content: `cashier cage-${theme} w-[90vw] max-w-none h-[90dvh] max-h-none sm:max-h-none rounded-2xl ring-0 shadow-none bg-transparent divide-y-0 overflow-hidden`,
     }"
   >
     <template #content="{ close }">
@@ -208,7 +208,7 @@ const flatStacks = (stacks: ChipView['stacks']) =>
             </h2>
           </div>
           <div
-            class="relative z-10 ms-auto flex shrink-0 items-center gap-0.5 rounded-full p-1 shadow-(--neu-in-sm)"
+            class="relative z-10 ms-auto flex shrink-0 items-center gap-0.5 rounded-xl p-1 shadow-(--neu-in-sm)"
             role="group"
             :aria-label="t('cashier.theme')"
           >
@@ -220,7 +220,7 @@ const flatStacks = (stacks: ChipView['stacks']) =>
               :label="t(`cashier.themes.${name}`)"
               :color="theme === name ? 'secondary' : 'neutral'"
               :variant="theme === name ? 'solid' : 'ghost'"
-              class="rounded-full"
+              class="rounded-lg"
               :ui="{ label: 'max-md:sr-only' }"
               :aria-pressed="theme === name"
               :data-testid="`cashier-theme-${name}`"
@@ -231,7 +231,7 @@ const flatStacks = (stacks: ChipView['stacks']) =>
             icon="i-lucide-x"
             color="neutral"
             variant="ghost"
-            class="shrink-0 rounded-full"
+            class="shrink-0"
             :aria-label="t('cashier.close')"
             @click="close"
           />
@@ -376,7 +376,7 @@ const flatStacks = (stacks: ChipView['stacks']) =>
                     :label="t('cashier.rare')"
                     color="secondary"
                     variant="soft"
-                    class="absolute start-4 top-4 z-10 rounded-full"
+                    class="absolute start-4 top-4 z-10"
                   />
                   <div :data-chip-view="`chest-${chest.id}`" class="h-52">
                     <div v-if="flat" class="flex h-full items-end justify-center gap-1.5 pb-2">
@@ -610,14 +610,14 @@ const flatStacks = (stacks: ChipView['stacks']) =>
   position: absolute;
   inset: 7px;
   border: 1px solid color-mix(in oklch, var(--cage-gold) 28%, transparent);
-  border-radius: calc(2rem - 7px);
+  border-radius: calc(var(--ui-radius) * 4 - 7px);
   pointer-events: none;
 }
 
 /* Its panes: lacquer a shade deeper, framed in two lines of leaf, with brackets in their corners. */
 .cashier .pane {
   position: relative;
-  border-radius: 1.25rem;
+  border-radius: calc(var(--ui-radius) * 3);
   background: linear-gradient(180deg, var(--cage-pane-top), var(--cage-pane-bottom));
   border: 1px solid color-mix(in oklch, var(--cage-gold) 38%, transparent);
   box-shadow:

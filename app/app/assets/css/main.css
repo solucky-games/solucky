@@ -40,8 +40,13 @@
  *   --neu-in-sm … --neu-in-lg   sunken: wells, tracks, inputs, pressed keys
  *   --neu-accent, --neu-hero   raised, with the red or the jade pooling under it
  */
+/*
+ * Corners a little round: Nuxt UI derives every `rounded-*` from this (lg
+ * twice it, xl three times, 2xl four, 3xl six). Panels are 12px round,
+ * buttons 9px; only what is round by nature (dials, balls, dots) is a circle.
+ */
 :root {
-  --ui-radius: 0.5rem;
+  --ui-radius: 0.1875rem;
 }
 
 /* Classic, by day: a cool porcelain. */
@@ -296,11 +301,6 @@
 }
 
 /*
- * The roulette's casino, set into the soft page like a table under its lamp,
- * the same in both themes: the wheel's red, black and green pockets, the
- * brass of its frets and turret, the wood of its rim, the felt of the table
- * and the ivory of its ball and numbers. They are the classic room's too
-/*
  * The cashier's rooms (CHIP_THEMES in utils/chips.ts) as themes of the whole
  * site: by night their cages' palettes, by day the same leaf and lacquer on
  * a light page. Each draws its room's motif faintly over the page, in its
@@ -524,6 +524,11 @@ body::before {
   pointer-events: none;
 }
 
+/*
+ * The roulette's casino, set into the soft page like a table under its lamp,
+ * the same in both themes: the wheel's red, black and green pockets, the
+ * brass of its frets and turret, the wood of its rim, the felt of the table
+ * and the ivory of its ball and numbers. They are the classic room's too
  * (utils/rooms.ts), set again on it so a room's swatch shows them anywhere.
  */
 :root,

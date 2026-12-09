@@ -25,9 +25,9 @@ const dock = computed(() => !props.sub && !props.side);
 const look = computed(() => {
   if (props.sub)
     return {
-      track: 'rounded-full p-1 shadow-(--neu-in-sm)',
+      track: 'rounded-xl p-1 shadow-(--neu-in-sm)',
       grid: 'grid-cols-3',
-      tab: 'justify-center gap-1 rounded-full px-1.5 py-1 min-[22.5rem]:gap-1.5 sm:gap-2.5 sm:ps-2.5 sm:pe-4',
+      tab: 'justify-center gap-1 rounded-lg px-1.5 py-1 min-[22.5rem]:gap-1.5 sm:gap-2.5 sm:ps-2.5 sm:pe-4',
       emblem: 'size-5 min-[22.5rem]:size-6',
       name: 'text-start',
     };

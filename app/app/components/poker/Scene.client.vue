@@ -530,7 +530,7 @@ onBeforeUnmount(() => {
           icon="i-lucide-plus"
           size="xs"
           tabindex="-1"
-          class="pointer-events-auto rounded-full"
+          class="pointer-events-auto"
           @click="emit('sit', i)"
         />
       </div>
@@ -569,7 +569,7 @@ onBeforeUnmount(() => {
 /* What is happening, on the felt: ivory on a dark glass, as the glass table writes it. */
 .pill {
   padding: 0.15rem 0.65rem;
-  border-radius: 9999px;
+  border-radius: calc(var(--ui-radius) * 2);
   background: oklch(0% 0 0 / 0.4);
   color: var(--casino-ivory);
 }

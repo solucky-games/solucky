@@ -2239,7 +2239,7 @@ onBeforeUnmount(() => {
   z-index: 2;
   min-width: 3rem;
   padding: 0.4rem 0.6rem;
-  border-radius: 0.8rem;
+  border-radius: calc(var(--ui-radius) * 1.5);
   background: var(--casino-felt-deep);
   color: var(--casino-ivory);
   font-size: 1.25rem;
@@ -2262,7 +2262,7 @@ onBeforeUnmount(() => {
   margin-inline: auto;
   padding: 0.5rem;
   overflow-y: auto;
-  border-radius: 2rem;
+  border-radius: calc(var(--ui-radius) * 4);
   background: var(--ui-bg);
   box-shadow: var(--neu-lg);
 }

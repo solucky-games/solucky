@@ -34,7 +34,7 @@ const free = (table: BlackjackView) => table.status === 'open' && table.seats.so
       <li v-for="(table, i) in sorted" :key="table.id" class="spot" :style="{ '--lean': `${((i * 7) % 5) - 2}deg` }">
         <NuxtLink
           :to="localePath(`/blackjack/${table.id}`)"
-          class="block rounded-[2rem] p-3 pb-2"
+          class="block rounded-2xl p-3 pb-2"
           :aria-label="t('blackjack.floor.watch', { name: creator(table) })"
         >
           <BlackjackTable :view="table" mini class="desk" />

@@ -94,7 +94,7 @@ let leftAt = 0;
       <!-- Test money: one line, with the way to get some a tap away. -->
       <div
         v-if="!isMainnet"
-        class="enter flex items-center gap-3 rounded-full py-1.5 ps-4 pe-1.5 text-sm text-warning shadow-(--neu-in-sm)"
+        class="enter flex items-center gap-3 rounded-xl py-1.5 ps-4 pe-1.5 text-sm text-warning shadow-(--neu-in-sm)"
         :class="{ 'compact:hidden': roulette }"
         style="--i: 0"
         role="note"

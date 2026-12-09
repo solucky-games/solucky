@@ -40,7 +40,7 @@ const roundsShown = useTween(() => totals.value.rounds, 1_400);
           </p>
         </header>
 
-        <div class="grid grid-cols-2 gap-3 rounded-[1.5rem] px-2 py-4 shadow-(--neu-in-sm) @md:grid-cols-4">
+        <div class="grid grid-cols-2 gap-3 rounded-xl px-2 py-4 shadow-(--neu-in-sm) @md:grid-cols-4">
           <LotteryStat
             :label="t(kind === GameKind.Roulette ? 'stat.bets' : 'stat.tickets')"
             :value="formatNumber(totals.tickets)"
@@ -134,7 +134,7 @@ const roundsShown = useTween(() => totals.value.rounds, 1_400);
 <style scoped>
 /* A finished round waiting for its draw: a strip pressed into the panel, with a warm edge. */
 .pending {
-  border-radius: 1.25rem;
+  border-radius: calc(var(--ui-radius) * 3);
   box-shadow:
     var(--neu-in-sm),
     inset 3px 0 0 var(--ui-warning);
@@ -147,7 +147,7 @@ const roundsShown = useTween(() => totals.value.rounds, 1_400);
 }
 
 .well {
-  border-radius: 1.4rem;
+  border-radius: calc(var(--ui-radius) * 3);
   box-shadow: var(--neu-in);
   scrollbar-width: thin;
 }

@@ -172,7 +172,7 @@ defineExpose({ fire });
 .wave {
   width: 100%;
   height: 100%;
-  border-radius: 1rem;
+  border-radius: calc(var(--ui-radius) * 3);
   box-shadow:
     0 0 0 2px var(--ui-secondary),
     0 0 30px 4px color-mix(in oklab, var(--ui-secondary) 60%, transparent);

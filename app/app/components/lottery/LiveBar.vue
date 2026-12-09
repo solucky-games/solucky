@@ -42,7 +42,7 @@ const duration = computed(() => `${Math.max(18, props.feed.length * 4)}s`);
 
 <template>
   <!-- One pill where there is room; in a narrow column the ticker wraps onto its own line. -->
-  <LotterySurface as="div" sunken rounded="rounded-[1.4rem]">
+  <LotterySurface as="div" sunken rounded="rounded-xl">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-2 py-2 sm:gap-x-4 sm:pe-5">
       <span class="status" :data-status="status">
         <span class="dot" />
@@ -105,7 +105,7 @@ const duration = computed(() => `${Math.max(18, props.feed.length * 4)}s`);
   align-items: center;
   gap: 0.5rem;
   padding: 0.35rem 0.8rem;
-  border-radius: 9999px;
+  border-radius: calc(var(--ui-radius) * 2);
   color: var(--c);
   background: var(--ui-bg);
   box-shadow: var(--neu-xs);

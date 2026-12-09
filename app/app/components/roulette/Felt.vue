@@ -103,7 +103,7 @@ function enter(event: PointerEvent, numbers: number[]) {
 </script>
 
 <template>
-  <div class="felt rounded-[1.75rem] p-2.5 shadow-(--neu-in) @container sm:p-3.5" dir="ltr">
+  <div class="felt rounded-2xl p-2.5 shadow-(--neu-in) @container sm:p-3.5" dir="ltr">
     <p
       class="mb-2 flex items-center justify-between px-1 font-mono text-[0.65rem] tracking-wider text-(--casino-ivory)/80 uppercase"
     >
@@ -259,7 +259,7 @@ function enter(event: PointerEvent, numbers: number[]) {
     z-index: 2;
     min-width: 3rem;
     padding: 0.4rem 0.6rem;
-    border-radius: 0.8rem;
+    border-radius: calc(var(--ui-radius) * 1.5);
     background: var(--casino-felt-deep);
     color: var(--casino-ivory);
     font-family: var(--font-mono);

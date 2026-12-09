@@ -86,7 +86,7 @@ export default defineAppConfig({
     switch: {
       slots: { base: 'shadow-(--neu-in-sm) data-[state=unchecked]:bg-default', thumb: 'shadow-(--neu-xs)' },
     },
-    badge: { slots: { base: 'rounded-full' } },
+    badge: { slots: { base: 'rounded-md' } },
     alert: { slots: { root: 'rounded-2xl' } },
     popover: { slots: { content: floating } },
     dropdownMenu: { slots: { content: floating } },

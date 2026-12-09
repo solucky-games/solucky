@@ -183,7 +183,7 @@ function pet() {
   width: clamp(7rem, 30vw, 13.5rem);
   aspect-ratio: 268 / 320;
   cursor: pointer;
-  border-radius: 1.5rem;
+  border-radius: calc(var(--ui-radius) * 3);
   -webkit-tap-highlight-color: transparent;
 }
 

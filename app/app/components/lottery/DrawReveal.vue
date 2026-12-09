@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
 .reveal-window {
   container-type: inline-size;
   padding: 1rem 0.75rem 1.1rem;
-  border-radius: 1.4rem;
+  border-radius: calc(var(--ui-radius) * 3);
   box-shadow: var(--neu-in);
   transition: box-shadow 0.5s;
 }

@@ -55,7 +55,7 @@ function signIn() {
       variant="outline"
       square
       :aria-label="t('siteChat.title')"
-      class="relative rounded-full aria-expanded:shadow-(--neu-in-sm)"
+      class="relative aria-expanded:shadow-(--neu-in-sm)"
     >
       <span v-if="unread" class="unread bg-primary" aria-hidden="true" />
     </UButton>

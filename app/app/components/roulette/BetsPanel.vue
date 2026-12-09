@@ -80,7 +80,7 @@ const rows = computed(() =>
              column has left beside the table and scrolls in it, never making the panel taller. -->
         <div class="lg:relative lg:min-h-28 lg:flex-1">
           <div
-            class="max-h-80 overflow-y-auto overscroll-contain rounded-[1.25rem] p-2.5 shadow-(--neu-in-sm) lg:absolute lg:inset-0 lg:max-h-none"
+            class="max-h-80 overflow-y-auto overscroll-contain rounded-xl p-2.5 shadow-(--neu-in-sm) lg:absolute lg:inset-0 lg:max-h-none"
           >
             <div v-if="loading" class="space-y-2 p-1">
               <USkeleton v-for="i in 6" :key="i" class="h-5 w-full" />

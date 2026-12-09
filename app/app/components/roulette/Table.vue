@@ -611,7 +611,7 @@ onBeforeUnmount(() => sizer?.disconnect());
         <div
           v-if="call"
           :key="call.key"
-          class="call glass rounded-[2rem] px-6 py-3 text-center compact:px-4 compact:py-2 sm:px-10 sm:py-4"
+          class="call glass rounded-2xl px-6 py-3 text-center compact:px-4 compact:py-2 sm:px-10 sm:py-4"
         >
           <p class="flex items-center justify-center gap-3 sm:gap-4">
             <span
@@ -644,7 +644,7 @@ onBeforeUnmount(() => sizer?.disconnect());
       class="pointer-events-none absolute inset-x-0 top-0 z-10 space-y-2 p-2 sm:space-y-3 sm:p-4 short:space-y-2 short:p-2"
     >
       <RouletteStage
-        class="glass pointer-events-auto mx-auto max-w-6xl rounded-[1.5rem] px-3 py-2 sm:px-6 sm:py-3 short:py-2"
+        class="glass pointer-events-auto mx-auto max-w-6xl rounded-xl px-3 py-2 sm:px-6 sm:py-3 short:py-2"
       />
 
       <div class="mx-auto flex max-w-6xl flex-wrap items-start justify-between gap-2">
@@ -653,10 +653,7 @@ onBeforeUnmount(() => sizer?.disconnect());
           the croupier's call and the last spins for it, and keeps only a win.
         -->
         <div class="min-w-0" :class="{ 'compact:hidden': spinning || landing || !iWon }" aria-live="polite">
-          <p
-            v-if="spinning || landing"
-            class="glass pointer-events-auto rounded-full px-3 py-1.5 kicker text-secondary"
-          >
+          <p v-if="spinning || landing" class="glass pointer-events-auto rounded-lg px-3 py-1.5 kicker text-secondary">
             {{ t('roulette.spinning') }}
           </p>
           <div v-else-if="shown" class="glass pointer-events-auto max-w-sm rounded-2xl px-3.5 py-2">
@@ -765,7 +762,7 @@ onBeforeUnmount(() => sizer?.disconnect());
       />
 
       <div
-        class="buy-bar roulette-dock glass pointer-events-auto mx-auto relative max-w-6xl space-y-1.5 rounded-[1.5rem] p-2 compact:pt-3.5 sm:space-y-2 sm:p-3 short:space-y-1.5"
+        class="buy-bar roulette-dock glass pointer-events-auto mx-auto relative max-w-6xl space-y-1.5 rounded-xl p-2 compact:pt-3.5 sm:space-y-2 sm:p-3 short:space-y-1.5"
       >
         <!--
           The minute: a groove filling as it runs. On a phone it is the dock's

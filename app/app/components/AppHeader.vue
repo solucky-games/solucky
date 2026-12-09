@@ -42,7 +42,7 @@ const network = computed(() => (isMainnet ? t('network.main') : t('network.test'
         <UPopover :content="{ align: 'start', sideOffset: 8 }" :ui="{ content: 'w-[min(100vw-2rem,22rem)] p-2' }">
           <button
             type="button"
-            class="network rounded-full px-2 py-0.5 shadow-(--neu-in-sm)"
+            class="network rounded-lg px-2 py-0.5 shadow-(--neu-in-sm)"
             :class="isMainnet ? 'text-success' : 'text-warning'"
             :aria-label="`${t('network.label')}: ${network}`"
           >

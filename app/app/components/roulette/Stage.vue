@@ -69,7 +69,7 @@ watch(
           color="neutral"
           variant="outline"
           size="xs"
-          class="shrink-0 rounded-full p-1.5"
+          class="shrink-0 p-1.5"
         />
       </UTooltip>
       <UPopover :content="{ align: 'start', sideOffset: 8 }">
@@ -80,7 +80,7 @@ watch(
             color="neutral"
             variant="outline"
             size="xs"
-            class="shrink-0 rounded-full p-1.5"
+            class="shrink-0 p-1.5"
           />
         </UTooltip>
         <template #content>
