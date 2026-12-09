@@ -81,11 +81,21 @@ let leftAt = 0;
 
 <template>
   <div class="relative" :class="{ arriving }">
-    <UContainer :class="roulette ? 'space-y-3 pt-3 empty:hidden' : 'space-y-7 py-6 sm:py-9'">
+    <!--
+      Over the roulette's table on a phone, the screen is the table's: the
+      header's network chip and its faucet button say what the note says.
+    -->
+    <UContainer
+      :class="[
+        roulette ? 'space-y-3 pt-3 empty:hidden' : 'space-y-7 py-6 sm:py-9',
+        roulette && !error && 'compact:hidden',
+      ]"
+    >
       <!-- Test money: one line, with the way to get some a tap away. -->
       <div
         v-if="!isMainnet"
         class="enter flex items-center gap-3 rounded-full py-1.5 ps-4 pe-1.5 text-sm text-warning shadow-(--neu-in-sm)"
+        :class="{ 'compact:hidden': roulette }"
         style="--i: 0"
         role="note"
       >

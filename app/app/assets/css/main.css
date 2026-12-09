@@ -1,6 +1,13 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
 
+/*
+ * A phone, either way up: narrow, or `short` on its side (the header scrolls
+ * away there too, AppHeader). A game's table gives it the whole screen.
+ */
+@custom-variant short (@media (max-height: 30rem));
+@custom-variant compact (@media (width < 40rem) or (max-height: 30rem));
+
 @theme {
   --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;

@@ -607,22 +607,28 @@ onBeforeUnmount(() => sizer?.disconnect());
       aria-atomic="true"
     >
       <Transition name="call">
-        <div v-if="call" :key="call.key" class="call glass rounded-[2rem] px-6 py-3 text-center sm:px-10 sm:py-4">
+        <div
+          v-if="call"
+          :key="call.key"
+          class="call glass rounded-[2rem] px-6 py-3 text-center compact:px-4 compact:py-2 sm:px-10 sm:py-4"
+        >
           <p class="flex items-center justify-center gap-3 sm:gap-4">
             <span
               v-if="call.number !== undefined"
-              class="spin grid size-12 shrink-0 place-items-center rounded-full font-mono text-2xl font-semibold tabular-nums sm:size-16 sm:text-3xl"
+              class="spin grid size-10 shrink-0 place-items-center rounded-full font-mono text-xl font-semibold tabular-nums sm:size-16 sm:text-3xl short:size-10 short:text-xl"
               :class="`spin-${pocketColor(call.number)}`"
               dir="ltr"
               >{{ call.number }}</span
             >
-            <span class="call-text text-xl font-light tracking-[0.2em] text-highlighted uppercase sm:text-3xl">
+            <span
+              class="call-text text-lg font-light tracking-[0.2em] text-highlighted uppercase sm:text-3xl short:text-lg"
+            >
               {{ call.text }}
             </span>
           </p>
           <p
             v-if="call.sub"
-            class="mt-1 text-base sm:text-lg"
+            class="mt-0.5 text-sm sm:mt-1 sm:text-lg short:text-sm"
             :class="call.win ? 'text-lucky font-medium' : 'text-muted'"
           >
             {{ call.sub }}
@@ -632,12 +638,20 @@ onBeforeUnmount(() => sizer?.disconnect());
     </div>
 
     <!-- Over the table's top edge: the game, the jackpot and the bank; the last spins and what the last one did. -->
-    <div ref="top" class="pointer-events-none absolute inset-x-0 top-0 z-10 space-y-2 p-2 sm:space-y-3 sm:p-4">
-      <RouletteStage class="glass pointer-events-auto mx-auto max-w-6xl rounded-[1.5rem] px-4 py-3 sm:px-6" />
+    <div
+      ref="top"
+      class="pointer-events-none absolute inset-x-0 top-0 z-10 space-y-2 p-2 sm:space-y-3 sm:p-4 short:space-y-2 short:p-2"
+    >
+      <RouletteStage
+        class="glass pointer-events-auto mx-auto max-w-6xl rounded-[1.5rem] px-3 py-2 sm:px-6 sm:py-3 short:py-2"
+      />
 
       <div class="mx-auto flex max-w-6xl flex-wrap items-start justify-between gap-2">
-        <!-- What the last spin did: your win, or what the bank paid. -->
-        <div class="min-w-0" aria-live="polite">
+        <!--
+          What the last spin did: your win, or what the bank paid. A phone has
+          the croupier's call and the last spins for it, and keeps only a win.
+        -->
+        <div class="min-w-0" :class="{ 'compact:hidden': spinning || landing || !iWon }" aria-live="polite">
           <p
             v-if="spinning || landing"
             class="glass pointer-events-auto rounded-full px-3 py-1.5 kicker text-secondary"
@@ -690,7 +704,7 @@ onBeforeUnmount(() => sizer?.disconnect());
         <!-- The last spins, the latest first, and the numbers that came up most or not at all. -->
         <nav
           v-if="recent.length"
-          class="glass pointer-events-auto ms-auto max-w-full space-y-1 rounded-2xl px-2.5 py-2"
+          class="glass pointer-events-auto ms-auto max-w-full space-y-1 rounded-2xl px-2 py-1.5 sm:px-2.5 sm:py-2 short:hidden"
           :aria-label="t('roulette.recent')"
         >
           <ol class="flex max-w-[min(100%,26rem)] gap-1 overflow-x-auto" dir="ltr">
@@ -698,14 +712,17 @@ onBeforeUnmount(() => sizer?.disconnect());
               <NuxtLink
                 :to="localePath(roundPath(r.data.kind, r.data.period))"
                 class="spin grid place-items-center rounded-full font-mono tabular-nums"
-                :class="[`spin-${pocketColor(r.data.drawnNumber)}`, i ? 'size-6 text-[0.6rem]' : 'size-8 text-xs']"
+                :class="[
+                  `spin-${pocketColor(r.data.drawnNumber)}`,
+                  i ? 'size-6 text-[0.6rem]' : 'size-7 text-[0.65rem] sm:size-8 sm:text-xs',
+                ]"
                 :title="`${roundTitle(r.data.kind, r.data.period)} · ${t('roulette.landed', { number: formatNumber(r.data.drawnNumber) })}`"
               >
                 {{ r.data.drawnNumber }}
               </NuxtLink>
             </li>
           </ol>
-          <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.65rem] text-muted max-sm:hidden">
+          <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.65rem] text-muted compact:hidden">
             <span v-if="hot.length" class="flex items-center gap-1">
               <UIcon name="i-lucide-flame" class="size-3 text-warning" />
               {{ t('roulette.hot') }}
@@ -728,7 +745,7 @@ onBeforeUnmount(() => sizer?.disconnect());
     </div>
 
     <!-- Over the table's foot: the dock, with the minute running along its top. -->
-    <div ref="foot" class="pointer-events-none absolute inset-x-0 bottom-0 z-10 space-y-1.5 p-2 sm:p-4">
+    <div ref="foot" class="pointer-events-none absolute inset-x-0 bottom-0 z-10 space-y-1.5 p-2 sm:p-4 short:p-2">
       <UAlert
         v-if="configMissing"
         color="warning"
@@ -747,30 +764,38 @@ onBeforeUnmount(() => sizer?.disconnect());
       />
 
       <div
-        class="buy-bar roulette-dock glass pointer-events-auto mx-auto max-w-6xl space-y-2 rounded-[1.5rem] p-2.5 sm:p-3"
+        class="buy-bar roulette-dock glass pointer-events-auto mx-auto relative max-w-6xl space-y-1.5 rounded-[1.5rem] p-2 compact:pt-3.5 sm:space-y-2 sm:p-3 short:space-y-1.5"
       >
-        <!-- The minute: a groove filling as it runs. -->
-        <div class="flex items-center gap-3 px-1">
-          <p class="kicker shrink-0 text-[0.6rem]" :class="closing ? 'text-warning' : 'text-tertiary'">
+        <!--
+          The minute: a groove filling as it runs. On a phone it is the dock's
+          top edge, its seconds on the line under it, and the croupier calls
+          the bets open and closed.
+        -->
+        <div class="flex items-center gap-3 px-1 compact:absolute compact:inset-x-5 compact:top-1.5 compact:px-0">
+          <p class="kicker shrink-0 text-[0.6rem] compact:hidden" :class="closing ? 'text-warning' : 'text-tertiary'">
             {{ closing ? t('roulette.noMoreBets') : t('roulette.placeBets') }}
           </p>
-          <div class="h-1.5 flex-1 overflow-hidden rounded-full shadow-(--neu-in-sm)" aria-hidden="true">
+          <div class="h-1.5 flex-1 overflow-hidden rounded-full shadow-(--neu-in-sm) compact:h-1" aria-hidden="true">
             <div class="minute h-full rounded-full" :class="{ closing }" :style="{ width: `${elapsed * 100}%` }" />
           </div>
           <!-- The seconds left, here too: on a tall phone the wheel's dish can sit under the strip on top. -->
-          <LotteryCountdown
-            v-if="period !== null && !spinning && !landing"
-            :ms="left"
-            seconds
-            :final="10"
-            class="shrink-0 text-xs"
-          />
+          <div class="shrink-0 compact:hidden">
+            <LotteryCountdown
+              v-if="period !== null && !spinning && !landing"
+              :ms="left"
+              seconds
+              :final="10"
+              class="text-xs"
+            />
+          </div>
         </div>
 
-        <div class="flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-3">
+        <div
+          class="flex flex-col gap-1.5 sm:gap-2 lg:flex-row lg:items-center lg:gap-3 short:flex-row short:flex-wrap short:items-center short:gap-x-3 short:gap-y-1.5"
+        >
           <!-- The rack: the chip each tap stakes, or an amount typed in. It scrolls sideways on a phone. -->
           <div
-            class="flex min-w-0 items-center gap-2 overflow-x-auto px-0.5 pt-2 pb-1 lg:flex-1"
+            class="flex min-w-0 items-center gap-2 overflow-x-auto px-0.5 pt-2 pb-1 compact:gap-1.5 lg:flex-1 short:order-2 short:flex-1 short:basis-[17rem]"
             role="group"
             :aria-label="t('roulette.chips')"
           >
@@ -796,7 +821,8 @@ onBeforeUnmount(() => sizer?.disconnect());
               :format-options="{ maximumFractionDigits: 0 }"
               size="sm"
               orientation="vertical"
-              class="w-32 shrink-0"
+              class="w-32 shrink-0 compact:w-auto compact:min-w-16 compact:flex-1"
+              :ui="{ increment: 'compact:hidden', decrement: 'compact:hidden', base: 'compact:pe-2.5' }"
               :placeholder="t('roulette.custom')"
               :aria-label="t('roulette.custom')"
             />
@@ -804,9 +830,9 @@ onBeforeUnmount(() => sizer?.disconnect());
 
           <!-- What the chip in hand wins on the bet under the mouse, or what your bets can win. -->
           <div
-            class="flex items-center justify-between gap-3 px-1.5 text-xs lg:w-56 lg:flex-col lg:items-end lg:gap-0.5"
+            class="flex items-center justify-between gap-3 px-1.5 text-xs compact:order-first compact:gap-2 lg:w-56 lg:flex-col lg:items-end lg:gap-0.5 short:w-auto short:flex-1 short:basis-48 short:flex-row short:items-center short:gap-2"
           >
-            <p class="flex min-w-0 items-center gap-1 text-toned">
+            <p class="flex min-w-0 items-center gap-1 text-toned compact:flex-1">
               <span v-if="refused || hoverShort" class="truncate text-warning">{{ refused ?? hoverShort }}</span>
               <span v-else-if="preview" class="truncate text-highlighted">{{ preview }}</span>
               <span v-else-if="total > 0n" class="truncate">{{
@@ -832,17 +858,27 @@ onBeforeUnmount(() => sizer?.disconnect());
                 </template>
               </UPopover>
             </p>
-            <p class="flex shrink-0 items-baseline gap-2">
-              <span class="kicker text-[0.6rem]">{{ t('roulette.upTo') }}</span>
+            <p class="flex shrink-0 items-baseline gap-2" :class="{ 'compact:hidden': bestWin === 0n }">
+              <span class="kicker text-[0.6rem] compact:tracking-wider">{{ t('roulette.upTo') }}</span>
               <span class="readout text-base" dir="ltr"
                 ><ChipsGlyph class="me-0.5" />{{ formatNumber(Math.round(bestShown)) }}</span
               >
             </p>
+            <div class="hidden shrink-0 compact:block">
+              <LotteryCountdown
+                v-if="period !== null && !spinning && !landing"
+                :ms="left"
+                seconds
+                :final="10"
+                class="text-xs"
+              />
+            </div>
           </div>
 
           <!-- The quick bets, and the button. -->
-          <div class="flex items-center gap-2 lg:w-[24rem]">
-            <div class="flex shrink-0 items-center">
+          <!-- On its side the quick bets join the line on top, and the button the chips' line. -->
+          <div class="flex flex-wrap items-center gap-2 lg:w-[24rem] short:contents">
+            <div class="flex shrink-0 items-center short:order-1">
               <UTooltip :text="t('roulette.neighboursHint')">
                 <UButton
                   icon="i-lucide-git-commit-horizontal"
@@ -866,7 +902,7 @@ onBeforeUnmount(() => sizer?.disconnect());
                 />
               </UTooltip>
             </div>
-            <div class="relative min-w-0 flex-1">
+            <div class="relative min-w-40 flex-1 short:order-3 short:basis-40">
               <ClientOnly>
                 <UButton
                   v-if="connected"
@@ -874,7 +910,7 @@ onBeforeUnmount(() => sizer?.disconnect());
                   block
                   :loading="busy"
                   :disabled="!canPlace"
-                  class="bg-lucky rounded-2xl px-4 py-3 text-sm leading-tight font-medium whitespace-normal text-white shadow-(--neu-accent) hover:opacity-95 active:shadow-(--neu-in-sm) disabled:opacity-50"
+                  class="bg-lucky rounded-2xl px-4 py-2.5 text-sm leading-tight sm:py-3 short:py-2 font-medium whitespace-normal text-white shadow-(--neu-accent) hover:opacity-95 active:shadow-(--neu-in-sm) disabled:opacity-50"
                   icon="i-lucide-coins"
                   @click="place"
                 >
@@ -897,6 +933,21 @@ onBeforeUnmount(() => sizer?.disconnect());
   height: calc(100svh - var(--stage-top, var(--ui-header-height)) - var(--app-dock));
   min-height: 34rem;
   max-height: 72rem;
+}
+
+/* A phone's screen is shorter than that: the dock stays over the game tabs, where the thumb is. */
+@media (max-width: 40rem) {
+  .table-stage {
+    min-height: 24rem;
+  }
+}
+
+/* On its side the header scrolls away (AppHeader): the table is the screen over the game tabs. */
+@media (max-height: 30rem) {
+  .table-stage {
+    height: calc(100svh - var(--app-dock));
+    min-height: 15rem;
+  }
 }
 
 /* What floats over the table: frosted page, raised. */
@@ -946,6 +997,13 @@ onBeforeUnmount(() => sizer?.disconnect());
   }
 }
 
+/* On a short screen the table, and its dish, are small. */
+@media (max-height: 30rem) {
+  .dish-clock {
+    font-size: 1.1rem;
+  }
+}
+
 /* The rack's chips, as casino chips: a face in the chip's color, spots round its edge, an inlay ring. */
 .rack-chip {
   position: relative;
@@ -967,6 +1025,21 @@ onBeforeUnmount(() => sizer?.disconnect());
   transition:
     transform 0.25s var(--ease-spring),
     box-shadow 0.25s;
+}
+
+@media (width < 40rem), (max-height: 30rem) {
+  .rack-chip {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+/* The narrowest phones: five chips and the amount in one row. */
+@media (max-width: 22.5rem) {
+  .rack-chip {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
 }
 
 .rack-chip::after {
