@@ -17,8 +17,9 @@ import { CHIP_THEME_KEY, CHIP_THEMES, type ChipTheme, type ChipView, DEFAULT_CHI
  * chips on a felt table (chips you can sell, and bonus), the chests on sale,
  * smallest first, with what each holds and costs in dollars and in SOL at
  * Pyth's price, and selling chips back. A high roller's cage rather than the
- * page's soft UI, in the theme the player picks (`CHIP_THEMES`, kept in the
- * browser): a Chinese casino's cinnabar lacquer under red lanterns, Vegas's
+ * page's soft UI, in the theme the player picks (`CHIP_THEMES`: picked
+ * here, it becomes the whole site's): a Chinese casino's cinnabar lacquer
+ * under red lanterns, Vegas's
  * black and gold under marquee lights, a pirate ship's deck, or Bitcoin's
  * graphite and orange; its chests and chips dressed to match, opening as
  * they show, rattling while their purchase waits and throwing out chips
@@ -40,8 +41,10 @@ const lanterns = [
 ];
 const glowId = useId();
 
-/** The cage's theme, as this browser last picked it. */
-const theme = ref<ChipTheme>(DEFAULT_CHIP_THEME);
+/** The cage's theme: the site's, when it is one of the cashier's rooms; else the one this browser last picked. */
+const site = useTheme();
+const picked = ref<ChipTheme>(DEFAULT_CHIP_THEME);
+const theme = computed(() => site.chips.value ?? picked.value);
 const THEME_ICONS: Record<ChipTheme, string> = {
   chinese: 'i-lucide-coins',
   vegas: 'i-lucide-spade',
@@ -51,13 +54,15 @@ const THEME_ICONS: Record<ChipTheme, string> = {
 onMounted(() => {
   try {
     const saved = localStorage.getItem(CHIP_THEME_KEY) as ChipTheme | null;
-    if (saved && CHIP_THEMES.includes(saved)) theme.value = saved;
+    if (saved && CHIP_THEMES.includes(saved)) picked.value = saved;
   } catch {
     // The default, for this visit.
   }
 });
+/** A room picked here dresses the whole site. */
 function pickTheme(next: ChipTheme) {
-  theme.value = next;
+  picked.value = next;
+  site.set(next);
   try {
     localStorage.setItem(CHIP_THEME_KEY, next);
   } catch {
@@ -155,7 +160,7 @@ const flatStacks = (stacks: ChipView['stacks']) =>
     }"
   >
     <template #content="{ close }">
-      <div class="relative flex h-full flex-col" data-testid="cashier" :data-theme="theme">
+      <div class="relative flex h-full flex-col" data-testid="cashier" :data-cage="theme">
         <div
           v-if="theme === 'vegas'"
           class="marquee pointer-events-none absolute inset-x-10 top-2.5 h-2"

@@ -83,13 +83,15 @@ export const SMALLEST_CHIP = 10;
  * The cashier's themes, each a room, its chests and a set of chips: Chinese
  * (cinnabar lacquer, gold and jade), Vegas (the site's own chips, black
  * lacquer and marquee lights), Pirate (sea-worn wood, iron and doubloon
- * gold) and Bitcoin (brushed steel and orange). The one picked is kept in
- * the browser (`CHIP_THEME_KEY`).
+ * gold) and Bitcoin (brushed steel and orange). Each is a site theme too
+ * (utils/themes.ts): while one is in use, the cashier and the chips wear it;
+ * under another, the cashier keeps the room last picked (`CHIP_THEME_KEY`).
  */
 export const CHIP_THEMES = ['chinese', 'vegas', 'pirate', 'bitcoin'] as const;
 export type ChipTheme = (typeof CHIP_THEMES)[number];
 export const DEFAULT_CHIP_THEME: ChipTheme = 'chinese';
 export const CHIP_THEME_KEY = 'solucky:chips-theme';
+export const isChipTheme = (name: string): name is ChipTheme => (CHIP_THEMES as readonly string[]).includes(name);
 
 type Row = [
   value: number,

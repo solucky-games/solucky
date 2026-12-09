@@ -1,4 +1,10 @@
 const theme = ref<Theme>(DEFAULT_THEME);
+/**
+ * The cashier's room the theme is (utils/chips.ts), whose chips the site's
+ * give way to; none under the others. Only what the browser alone draws reads
+ * it (the chip glyph, rendered on the server too, picks its colours in CSS).
+ */
+const chips = computed(() => (isChipTheme(theme.value) ? theme.value : undefined));
 let loaded = false;
 
 /**
@@ -38,5 +44,5 @@ export function useTheme() {
     }
   }
 
-  return { theme: readonly(theme), set, fade };
+  return { theme: readonly(theme), set, fade, chips };
 }
