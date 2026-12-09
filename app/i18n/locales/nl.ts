@@ -674,6 +674,7 @@ const nl: Dict = {
     chips: 'Fiche',
     chip: 'Fiche van {amount}',
     custom: 'Ander bedrag (chips)',
+    customShort: 'Bedrag',
     noBets: 'Nog geen inzetten deze minuut. Wees de eerste.',
     connect: 'Koppel een wallet om te spelen. Je inzetten verschijnen hier.',
     yourNone: 'Je inzetten van deze ronde verschijnen hier, getal voor getal.',

@@ -666,6 +666,7 @@ const ko: Dict = {
     chips: '칩',
     chip: '{amount} 칩',
     custom: '다른 금액(칩)',
+    customShort: '금액',
     noBets: '이번 1분에는 아직 베팅이 없어요. 첫 번째가 되어 보세요.',
     connect: '지갑을 연결하면 플레이할 수 있어요. 내 베팅이 여기에 나타나요.',
     yourNone: '이번 라운드의 내 베팅액이 번호별로 여기에 표시돼요.',

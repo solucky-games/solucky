@@ -823,7 +823,7 @@ onBeforeUnmount(() => sizer?.disconnect());
               orientation="vertical"
               class="w-32 shrink-0 compact:w-auto compact:min-w-16 compact:flex-1"
               :ui="{ increment: 'compact:hidden', decrement: 'compact:hidden', base: 'compact:pe-2.5' }"
-              :placeholder="t('roulette.custom')"
+              :placeholder="t('roulette.customShort')"
               :aria-label="t('roulette.custom')"
             />
           </div>

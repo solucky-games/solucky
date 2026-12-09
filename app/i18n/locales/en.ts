@@ -685,6 +685,7 @@ const en = {
     chips: 'Chip',
     chip: '{amount} chip',
     custom: 'Other amount (chips)',
+    customShort: 'Amount',
     noBets: 'No bets yet this minute. Be the first.',
     connect: 'Connect a wallet to play. Your bets show up here.',
     yourNone: 'Your stakes of this round show here, number by number.',

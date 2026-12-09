@@ -669,6 +669,7 @@ const tr: Dict = {
     chips: 'Jeton',
     chip: '{amount} jeton',
     custom: 'Başka tutar (jeton)',
+    customShort: 'Tutar',
     noBets: 'Bu dakika henüz bahis yok. İlk siz olun.',
     connect: 'Oynamak için bir cüzdan bağlayın. Bahisleriniz burada görünür.',
     yourNone: 'Bu turdaki bahisleriniz burada sayı sayı görünür.',

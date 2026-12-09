@@ -674,6 +674,7 @@ const es: Dict = {
     chips: 'Ficha',
     chip: 'Ficha de {amount}',
     custom: 'Otro importe (fichas)',
+    customShort: 'Importe',
     noBets: 'Aún no hay apuestas en este minuto. Haz la primera.',
     connect: 'Conecta una billetera para jugar. Tus apuestas aparecen aquí.',
     yourNone: 'Tus apuestas de esta ronda aparecen aquí, número por número.',

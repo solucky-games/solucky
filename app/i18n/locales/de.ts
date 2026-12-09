@@ -677,6 +677,7 @@ const de: Dict = {
     chips: 'Chip',
     chip: 'Chip zu {amount}',
     custom: 'Anderer Betrag (Chips)',
+    customShort: 'Betrag',
     noBets: 'Noch keine Einsätze in dieser Minute. Sei der Erste.',
     connect: 'Verbinde eine Wallet, um zu spielen. Deine Einsätze erscheinen hier.',
     yourNone: 'Deine Einsätze dieser Runde erscheinen hier, Zahl für Zahl.',

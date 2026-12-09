@@ -675,6 +675,7 @@ const fr: Dict = {
     chips: 'Jeton',
     chip: 'Jeton de {amount}',
     custom: 'Autre montant (jetons)',
+    customShort: 'Montant',
     noBets: 'Aucune mise pour cette minute. Sois la première personne à miser.',
     connect: 'Connecte un portefeuille pour jouer. Tes mises s’affichent ici.',
     yourNone: 'Tes mises de cette manche s’affichent ici, numéro par numéro.',

@@ -674,6 +674,7 @@ const pt: Dict = {
     chips: 'Ficha',
     chip: 'Ficha de {amount}',
     custom: 'Outro valor (fichas)',
+    customShort: 'Valor',
     noBets: 'Nenhuma aposta ainda neste minuto. Seja o primeiro.',
     connect: 'Conecte uma carteira para jogar. Suas apostas aparecem aqui.',
     yourNone: 'Suas apostas desta rodada aparecem aqui, número por número.',

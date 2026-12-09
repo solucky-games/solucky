@@ -669,6 +669,7 @@ const vi: Dict = {
     chips: 'Chip',
     chip: 'Chip {amount}',
     custom: 'Số lượng khác (chip)',
+    customShort: 'Số lượng',
     noBets: 'Phút này chưa có cược nào. Hãy là người đầu tiên.',
     connect: 'Kết nối ví để chơi. Các cược của bạn sẽ hiện ở đây.',
     yourNone: 'Các mức cược của bạn trong vòng này hiện ở đây, theo từng số.',

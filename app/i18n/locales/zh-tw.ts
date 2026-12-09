@@ -644,6 +644,7 @@ const zhtw: Dict = {
     chips: '籌碼',
     chip: '{amount} 籌碼',
     custom: '其他金額（籌碼）',
+    customShort: '金額',
     noBets: '這一分鐘還沒有人下注。來當第一個吧。',
     connect: '連接錢包即可遊戲。你的下注會顯示在這裡。',
     yourNone: '你在本期的注額會依號碼逐一顯示在這裡。',

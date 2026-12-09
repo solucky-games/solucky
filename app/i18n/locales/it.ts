@@ -675,6 +675,7 @@ const it: Dict = {
     chips: 'Fiche',
     chip: 'Fiche da {amount}',
     custom: 'Altro importo (fiches)',
+    customShort: 'Importo',
     noBets: 'Ancora nessuna puntata in questo minuto. Fai tu la prima.',
     connect: 'Collega un wallet per giocare. Le tue puntate compaiono qui.',
     yourNone: 'Qui compaiono le tue puntate di questo round, numero per numero.',

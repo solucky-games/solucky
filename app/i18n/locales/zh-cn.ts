@@ -644,6 +644,7 @@ const zhcn: Dict = {
     chips: '筹码',
     chip: '{amount} 筹码',
     custom: '其他金额（筹码）',
+    customShort: '金额',
     noBets: '这一分钟还没有人下注。来做第一个吧。',
     connect: '连接钱包即可游戏。你的下注会显示在这里。',
     yourNone: '你在本期的注额会按号码逐一显示在这里。',
