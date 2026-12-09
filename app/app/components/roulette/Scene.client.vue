@@ -270,10 +270,13 @@ const FOV = 30;
  * The camera's heights over the felt, in degrees: the table's frame side by
  * side and one above the other, and the close-up on the wheel, taken this
  * far round it. On a tall screen the table's frame holds the layout alone:
- * the wheel shows above it, under what floats over the table.
+ * the wheel shows above it, under what floats over the table; where what
+ * floats leaves the layout too short a band to fill the screen's width (a
+ * phone), the camera comes down, to `TABLE_LOW` at most, so it does.
  */
 const TABLE_WIDE = 52;
 const TABLE_TALL = 50;
+const TABLE_LOW = 36;
 const CLOSE = 36;
 const CLOSE_TURN = -14;
 /** The share of the free band (in clip space, 2 across) left round a frame. */
@@ -1762,10 +1765,21 @@ onMounted(async () => {
     table: { target: new Vector3(), distance: 1, elev: 0, az: 0 },
     close: { target: new Vector3(), distance: 1, elev: 0, az: 0 },
   };
+  /**
+   * How high the camera stands over the layout alone: `TABLE_TALL`, or lower
+   * where the band is too short for the layout to fill its width from there,
+   * so seen flatter it does (as far down as `TABLE_LOW`).
+   */
+  function tallElevation(box: Box3) {
+    const band = size.h - (props.inset?.top ?? 0) - (props.inset?.bottom ?? 0);
+    const ratio = (band - MARGIN * size.h) / ((1 - MARGIN) * size.w);
+    const { x, z } = box.getSize(new Vector3());
+    return Math.min(TABLE_TALL, Math.max(TABLE_LOW, Math.asin(Math.min(1, (ratio * x) / z)) / DEG));
+  }
   /** The table's frame (on a tall screen, the layout alone) and the close-up on the wheel. */
   function frameShots() {
-    const table = wide ? tableBox.clone() : layoutBox.clone();
-    fit(shots.table, table.expandByScalar(0.06), wide ? TABLE_WIDE : TABLE_TALL, 0);
+    const table = (wide ? tableBox.clone() : layoutBox.clone()).expandByScalar(0.06);
+    fit(shots.table, table, wide ? TABLE_WIDE : tallElevation(table), 0);
     fit(shots.close, wheelBox, CLOSE, CLOSE_TURN);
   }
 
