@@ -69,6 +69,7 @@ const { client } = useSolana();
 const { country } = useCountry();
 const live = useLive();
 const sound = useSound();
+const { chips: chipTheme } = useTheme();
 const now = useNow();
 const localePath = useLocalePath();
 const intl = useIntlLocale();
@@ -180,9 +181,9 @@ const rack = computed(() => (ticketPrice.value === null ? [] : chipRack(ticketPr
 const picked = ref<bigint | null>(null);
 const typed = ref<number | null>(null);
 const chip = computed(() => picked.value ?? ticketPrice.value ?? 0n);
-/** A chip in its denomination's colours. */
+/** A chip in its denomination's colours, in the cashier's room the theme is. */
 const tone = (amount: bigint) => {
-  const look = lookOf(Number(amount));
+  const look = lookOf(Number(amount), chipTheme.value);
   return { '--tone': look.body, '--spot': look.insert, color: look.ink };
 };
 function pick(amount: bigint) {

@@ -127,6 +127,7 @@ const emit = defineEmits<{
 }>();
 const { t, locale } = useI18n();
 const intl = useIntlLocale();
+const { chips: chipTheme } = useTheme();
 const multiple = computed(() => new Intl.NumberFormat(intl.value, { maximumFractionDigits: 2 }));
 const odds = (count: number) => `×${multiple.value.format(oddsOf(count, props.edgeBps))}`;
 const nameOf = (bet: OutsideBet) =>
@@ -1438,11 +1439,11 @@ onMounted(async () => {
   // The chips on the bets: the other players', then yours placed, then yours about to be placed, one per tap.
   const chipGeometry = new CylinderGeometry(CHIP_R, CHIP_R, CHIP_H, 40);
   const chipLooks = new Map<string, { edge: MeshPhysicalMaterial; face: MeshPhysicalMaterial; paint: () => void }>();
-  /** A chip's materials; another player's are darker, so yours stand out on a shared stack. */
+  /** A chip's materials, in the cashier's room the theme is; another player's are darker, so yours stand out on a shared stack. */
   function chipMaterials(stake: bigint, other = false): Material[] {
-    const look = lookOf(Number(stake));
+    const look = lookOf(Number(stake), chipTheme.value);
     const label = chipLabel(stake);
-    const key = `${look.value}:${label}:${other}`;
+    const key = `${chipTheme.value}:${look.value}:${label}:${other}`;
     let found = chipLooks.get(key);
     if (!found) {
       const face = canvas(128, 128);
@@ -2084,6 +2085,11 @@ onMounted(async () => {
       },
     ),
     watch(() => [props.taps, props.placed, props.others], syncChips),
+    // Another theme, another room's chips: the ones on the felt change with it.
+    watch(chipTheme, () => {
+      for (const chip of [...stacks.values()].flat()) chip.mesh.material = chipMaterials(chip.stake, chip.other);
+      queue();
+    }),
     watch(() => props.drawn, afterSpin),
     watch(() => [props.inset?.top, props.inset?.bottom], relayout),
     // A new win rains its chips once the ball is still (at once if it is), never under reduced motion.

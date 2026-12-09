@@ -55,6 +55,8 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ sit: [seat: number]; unsupported: [] }>();
 const { t } = useI18n();
+/** The cashier's room the theme is, whose chips the table's are. */
+const { chips: chipTheme } = useTheme();
 
 /** A table on a tall screen: its long side runs away from you. */
 const TALL_TABLE: TableSize = { rx: 0.84, rz: 1.2 };
@@ -480,10 +482,12 @@ onMounted(async () => {
   const onRestored = () => (kit.surround(), queue());
   canvas.addEventListener('webglcontextrestored', onRestored);
   const stop = watch(() => props.view, sync);
+  const stopChips = watch(chipTheme, (theme) => (kit.paintChips(theme), queue()), { immediate: true });
   relayout();
 
   dispose = () => {
     stop();
+    stopChips();
     resize.disconnect();
     element.removeEventListener('pointermove', onMove);
     element.removeEventListener('pointerleave', onLeave);

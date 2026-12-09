@@ -46,6 +46,8 @@ const emit = defineEmits<{ pick: [table: string]; unsupported: [] }>();
 const { t } = useI18n();
 const chipsText = useChipsText();
 const colorMode = useColorMode();
+/** The cashier's room the theme is, whose chips the table's are. */
+const { chips: chipTheme } = useTheme();
 
 /** Where the tables stand, the house's (or the busiest) in front, then row after row behind it. */
 const SLOTS: [number, number][] = [
@@ -468,6 +470,7 @@ onMounted(async () => {
   canvas.addEventListener('webglcontextrestored', onRestored);
   const stops = [
     watch(shown, sync, { flush: 'post' }),
+    watch(chipTheme, (theme) => (kit.paintChips(theme), queue()), { immediate: true }),
     // The page's colour, light or dark, is the room's haze.
     watch(
       () => colorMode.value,
