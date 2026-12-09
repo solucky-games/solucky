@@ -42,6 +42,10 @@ const de: Dict = {
       jade: 'Jade',
       sakura: 'Sakura',
       aurora: 'Polarlicht',
+      chinese: 'Chinesisch',
+      vegas: 'Vegas',
+      pirate: 'Piraten',
+      bitcoin: 'Bitcoin',
     },
     sound: 'Ton',
     back: 'Zurück',
@@ -677,6 +681,7 @@ const de: Dict = {
     chips: 'Chip',
     chip: 'Chip zu {amount}',
     custom: 'Anderer Betrag (Chips)',
+    customShort: 'Betrag',
     noBets: 'Noch keine Einsätze in dieser Minute. Sei der Erste.',
     connect: 'Verbinde eine Wallet, um zu spielen. Deine Einsätze erscheinen hier.',
     yourNone: 'Deine Einsätze dieser Runde erscheinen hier, Zahl für Zahl.',
@@ -1855,7 +1860,7 @@ const de: Dict = {
       },
       browser: {
         title: 'Was in deinem Browser bleibt',
-        body: 'Die App speichert einige Einstellungen im lokalen Speicher deines Browsers: dein Farbschema, deine zuletzt genutzte Wallet, deine Anmeldung, deine Länderwahl, die Sound-Einstellung, deine Sprache, das Aussehen des Queens-Bretts und die Spieler, die du stummgeschaltet hast. Die Seite {cookies} listet sie auf. Wenn du Chips kaufst, speichert die App außerdem in der IndexedDB deines Browsers einen Schlüssel, dem deine Wallet erlaubt, deine Chips zu spielen: Die Seite kann damit signieren, ihn aber nie auslesen.',
+        body: 'Die App speichert einige Einstellungen im lokalen Speicher deines Browsers: dein Farbschema, deine zuletzt genutzte Wallet, deine Anmeldung, deine Länderwahl, die Sound-Einstellung, deine Sprache, das Aussehen des Queens-Bretts, den Stil der Kasse, den Saal des Roulettes und die Spieler, die du stummgeschaltet hast. Die Seite {cookies} listet sie auf. Wenn du Chips kaufst, speichert die App außerdem in der IndexedDB deines Browsers einen Schlüssel, dem deine Wallet erlaubt, deine Chips zu spielen: Die Seite kann damit signieren, ihn aber nie auslesen.',
         cache:
           'Damit sie auch ohne Verbindung startet, speichert die App außerdem Kopien der besuchten Seiten und ihrer eigenen Dateien im Cache-Speicher deines Browsers. Jede neue Version der Website ersetzt sie.',
       },
@@ -1938,6 +1943,14 @@ const de: Dict = {
           holds:
             'Die Spieler, die du stummgeschaltet hast: Ihre Chatzeilen und Einladungen bleiben auf diesem Gerät ausgeblendet.',
           when: 'Wenn du einen Spieler in einem Chat stummschaltest oder die Stummschaltung aufhebst.',
+        },
+        cashierLook: {
+          holds: 'Der Stil, den du zuletzt in der Kasse gewählt hast.',
+          when: 'Wenn du in der Kasse einen Stil wählst.',
+        },
+        room: {
+          holds: 'Der Saal, den du für den Roulettetisch gewählt hast.',
+          when: 'Wenn du beim Roulette einen Saal wählst oder das Farbschema „Chinesisch“ oder „Vegas“.',
         },
       },
       clear: {

@@ -14,7 +14,7 @@ const props = withDefaults(
     /** Radius class; panels are rounded, bars are pills. */
     rounded?: string;
   }>(),
-  { as: 'section', hero: false, sunken: false, rounded: 'rounded-[2rem]' },
+  { as: 'section', hero: false, sunken: false, rounded: 'rounded-2xl' },
 );
 </script>
 

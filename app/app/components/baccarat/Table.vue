@@ -168,7 +168,7 @@ const phase = computed(() =>
 <template>
   <section :aria-label="t('baccarat.table')" data-testid="baccarat-table">
     <CardsDesk
-      class="felt flex flex-col items-center justify-center gap-4 px-4 pt-14 pb-8 max-sm:rounded-[2.5rem] sm:aspect-[16/10] sm:px-[10%] sm:py-[6%]"
+      class="felt flex flex-col items-center justify-center gap-4 px-4 pt-14 pb-8 max-sm:rounded-3xl sm:aspect-[16/10] sm:px-[10%] sm:py-[6%]"
       dir="ltr"
     >
       <!-- The shoe the cards leave from. -->
@@ -284,7 +284,7 @@ const phase = computed(() =>
           </p>
           <p
             v-if="result"
-            class="rise rounded-full bg-default px-3 py-1 text-sm shadow-(--neu-xs)"
+            class="rise rounded-lg bg-default px-3 py-1 text-sm shadow-(--neu-xs)"
             :class="result.tone"
             data-testid="baccarat-result"
           >
@@ -393,7 +393,7 @@ const phase = computed(() =>
 
 /* A side's box, drawn on the felt in brass: its hand and its seats. */
 .box {
-  border-radius: 1.5rem;
+  border-radius: calc(var(--ui-radius) * 3);
   background: color-mix(in oklab, var(--casino-felt-deep) 40%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--casino-brass) 45%, transparent);
   transition:

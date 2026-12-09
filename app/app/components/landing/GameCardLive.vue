@@ -30,7 +30,7 @@ const clock = computed(() => {
   <div class="flex items-end justify-between gap-4">
     <div class="min-w-0">
       <p class="kicker text-[0.6rem]">{{ t('stat.todaysPot') }}</p>
-      <USkeleton v-if="pot === null" class="mt-1.5 h-7 w-24 rounded-full" />
+      <USkeleton v-if="pot === null" class="mt-1.5 h-7 w-24 rounded-md" />
       <p v-else class="readout mt-0.5 truncate text-3xl leading-tight" dir="ltr">
         <ChipsGlyph class="me-0.5" />{{ formatNumber(pot) }}
       </p>

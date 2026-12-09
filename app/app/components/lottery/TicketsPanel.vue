@@ -200,7 +200,7 @@ const stubs = computed(() => {
 <style scoped>
 .count {
   padding: 0.05rem 0.5rem;
-  border-radius: 9999px;
+  border-radius: calc(var(--ui-radius) * 1.5);
   color: var(--ui-text-highlighted);
   box-shadow: var(--neu-in-sm);
   letter-spacing: 0;
@@ -230,7 +230,7 @@ const stubs = computed(() => {
   column-gap: 0.5rem;
   align-items: center;
   padding: 0.55rem 0.85rem;
-  border-radius: 1rem;
+  border-radius: calc(var(--ui-radius) * 2);
   background: var(--ui-bg);
   box-shadow: var(--neu-sm);
 }
@@ -290,7 +290,7 @@ const stubs = computed(() => {
   align-items: center;
   gap: 0.9rem;
   padding: 0.9rem 1rem;
-  border-radius: 1.25rem;
+  border-radius: calc(var(--ui-radius) * 3);
   box-shadow: var(--neu-in-sm);
 }
 
@@ -307,7 +307,7 @@ const stubs = computed(() => {
 }
 
 .well {
-  border-radius: 1.4rem;
+  border-radius: calc(var(--ui-radius) * 3);
   box-shadow: var(--neu-in);
   scrollbar-width: thin;
 }

@@ -186,7 +186,6 @@ watch(
             :aria-label="t('poker.sitAt', { n: spot.i + 1 })"
             icon="i-lucide-plus"
             size="xs"
-            class="rounded-full"
             @click="emit('sit', spot.i)"
           />
           <span v-else class="free" role="img" :aria-label="t('poker.empty')" />

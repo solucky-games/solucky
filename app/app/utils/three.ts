@@ -35,7 +35,7 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-import { type ChipLook, chipFace, DENOMINATIONS, lookOf, toChips } from './chips';
+import { type ChipLook, type ChipTheme, chipFace, DENOMINATIONS, lookOf, toChips } from './chips';
 
 /** The page's mono font, which the scenes letter their chips and felts in. */
 const MONO = '"JetBrains Mono", ui-monospace, monospace';
@@ -358,16 +358,22 @@ export function sceneKit(renderer: WebGLRenderer, scene: Scene, light = 0.7) {
   // Chips: one instanced mesh per denomination holds every chip of it on the table.
   const chipGeometry = own(new CylinderGeometry(CHIP.r, CHIP.r, CHIP.h, 32));
   const chipMeshes = new Map<number, InstancedMesh>();
+  const chipPaints: ((theme?: ChipTheme) => void)[] = [];
   const CAPACITY = 600;
   for (const { value } of DENOMINATIONS) {
-    const look = lookOf(value);
     const face = paintCanvas(128, 128);
     const edge = paintCanvas(256, 16);
-    paintChipFace(face.g, look, chipFace(value));
-    paintChipEdge(edge.g, look);
+    const faceMap = texture(face.c);
+    const edgeMap = texture(edge.c);
+    chipPaints.push((theme) => {
+      const look = lookOf(value, theme);
+      paintChipFace(face.g, look, chipFace(value));
+      paintChipEdge(edge.g, look);
+      faceMap.needsUpdate = edgeMap.needsUpdate = true;
+    });
     const coat = { roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.25 };
-    const faceMaterial = own(new MeshPhysicalMaterial({ map: texture(face.c), ...coat }));
-    const edgeMaterial = own(new MeshPhysicalMaterial({ map: texture(edge.c), ...coat }));
+    const faceMaterial = own(new MeshPhysicalMaterial({ map: faceMap, ...coat }));
+    const edgeMaterial = own(new MeshPhysicalMaterial({ map: edgeMap, ...coat }));
     const mesh = own(new InstancedMesh(chipGeometry, [edgeMaterial, faceMaterial, faceMaterial], CAPACITY));
     mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     mesh.castShadow = true;
@@ -376,6 +382,9 @@ export function sceneKit(renderer: WebGLRenderer, scene: Scene, light = 0.7) {
     mesh.frustumCulled = false;
     chipMeshes.set(value, mesh);
   }
+  /** Paints the chips in a cashier's room (the theme's, `useTheme().chips`), or the site's. */
+  const paintChips = (theme?: ChipTheme) => chipPaints.forEach((paint) => paint(theme));
+  paintChips();
   const place = new Matrix4();
   const spot = new Vector3();
   const size = new Vector3();
@@ -512,6 +521,7 @@ export function sceneKit(renderer: WebGLRenderer, scene: Scene, light = 0.7) {
     card,
     cardMaterials,
     chipMeshes: [...chipMeshes.values()],
+    paintChips,
     stackPiles,
     pileOf,
     table,

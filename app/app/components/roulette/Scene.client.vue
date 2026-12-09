@@ -127,6 +127,7 @@ const emit = defineEmits<{
 }>();
 const { t, locale } = useI18n();
 const intl = useIntlLocale();
+const { chips: chipTheme } = useTheme();
 const multiple = computed(() => new Intl.NumberFormat(intl.value, { maximumFractionDigits: 2 }));
 const odds = (count: number) => `×${multiple.value.format(oddsOf(count, props.edgeBps))}`;
 const nameOf = (bet: OutsideBet) =>
@@ -270,10 +271,13 @@ const FOV = 30;
  * The camera's heights over the felt, in degrees: the table's frame side by
  * side and one above the other, and the close-up on the wheel, taken this
  * far round it. On a tall screen the table's frame holds the layout alone:
- * the wheel shows above it, under what floats over the table.
+ * the wheel shows above it, under what floats over the table; where what
+ * floats leaves the layout too short a band to fill the screen's width (a
+ * phone), the camera comes down, to `TABLE_LOW` at most, so it does.
  */
 const TABLE_WIDE = 52;
 const TABLE_TALL = 50;
+const TABLE_LOW = 36;
 const CLOSE = 36;
 const CLOSE_TURN = -14;
 /** The share of the free band (in clip space, 2 across) left round a frame. */
@@ -1435,11 +1439,11 @@ onMounted(async () => {
   // The chips on the bets: the other players', then yours placed, then yours about to be placed, one per tap.
   const chipGeometry = new CylinderGeometry(CHIP_R, CHIP_R, CHIP_H, 40);
   const chipLooks = new Map<string, { edge: MeshPhysicalMaterial; face: MeshPhysicalMaterial; paint: () => void }>();
-  /** A chip's materials; another player's are darker, so yours stand out on a shared stack. */
+  /** A chip's materials, in the cashier's room the theme is; another player's are darker, so yours stand out on a shared stack. */
   function chipMaterials(stake: bigint, other = false): Material[] {
-    const look = lookOf(Number(stake));
+    const look = lookOf(Number(stake), chipTheme.value);
     const label = chipLabel(stake);
-    const key = `${look.value}:${label}:${other}`;
+    const key = `${chipTheme.value}:${look.value}:${label}:${other}`;
     let found = chipLooks.get(key);
     if (!found) {
       const face = canvas(128, 128);
@@ -1762,10 +1766,21 @@ onMounted(async () => {
     table: { target: new Vector3(), distance: 1, elev: 0, az: 0 },
     close: { target: new Vector3(), distance: 1, elev: 0, az: 0 },
   };
+  /**
+   * How high the camera stands over the layout alone: `TABLE_TALL`, or lower
+   * where the band is too short for the layout to fill its width from there,
+   * so seen flatter it does (as far down as `TABLE_LOW`).
+   */
+  function tallElevation(box: Box3) {
+    const band = size.h - (props.inset?.top ?? 0) - (props.inset?.bottom ?? 0);
+    const ratio = (band - MARGIN * size.h) / ((1 - MARGIN) * size.w);
+    const { x, z } = box.getSize(new Vector3());
+    return Math.min(TABLE_TALL, Math.max(TABLE_LOW, Math.asin(Math.min(1, (ratio * x) / z)) / DEG));
+  }
   /** The table's frame (on a tall screen, the layout alone) and the close-up on the wheel. */
   function frameShots() {
-    const table = wide ? tableBox.clone() : layoutBox.clone();
-    fit(shots.table, table.expandByScalar(0.06), wide ? TABLE_WIDE : TABLE_TALL, 0);
+    const table = (wide ? tableBox.clone() : layoutBox.clone()).expandByScalar(0.06);
+    fit(shots.table, table, wide ? TABLE_WIDE : tallElevation(table), 0);
     fit(shots.close, wheelBox, CLOSE, CLOSE_TURN);
   }
 
@@ -2070,6 +2085,11 @@ onMounted(async () => {
       },
     ),
     watch(() => [props.taps, props.placed, props.others], syncChips),
+    // Another theme, another room's chips: the ones on the felt change with it.
+    watch(chipTheme, () => {
+      for (const chip of [...stacks.values()].flat()) chip.mesh.material = chipMaterials(chip.stake, chip.other);
+      queue();
+    }),
     watch(() => props.drawn, afterSpin),
     watch(() => [props.inset?.top, props.inset?.bottom], relayout),
     // A new win rains its chips once the ball is still (at once if it is), never under reduced motion.
@@ -2219,7 +2239,7 @@ onBeforeUnmount(() => {
   z-index: 2;
   min-width: 3rem;
   padding: 0.4rem 0.6rem;
-  border-radius: 0.8rem;
+  border-radius: calc(var(--ui-radius) * 1.5);
   background: var(--casino-felt-deep);
   color: var(--casino-ivory);
   font-size: 1.25rem;
@@ -2242,7 +2262,7 @@ onBeforeUnmount(() => {
   margin-inline: auto;
   padding: 0.5rem;
   overflow-y: auto;
-  border-radius: 2rem;
+  border-radius: calc(var(--ui-radius) * 4);
   background: var(--ui-bg);
   box-shadow: var(--neu-lg);
 }

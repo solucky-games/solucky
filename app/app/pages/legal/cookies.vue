@@ -12,6 +12,8 @@ const sections = computed(() =>
 const keys = [
   { key: 'nuxt-color-mode', id: 'theme' },
   { key: 'solucky:theme', id: 'look' },
+  { key: 'solucky:chips-theme', id: 'cashierLook' },
+  { key: 'solucky:roulette-room', id: 'room' },
   { key: 'solucky:wallet', id: 'wallet' },
   { key: 'solucky:session', id: 'session' },
   { key: 'solucky:country', id: 'country' },

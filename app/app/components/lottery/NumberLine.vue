@@ -201,7 +201,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
   position: relative;
   height: 3.25rem;
   overflow: hidden;
-  border-radius: 1rem;
+  border-radius: calc(var(--ui-radius) * 2);
   box-shadow: var(--neu-in);
   cursor: crosshair;
   /* Vertical swipes still scroll the page; sideways ones pick. */
@@ -314,7 +314,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
   position: relative;
   height: 2.75rem;
   overflow: hidden;
-  border-radius: 0.9rem;
+  border-radius: calc(var(--ui-radius) * 2);
   box-shadow: var(--neu-in-sm);
   cursor: ew-resize;
   touch-action: pan-y;
@@ -357,7 +357,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
 
 .zoom {
   padding: 0 0.45rem;
-  border-radius: 9999px;
+  border-radius: calc(var(--ui-radius) * 1.5);
   color: var(--ui-text-toned);
   box-shadow: var(--neu-in-sm);
 }

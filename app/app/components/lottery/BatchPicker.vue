@@ -183,7 +183,7 @@ async function buy() {
 
 <template>
   <div class="grid gap-5 md:grid-cols-2 md:gap-6">
-    <div class="min-w-0 space-y-4 rounded-[1.5rem] p-5 shadow-(--neu-in-sm)">
+    <div class="min-w-0 space-y-4 rounded-xl p-5 shadow-(--neu-in-sm)">
       <div class="grid grid-cols-2 gap-3">
         <UFormField :label="t('batch.from')">
           <UInputNumber v-model="from" :min="0" :max="maxNumber" class="w-full" />
@@ -260,7 +260,7 @@ async function buy() {
         </ul>
       </div>
 
-      <div class="space-y-1 rounded-[1.25rem] px-4 py-3 shadow-(--neu-in-sm)">
+      <div class="space-y-1 rounded-xl px-4 py-3 shadow-(--neu-in-sm)">
         <p class="flex items-baseline justify-between gap-3">
           <span class="kicker text-[0.65rem]">{{ isLottery ? t('batch.share') : t('batch.chance') }}</span>
           <LotteryPercent
@@ -308,7 +308,7 @@ async function buy() {
   position: relative;
   height: 2.5rem;
   overflow: hidden;
-  border-radius: 0.9rem;
+  border-radius: calc(var(--ui-radius) * 2);
   box-shadow: var(--neu-in);
 }
 
@@ -345,7 +345,7 @@ async function buy() {
 /* The picked numbers, as small keys. */
 .pick {
   padding: 0.2rem 0.6rem;
-  border-radius: 9999px;
+  border-radius: calc(var(--ui-radius) * 1.5);
   color: var(--ui-text-highlighted);
   background: var(--ui-bg);
   box-shadow: var(--neu-xs);

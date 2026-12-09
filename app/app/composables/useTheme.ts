@@ -1,5 +1,13 @@
 const theme = ref<Theme>(DEFAULT_THEME);
+/**
+ * The cashier's room the theme is (utils/chips.ts), whose chips the site's
+ * give way to; none under the others. Only what the browser alone draws reads
+ * it (the chip glyph, rendered on the server too, picks its colours in CSS).
+ */
+const chips = computed(() => (isChipTheme(theme.value) ? theme.value : undefined));
 let loaded = false;
+/** The roulette's room (utils/rooms.ts) a cashier's room matches, set along with it: the player may change it after. */
+const ROOM_OF: Partial<Record<Theme, Room>> = { chinese: 'macau', vegas: 'vegas' };
 
 /**
  * Changes the page's look with a cross-fade (main.css's view transition)
@@ -26,6 +34,8 @@ export function useTheme() {
   }
 
   function set(next: Theme) {
+    const room = ROOM_OF[next];
+    if (room) useRoom().set(room);
     fade(() => {
       theme.value = next;
       // At once, for the fade's new picture; app.vue's head sets the same.
@@ -38,5 +48,5 @@ export function useTheme() {
     }
   }
 
-  return { theme: readonly(theme), set, fade };
+  return { theme: readonly(theme), set, fade, chips };
 }

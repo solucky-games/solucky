@@ -56,7 +56,7 @@ function choose(code: string) {
       variant="outline"
       square
       :aria-label="t('settings.label')"
-      class="relative rounded-full aria-expanded:shadow-(--neu-in-sm)"
+      class="relative aria-expanded:shadow-(--neu-in-sm)"
     >
       <span class="network-dot" :class="isMainnet ? 'bg-success' : 'bg-warning'" aria-hidden="true" />
     </UButton>
@@ -94,7 +94,7 @@ function choose(code: string) {
             <div
               role="group"
               :aria-labelledby="ids.mode"
-              class="ms-auto flex gap-1 rounded-full p-1 shadow-(--neu-in-sm)"
+              class="ms-auto flex gap-1 rounded-xl p-1 shadow-(--neu-in-sm)"
             >
               <button
                 v-for="mode in modes"
@@ -216,7 +216,7 @@ function choose(code: string) {
   flex-direction: column;
   align-items: center;
   gap: 0.35rem;
-  border-radius: 0.75rem;
+  border-radius: calc(var(--ui-radius) * 1.5);
   padding: 0.25rem 0.125rem;
   font-size: 0.65rem;
   color: var(--ui-text-muted);
@@ -265,7 +265,7 @@ function choose(code: string) {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  border-radius: 9999px;
+  border-radius: calc(var(--ui-radius) * 2);
   padding: 0.25rem 0.65rem;
   font-size: var(--text-xs);
   font-weight: 500;
@@ -296,7 +296,7 @@ function choose(code: string) {
   width: 2rem;
   height: 2rem;
   place-items: center;
-  border-radius: 9999px;
+  border-radius: calc(var(--ui-radius) * 3);
   color: var(--ui-text-muted);
   outline: none;
   transition:

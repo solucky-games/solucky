@@ -1,9 +1,11 @@
 /**
  * The site's themes, each with a day and a night (main.css): Classic, the
- * original graphite, and four more; Neon is the house look. The one in use is kept in the browser
+ * original graphite, four more, and the cashier's four rooms (`CHIP_THEMES`
+ * in utils/chips.ts), which also dress the cashier and the chips; Neon is the
+ * house look. The one in use is kept in the browser
  * (`THEME_KEY`); a visitor with none sees `DEFAULT_THEME`.
  */
-export const THEMES = ['classic', 'neon', 'jade', 'sakura', 'aurora'] as const;
+export const THEMES = ['classic', 'neon', 'jade', 'sakura', 'aurora', 'chinese', 'vegas', 'pirate', 'bitcoin'] as const;
 export type Theme = (typeof THEMES)[number];
 export const DEFAULT_THEME: Theme = 'neon';
 export const THEME_KEY = 'solucky:theme';
@@ -15,6 +17,10 @@ export const THEME_PAGE: Record<Theme, { light: string; dark: string }> = {
   jade: { light: '#e1f1e9', dark: '#061d14' },
   sakura: { light: '#fcecec', dark: '#221118' },
   aurora: { light: '#eaf1f8', dark: '#0a121f' },
+  chinese: { light: '#f7ece4', dark: '#290b0a' },
+  vegas: { light: '#f3eee4', dark: '#170d1a' },
+  pirate: { light: '#f3e8d5', dark: '#211208' },
+  bitcoin: { light: '#ebedef', dark: '#121417' },
 };
 
 /** Puts the stored theme on the page before it paints (nuxt.config's head), so it never flashes the default. */

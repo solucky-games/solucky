@@ -105,7 +105,7 @@ watch(pot, (to, from) => {
             color="neutral"
             variant="outline"
             size="lg"
-            class="shrink-0 rounded-full p-3"
+            class="shrink-0 p-3"
           />
         </UTooltip>
         <LotteryNotifyButton class="shrink-0" />
@@ -114,7 +114,7 @@ watch(pot, (to, from) => {
       <!-- The pot, in a window pressed into the panel; a chip floats off it each time it grows. -->
       <div class="text-center">
         <p class="kicker">{{ t('pot.title') }}</p>
-        <div class="relative mx-auto mt-3 w-fit max-w-full rounded-[1.75rem] px-5 py-4 shadow-(--neu-in) sm:px-9">
+        <div class="relative mx-auto mt-3 w-fit max-w-full rounded-2xl px-5 py-4 shadow-(--neu-in) sm:px-9">
           <p class="readout text-[2.75rem] leading-none min-[24rem]:text-5xl sm:text-6xl" dir="ltr">
             <ChipsGlyph class="me-0.5" />{{ formatNumber(Math.round(potShown)) }}
           </p>
@@ -158,7 +158,7 @@ watch(pot, (to, from) => {
 
     <!-- The table's counters, the split, and the last draw. -->
     <div
-      class="mx-3 mb-3 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 rounded-[1.5rem] px-4 py-3 shadow-(--neu-in-sm) sm:mx-6 sm:mb-6 sm:px-5 lg:justify-between"
+      class="mx-3 mb-3 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 rounded-xl px-4 py-3 shadow-(--neu-in-sm) sm:mx-6 sm:mb-6 sm:px-5 lg:justify-between"
     >
       <div class="flex flex-wrap justify-center gap-x-6 gap-y-3 sm:gap-8">
         <LotteryStat :label="t('stat.tickets')" :value="tickets.length" />
@@ -172,7 +172,7 @@ watch(pot, (to, from) => {
       <NuxtLink
         v-if="drawing"
         :to="localePath(roundPath(drawing.data.kind, drawing.data.period))"
-        class="chip flex max-w-full min-w-0 items-center gap-2.5 rounded-full py-1.5 ps-3.5 pe-2 text-sm"
+        class="chip flex max-w-full min-w-0 items-center gap-2.5 rounded-xl py-1.5 ps-3.5 pe-2 text-sm"
       >
         <span class="led-dot animate-breathe shrink-0 text-warning" aria-hidden="true" />
         <span class="min-w-0 truncate font-mono text-xs text-toned" dir="ltr">{{
@@ -186,7 +186,7 @@ watch(pot, (to, from) => {
       <NuxtLink
         v-else-if="last"
         :to="localePath(roundPath(last.data.kind, last.data.period))"
-        class="chip group flex max-w-full min-w-0 items-center gap-2.5 rounded-full py-1.5 ps-4 pe-3 text-sm"
+        class="chip group flex max-w-full min-w-0 items-center gap-2.5 rounded-xl py-1.5 ps-4 pe-3 text-sm"
       >
         <span class="kicker text-[0.6rem]">{{ t('stage.lastDraw') }}</span>
         <span class="ball font-mono text-xs tabular-nums" dir="ltr">{{ formatNumber(last.data.winningNumber) }}</span>

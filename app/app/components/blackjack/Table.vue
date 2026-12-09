@@ -189,7 +189,7 @@ watch(
             :aria-label="t('blackjack.sitAt', { n: spot.i + 1, sol: entry })"
             icon="i-lucide-plus"
             size="xs"
-            class="free-seat rounded-full"
+            class="free-seat"
             @click="emit('sit', spot.i)"
           />
           <span

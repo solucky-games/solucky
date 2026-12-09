@@ -70,7 +70,6 @@ async function toggle() {
       variant="outline"
       size="sm"
       :loading="busy"
-      class="rounded-full"
       :class="{ 'shadow-(--neu-in-sm) active:shadow-(--neu-in-sm)': on }"
       @click="toggle"
     />

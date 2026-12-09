@@ -42,6 +42,10 @@ const pt: Dict = {
       jade: 'Jade',
       sakura: 'Sakura',
       aurora: 'Aurora',
+      chinese: 'Chinês',
+      vegas: 'Vegas',
+      pirate: 'Pirata',
+      bitcoin: 'Bitcoin',
     },
     sound: 'Som',
     back: 'Voltar',
@@ -674,6 +678,7 @@ const pt: Dict = {
     chips: 'Ficha',
     chip: 'Ficha de {amount}',
     custom: 'Outro valor (fichas)',
+    customShort: 'Valor',
     noBets: 'Nenhuma aposta ainda neste minuto. Seja o primeiro.',
     connect: 'Conecte uma carteira para jogar. Suas apostas aparecem aqui.',
     yourNone: 'Suas apostas desta rodada aparecem aqui, número por número.',
@@ -1841,7 +1846,7 @@ const pt: Dict = {
       },
       browser: {
         title: 'O que fica no seu navegador',
-        body: 'O app guarda algumas configurações no armazenamento local do seu navegador: seu tema, sua última carteira, seu login, sua escolha de país, a configuração de som, seu idioma, a aparência do tabuleiro de Queens e os jogadores que você silenciou. A página {cookies} lista todas elas. Se você comprar fichas, o app também guarda no IndexedDB do seu navegador uma chave que a sua carteira deixa jogar suas fichas: a página pode assinar com ela, nunca lê-la.',
+        body: 'O app guarda algumas configurações no armazenamento local do seu navegador: seu tema, sua última carteira, seu login, sua escolha de país, a configuração de som, seu idioma, a aparência do tabuleiro de Queens, o estilo do caixa, a sala da roleta e os jogadores que você silenciou. A página {cookies} lista todas elas. Se você comprar fichas, o app também guarda no IndexedDB do seu navegador uma chave que a sua carteira deixa jogar suas fichas: a página pode assinar com ela, nunca lê-la.',
         cache:
           'Para abrir sem conexão, o app também guarda cópias das páginas que você visita e dos próprios arquivos no armazenamento de cache do seu navegador. Cada nova versão do site as substitui.',
       },
@@ -1924,6 +1929,14 @@ const pt: Dict = {
           holds:
             'Os jogadores que você silenciou: as linhas de chat e os convites deles ficam ocultos neste dispositivo.',
           when: 'Quando você silencia ou reativa um jogador em um chat.',
+        },
+        cashierLook: {
+          holds: 'O estilo que você escolheu por último no caixa.',
+          when: 'Quando você escolhe um estilo no caixa.',
+        },
+        room: {
+          holds: 'A sala que você escolheu para a mesa da roleta.',
+          when: 'Quando você escolhe uma sala na roleta, ou o tema Chinês ou Vegas.',
         },
       },
       clear: {

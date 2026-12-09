@@ -156,7 +156,7 @@ useHead(() => ({
       >
         <div data-hero-text>
           <span
-            class="kicker rise inline-flex items-center gap-2.5 rounded-full py-1.5 ps-2 pe-3.5 shadow-(--neu-in-sm)"
+            class="kicker rise inline-flex items-center gap-2.5 rounded-lg py-1.5 ps-2 pe-3.5 shadow-(--neu-in-sm)"
             style="--rise: 0"
           >
             <LandingGameEmblem :kind="game" size="size-5" />
@@ -225,7 +225,7 @@ useHead(() => ({
           <li
             v-for="(step, index) in steps"
             :key="step.id"
-            class="flex flex-col rounded-[2rem] bg-default p-6 shadow-(--neu)"
+            class="flex flex-col rounded-2xl bg-default p-6 shadow-(--neu)"
             :style="{ '--i': index }"
           >
             <div class="flex items-center justify-between">
@@ -242,7 +242,7 @@ useHead(() => ({
 
         <!-- The winner's share of every pot. -->
         <div
-          class="reveal mt-16 grid items-center gap-8 rounded-[2.5rem] bg-default p-8 shadow-(--neu) sm:p-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-14"
+          class="reveal mt-16 grid items-center gap-8 rounded-3xl bg-default p-8 shadow-(--neu) sm:p-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-14"
         >
           <p class="readout text-7xl leading-none sm:text-8xl" aria-hidden="true">{{ share }}</p>
           <div>
@@ -288,7 +288,7 @@ useHead(() => ({
           <li
             v-for="(rule, index) in fairness"
             :key="rule.id"
-            class="rounded-[2rem] p-6 shadow-(--neu-in-sm)"
+            class="rounded-2xl p-6 shadow-(--neu-in-sm)"
             :style="{ '--i': index % 3 }"
           >
             <span class="grid size-11 place-items-center rounded-full bg-default text-primary shadow-(--neu-sm)">
@@ -325,7 +325,7 @@ useHead(() => ({
         <UAccordion
           :items="faq"
           type="multiple"
-          class="reveal rounded-[2rem] bg-default px-6 shadow-(--neu) sm:px-8"
+          class="reveal rounded-2xl bg-default px-6 shadow-(--neu) sm:px-8"
           :ui="{
             trigger: 'py-5 text-base font-medium text-highlighted hover:text-primary',
             trailingIcon: 'text-primary transition-transform duration-300',
@@ -354,7 +354,7 @@ useHead(() => ({
     <!-- The call to play this game. -->
     <section class="py-12 sm:py-24">
       <UContainer>
-        <div class="reveal rounded-[2.5rem] bg-default px-6 py-12 text-center shadow-(--neu-lg) sm:py-20">
+        <div class="reveal rounded-3xl bg-default px-6 py-12 text-center shadow-(--neu-lg) sm:py-20">
           <p class="kicker inline-flex items-center gap-2.5">
             <span class="led-dot animate-breathe text-secondary" aria-hidden="true" />
             {{ t(`landing.${slug}.cta.kicker`) }}

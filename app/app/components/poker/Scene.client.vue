@@ -55,6 +55,8 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ sit: [seat: number]; unsupported: [] }>();
 const { t } = useI18n();
+/** The cashier's room the theme is, whose chips the table's are. */
+const { chips: chipTheme } = useTheme();
 
 /** A table on a tall screen: its long side runs away from you. */
 const TALL_TABLE: TableSize = { rx: 0.84, rz: 1.2 };
@@ -480,10 +482,12 @@ onMounted(async () => {
   const onRestored = () => (kit.surround(), queue());
   canvas.addEventListener('webglcontextrestored', onRestored);
   const stop = watch(() => props.view, sync);
+  const stopChips = watch(chipTheme, (theme) => (kit.paintChips(theme), queue()), { immediate: true });
   relayout();
 
   dispose = () => {
     stop();
+    stopChips();
     resize.disconnect();
     element.removeEventListener('pointermove', onMove);
     element.removeEventListener('pointerleave', onLeave);
@@ -526,7 +530,7 @@ onBeforeUnmount(() => {
           icon="i-lucide-plus"
           size="xs"
           tabindex="-1"
-          class="pointer-events-auto rounded-full"
+          class="pointer-events-auto"
           @click="emit('sit', i)"
         />
       </div>
@@ -565,7 +569,7 @@ onBeforeUnmount(() => {
 /* What is happening, on the felt: ivory on a dark glass, as the glass table writes it. */
 .pill {
   padding: 0.15rem 0.65rem;
-  border-radius: 9999px;
+  border-radius: calc(var(--ui-radius) * 2);
   background: oklch(0% 0 0 / 0.4);
   color: var(--casino-ivory);
 }

@@ -69,7 +69,7 @@ const collapsed = useCookie<boolean>('sidebar-collapsed', { default: () => false
         data-dock
       >
         <!-- One raised panel: its heading and toggle on top, the games under it. -->
-        <div class="flex h-full flex-col gap-2 rounded-[1.75rem] p-2 shadow-(--neu-sm)">
+        <div class="flex h-full flex-col gap-2 rounded-2xl p-2 shadow-(--neu-sm)">
           <div class="flex h-10 shrink-0 items-center" :class="collapsed ? 'justify-center' : 'justify-between ps-3'">
             <p v-if="!collapsed" class="kicker truncate">{{ t('games.tag') }}</p>
             <UButton
@@ -80,7 +80,7 @@ const collapsed = useCookie<boolean>('sidebar-collapsed', { default: () => false
               :aria-label="collapsed ? t('nav.expand') : t('nav.collapse')"
               :aria-expanded="!collapsed"
               aria-controls="sidebar"
-              class="rounded-full text-muted hover:text-highlighted rtl:-scale-x-100"
+              class="text-muted hover:text-highlighted rtl:-scale-x-100"
               @click="collapsed = !collapsed"
             />
           </div>

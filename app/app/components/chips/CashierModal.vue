@@ -17,8 +17,9 @@ import { CHIP_THEME_KEY, CHIP_THEMES, type ChipTheme, type ChipView, DEFAULT_CHI
  * chips on a felt table (chips you can sell, and bonus), the chests on sale,
  * smallest first, with what each holds and costs in dollars and in SOL at
  * Pyth's price, and selling chips back. A high roller's cage rather than the
- * page's soft UI, in the theme the player picks (`CHIP_THEMES`, kept in the
- * browser): a Chinese casino's cinnabar lacquer under red lanterns, Vegas's
+ * page's soft UI, in the theme the player picks (`CHIP_THEMES`: picked
+ * here, it becomes the whole site's): a Chinese casino's cinnabar lacquer
+ * under red lanterns, Vegas's
  * black and gold under marquee lights, a pirate ship's deck, or Bitcoin's
  * graphite and orange; its chests and chips dressed to match, opening as
  * they show, rattling while their purchase waits and throwing out chips
@@ -40,8 +41,10 @@ const lanterns = [
 ];
 const glowId = useId();
 
-/** The cage's theme, as this browser last picked it. */
-const theme = ref<ChipTheme>(DEFAULT_CHIP_THEME);
+/** The cage's theme: the site's, when it is one of the cashier's rooms; else the one this browser last picked. */
+const site = useTheme();
+const picked = ref<ChipTheme>(DEFAULT_CHIP_THEME);
+const theme = computed(() => site.chips.value ?? picked.value);
 const THEME_ICONS: Record<ChipTheme, string> = {
   chinese: 'i-lucide-coins',
   vegas: 'i-lucide-spade',
@@ -51,13 +54,15 @@ const THEME_ICONS: Record<ChipTheme, string> = {
 onMounted(() => {
   try {
     const saved = localStorage.getItem(CHIP_THEME_KEY) as ChipTheme | null;
-    if (saved && CHIP_THEMES.includes(saved)) theme.value = saved;
+    if (saved && CHIP_THEMES.includes(saved)) picked.value = saved;
   } catch {
     // The default, for this visit.
   }
 });
+/** A room picked here dresses the whole site. */
 function pickTheme(next: ChipTheme) {
-  theme.value = next;
+  picked.value = next;
+  site.set(next);
   try {
     localStorage.setItem(CHIP_THEME_KEY, next);
   } catch {
@@ -151,11 +156,11 @@ const flatStacks = (stacks: ChipView['stacks']) =>
     :title="t('cashier.title')"
     :description="t('cashier.description')"
     :ui="{
-      content: `cashier cage-${theme} w-[90vw] max-w-none h-[90dvh] max-h-none sm:max-h-none rounded-[2rem] ring-0 shadow-none bg-transparent divide-y-0 overflow-hidden`,
+      content: `cashier cage-${theme} w-[90vw] max-w-none h-[90dvh] max-h-none sm:max-h-none rounded-2xl ring-0 shadow-none bg-transparent divide-y-0 overflow-hidden`,
     }"
   >
     <template #content="{ close }">
-      <div class="relative flex h-full flex-col" data-testid="cashier" :data-theme="theme">
+      <div class="relative flex h-full flex-col" data-testid="cashier" :data-cage="theme">
         <div
           v-if="theme === 'vegas'"
           class="marquee pointer-events-none absolute inset-x-10 top-2.5 h-2"
@@ -203,7 +208,7 @@ const flatStacks = (stacks: ChipView['stacks']) =>
             </h2>
           </div>
           <div
-            class="relative z-10 ms-auto flex shrink-0 items-center gap-0.5 rounded-full p-1 shadow-(--neu-in-sm)"
+            class="relative z-10 ms-auto flex shrink-0 items-center gap-0.5 rounded-xl p-1 shadow-(--neu-in-sm)"
             role="group"
             :aria-label="t('cashier.theme')"
           >
@@ -215,7 +220,7 @@ const flatStacks = (stacks: ChipView['stacks']) =>
               :label="t(`cashier.themes.${name}`)"
               :color="theme === name ? 'secondary' : 'neutral'"
               :variant="theme === name ? 'solid' : 'ghost'"
-              class="rounded-full"
+              class="rounded-lg"
               :ui="{ label: 'max-md:sr-only' }"
               :aria-pressed="theme === name"
               :data-testid="`cashier-theme-${name}`"
@@ -226,7 +231,7 @@ const flatStacks = (stacks: ChipView['stacks']) =>
             icon="i-lucide-x"
             color="neutral"
             variant="ghost"
-            class="shrink-0 rounded-full"
+            class="shrink-0"
             :aria-label="t('cashier.close')"
             @click="close"
           />
@@ -371,7 +376,7 @@ const flatStacks = (stacks: ChipView['stacks']) =>
                     :label="t('cashier.rare')"
                     color="secondary"
                     variant="soft"
-                    class="absolute start-4 top-4 z-10 rounded-full"
+                    class="absolute start-4 top-4 z-10"
                   />
                   <div :data-chip-view="`chest-${chest.id}`" class="h-52">
                     <div v-if="flat" class="flex h-full items-end justify-center gap-1.5 pb-2">
@@ -605,14 +610,14 @@ const flatStacks = (stacks: ChipView['stacks']) =>
   position: absolute;
   inset: 7px;
   border: 1px solid color-mix(in oklch, var(--cage-gold) 28%, transparent);
-  border-radius: calc(2rem - 7px);
+  border-radius: calc(var(--ui-radius) * 4 - 7px);
   pointer-events: none;
 }
 
 /* Its panes: lacquer a shade deeper, framed in two lines of leaf, with brackets in their corners. */
 .cashier .pane {
   position: relative;
-  border-radius: 1.25rem;
+  border-radius: calc(var(--ui-radius) * 3);
   background: linear-gradient(180deg, var(--cage-pane-top), var(--cage-pane-bottom));
   border: 1px solid color-mix(in oklch, var(--cage-gold) 38%, transparent);
   box-shadow:

@@ -42,6 +42,10 @@ const vi: Dict = {
       jade: 'Ngọc bích',
       sakura: 'Sakura',
       aurora: 'Cực quang',
+      chinese: 'Trung Hoa',
+      vegas: 'Vegas',
+      pirate: 'Cướp biển',
+      bitcoin: 'Bitcoin',
     },
     sound: 'Âm thanh',
     back: 'Quay lại',
@@ -669,6 +673,7 @@ const vi: Dict = {
     chips: 'Chip',
     chip: 'Chip {amount}',
     custom: 'Số lượng khác (chip)',
+    customShort: 'Số lượng',
     noBets: 'Phút này chưa có cược nào. Hãy là người đầu tiên.',
     connect: 'Kết nối ví để chơi. Các cược của bạn sẽ hiện ở đây.',
     yourNone: 'Các mức cược của bạn trong vòng này hiện ở đây, theo từng số.',
@@ -1834,7 +1839,7 @@ const vi: Dict = {
       },
       browser: {
         title: 'Những gì lưu lại trong trình duyệt của bạn',
-        body: 'Ứng dụng lưu một vài thiết lập trong bộ nhớ cục bộ của trình duyệt: giao diện, ví dùng gần nhất, phiên đăng nhập, lựa chọn quốc gia, thiết lập âm thanh, ngôn ngữ của bạn, giao diện bàn cờ Queens và những người chơi bạn đã tắt tiếng. Trang {cookies} liệt kê chúng. Nếu bạn mua chip, ứng dụng còn giữ trong IndexedDB của trình duyệt một khóa mà ví của bạn cho phép chơi chip của bạn: trang có thể ký bằng khóa đó, nhưng không bao giờ đọc được nó.',
+        body: 'Ứng dụng lưu một vài thiết lập trong bộ nhớ cục bộ của trình duyệt: giao diện, ví dùng gần nhất, phiên đăng nhập, lựa chọn quốc gia, thiết lập âm thanh, ngôn ngữ của bạn, giao diện bàn cờ Queens, phong cách quầy thu ngân, phòng roulette và những người chơi bạn đã tắt tiếng. Trang {cookies} liệt kê chúng. Nếu bạn mua chip, ứng dụng còn giữ trong IndexedDB của trình duyệt một khóa mà ví của bạn cho phép chơi chip của bạn: trang có thể ký bằng khóa đó, nhưng không bao giờ đọc được nó.',
         cache:
           'Để mở được khi không có kết nối, ứng dụng còn lưu bản sao của các trang bạn truy cập và các tệp của chính nó trong bộ nhớ đệm của trình duyệt. Mỗi phiên bản mới của trang sẽ thay thế chúng.',
       },
@@ -1915,6 +1920,14 @@ const vi: Dict = {
         muted: {
           holds: 'Những người chơi bạn đã tắt tiếng: các dòng trò chuyện và lời mời của họ bị ẩn trên thiết bị này.',
           when: 'Khi bạn tắt hoặc bật tiếng một người chơi trong khung trò chuyện.',
+        },
+        cashierLook: {
+          holds: 'Phong cách bạn chọn gần nhất ở quầy thu ngân.',
+          when: 'Khi bạn chọn một phong cách ở quầy thu ngân.',
+        },
+        room: {
+          holds: 'Phòng bạn chọn cho bàn roulette.',
+          when: 'Khi bạn chọn một phòng ở roulette, hoặc giao diện Trung Hoa hay Vegas.',
         },
       },
       clear: {

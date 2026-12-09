@@ -1,6 +1,13 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
 
+/*
+ * A phone, either way up: narrow, or `short` on its side (the header scrolls
+ * away there too, AppHeader). A game's table gives it the whole screen.
+ */
+@custom-variant short (@media (max-height: 30rem));
+@custom-variant compact (@media (width < 40rem) or (max-height: 30rem));
+
 @theme {
   --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -33,8 +40,13 @@
  *   --neu-in-sm … --neu-in-lg   sunken: wells, tracks, inputs, pressed keys
  *   --neu-accent, --neu-hero   raised, with the red or the jade pooling under it
  */
+/*
+ * Corners a little round: Nuxt UI derives every `rounded-*` from this (lg
+ * twice it, xl three times, 2xl four, 3xl six). Panels are 12px round,
+ * buttons 9px; only what is round by nature (dials, balls, dots) is a circle.
+ */
 :root {
-  --ui-radius: 0.5rem;
+  --ui-radius: 0.1875rem;
 }
 
 /* Classic, by day: a cool porcelain. */
@@ -286,6 +298,230 @@
   --neu-hi: oklch(28% 0.05 260 / 0.9);
   --neu-lo: oklch(6% 0.03 260 / 0.95);
   --neu-rim: oklch(100% 0 0 / 0.08);
+}
+
+/*
+ * The cashier's rooms (CHIP_THEMES in utils/chips.ts) as themes of the whole
+ * site: by night their cages' palettes, by day the same leaf and lacquer on
+ * a light page. Each draws its room's motif faintly over the page, in its
+ * gold (`--motif`, a mask: see body::before below).
+ *
+ * Chinese: cinnabar on rice paper by day, cinnabar lacquer gone dark by
+ * night, gold leaf and jade, gold clouds drifting on it.
+ */
+[data-theme='chinese'] {
+  --ui-bg: oklch(95% 0.016 60);
+  --ui-bg-muted: oklch(93% 0.02 60);
+  --ui-bg-elevated: oklch(91% 0.024 60);
+  --ui-bg-accented: oklch(87.5% 0.03 55);
+  --ui-border: oklch(87.5% 0.03 55);
+  --ui-border-muted: oklch(90.5% 0.024 60);
+  --ui-border-accented: oklch(81% 0.04 50);
+  --ui-primary: oklch(52% 0.2 27);
+  --ui-secondary: oklch(52% 0.115 72);
+  --ui-tertiary: oklch(48% 0.1 165);
+  --ui-text-dimmed: oklch(57% 0.04 40);
+  --ui-text-muted: oklch(46% 0.05 35);
+  --ui-text-toned: oklch(37% 0.05 30);
+  --ui-text: oklch(29% 0.05 28);
+  --ui-text-highlighted: oklch(18% 0.05 25);
+  --ui-text-inverted: oklch(99.5% 0 0);
+  --neu-hi: oklch(100% 0 0 / 0.95);
+  --neu-lo: oklch(76% 0.05 45 / 0.7);
+  --neu-rim: oklch(100% 0 0 / 0.75);
+  --lucky-from: oklch(53% 0.21 27);
+  --lucky-to: oklch(66% 0.15 62);
+  --lucky-gold: oklch(80% 0.14 82);
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='150' viewBox='0 0 220 150'%3E%3Cg fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 66c-10-2-12-16-2-19s16 6 10 12-12 0-8-4M28 58c-2-16 18-24 28-12 6-10 24-6 22 8-1 9-12 10-14 3M8 74h62c10 0 16 6 12 12'/%3E%3Cpath d='M128 136c-10-2-12-16-2-19s16 6 10 12-12 0-8-4M138 128c-2-16 18-24 28-12 6-10 24-6 22 8-1 9-12 10-14 3M118 144h62c10 0 16 6 12 12'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.dark[data-theme='chinese'],
+.dark [data-theme='chinese'] {
+  --ui-bg: oklch(20% 0.05 25);
+  --ui-bg-muted: oklch(22.5% 0.055 25);
+  --ui-bg-elevated: oklch(25.5% 0.06 25);
+  --ui-bg-accented: oklch(31% 0.07 25);
+  --ui-border: oklch(30% 0.065 28);
+  --ui-border-muted: oklch(26% 0.06 25);
+  --ui-border-accented: oklch(40% 0.08 40);
+  --ui-primary: oklch(66% 0.21 27);
+  --ui-secondary: oklch(82% 0.13 82);
+  --ui-tertiary: oklch(76% 0.12 165);
+  --ui-text-dimmed: oklch(62% 0.05 60);
+  --ui-text-muted: oklch(77% 0.05 70);
+  --ui-text-toned: oklch(87% 0.04 80);
+  --ui-text: oklch(93% 0.03 85);
+  --ui-text-highlighted: oklch(98% 0.02 90);
+  --ui-text-inverted: oklch(20% 0.07 25);
+  --neu-hi: oklch(30% 0.075 28 / 0.85);
+  --neu-lo: oklch(7% 0.03 25 / 0.95);
+  --neu-rim: oklch(85% 0.12 80 / 0.1);
+}
+
+/* Vegas: champagne and gold by day, black lacquer and gold under a magenta neon by night, art deco fans on the walls. */
+[data-theme='vegas'] {
+  --ui-bg: oklch(95% 0.014 85);
+  --ui-bg-muted: oklch(93% 0.018 85);
+  --ui-bg-elevated: oklch(91% 0.022 85);
+  --ui-bg-accented: oklch(87.5% 0.028 82);
+  --ui-border: oklch(87.5% 0.026 82);
+  --ui-border-muted: oklch(90.5% 0.022 85);
+  --ui-border-accented: oklch(81% 0.034 80);
+  --ui-primary: oklch(52% 0.24 350);
+  --ui-secondary: oklch(51.5% 0.115 78);
+  --ui-tertiary: oklch(48% 0.11 160);
+  --ui-text-dimmed: oklch(57% 0.03 320);
+  --ui-text-muted: oklch(46% 0.035 320);
+  --ui-text-toned: oklch(36% 0.035 320);
+  --ui-text: oklch(27% 0.035 320);
+  --ui-text-highlighted: oklch(15% 0.03 320);
+  --ui-text-inverted: oklch(99.5% 0 0);
+  --neu-hi: oklch(100% 0 0 / 0.95);
+  --neu-lo: oklch(76% 0.04 80 / 0.7);
+  --neu-rim: oklch(100% 0 0 / 0.75);
+  --lucky-from: oklch(56% 0.25 350);
+  --lucky-to: oklch(70% 0.15 75);
+  --lucky-gold: oklch(83% 0.15 85);
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M0 60a60 60 0 0 1 120 0M15 60a45 45 0 0 1 90 0M30 60a30 30 0 0 1 60 0M60 60V0M60 60 18 18M60 60l42-42'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.dark[data-theme='vegas'],
+.dark [data-theme='vegas'] {
+  --ui-bg: oklch(18% 0.03 320);
+  --ui-bg-muted: oklch(20.5% 0.034 320);
+  --ui-bg-elevated: oklch(23.5% 0.04 320);
+  --ui-bg-accented: oklch(29% 0.05 320);
+  --ui-border: oklch(28% 0.045 320);
+  --ui-border-muted: oklch(24% 0.04 320);
+  --ui-border-accented: oklch(38% 0.07 330);
+  --ui-primary: oklch(68% 0.25 350);
+  --ui-secondary: oklch(84% 0.14 85);
+  --ui-tertiary: oklch(78% 0.14 160);
+  --ui-text-dimmed: oklch(62% 0.04 330);
+  --ui-text-muted: oklch(78% 0.03 330);
+  --ui-text-toned: oklch(88% 0.02 330);
+  --ui-text: oklch(93% 0.015 330);
+  --ui-text-highlighted: oklch(99% 0.005 330);
+  --ui-text-inverted: oklch(18% 0.04 320);
+  --neu-hi: oklch(28% 0.05 320 / 0.85);
+  --neu-lo: oklch(5% 0.02 320 / 0.95);
+  --neu-rim: oklch(90% 0.1 85 / 0.09);
+}
+
+/* Pirate: a chart's parchment by day, a ship's deck at night over dark water; oxblood, brass and the sea. */
+[data-theme='pirate'] {
+  --ui-bg: oklch(93.5% 0.028 82);
+  --ui-bg-muted: oklch(91.5% 0.032 80);
+  --ui-bg-elevated: oklch(89.5% 0.036 78);
+  --ui-bg-accented: oklch(86% 0.042 75);
+  --ui-border: oklch(86% 0.04 75);
+  --ui-border-muted: oklch(89% 0.035 78);
+  --ui-border-accented: oklch(79% 0.05 70);
+  --ui-primary: oklch(47% 0.16 30);
+  --ui-secondary: oklch(51% 0.1 70);
+  --ui-tertiary: oklch(45% 0.08 220);
+  --ui-text-dimmed: oklch(55% 0.04 60);
+  --ui-text-muted: oklch(45% 0.045 55);
+  --ui-text-toned: oklch(36% 0.045 52);
+  --ui-text: oklch(28% 0.04 50);
+  --ui-text-highlighted: oklch(17% 0.035 50);
+  --ui-text-inverted: oklch(99% 0.01 85);
+  --neu-hi: oklch(99% 0.015 85 / 0.9);
+  --neu-lo: oklch(72% 0.06 65 / 0.7);
+  --neu-rim: oklch(100% 0 0 / 0.6);
+  --lucky-from: oklch(48% 0.17 30);
+  --lucky-to: oklch(64% 0.12 70);
+  --lucky-gold: oklch(78% 0.12 80);
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40' viewBox='0 0 160 40'%3E%3Cpath d='M0 30c20-14 40-14 60 0s40 14 60 0 30-10 40-6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.dark[data-theme='pirate'],
+.dark [data-theme='pirate'] {
+  --ui-bg: oklch(20% 0.03 55);
+  --ui-bg-muted: oklch(22.5% 0.034 55);
+  --ui-bg-elevated: oklch(25.5% 0.04 55);
+  --ui-bg-accented: oklch(31% 0.045 55);
+  --ui-border: oklch(30% 0.042 58);
+  --ui-border-muted: oklch(26% 0.038 55);
+  --ui-border-accented: oklch(39% 0.05 62);
+  --ui-primary: oklch(63% 0.17 30);
+  --ui-secondary: oklch(78% 0.11 75);
+  --ui-tertiary: oklch(72% 0.08 215);
+  --ui-text-dimmed: oklch(63% 0.04 70);
+  --ui-text-muted: oklch(78% 0.04 75);
+  --ui-text-toned: oklch(88% 0.035 80);
+  --ui-text: oklch(93% 0.025 82);
+  --ui-text-highlighted: oklch(98% 0.015 85);
+  --ui-text-inverted: oklch(18% 0.03 50);
+  --neu-hi: oklch(30% 0.045 58 / 0.85);
+  --neu-lo: oklch(7% 0.02 50 / 0.95);
+  --neu-rim: oklch(88% 0.08 80 / 0.08);
+}
+
+/* Bitcoin: brushed steel by day, a graphite vault by night, in orange, circuit traces running over it. */
+[data-theme='bitcoin'] {
+  --ui-bg: oklch(94.5% 0.004 260);
+  --ui-bg-muted: oklch(92.5% 0.005 260);
+  --ui-bg-elevated: oklch(90.5% 0.006 260);
+  --ui-bg-accented: oklch(87% 0.008 260);
+  --ui-border: oklch(87% 0.008 260);
+  --ui-border-muted: oklch(90% 0.006 260);
+  --ui-border-accented: oklch(80.5% 0.01 260);
+  --ui-primary: oklch(54% 0.175 45);
+  --ui-secondary: oklch(51% 0.11 80);
+  --ui-tertiary: oklch(50% 0.11 155);
+  --ui-text-dimmed: oklch(56% 0.01 260);
+  --ui-text-muted: oklch(45% 0.012 260);
+  --ui-text-toned: oklch(36% 0.012 260);
+  --ui-text: oklch(28% 0.012 260);
+  --ui-text-highlighted: oklch(16% 0.01 260);
+  --ui-text-inverted: oklch(99.5% 0 0);
+  --neu-hi: oklch(100% 0 0 / 0.95);
+  --neu-lo: oklch(75% 0.012 260 / 0.75);
+  --neu-rim: oklch(100% 0 0 / 0.8);
+  --lucky-from: oklch(62% 0.19 48);
+  --lucky-to: oklch(72% 0.16 65);
+  --lucky-gold: oklch(84% 0.15 80);
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M10 30h40l20 20h50M30 100h30l20-20h40l20 20M90 150v-30l20-20M140 10v30l-10 10'/%3E%3C/g%3E%3Cg%3E%3Ccircle cx='120' cy='50' r='3'/%3E%3Ccircle cx='10' cy='30' r='3'/%3E%3Ccircle cx='140' cy='100' r='3'/%3E%3Ccircle cx='90' cy='150' r='3'/%3E%3Ccircle cx='130' cy='50' r='3'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.dark[data-theme='bitcoin'],
+.dark [data-theme='bitcoin'] {
+  --ui-bg: oklch(19% 0.006 260);
+  --ui-bg-muted: oklch(21.5% 0.007 260);
+  --ui-bg-elevated: oklch(24.5% 0.008 260);
+  --ui-bg-accented: oklch(30% 0.01 260);
+  --ui-border: oklch(29% 0.01 260);
+  --ui-border-muted: oklch(25% 0.008 260);
+  --ui-border-accented: oklch(38% 0.012 260);
+  --ui-primary: oklch(73% 0.18 55);
+  --ui-secondary: oklch(86% 0.15 85);
+  --ui-tertiary: oklch(78% 0.15 155);
+  --ui-text-dimmed: oklch(60% 0.01 260);
+  --ui-text-muted: oklch(75% 0.01 260);
+  --ui-text-toned: oklch(87% 0.008 260);
+  --ui-text: oklch(94% 0.005 260);
+  --ui-text-highlighted: oklch(99% 0 0);
+  --ui-text-inverted: oklch(15% 0.01 260);
+  --neu-hi: oklch(29% 0.008 260 / 0.85);
+  --neu-lo: oklch(5% 0 0 / 0.95);
+  --neu-rim: oklch(100% 0 0 / 0.06);
+}
+
+/*
+ * A room's motif over the page, behind everything on it, in the theme's gold;
+ * nothing where the theme has none. The page's own color is the canvas's
+ * (Nuxt UI paints it on the body, which hands it to the canvas).
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--ui-secondary);
+  opacity: 0.06;
+  mask: var(--motif, linear-gradient(transparent, transparent)) repeat;
+  pointer-events: none;
 }
 
 /*

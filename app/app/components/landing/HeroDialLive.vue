@@ -136,7 +136,7 @@ const summary = computed(() => {
     <!-- scripts/og.ts swaps these for what lasts (the draw's time, or Guess's open hunt) on the share cards, by their data-dial marks. -->
     <div class="absolute inset-[28%] flex flex-col items-center justify-center text-center">
       <p class="kicker text-[0.6rem]" data-dial-label>{{ label }}</p>
-      <USkeleton v-if="loading" class="mt-2 h-9 w-28 rounded-full" />
+      <USkeleton v-if="loading" class="mt-2 h-9 w-28 rounded-md" />
       <p v-else class="readout mt-1 text-[min(3.25rem,10cqw)] leading-none" data-dial-pot>
         <ChipsGlyph class="me-0.5" />{{ formatNumber(pot) }}
       </p>

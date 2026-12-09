@@ -502,7 +502,7 @@ const KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 /* The ticket: a card standing out of the panel, its number in a window pressed into it. */
 .ticket {
   --edge: transparent;
-  border-radius: 1.5rem;
+  border-radius: calc(var(--ui-radius) * 3);
   background: var(--ui-bg);
   box-shadow: var(--neu-sm);
 }
@@ -534,7 +534,7 @@ const KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
   min-height: 6.5rem;
   margin: 0.7rem 0.9rem 0;
   padding: 0.9rem 0.75rem;
-  border-radius: 1.1rem;
+  border-radius: calc(var(--ui-radius) * 2);
   box-shadow:
     var(--neu-in),
     inset 0 0 0 1.5px var(--edge);
@@ -555,7 +555,7 @@ const KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
 .odds {
   padding: 0.9rem 1.05rem;
-  border-radius: 1.25rem;
+  border-radius: calc(var(--ui-radius) * 3);
   box-shadow: var(--neu-in-sm);
   transition: opacity 0.3s;
 }
@@ -571,7 +571,7 @@ const KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 /* Keys standing out of the panel: they sink when pressed. */
 .keycap {
   justify-content: center;
-  border-radius: 1.1rem;
+  border-radius: calc(var(--ui-radius) * 2);
   color: var(--ui-text-highlighted);
   background: var(--ui-bg);
   box-shadow: var(--neu-sm);
@@ -617,7 +617,7 @@ const KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
   bottom: calc(0.75rem + var(--app-dock));
   z-index: 40;
   padding: 0.6rem 0.6rem 0.6rem 1.1rem;
-  border-radius: 1.5rem;
+  border-radius: calc(var(--ui-radius) * 3);
   background: var(--ui-bg);
   box-shadow:
     var(--neu-lg),

@@ -476,7 +476,7 @@ watch(
   z-index: 3;
   padding: 1rem;
   overflow-y: auto;
-  border-radius: 2rem;
+  border-radius: calc(var(--ui-radius) * 4);
   background: var(--ui-bg);
   box-shadow: var(--neu-lg);
 }
