@@ -102,8 +102,11 @@ const network = computed(() => (isMainnet ? t('network.main') : t('network.test'
         <AppChat />
       </ClientOnly>
       <AppSettings />
+      <!-- On a phone the bar is tight: the connect button is its icon (the tables' docks keep the words). -->
       <ClientOnly>
-        <LazyWalletButton />
+        <span class="contents max-sm:[&_[data-slot=label]]:sr-only">
+          <LazyWalletButton />
+        </span>
         <template #fallback>
           <USkeleton class="h-8 w-36" />
         </template>
