@@ -1850,7 +1850,7 @@ const it: Dict = {
       },
       browser: {
         title: 'Cosa resta nel tuo browser',
-        body: 'L’app conserva alcune impostazioni nella memoria locale del tuo browser: il tuo tema, il tuo ultimo wallet, il tuo accesso, la tua scelta del paese, l’impostazione dei suoni, la tua lingua, l’aspetto della scacchiera di Queens e i giocatori che hai silenziato. La pagina {cookies} le elenca. Se compri fiches, l’app conserva anche nell’IndexedDB del tuo browser una chiave che il tuo wallet autorizza a giocare le tue fiches: la pagina può firmare con essa, mai leggerla.',
+        body: 'L’app conserva alcune impostazioni nella memoria locale del tuo browser: il tuo tema, il tuo ultimo wallet, il tuo accesso, la tua scelta del paese, l’impostazione dei suoni, la tua lingua, l’aspetto della scacchiera di Queens, lo stile della cassa, la sala della roulette e i giocatori che hai silenziato. La pagina {cookies} le elenca. Se compri fiches, l’app conserva anche nell’IndexedDB del tuo browser una chiave che il tuo wallet autorizza a giocare le tue fiches: la pagina può firmare con essa, mai leggerla.',
         cache:
           'Per aprirsi senza connessione, l’app conserva anche copie delle pagine che visiti e dei propri file nella memoria cache del tuo browser. Ogni nuova versione del sito le sostituisce.',
       },
@@ -1933,6 +1933,14 @@ const it: Dict = {
           holds:
             'I giocatori che hai silenziato: le loro righe di chat e i loro inviti restano nascosti su questo dispositivo.',
           when: 'Quando silenzi o riattivi un giocatore in una chat.',
+        },
+        cashierLook: {
+          holds: 'Lo stile che hai scelto per ultimo nella cassa.',
+          when: 'Quando scegli uno stile nella cassa.',
+        },
+        room: {
+          holds: 'La sala che hai scelto per il tavolo della roulette.',
+          when: 'Quando scegli una sala alla roulette, o il tema Cinese o Las Vegas.',
         },
       },
       clear: {

@@ -1849,7 +1849,7 @@ const es: Dict = {
       },
       browser: {
         title: 'Qué se queda en tu navegador',
-        body: 'La app guarda algunos ajustes en el almacenamiento local de tu navegador: tu tema, tu última billetera, tu inicio de sesión, tu elección de país, el ajuste de sonido, tu idioma, el aspecto del tablero de Queens y los jugadores que silenciaste. La página {cookies} los enumera. Si compras fichas, la app también guarda en el IndexedDB de tu navegador una clave a la que tu billetera deja jugar tus fichas: la página puede firmar con ella, pero nunca leerla.',
+        body: 'La app guarda algunos ajustes en el almacenamiento local de tu navegador: tu tema, tu última billetera, tu inicio de sesión, tu elección de país, el ajuste de sonido, tu idioma, el aspecto del tablero de Queens, el estilo de la caja, la sala de la ruleta y los jugadores que silenciaste. La página {cookies} los enumera. Si compras fichas, la app también guarda en el IndexedDB de tu navegador una clave a la que tu billetera deja jugar tus fichas: la página puede firmar con ella, pero nunca leerla.',
         cache:
           'Para abrirse sin conexión, la app también guarda copias de las páginas que visitas y de sus propios archivos en el almacenamiento de caché de tu navegador. Cada nueva versión del sitio las reemplaza.',
       },
@@ -1931,6 +1931,14 @@ const es: Dict = {
         muted: {
           holds: 'Los jugadores que silenciaste: sus líneas de chat e invitaciones quedan ocultas en este dispositivo.',
           when: 'Cuando silencias o quitas el silencio a un jugador en un chat.',
+        },
+        cashierLook: {
+          holds: 'El estilo que elegiste por última vez en la caja.',
+          when: 'Cuando eliges un estilo en la caja.',
+        },
+        room: {
+          holds: 'La sala que elegiste para la mesa de la ruleta.',
+          when: 'Cuando eliges una sala en la ruleta, o el tema China o Vegas.',
         },
       },
       clear: {

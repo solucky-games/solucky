@@ -1858,7 +1858,7 @@ const fr: Dict = {
       },
       browser: {
         title: 'Ce qui reste dans ton navigateur',
-        body: 'L’appli garde quelques réglages dans le stockage local de ton navigateur : ton thème, ton dernier portefeuille, ta connexion, ton choix de pays, le réglage du son, ta langue, l’apparence du plateau de Queens et les joueurs que tu as mis en sourdine. La page {cookies} les liste. Si tu achètes des jetons, l’appli garde aussi dans l’IndexedDB de ton navigateur une clé que ton portefeuille autorise à jouer tes jetons : la page peut signer avec elle, jamais la lire.',
+        body: 'L’appli garde quelques réglages dans le stockage local de ton navigateur : ton thème, ton dernier portefeuille, ta connexion, ton choix de pays, le réglage du son, ta langue, l’apparence du plateau de Queens, le style de la caisse, la salle de la roulette et les joueurs que tu as mis en sourdine. La page {cookies} les liste. Si tu achètes des jetons, l’appli garde aussi dans l’IndexedDB de ton navigateur une clé que ton portefeuille autorise à jouer tes jetons : la page peut signer avec elle, jamais la lire.',
         cache:
           'Pour s’ouvrir sans connexion, l’appli garde aussi des copies des pages que tu visites et de ses propres fichiers dans le stockage de cache de ton navigateur. Chaque nouvelle version du site les remplace.',
       },
@@ -1942,6 +1942,14 @@ const fr: Dict = {
           holds:
             'Les joueurs que tu as mis en sourdine : leurs lignes de chat et leurs invitations restent masquées sur cet appareil.',
           when: 'Quand tu mets un joueur en sourdine dans un chat, ou l’en retires.',
+        },
+        cashierLook: {
+          holds: 'Le style que tu as choisi en dernier dans la caisse.',
+          when: 'Quand tu choisis un style dans la caisse.',
+        },
+        room: {
+          holds: 'La salle que tu as choisie pour la table de la roulette.',
+          when: 'Quand tu choisis une salle à la roulette, ou le thème Chinois ou Vegas.',
         },
       },
       clear: {

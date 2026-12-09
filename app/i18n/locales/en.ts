@@ -1895,7 +1895,7 @@ const en = {
       },
       browser: {
         title: 'What stays in your browser',
-        body: 'The app keeps a few settings in your browser’s local storage: your theme, your last wallet, your sign-in, your country choice, the sound setting, your language, the look of the Queens board and the players you muted. The {cookies} page lists them. If you buy chips, the app also keeps a key in your browser’s IndexedDB that your wallet lets play your chips: the page can sign with it, never read it.',
+        body: 'The app keeps a few settings in your browser’s local storage: your theme, your last wallet, your sign-in, your country choice, the sound setting, your language, the look of the Queens board, the cashier’s style, the roulette’s room and the players you muted. The {cookies} page lists them. If you buy chips, the app also keeps a key in your browser’s IndexedDB that your wallet lets play your chips: the page can sign with it, never read it.',
         cache:
           'So that it opens without a connection, the app also keeps copies of the pages you visit and of its own files in your browser’s cache storage. Each new version of the site replaces them.',
       },
@@ -1975,6 +1975,14 @@ const en = {
         muted: {
           holds: 'The players you muted, whose lines of chat and invitations stay hidden on this device.',
           when: 'When you mute or unmute a player in a chat.',
+        },
+        cashierLook: {
+          holds: 'The style you last picked in the cashier.',
+          when: 'When you pick a style in the cashier.',
+        },
+        room: {
+          holds: 'The room you picked for the roulette’s table.',
+          when: 'When you pick a room at the roulette, or the Chinese or Vegas theme.',
         },
       },
       clear: {

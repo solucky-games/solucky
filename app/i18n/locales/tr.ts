@@ -1844,7 +1844,7 @@ const tr: Dict = {
       },
       browser: {
         title: 'Tarayıcınızda neler kalır',
-        body: 'Uygulama, tarayıcınızın yerel depolamasında birkaç ayar saklar: temanız, son cüzdanınız, oturumunuz, ülke tercihiniz, ses ayarı, diliniz, Queens tahtasının görünümü ve sessize aldığınız oyuncular. {cookies} sayfası bunları listeler. Jeton satın alırsanız uygulama ayrıca tarayıcınızın IndexedDB’sinde, cüzdanınızın jetonlarınızla oynamasına izin verdiği bir anahtar saklar: sayfa bu anahtarla imza atabilir ama onu asla okuyamaz.',
+        body: 'Uygulama, tarayıcınızın yerel depolamasında birkaç ayar saklar: temanız, son cüzdanınız, oturumunuz, ülke tercihiniz, ses ayarı, diliniz, Queens tahtasının görünümü, veznenin tarzı, ruletin salonu ve sessize aldığınız oyuncular. {cookies} sayfası bunları listeler. Jeton satın alırsanız uygulama ayrıca tarayıcınızın IndexedDB’sinde, cüzdanınızın jetonlarınızla oynamasına izin verdiği bir anahtar saklar: sayfa bu anahtarla imza atabilir ama onu asla okuyamaz.',
         cache:
           'Uygulama, bağlantı olmadan da açılabilmek için ziyaret ettiğiniz sayfaların ve kendi dosyalarının kopyalarını tarayıcınızın önbellek deposunda da saklar. Sitenin her yeni sürümü bunların yerini alır.',
       },
@@ -1926,6 +1926,14 @@ const tr: Dict = {
         muted: {
           holds: 'Sessize aldığınız oyuncular: sohbet satırları ve davetleri bu cihazda gizli kalır.',
           when: 'Bir sohbette bir oyuncuyu sessize aldığınızda ya da sesini açtığınızda.',
+        },
+        cashierLook: {
+          holds: 'Veznede en son seçtiğiniz tarz.',
+          when: 'Veznede bir tarz seçtiğinizde.',
+        },
+        room: {
+          holds: 'Rulet masası için seçtiğiniz salon.',
+          when: 'Rulette bir salon seçtiğinizde ya da Çin veya Vegas temasını seçtiğinizde.',
         },
       },
       clear: {

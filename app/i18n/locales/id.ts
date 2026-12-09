@@ -1850,7 +1850,7 @@ const id: Dict = {
       },
       browser: {
         title: 'Apa yang tetap ada di browser-mu',
-        body: 'Aplikasi menyimpan beberapa pengaturan di penyimpanan lokal browser-mu: tema, dompet terakhir, sesi masukmu, pilihan negara, pengaturan suara, bahasamu, tampilan papan Queens, dan pemain yang kamu bisukan. Halaman {cookies} mencantumkannya. Jika kamu membeli chip, aplikasi juga menyimpan sebuah kunci di IndexedDB browser-mu yang diizinkan dompetmu untuk memainkan chip-mu: halaman bisa menandatangani dengannya, tetapi tidak pernah bisa membacanya.',
+        body: 'Aplikasi menyimpan beberapa pengaturan di penyimpanan lokal browser-mu: tema, dompet terakhir, sesi masukmu, pilihan negara, pengaturan suara, bahasamu, tampilan papan Queens, gaya kasir, ruang rolet, dan pemain yang kamu bisukan. Halaman {cookies} mencantumkannya. Jika kamu membeli chip, aplikasi juga menyimpan sebuah kunci di IndexedDB browser-mu yang diizinkan dompetmu untuk memainkan chip-mu: halaman bisa menandatangani dengannya, tetapi tidak pernah bisa membacanya.',
         cache:
           'Agar bisa dibuka tanpa koneksi, aplikasi juga menyimpan salinan halaman yang kamu kunjungi dan file-filenya sendiri di penyimpanan cache browser-mu. Setiap versi baru situs menggantikannya.',
       },
@@ -1933,6 +1933,14 @@ const id: Dict = {
         muted: {
           holds: 'Pemain yang kamu bisukan: baris obrolan dan undangan mereka tetap tersembunyi di perangkat ini.',
           when: 'Saat kamu membisukan atau membatalkan bisu seorang pemain di obrolan.',
+        },
+        cashierLook: {
+          holds: 'Gaya yang terakhir kamu pilih di kasir.',
+          when: 'Saat kamu memilih gaya di kasir.',
+        },
+        room: {
+          holds: 'Ruang yang kamu pilih untuk meja rolet.',
+          when: 'Saat kamu memilih ruang di rolet, atau tema Tiongkok atau Vegas.',
         },
       },
       clear: {

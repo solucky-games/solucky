@@ -1847,7 +1847,7 @@ const nl: Dict = {
       },
       browser: {
         title: 'Wat in je browser blijft',
-        body: 'De app bewaart enkele instellingen in de lokale opslag van je browser: je thema, je laatste wallet, je login, je landkeuze, de geluidsinstelling, je taal, het uiterlijk van het Queens-bord en de spelers die je hebt gedempt. De pagina {cookies} somt ze op. Als je chips koopt, bewaart de app ook een sleutel in de IndexedDB van je browser, die van je wallet met je chips mag spelen: de pagina kan ermee ondertekenen, maar hem nooit lezen.',
+        body: 'De app bewaart enkele instellingen in de lokale opslag van je browser: je thema, je laatste wallet, je login, je landkeuze, de geluidsinstelling, je taal, het uiterlijk van het Queens-bord, de stijl van de kassa, de zaal van de roulette en de spelers die je hebt gedempt. De pagina {cookies} somt ze op. Als je chips koopt, bewaart de app ook een sleutel in de IndexedDB van je browser, die van je wallet met je chips mag spelen: de pagina kan ermee ondertekenen, maar hem nooit lezen.',
         cache:
           'Zodat ze ook zonder verbinding opent, bewaart de app kopieën van de pagina’s die je bezoekt en van haar eigen bestanden in de cacheopslag van je browser. Elke nieuwe versie van de site vervangt ze.',
       },
@@ -1930,6 +1930,14 @@ const nl: Dict = {
         muted: {
           holds: 'De spelers die je hebt gedempt: hun chatregels en uitnodigingen blijven verborgen op dit apparaat.',
           when: 'Wanneer je een speler in een chat dempt of het dempen opheft.',
+        },
+        cashierLook: {
+          holds: 'De stijl die je het laatst in de kassa koos.',
+          when: 'Als je in de kassa een stijl kiest.',
+        },
+        room: {
+          holds: 'De zaal die je koos voor de roulettetafel.',
+          when: 'Als je bij de roulette een zaal kiest, of het thema Chinees of Vegas.',
         },
       },
       clear: {
