@@ -60,10 +60,10 @@
     "@solucky/client": "workspace:*"
   },
   "devDependencies": {
-    "@codama/nodes-from-anchor": "1.5.6",
+    "@codama/nodes-from-anchor": "1.5.7",
     "@codama/renderers-js": "2.9.1",
     "@types/bun": "1.4.5",
-    "codama": "1.11.0",
+    "codama": "1.11.1",
     "sharp": "0.35.6",
     "prettier": "3.10.2",
     "typescript": "6.0.3"
