@@ -21,9 +21,9 @@
     "deploy:devnet": "NITRO_PRESET=cloudflare_durable nuxt build && wrangler deploy --env devnet"
   },
   "dependencies": {
-    "@iconify-json/lucide": "1.2.164",
-    "@iconify-json/simple-icons": "1.2.105",
-    "@nuxt/ui": "4.13.1",
+    "@iconify-json/lucide": "1.2.165",
+    "@iconify-json/simple-icons": "1.2.106",
+    "@nuxt/ui": "4.13.2",
     "@nuxtjs/i18n": "10.8.0",
     "@solana/kit": "8.6.0",
     "@solana/kit-plugin-rpc": "0.23.0",
