@@ -19,6 +19,7 @@ export * from './draw';
 export * from './endpoint';
 export * from './errors';
 export * from './poker';
+export * from './pyth';
 export * from './queens';
 export * from './queries';
 export * from './results';
