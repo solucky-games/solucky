@@ -33,8 +33,8 @@
  * fees; it refuses more. `buy` buys a chest for the operator, whose purse
  * `fund` then adds to a game's carry: the roulette's jackpot, or what joins
  * the next draw of the others. `bank` moves chips from that purse into the
- * roulette's bank, which pays its winning bets and never owes more than a
- * tenth of its chips: the bigger the bank, the bigger the bets it takes.
+ * roulette's bank, which pays its winning bets and never owes more than its
+ * chips: the bigger the bank, the bigger the bets it takes.
  * `bank-withdraw` takes the house's winnings from the bank into the
  * authority's purse, never what the bets it holds need. Bonus chips never
  * fund a pot or the bank.
@@ -396,7 +396,7 @@ async function fund() {
   log(`Funded ${positionals[1]} with ${chips(BigInt(amount))}: ${result.context.signature}`);
 }
 
-/** What the bank can give up and still hold its bets: it keeps ten times what it holds (`BANK_RISK_BPS`). */
+/** What the bank can give up and still hold its bets: it keeps what it holds, over `BANK_RISK_BPS`. */
 function bankSpare({ chips: total, held }: { chips: bigint; held: bigint }): bigint {
   const keep = (held * 10_000n + BigInt(BANK_RISK_BPS) - 1n) / BigInt(BANK_RISK_BPS);
   return total > keep ? total - keep : 0n;

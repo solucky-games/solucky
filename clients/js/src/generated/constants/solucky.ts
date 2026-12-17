@@ -10,7 +10,7 @@ import type { ReadonlyUint8Array } from '@solana/kit';
 
 export const B_A_C_C_A_R_A_T: number = 4;
 
-export const BANK_RISK_BPS: number = 1000;
+export const BANK_RISK_BPS: number = 10000;
 
 export const BANK_SEED: ReadonlyUint8Array = new Uint8Array([98, 97, 110, 107]);
 
