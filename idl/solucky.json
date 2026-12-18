@@ -8264,10 +8264,11 @@
       "name": "BANK_RISK_BPS",
       "docs": [
         "The most the roulette's bank may owe at once (the worst case of rounds",
-        "not drawn yet, and the wins not paid yet): 10% of its chips."
+        "not drawn yet, and the wins not paid yet): all of its chips, so it can",
+        "always pay, though one big win can empty it."
       ],
       "type": "u16",
-      "value": "1000"
+      "value": "10000"
     },
     {
       "name": "BANK_SEED",

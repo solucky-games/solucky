@@ -59,8 +59,8 @@ const SOL: u64 = 1_000_000_000;
 const TX_FEE: u64 = 5_000;
 /// The chips in a player's purse.
 const CHIPS: u64 = 1_000_000;
-/// The chips the roulette's bank opens with: it may owe a tenth of them.
-const BANK: u64 = 10_000_000;
+/// The chips the roulette's bank opens with: it may owe all of them.
+const BANK: u64 = 1_000_000;
 /// Pyth's SOL/USD price: $60.00 ± $0.30, as (price, confidence, exponent).
 const SOL_PRICE: (i64, u64, i32) = (6_000_000_000, 30_000_000, -8);
 const COMPUTE_BUDGET_ID: Pubkey =
@@ -2665,11 +2665,11 @@ fn the_jackpot_grows_with_every_bet_and_a_hit_pays_its_winners_90_percent() {
 }
 
 #[test]
-fn the_bank_never_owes_more_than_a_tenth_of_its_chips() {
+fn the_bank_never_owes_more_than_its_chips() {
     let mut env = Env::new();
     let alice = env.player();
-    // A number pays 95 times: 11,000 on one is more than a tenth of the bank
-    // with the stake in it, 10,000 is not.
+    // A number pays 95 times: 11,000 on one is more than the bank with the
+    // stake in it, 10,000 is not.
     assert_error(
         env.stake(&alice, MINUTE, 7, 11_000),
         SoluckyError::BankLimit,
@@ -2705,11 +2705,11 @@ fn the_authority_takes_the_bank_s_winnings_but_never_what_its_bets_need() {
     let mut env = Env::new();
     let alice = env.player();
     let admin = env.admin.insecure_clone();
-    // 10,000 on 7 pays 950,000: the bank holds it, so it keeps ten times that.
+    // 10,000 on 7 pays 950,000: the bank holds it, so it keeps that much.
     assert_ok(env.stake(&alice, MINUTE, 7, 10_000));
     let bank = env.bank();
     assert_eq!(bank.held, 950_000);
-    let spare = bank.chips - 9_500_000;
+    let spare = bank.chips - 950_000;
 
     // Only the authority, and never into what the bets need.
     assert_error(env.withdraw_bank(&alice, 1), SoluckyError::Unauthorized);
@@ -2717,13 +2717,13 @@ fn the_authority_takes_the_bank_s_winnings_but_never_what_its_bets_need() {
     let before = env.chips(&admin.pubkey());
     assert_ok(env.withdraw_bank(&admin, spare));
     assert_eq!(env.chips(&admin.pubkey()), (before.0 + spare, before.1));
-    assert_eq!(env.bank().chips, 9_500_000);
+    assert_eq!(env.bank().chips, 950_000);
 
     // Once the spin has let go of what it held (the stake was the bank's
     // from the bet), all of it can go.
     assert_eq!(env.settle_roulette(MINUTE, |x| x % 100 != 7), []);
     let left = env.bank().chips;
-    assert_eq!((left, env.bank().held), (9_500_000, 0));
+    assert_eq!((left, env.bank().held), (950_000, 0));
     assert_error(env.withdraw_bank(&admin, left + 1), SoluckyError::BankHeld);
     assert_ok(env.withdraw_bank(&admin, left));
     assert_eq!(env.bank().chips, 0);

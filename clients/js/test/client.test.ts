@@ -246,9 +246,9 @@ describe('draw', () => {
     expect([wins[1], wins[3], wins[4], wins[0]]).toEqual([490n, 490n, 686n, 0n]);
   });
 
-  test('the bank may owe a tenth of its chips, and a jackpot hit pays 90%', () => {
-    expect(bankRoom({ chips: 10_000n, held: 300n })).toBe(700n);
-    expect(bankRoom({ chips: 10_000n, held: 2_000n })).toBe(0n);
+  test('the bank may owe all its chips, and a jackpot hit pays 90%', () => {
+    expect(bankRoom({ chips: 10_000n, held: 300n })).toBe(9_700n);
+    expect(bankRoom({ chips: 10_000n, held: 12_000n })).toBe(0n);
     expect(jackpotFor(1_000n)).toBe(900n);
     expect(jackpotFor(9n)).toBe(8n);
     expect(prizeFor(1_001n)).toBe(800n);

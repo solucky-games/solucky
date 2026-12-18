@@ -543,15 +543,15 @@ check(
   'baccarat: ending the table gives the entry back and the rent to the cashier',
 );
 
-// 9. The bank never owes more than a tenth of its chips: a bet whose win
-// would go past that is refused, a smaller one taken.
+// 9. The bank never owes more than its chips: a bet whose win would go past
+// them is refused, a smaller one taken.
 {
   await timeTravel((periodOf(GameKind.Roulette, await clock()) + 1) * MINUTE_MS + 1_000);
   const period = periodOf(GameKind.Roulette, await clock());
   const bank = await fetchBank();
   const room = (bank.chips * BigInt(BANK_RISK_BPS)) / 10_000n - bank.held;
-  // The smallest straight stake whose win is past the room, with what the bank takes of it.
-  const stake = room / oddsWin(1n, 1, edge) + minBet;
+  // A straight stake whose win is past the room, even with its own chips in the bank.
+  const stake = room / (oddsWin(1n, 1, edge) - 1n) + minBet;
   const refused = await bet(alice, period, [{ numbers: [42], stake }]).then(
     () => null,
     (error: unknown) => describeError(error),

@@ -23,7 +23,8 @@ import { CHIPS_PER_USD, PRICE_MAX_AGE_SECONDS, PRICE_MAX_CONF_BPS, SELL_FEE_BPS 
 export const SOL_USD_PRICE = address('7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE');
 /** The program that writes it, Pyth's receiver. */
 export const PYTH_RECEIVER = address('rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ');
-const FEED_ID = 'ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d';
+/** Pyth's SOL/USD feed id, in hex. */
+export const SOL_USD_FEED_ID = 'ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d';
 
 /** A chest: its chips, of which `cash` can be sold back; the rest, its discount, is bonus. */
 export type Chest = { id: number; chips: bigint; cash: bigint; bonus: bigint };
@@ -70,7 +71,7 @@ export function readSolPrice(data: ReadonlyUint8Array): SolPrice | null {
   // A Partial update would carry one more byte, its signature count.
   if (data.length < 101 || data[40] !== 1) return null;
   const feed = Array.from(data.subarray(41, 73), (byte) => byte.toString(16).padStart(2, '0')).join('');
-  if (feed !== FEED_ID) return null;
+  if (feed !== SOL_USD_FEED_ID) return null;
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   const price = view.getBigInt64(73, true);
   const exponent = view.getInt32(89, true);
@@ -113,7 +114,7 @@ export function encodeSolPrice(price: SolPrice): Uint8Array {
   data.set([34, 241, 35, 99, 157, 126, 244, 205]);
   data[40] = 1;
   data.set(
-    FEED_ID.match(/../g)!.map((byte) => parseInt(byte, 16)),
+    SOL_USD_FEED_ID.match(/../g)!.map((byte) => parseInt(byte, 16)),
     41,
   );
   view.setBigInt64(73, price.price, true);

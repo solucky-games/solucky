@@ -166,6 +166,12 @@ export default defineNuxtConfig({
     houseKeypair: '',
     crankPriorityFee: 0,
     /**
+     * A Pyth API key (a secret, from Pyth Terminal): the crank posts Pyth's
+     * SOL/USD price from Hermes when the one on-chain gets old, so the
+     * cashier can trade. Empty: it leaves the price to Pyth.
+     */
+    pythApiKey: '',
+    /**
      * Where the site's RPC proxy (server/api/rpc.post.ts) and its crank send
      * their calls: a provider's URL, token included, kept on the server.
      * Defaults to the cluster's public endpoint.

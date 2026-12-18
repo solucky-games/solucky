@@ -127,9 +127,10 @@ pub const JACKPOT_ODDS: u64 = 1_440;
 pub const JACKPOT_SHARE_BPS: u16 = 9_000;
 
 /// The most the roulette's bank may owe at once (the worst case of rounds
-/// not drawn yet, and the wins not paid yet): 10% of its chips.
+/// not drawn yet, and the wins not paid yet): all of its chips, so it can
+/// always pay, though one big win can empty it.
 #[constant]
-pub const BANK_RISK_BPS: u16 = 1_000;
+pub const BANK_RISK_BPS: u16 = 10_000;
 
 #[constant]
 pub const BANK_SEED: &[u8] = b"bank";

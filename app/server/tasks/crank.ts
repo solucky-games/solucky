@@ -10,6 +10,7 @@ import {
   type Paid,
   periodOf,
   pruneRounds,
+  refreshSolPrice,
   type Round,
   settleRounds,
   settleMatches,
@@ -38,7 +39,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * It opens each minute's roulette round nobody bet on, so every minute spins.
  * It notifies the players who follow a drawn game, and once a run prunes the
  * roulette rounds settled over an hour ago; deals and closes the baccarat
- * tables. It signs with
+ * tables; keeps Pyth's SOL/USD price fresh with `NUXT_PYTH_API_KEY`. It signs with
  * `NUXT_CRANK_KEYPAIR` (a secret: the byte array of a lightly funded key
  * that only pays network fees), and does nothing without it.
  */
@@ -94,6 +95,9 @@ export default defineTask({
       opened = await openRoulette(client, { programAddress, log }).catch(failed('opening the roulette'));
     };
     await openMinute();
+    // Pyth leaves Devnet's SOL/USD price stale for minutes, and the cashier
+    // only trades at a fresh one: post Pyth's latest when it gets old.
+    if (config.pythApiKey) await refreshSolPrice(client, { apiKey: config.pythApiKey, log }).catch(failed('price'));
     await pruneRounds(client, { programAddress, log }).catch(failed('pruning'));
     // Settled rounds' tickets: their rent goes back to the cashier, which paid it.
     await closeTickets(client, { programAddress, log }).catch(failed('closing tickets'));
