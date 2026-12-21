@@ -60,7 +60,7 @@ export const TICKET_OFFSETS = { round: 8, owner: 40, number: 72, index: 76 } as 
 export const BET_OFFSETS = { round: 8, owner: 40 } as const;
 
 /** Byte offsets of `Round` fields, after the 8-byte discriminator. */
-export const ROUND_OFFSETS = { kind: 8, status: 13, winner: 172 } as const;
+export const ROUND_OFFSETS = { kind: 8, winner: 172 } as const;
 
 /** Byte offsets of `Table` fields, after the 8-byte discriminator. */
 export const TABLE_OFFSETS = { status: 8, creator: 9 } as const;
@@ -191,25 +191,17 @@ export async function fetchWins(
 
 /**
  * The rounds that still need a step: on sale, closed or drawn, never the
- * settled history. Newest first, like `fetchRounds`.
+ * settled history. Newest first, like `fetchRounds`. One scan of every
+ * round, since a filter cannot ask for several statuses and providers bill
+ * each scan (the crank makes one every few seconds).
  */
+// ponytail: downloads the settled rounds' fields too (up to about 9,000 more a year); scan by status again, less often, when that weighs.
 export async function fetchPendingRounds(
   rpc: ProgramAccountsRpc,
   programAddress: Address = SOLUCKY_PROGRAM_ADDRESS,
 ): Promise<Account<Round>[]> {
-  const pending = [RoundStatus.Open, RoundStatus.Closed, RoundStatus.Drawn];
-  const lists = await Promise.all(
-    pending.map((status) =>
-      programAccounts(
-        rpc,
-        [memcmp(0, getRoundDiscriminatorBytes()), memcmp(ROUND_OFFSETS.status, Uint8Array.of(status))],
-        decodeRound,
-        programAddress,
-        getRoundSize(),
-      ),
-    ),
-  );
-  return lists.flat().sort((a, b) => b.data.period - a.data.period);
+  const rounds = await fetchRounds(rpc, undefined, programAddress);
+  return rounds.filter(({ data }) => data.status !== RoundStatus.Settled);
 }
 
 /**
