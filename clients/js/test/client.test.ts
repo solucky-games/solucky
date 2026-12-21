@@ -45,6 +45,7 @@ import {
   drawnNumber,
   errorReason,
   feeFor,
+  fetchPendingRounds,
   fetchRoundHeader,
   findGamePda,
   findRoundPda,
@@ -357,10 +358,6 @@ describe('accounts', () => {
     expect(fields.length).toBe(getRoundSize());
     // The kind byte follows the discriminator, where `fetchRounds` filters on it.
     expect(fields[ROUND_OFFSETS.kind]).toBe(Daily);
-    // `fetchPendingRounds` filters on the status byte.
-    expect(fields[ROUND_OFFSETS.status]).toBe(RoundStatus.Open);
-    const settled = getRoundEncoder().encode({ ...getRoundDecoder().decode(fields), status: RoundStatus.Settled });
-    expect(settled[ROUND_OFFSETS.status]).toBe(RoundStatus.Settled);
     // `fetchWins` filters on the winner's 32 bytes.
     const winner = address('JCupk8SMKzCzApb7LbW3LHryrj7ZN9i1sGo6w2cSQLdF');
     const won = getRoundEncoder().encode({ ...getRoundDecoder().decode(fields), winner });
@@ -368,6 +365,64 @@ describe('accounts', () => {
     const data = new Uint8Array([...fields, 7, 0, 0, 0, 0x40, 0x6f, 0x40, 0x01]);
     expect(roundNumbers(data)).toEqual([7, 21_000_000]);
     expect(roundNumbers(fields)).toEqual([]);
+  });
+
+  test('one scan finds the rounds that need a step, newest first', async () => {
+    const header = getRoundEncoder().encode({
+      kind: Daily,
+      period: 20_758,
+      status: RoundStatus.Open,
+      ticketPrice: 100_000_000n,
+      feeBps: 500,
+      maxNumber: 21_000_000,
+      ticketCount: 2,
+      pot: 200_000_000n,
+      entropy: new Uint8Array(32),
+      targetSlot: 0n,
+      checked: 0,
+      sealedCount: 0,
+      drawSlot: 0n,
+      slotHash: new Uint8Array(32),
+      randomness: new Uint8Array(32),
+      drawnNumber: 0,
+      winningIndex: 0,
+      winningNumber: 0,
+      winner: address('11111111111111111111111111111111'),
+      winnerCountry: new Uint8Array(2),
+      payout: 0n,
+      fee: 0n,
+      bonus: 0n,
+      payoutBonus: 0n,
+      bump: 254,
+    });
+    const statuses = [RoundStatus.Open, RoundStatus.Settled, RoundStatus.Closed, RoundStatus.Drawn];
+    let scans = 0;
+    const rpc = {
+      getProgramAccounts: () => {
+        scans++;
+        return {
+          send: async () =>
+            statuses.map((status, period) => ({
+              pubkey: SOLUCKY_PROGRAM_ADDRESS,
+              account: {
+                data: [
+                  getBase64Decoder().decode(
+                    getRoundEncoder().encode({ ...getRoundDecoder().decode(header), status, period }),
+                  ),
+                  'base64',
+                ],
+                executable: false,
+                lamports: 1n,
+                owner: SOLUCKY_PROGRAM_ADDRESS,
+                space: BigInt(header.length),
+              },
+            })),
+        };
+      },
+    };
+    const pending = await fetchPendingRounds(rpc as never);
+    expect(pending.map(({ data }) => data.status)).toEqual([RoundStatus.Drawn, RoundStatus.Closed, RoundStatus.Open]);
+    expect(scans).toBe(1);
   });
 
   test('a page reads only the round header, not the sorted numbers', async () => {
